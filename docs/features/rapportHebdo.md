@@ -32,7 +32,7 @@ Tout est calculé de façon déterministe, sans appel à un modèle.
 
 ### rapportHebdo-RG-0001 — Semaine couverte
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Une semaine est alignée sur le reset hebdomadaire du forfait Claude : elle
 commence le dimanche à 11:00:00 (inclus) et se termine le dimanche suivant à
@@ -65,7 +65,7 @@ défaut est utilisée et un avertissement est affiché à l'écran (Q8).
 
 ### rapportHebdo-RG-0002 — Projet ciblé
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Un rapport porte sur un seul projet. Le projet d'une session est le répertoire
 depuis lequel elle a été lancée, ramené à la racine du dépôt git qui le
@@ -98,7 +98,7 @@ pas à décider, car il ne permet pas de retrouver le chemin.
 
 ### rapportHebdo-RG-0003 — Session de la semaine
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Une session principale du projet fait partie de la semaine si au moins un de
 ses prompts humains (RG-0004) est horodaté dans la semaine. Les transcripts de
@@ -129,7 +129,7 @@ hors de la semaine (Q11).
 
 ### rapportHebdo-RG-0004 — Prompt humain
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Un prompt humain est un message tapé par l'utilisateur. Une suggestion de
 prompt acceptée par l'utilisateur en est un (Q9). Ne sont pas des prompts
@@ -145,7 +145,7 @@ tâches, messages entre agents, relances automatiques, commandes de Claude Code
 
 ### rapportHebdo-RG-0005 — Consommation de tokens
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Pour chaque session, le rapport affiche quatre totaux : tokens en entrée, en
 sortie, lus depuis le cache, écrits dans le cache. Seuls les appels au modèle
@@ -167,7 +167,7 @@ localement ne comptent pas. Le rapport affiche aussi le total de la semaine.
 
 ### rapportHebdo-RG-0006 — Coût indicatif
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Le coût d'une session est le dernier coût cumulé enregistré par Claude Code.
 Il est présenté comme un équivalent tarif API, pas comme une dépense réelle
@@ -201,7 +201,7 @@ Si aucune session de la semaine n'a de coût utilisable, le total affiche
 
 ### rapportHebdo-RG-0007 — Titre de session
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Le titre affiché est, par priorité : le dernier titre donné par l'utilisateur,
 sinon le dernier titre généré automatiquement, sinon les 8 premiers caractères
@@ -225,7 +225,7 @@ remplacé par une espace, pour que la session tienne sur une ligne du rapport
 
 ### rapportHebdo-RG-0008 — Commits de la semaine
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Le rapport liste les commits du projet dont la date d'auteur est dans la
 semaine, du plus ancien au plus récent, avec : hash court, date d'auteur,
@@ -261,7 +261,7 @@ au lieu d'échouer.
 
 ### rapportHebdo-RG-0009 — Tolérance au format
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Le format des sessions n'est pas documenté et évolue. Les types d'entrées et
 champs inconnus sont ignorés sans erreur. Une ligne illisible est ignorée ; le
@@ -292,7 +292,7 @@ illisible » ou « N fichiers de session illisibles » ; rien si aucun.
 
 ### rapportHebdo-RG-0010 — Fichier de rapport
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Chaque rapport est écrit dans un fichier markdown, un par projet et par
 semaine, nommé d'après la date de fin de la semaine (`AAAA-MM-JJ.md`). Tous les rapports sont
@@ -350,7 +350,7 @@ partir de 2 (`d-api-2`) : deux projets ne partagent jamais un sous-dossier.
 
 ### rapportHebdo-RG-0011 — Durée de conservation
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Les rapports sont conservés 3 mois par défaut ; la durée est modifiable par
 paramètre. Lorsqu'un rapport est produit, les rapports du même projet dont la
@@ -405,7 +405,7 @@ donc la seule mémoire au-delà de 30 jours.
 
 ### rapportHebdo-RG-0012 — Lancement programmé
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Les rapports sont produits automatiquement chaque semaine, une minute après le
 reset du forfait (dimanche 11:01 par défaut). Si la machine était éteinte à ce
