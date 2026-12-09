@@ -54,6 +54,18 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0002 : le rapport d'un projet désigné par un sous-répertoire de dépôt porte sur la racine du dépôt")
+    void rapport_sur_la_racine_du_depot() {
+        Path satisfactory = Path.of("D:\\dev\\claude\\satisfactory-copilot");
+        depotsGit.add(satisfactory);
+
+        produireRapport.produire(new Projet(satisfactory.resolve("copilot-web")));
+
+        assertThat(miseEnForme.recu.projet()).isEqualTo(new Projet(satisfactory));
+        assertThat(depot.projet).isEqualTo(new Projet(satisfactory));
+    }
+
+    @Test
     @DisplayName("RG-0010 : pour une semaine demandée, l'emplacement rendu est celui du dépôt")
     void emplacement_rendu_pour_une_semaine_demandee() {
         Path emplacement = produireRapport.produire(PROJET, LocalDate.of(2026, 12, 13));

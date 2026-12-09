@@ -38,7 +38,8 @@ public final class ProduireRapport {
         return produire(projet, Semaine.designeePar(date, reglage, horloge.getZone()));
     }
 
-    private Path produire(Projet projet, Semaine semaine) {
+    private Path produire(Projet designe, Semaine semaine) {
+        Projet projet = rattachement.projetDesigne(designe.chemin());
         String contenu = miseEnForme.mettreEnForme(new RapportHebdo(projet, semaine));
         return depot.ecrire(projet, semaine.fin().toLocalDate(), contenu);
     }
