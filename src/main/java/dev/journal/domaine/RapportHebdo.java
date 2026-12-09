@@ -9,6 +9,11 @@ public record RapportHebdo(Projet projet, Semaine semaine, List<SessionDeLaSemai
         sessions = List.copyOf(sessions);
     }
 
+    /** RG-0005 : total de la semaine, somme des tokens des sessions limités à la semaine. */
+    public Tokens tokens() {
+        return sessions.stream().map(SessionDeLaSemaine::tokens).reduce(Tokens.AUCUN, Tokens::plus);
+    }
+
     /** Rapport sans session. */
     public RapportHebdo(Projet projet, Semaine semaine) {
         this(projet, semaine, List.of());

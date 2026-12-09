@@ -3,6 +3,9 @@ package dev.journal.adaptateur.sortie.markdown;
 import dev.journal.application.port.MiseEnForme;
 import dev.journal.domaine.RapportHebdo;
 import dev.journal.domaine.SessionDeLaSemaine;
+import dev.journal.domaine.Tokens;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -29,6 +32,19 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
                     .append(session.prompts() == 1 ? " prompt humain" : " prompts humains")
                     .append(session.aCheval() ? ", à cheval" : "").append("\n");
         }
+        Tokens tokens = rapport.tokens();
+        texte.append("\n## Tokens de la semaine\n\n")
+                .append("- ").append(nombre(tokens.entree())).append(" en entrée\n")
+                .append("- ").append(nombre(tokens.sortie())).append(" en sortie\n")
+                .append("- ").append(nombre(tokens.lusCache())).append(" lus du cache\n")
+                .append("- ").append(nombre(tokens.ecritsCache())).append(" écrits dans le cache\n");
         return texte.toString();
+    }
+
+    /** Chiffres groupés par trois, séparés par une espace ordinaire (format : docs/tech/rapportHebdo.md). */
+    private static String nombre(long valeur) {
+        DecimalFormatSymbols symboles = DecimalFormatSymbols.getInstance(Locale.FRENCH);
+        symboles.setGroupingSeparator(' ');
+        return new DecimalFormat("#,##0", symboles).format(valeur);
     }
 }

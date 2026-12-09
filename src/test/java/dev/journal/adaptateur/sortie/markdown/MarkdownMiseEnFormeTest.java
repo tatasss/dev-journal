@@ -7,6 +7,7 @@ import dev.journal.domaine.RapportHebdo;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.SessionDeLaSemaine;
+import dev.journal.domaine.Tokens;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -68,6 +69,23 @@ class MarkdownMiseEnFormeTest {
                 ## Sessions (0)
 
                 Aucune session cette semaine.
+                """);
+    }
+
+    @Test
+    @DisplayName("RG-0005 : le rapport donne les quatre totaux de tokens de la semaine, sommes des sessions")
+    void tokens_de_la_semaine() {
+        String texte = mettreEnForme(
+                new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 3, false, new Tokens(200, 500, 8_000, 2_000)),
+                new SessionDeLaSemaine("9a0c44d2-0000-4000-8000-000000000002", 2, true, new Tokens(1_000, 9_500, 1_250_000, 0)));
+
+        assertThat(texte).contains("""
+                ## Tokens de la semaine
+
+                - 1 200 en entrée
+                - 10 000 en sortie
+                - 1 258 000 lus du cache
+                - 2 000 écrits dans le cache
                 """);
     }
 
