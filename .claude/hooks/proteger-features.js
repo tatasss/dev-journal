@@ -1,16 +1,25 @@
-// Hook PreToolUse : protège les scénarios bout à bout validés (docs/workflow.md, étape 3).
-// Toute modification d'un fichier .feature dont l'en-tête porte « # Statut : validée »
-// déclenche une demande d'accord à l'utilisateur. Un fichier en brouillon, ou nouveau,
-// reste modifiable librement.
-// Exception : un ajout pur par Edit, Write ou MultiEdit (nouveaux scénarios, nouvelles
-// règles, nouveaux exemples) passe sans demande, si l'en-tête et chaque bloc existant
-// restent identiques et dans le même ordre.
+// Hook PreToolUse : protège les livrables validés que Claude ne doit pas réécrire seul
+// (docs/workflow.md) :
+// - les scénarios bout à bout : fichier .feature dont l'en-tête porte « # Statut : validée »
+//   (étape 3) ;
+// - les listes de tests unitaires : fichier docs/tests/*.md portant la ligne
+//   « **Statut :** validée » (étape 4).
+// Toute modification d'un tel fichier déclenche une demande d'accord à l'utilisateur. Un
+// fichier en brouillon, ou nouveau, reste modifiable librement.
+// Exception : un ajout pur par Edit, Write ou MultiEdit passe sans demande.
+// - .feature : l'en-tête et chaque bloc existant (règle, scénario, exemples) restent
+//   identiques et dans le même ordre ; seuls des blocs nouveaux sont intercalés.
+// - liste de tests : chaque ligne existante reste identique et dans le même ordre ; seules
+//   des lignes nouvelles sont intercalées (tests ajoutés en route, nouvelles sections).
 const fs = require("fs");
 const path = require("path");
 
-const VALIDEE = /^#\s*Statut\s*:\s*validée\s*$/im;
+const FEATURE_VALIDEE = /^#\s*Statut\s*:\s*validée\s*$/im;
+const LISTE_VALIDEE = /^\*\*Statut\s*:\*\*\s*validée\s*$/im;
 // Commandes shell susceptibles d'écrire, déplacer ou supprimer un fichier.
 const ECRITURE_SHELL = /(>|\btee\b|\bsed\s+-i|\brm\b|\bmv\b|\bcp\b|\bperl\s+-[a-z]*i|\bpython|\bnode\b|\bgit\s+(checkout|restore|reset|stash|apply|rm|mv)\b|Set-Content|Out-File|Remove-Item|Move-Item|Copy-Item)/i;
+// Commande shell qui cite un fichier protégeable.
+const CIBLE_SHELL = /\.feature\b|docs[\\/]+tests\b/i;
 // Lignes qui ouvrent un bloc : étiquettes, règle, scénario, plan, exemples.
 const DEBUT_BLOC = /^(@|Règle\s*:|Rule\s*:|Scénario\s*:|Scenario\s*:|Plan du scénario\s*:|Scenario Outline\s*:|Exemples\s*:|Examples\s*:)/;
 
@@ -29,21 +38,44 @@ function lire(fichier) {
   try { return fs.readFileSync(fichier, "utf8"); } catch { return null; }
 }
 
-function estValidee(fichier) {
+// Nature du fichier : "feature", "liste" (docs/tests/*.md hors modèle) ou null.
+function nature(fichier) {
+  if (fichier.endsWith(".feature")) return "feature";
+  const normalise = fichier.replace(/\\/g, "/");
+  if (/(^|\/)docs\/tests\/[^/]+\.md$/i.test(normalise) && !path.basename(normalise).startsWith("_")) return "liste";
+  return null;
+}
+
+function estValide(fichier) {
+  const genre = nature(fichier);
+  if (!genre) return false;
   const contenu = lire(fichier);
-  return contenu !== null && VALIDEE.test(contenu); // inexistant : brouillon, autorisé
+  if (contenu === null) return false; // inexistant : brouillon, autorisé
+  return (genre === "feature" ? FEATURE_VALIDEE : LISTE_VALIDEE).test(contenu);
+}
+
+function lignesUtiles(contenu) {
+  return contenu.split(/\r?\n/).map((l) => l.trimEnd()).filter((l) => l.trim() !== "");
+}
+
+// Vrai si `petite` est une sous-suite de `grande` (mêmes éléments, même ordre).
+function estSousSuite(petite, grande) {
+  let i = 0;
+  for (const e of grande) {
+    if (i < petite.length && e === petite[i]) i++;
+  }
+  return i === petite.length;
 }
 
 // Découpe un .feature en en-tête (tout ce qui précède le premier bloc) et en blocs.
 // Un bloc commence à une ligne DEBUT_BLOC, sauf si la ligne non vide précédente est
 // une ligne d'étiquettes (les étiquettes restent avec leur règle ou leur scénario).
 function decouper(contenu) {
-  const lignes = contenu.split(/\r?\n/).map((l) => l.trimEnd()).filter((l) => l.trim() !== "");
   const entete = [];
   const blocs = [];
   let courant = null;
   let precedenteEtiquette = false;
-  for (const ligne of lignes) {
+  for (const ligne of lignesUtiles(contenu)) {
     const nue = ligne.trim();
     if (DEBUT_BLOC.test(nue) && !precedenteEtiquette) {
       courant = [];
@@ -55,17 +87,12 @@ function decouper(contenu) {
   return { entete: entete.join("\n"), blocs: blocs.map((b) => b.join("\n")) };
 }
 
-// Vrai si `apres` garde l'en-tête de `avant` et tous ses blocs, inchangés et dans
-// le même ordre, avec seulement des blocs nouveaux intercalés.
-function estAjoutPur(avant, apres) {
+// Vrai si `apres` ne fait qu'ajouter à `avant`, selon la nature du fichier.
+function estAjoutPur(genre, avant, apres) {
+  if (genre === "liste") return estSousSuite(lignesUtiles(avant), lignesUtiles(apres));
   const a = decouper(avant);
   const b = decouper(apres);
-  if (a.entete !== b.entete) return false;
-  let i = 0;
-  for (const bloc of b.blocs) {
-    if (i < a.blocs.length && bloc === a.blocs[i]) i++;
-  }
-  return i === a.blocs.length;
+  return a.entete === b.entete && estSousSuite(a.blocs, b.blocs);
 }
 
 function remplacer(contenu, ancien, nouveau, tous) {
@@ -89,7 +116,7 @@ function contenuApres(outil, params, actuel) {
   return null;
 }
 
-function featuresValidees(racine) {
+function fichiersValides(racine) {
   const trouves = [];
   const parcourir = (dossier) => {
     let entrees;
@@ -98,7 +125,7 @@ function featuresValidees(racine) {
       if (e.name === ".git" || e.name === "target" || e.name === "node_modules") continue;
       const complet = path.join(dossier, e.name);
       if (e.isDirectory()) parcourir(complet);
-      else if (e.name.endsWith(".feature") && estValidee(complet)) trouves.push(e.name);
+      else if (estValide(complet)) trouves.push(path.relative(racine, complet).replace(/\\/g, "/"));
     }
   };
   parcourir(racine);
@@ -115,11 +142,14 @@ process.stdin.on("end", () => {
 
   if (["Edit", "Write", "MultiEdit"].includes(outil)) {
     const fichier = params.file_path || "";
-    if (fichier.endsWith(".feature") && estValidee(fichier)) {
+    if (estValide(fichier)) {
+      const genre = nature(fichier);
       const actuel = lire(fichier);
       const apres = contenuApres(outil, params, actuel);
-      if (apres === null || !estAjoutPur(actuel, apres)) {
-        demander(`Scénario validé et gelé : ${path.basename(fichier)}. Modification (autre qu'un ajout pur de scénarios) à approuver par l'utilisateur.`);
+      if (apres === null || !estAjoutPur(genre, actuel, apres)) {
+        const quoi = genre === "feature" ? "Scénarios validés et gelés" : "Liste de tests validée";
+        const ajout = genre === "feature" ? "un ajout pur de scénarios" : "un ajout pur de tests";
+        demander(`${quoi} : ${path.basename(fichier)}. Modification (autre qu'${ajout}) à approuver par l'utilisateur.`);
       }
     }
     process.exit(0);
@@ -127,11 +157,11 @@ process.stdin.on("end", () => {
 
   if (outil === "Bash" || outil === "PowerShell") {
     const commande = params.command || "";
-    if (/\.feature\b/.test(commande) && ECRITURE_SHELL.test(commande)) {
+    if (CIBLE_SHELL.test(commande) && ECRITURE_SHELL.test(commande)) {
       const racine = process.env.CLAUDE_PROJECT_DIR || donnees.cwd || process.cwd();
-      const gelés = featuresValidees(racine);
-      if (gelés.length > 0) {
-        demander(`Commande touchant des .feature alors que des scénarios sont validés et gelés (${gelés.join(", ")}). À approuver par l'utilisateur.`);
+      const proteges = fichiersValides(racine);
+      if (proteges.length > 0) {
+        demander(`Commande touchant des scénarios ou des listes de tests alors que des fichiers sont validés et protégés (${proteges.join(", ")}). À approuver par l'utilisateur.`);
       }
     }
   }

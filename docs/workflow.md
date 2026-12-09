@@ -222,6 +222,12 @@ docs/tests/<nomFonctionnalite>.md   liste des tests unitaires, même nom que la 
 
 ### Pendant l'implémentation
 
+Une liste `validée` est protégée par le hook `.claude/hooks/proteger-features.js`,
+comme les scénarios : toute modification demande l'accord de l'utilisateur,
+sauf un **ajout pur** (chaque ligne existante reste identique et dans le même
+ordre ; seules des lignes nouvelles s'intercalent). Les fichiers dont le nom
+commence par `_` (un modèle) et les listes en `brouillon` restent libres.
+
 - Un test découvert en route est **ajouté** à la liste avec la mention
   « (ajouté en route) », sans arrêt, et signalé dans le résumé de fin de RG.
 - **Retirer** un test prévu, ou en changer le comportement vérifié, est un
