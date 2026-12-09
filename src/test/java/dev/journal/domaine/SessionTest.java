@@ -53,6 +53,19 @@ class SessionTest {
         assertThat(sessionAvecPrompts(LocalDateTime.of(2026, 11, 29, 11, 0), pendant).estACheval(SEMAINE)).isFalse();
     }
 
+    @Test
+    @DisplayName("RG-0003 : une session sans aucun prompt humain ne fait partie d'aucune semaine")
+    void sans_prompt() {
+        assertThat(sessionAvecPrompts().faitPartieDe(SEMAINE)).isFalse();
+    }
+
+    @Test
+    @DisplayName("RG-0001 : un prompt à 11:00 pile compte dans la semaine qui commence, pas dans celle qui finit")
+    void prompt_a_11h_pile() {
+        assertThat(sessionAvecPrompts(LocalDateTime.of(2026, 11, 29, 11, 0)).faitPartieDe(SEMAINE)).isTrue();
+        assertThat(sessionAvecPrompts(LocalDateTime.of(2026, 12, 6, 11, 0)).faitPartieDe(SEMAINE)).isFalse();
+    }
+
     private static Session sessionAvecPrompts(LocalDateTime... moments) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), Arrays.stream(moments)
                 .map(moment -> new PromptHumain(moment.atZone(PARIS).toInstant()))
