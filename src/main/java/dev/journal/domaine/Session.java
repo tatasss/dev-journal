@@ -76,6 +76,11 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
 
     /** RG-0007 : titre sous lequel la session est affichée. */
     public String titreAffiche() {
-        return titreDonne.or(() -> titreGenere).orElse(id.substring(0, ID_COURT));
+        return titreDonne.or(() -> titreGenere).orElse(idCourt(id));
+    }
+
+    /** RG-0007 : les 8 premiers caractères de l'identifiant (ou l'identifiant entier s'il est plus court). */
+    public static String idCourt(String id) {
+        return id.substring(0, Math.min(ID_COURT, id.length()));
     }
 }

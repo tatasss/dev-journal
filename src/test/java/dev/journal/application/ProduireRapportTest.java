@@ -186,6 +186,19 @@ class ProduireRapportTest {
                 .isEqualTo(new CoutDeLaSemaine(Optional.of(new BigDecimal("1.63")), 1, 2));
     }
 
+    @Test
+    @DisplayName("RG-0007 : chaque session du rapport porte son titre affiché")
+    void titres_des_sessions() {
+        PromptHumain jeudi = new PromptHumain(LocalDateTime.of(2026, 12, 3, 10, 0).atZone(PARIS).toInstant());
+        sessions.add(new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.of(PROJET.chemin()), List.of(jeudi),
+                List.of(), Optional.empty(), Optional.of("Format des sessions"), Optional.of("Analyse des sessions")));
+
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.sessions()).extracting(SessionDeLaSemaine::titre)
+                .containsExactly("Format des sessions");
+    }
+
     private static Session session(String id, Projet projet, LocalDateTime... prompts) {
         return new Session(id, Optional.of(projet.chemin()), Arrays.stream(prompts)
                 .map(moment -> new PromptHumain(moment.atZone(PARIS).toInstant()))
