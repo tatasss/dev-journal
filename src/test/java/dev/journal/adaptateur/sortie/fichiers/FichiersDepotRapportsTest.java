@@ -99,11 +99,11 @@ class FichiersDepotRapportsTest {
     void registre_conserve_les_chemins_windows() {
         Projet particulier = new Projet(Path.of("D:\\dev\\mes projets\\café=1\\api"));
         Projet autre = new Projet(Path.of("D:\\b\\api"));
-        new FichiersDepotRapports(dossierCentral).ecrire(particulier, LocalDate.of(2026, 11, 29), "1");
-        new FichiersDepotRapports(dossierCentral).ecrire(autre, LocalDate.of(2026, 11, 29), "2");
+        new FichiersDepotRapports(dossierCentral).ecrire(autre, LocalDate.of(2026, 11, 29), "1");
+        new FichiersDepotRapports(dossierCentral).ecrire(particulier, LocalDate.of(2026, 11, 29), "2");
 
         Path relu = new FichiersDepotRapports(dossierCentral).ecrire(particulier, LocalDate.of(2026, 12, 6), "3");
 
-        assertThat(relu).isEqualTo(dossierCentral.resolve("api").resolve("2026-12-06.md"));
+        assertThat(relu).isEqualTo(dossierCentral.resolve("café=1-api").resolve("2026-12-06.md"));
     }
 }
