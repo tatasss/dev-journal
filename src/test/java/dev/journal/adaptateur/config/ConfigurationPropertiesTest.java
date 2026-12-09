@@ -14,6 +14,8 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigurationPropertiesTest {
 
@@ -108,6 +110,17 @@ class ConfigurationPropertiesTest {
     @DisplayName("RG-0011 : rapports.conservation.mois=6 conserve les rapports 6 mois")
     void conservation_lue_dans_le_fichier() throws IOException {
         assertThat(configuration("rapports.conservation.mois= 6 ").conservation()).isEqualTo(Period.ofMonths(6));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"trois", "2.5", "0", "-1"})
+    @DisplayName("RG-0011 (Q8) : une durée illisible, nulle ou négative donne 3 mois et un avertissement")
+    void conservation_illisible(String valeur) throws IOException {
+        ConfigurationProperties configuration = configuration("rapports.conservation.mois=" + valeur);
+
+        assertThat(configuration.conservation()).isEqualTo(Period.ofMonths(3));
+        assertThat(configuration.avertissements()).singleElement()
+                .asString().contains("rapports.conservation.mois", "« " + valeur + " »", "3");
     }
 
     private ConfigurationProperties configuration(String... lignes) throws IOException {

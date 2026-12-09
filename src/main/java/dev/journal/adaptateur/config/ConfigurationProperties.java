@@ -55,7 +55,21 @@ public final class ConfigurationProperties {
             return CONSERVATION_PAR_DEFAUT;
         }
         String mois = lire().getProperty(CLE_CONSERVATION);
-        return mois == null ? CONSERVATION_PAR_DEFAUT : Period.ofMonths(Integer.parseInt(mois.strip()));
+        return mois == null ? CONSERVATION_PAR_DEFAUT : conservation(mois.strip());
+    }
+
+    /** Nombre entier de mois, au moins 1 ; sinon la valeur par défaut et un avertissement (Q8). */
+    private Period conservation(String valeur) {
+        try {
+            int mois = Integer.parseInt(valeur);
+            if (mois >= 1) {
+                return Period.ofMonths(mois);
+            }
+        } catch (NumberFormatException e) {
+            // Avertissement ci-dessous, comme pour une valeur nulle ou négative.
+        }
+        avertissements.add(avertissement(CLE_CONSERVATION, valeur, CONSERVATION_PAR_DEFAUT.getMonths() + " mois"));
+        return CONSERVATION_PAR_DEFAUT;
     }
 
     /** Avertissements sur les paramètres illisibles rencontrés lors des lectures (Q8). */
