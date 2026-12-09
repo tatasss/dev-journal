@@ -68,7 +68,13 @@
   la semaine : 3 au lieu de 2) et `appel_recopie_dans_une_session_derivee`
   (tokens en sortie de la semaine : 1 040 au lieu de 540). Non commités :
   aucun commit avec un test unitaire rouge (D-0012).
-- **Décision :** à discuter.
+- **Décision :** à discuter. Option 1 choisie par l'utilisateur le
+  2026-12-09 ; rédigée en rapportHebdo-RG-0013 (`brouillon`, 4 CA), à valider
+  avant toute implémentation. Le coût n'est pas concerné : une session
+  dérivée n'hérite pas du cumul de sa source (vérifié sur les vraies sessions).
+  Sur les vraies sessions, les 3 groupes de fichiers qui partagent des entrées
+  ont chacun une seule session d'origine désignée par `derived-from`, et leurs
+  premiers horodatages sont égaux : l'horodatage seul ne départage pas.
 - **Décision importante requise :** oui, fonctionnelle. Corriger demande de
   dire **à quelle session** appartient une entrée recopiée, ce que les RG
   validées ne disent pas ; les options changent ce que montre chaque session :
