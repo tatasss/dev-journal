@@ -76,6 +76,6 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
 
     /** RG-0007 : titre sous lequel la session est affichée. */
     public String titreAffiche() {
-        return titreDonne.or(() -> titreGenere).orElseThrow();
+        return titreDonne.or(() -> titreGenere).orElse(id.substring(0, ID_COURT));
     }
 }

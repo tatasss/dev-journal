@@ -135,6 +135,12 @@ class SessionTest {
                 .isEqualTo("Analyse des sessions");
     }
 
+    @Test
+    @DisplayName("RG-0007 : sans aucun titre, le titre affiché est formé des 8 premiers caractères de l'identifiant")
+    void identifiant_court_a_defaut() {
+        assertThat(sessionAvecTitres(Optional.empty(), Optional.empty()).titreAffiche()).isEqualTo("3f2b8c1e");
+    }
+
     private static Session sessionAvecTitres(Optional<String> titreDonne, Optional<String> titreGenere) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), List.of(), List.of(),
                 Optional.empty(), titreDonne, titreGenere);
