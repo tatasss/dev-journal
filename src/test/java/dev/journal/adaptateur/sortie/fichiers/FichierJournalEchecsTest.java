@@ -38,6 +38,18 @@ class FichierJournalEchecsTest {
     }
 
     @Test
+    @DisplayName("RG-0012 : un saut de ligne dans la cause devient une espace, pour garder une ligne par échec")
+    void cause_sur_une_ligne() throws IOException {
+        Path fichier = dossierCentral.resolve("journal.txt");
+
+        new FichierJournalEchecs(fichier, PARIS).consigner(DIMANCHE_13_A_11_01,
+                new EchecProduction(DEV_JOURNAL, LocalDate.of(2026, 12, 13), "disque\r\nplein"));
+
+        assertThat(Files.readAllLines(fichier, StandardCharsets.UTF_8)).containsExactly(
+                "2026-12-13 11:01 · D:\\dev\\claude\\dev-journal · semaine se terminant le 2026-12-13 · disque plein");
+    }
+
+    @Test
     @DisplayName("RG-0012 : le journal est créé, avec le dossier central, s'il n'existe pas encore")
     void journal_cree_avec_son_dossier() {
         Path fichier = dossierCentral.resolve("pas-encore-cree").resolve("journal.txt");

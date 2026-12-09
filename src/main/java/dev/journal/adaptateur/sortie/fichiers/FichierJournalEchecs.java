@@ -29,7 +29,8 @@ public final class FichierJournalEchecs implements JournalEchecs {
     public void consigner(Instant instant, EchecProduction echec) {
         // Format validé (docs/tech/rapportHebdo.md) : « <date et heure> · <projet> · semaine se terminant le <date> · <cause> ».
         String ligne = HORODATAGE.format(instant.atZone(zone)) + " · " + echec.projet().chemin()
-                + " · semaine se terminant le " + echec.dateFin() + " · " + echec.cause() + System.lineSeparator();
+                + " · semaine se terminant le " + echec.dateFin() + " · " + echec.cause().replaceAll("\\R", " ")
+                + System.lineSeparator();
         try {
             Files.createDirectories(fichier.getParent());
             Files.writeString(fichier, ligne, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
