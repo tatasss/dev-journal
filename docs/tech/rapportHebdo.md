@@ -67,8 +67,10 @@ affiche « Échec du rapport de <projet>, semaine se terminant le <date> :
 `dev-journal`, `-Force`) : hebdomadaire au jour du reset, une minute après son
 heure (jour suivant si 23:59), à l'ouverture de session, `StartWhenAvailable` ;
 action `<dossier du jar>\dev-journal.cmd programme`, apostrophes doublées. Les
-avertissements de configuration n'y sont pas affichés (ils casseraient le
-script). Livraison (D-0007) : `target/dev-journal.jar` (Shade) et
+avertissements de configuration y sont affichés en tête, en lignes de
+commentaire PowerShell (`# …`) que le script ignore, leurs sauts de ligne
+remplacés par une espace (`Properties` traduit `\n` dans une valeur)
+(rapportHebdo-TECH-10, choix de l'utilisateur du 2026-12-09). Livraison (D-0007) : `target/dev-journal.jar` (Shade) et
 `target/dev-journal.cmd`, vérifiés par `LivraisonIT` dans `verify`.
 Points pour la revue technique : chaque production relit toutes les sessions
 (rattrapage de N semaines × P projets) ; la console Windows n'affiche pas les

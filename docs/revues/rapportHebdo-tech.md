@@ -2,7 +2,7 @@
 
 **Date :** 2026-12-09
 **Branche / commit relu :** feat/rapportHebdo @ acbd52f (corrections jusqu'à 0ad6402, voir chaque constat)
-**Outils :** au départ : build ✓ · tests ✓ (169) · scénarios 28/28 · ArchUnit ✓ · PIT 100 % (73/73, lignes 156/156). Après corrections : build ✓ · tests ✓ (204, aucun désactivé) · scénarios 32/32 · ArchUnit ✓ · PIT 100 % (77/77 mutants tués, lignes 173/173, `domaine` et `application`)
+**Outils :** au départ : build ✓ · tests ✓ (169) · scénarios 28/28 · ArchUnit ✓ · PIT 100 % (73/73, lignes 156/156). Après corrections : build ✓ · tests ✓ (208, aucun désactivé) · scénarios 32/32 · ArchUnit ✓ · PIT 100 % (77/77 mutants tués, lignes 173/173, `domaine` et `application`)
 
 Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.md`,
 `docs/decisions.md`, `CLAUDE.md`.
@@ -13,7 +13,7 @@ Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.m
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 6 | 0 | 0 | 1 |
-| mineur | 6 | 0 | 0 | 2 |
+| mineur | 7 | 0 | 0 | 1 |
 
 Aucun mutant survivant : aucun constat `test-faible` issu de PIT. PIT ne
 porte que sur `domaine` et `application` (D-0014) ; les adaptateurs, où se
@@ -225,9 +225,12 @@ unitaire, exception consignée au cadrage technique.
   lignes de commentaire PowerShell (`# Paramètre … illisible …`), que le
   script ignore.
 - **Preuve :** lecture du code (comportement décrit au cadrage).
-- **Décision :** à discuter. Option retenue par l'utilisateur le 2026-12-09 :
-  afficher les avertissements en lignes de commentaire PowerShell en tête du
-  script. La liste de tests attend sa validation.
+- **Décision :** corrigé (commits 5a15e5a à 5637db3), option choisie par
+  l'utilisateur le 2026-12-09 : avertissements en lignes de commentaire
+  PowerShell en tête du script. En route : `Properties` traduit `\n` dans une
+  valeur, et la suite d'une valeur illisible serait devenue une ligne
+  PowerShell exécutée ; le saut de ligne est remplacé par une espace (test
+  `saut_de_ligne_reste_en_commentaire`, vu rouge).
 - **Décision importante requise :** oui (affichage modifié, choix du cadrage
   revu ; tranchée).
 
