@@ -103,10 +103,10 @@ public final class FichiersDepotRapports implements DepotRapports {
         }
         Path chemin = projet.chemin();
         // RG-0010 : un projet à la racine d'un lecteur porte la lettre du lecteur, comme un parent racine.
-        String nom = nomDuParent(chemin);
+        String nom = nomDuRepertoire(chemin);
         for (Path parent = chemin.getParent(); registre.containsValue(nom) && parent != null;
                 parent = parent.getParent()) {
-            nom = nomDuParent(parent) + "-" + nom;
+            nom = nomDuRepertoire(parent) + "-" + nom;
         }
         registre.setProperty(cle, nom);
         ecrireRegistre(registre);
@@ -114,11 +114,11 @@ public final class FichiersDepotRapports implements DepotRapports {
     }
 
     /** Nom du répertoire ; pour la racine ({@code E:\}), la lettre du lecteur en minuscule (RG-0010). */
-    private static String nomDuParent(Path parent) {
-        if (parent.getFileName() != null) {
-            return parent.getFileName().toString();
+    private static String nomDuRepertoire(Path repertoire) {
+        if (repertoire.getFileName() != null) {
+            return repertoire.getFileName().toString();
         }
-        return parent.toString().replaceAll("[^\\p{Alnum}]", "").toLowerCase(Locale.ROOT);
+        return repertoire.toString().replaceAll("[^\\p{Alnum}]", "").toLowerCase(Locale.ROOT);
     }
 
     private Properties lireRegistre() throws IOException {
