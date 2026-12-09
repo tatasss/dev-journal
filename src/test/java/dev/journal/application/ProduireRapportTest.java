@@ -231,6 +231,17 @@ class ProduireRapportTest {
                 liste -> assertThat(liste).extracting(Commit::hashCourt).containsExactly("lundi", "jeudi", "samedi"));
     }
 
+    @Test
+    @DisplayName("RG-0008 : pour un projet hors dépôt git, le rapport l'indique et liste quand même ses sessions")
+    void projet_hors_depot() {
+        sessions.add(session("ici", PROJET, LocalDateTime.of(2026, 12, 3, 10, 0)));
+
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.commits()).isEmpty();
+        assertThat(miseEnForme.recu.sessions()).extracting(SessionDeLaSemaine::id).containsExactly("ici");
+    }
+
     private static Commit commit(String hashCourt, LocalDateTime dateAuteur) {
         return new Commit(hashCourt, dateAuteur.atZone(PARIS).toInstant(), "message de " + hashCourt, false);
     }
