@@ -105,6 +105,13 @@ class SessionTest {
                 .coutDans(SEMAINE)).isEqualTo(new Cout.Connu(new BigDecimal("1.63")));
     }
 
+    @Test
+    @DisplayName("RG-0006 : une session qui n'a enregistré aucun coût a un coût « non disponible »")
+    void sans_cout_enregistre() {
+        assertThat(sessionAvecCout(Optional.empty(), LocalDateTime.of(2026, 12, 3, 10, 0)).coutDans(SEMAINE))
+                .isEqualTo(new Cout.NonDisponible());
+    }
+
     private static Session sessionAvecCout(Optional<BigDecimal> dernierCout, LocalDateTime... prompts) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(),
                 Arrays.stream(prompts).map(moment -> new PromptHumain(instant(moment))).toList(), List.of(), dernierCout);
