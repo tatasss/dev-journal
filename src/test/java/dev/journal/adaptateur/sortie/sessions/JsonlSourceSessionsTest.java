@@ -308,6 +308,27 @@ class JsonlSourceSessionsTest {
         assertThat(coutDe(etatDeCout("1.005"))).contains(new BigDecimal("1.005"));
     }
 
+    @Test
+    @DisplayName("RG-0007 : parmi plusieurs titres donnés par l'utilisateur, le dernier du fichier est retenu")
+    void dernier_titre_donne() throws IOException {
+        assertThat(sessionDe(titre("custom-title", "customTitle", "Premier titre"), promptHumain("2026-12-03T09:00:00.000Z"),
+                titre("custom-title", "customTitle", "Format des sessions")).titreDonne())
+                .contains("Format des sessions");
+    }
+
+    private Session sessionDe(String... lignes) throws IOException {
+        String[] session = new String[lignes.length + 1];
+        session[0] = entree("attachment", CWD);
+        System.arraycopy(lignes, 0, session, 1, lignes.length);
+        ecrireSession("D--dev-claude-dev-journal", ID, session);
+        return sessions().getFirst();
+    }
+
+    /** Titre de session, sans horodatage, tel que Claude Code l'enregistre (docs/session-format.md). */
+    private static String titre(String type, String champ, String valeur) {
+        return JSON.createObjectNode().put("type", type).put(champ, valeur).put("sessionId", ID).toString();
+    }
+
     private Optional<BigDecimal> coutDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
