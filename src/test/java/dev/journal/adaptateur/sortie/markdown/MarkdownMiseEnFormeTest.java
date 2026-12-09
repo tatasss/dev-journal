@@ -106,6 +106,34 @@ class MarkdownMiseEnFormeTest {
     }
 
     @Test
+    @DisplayName("RG-0006 : le total de la semaine dit sur combien de sessions il porte et qu'il est indicatif")
+    void cout_de_la_semaine() {
+        String quatreSurCinq = mettreEnForme(
+                avecCout("1.00"), avecCout("2.00"), avecCout("0.50"), avecCout("0.50"),
+                new SessionDeLaSemaine("e5a0f7d1-0000-4000-8000-000000000005", 1, false));
+        String aucunSurUn = mettreEnForme(new SessionDeLaSemaine("c7e19b05-0000-4000-8000-000000000003", 2, true,
+                Tokens.AUCUN, new Cout.NonRepartissable()));
+        String unSurUn = mettreEnForme(avecCout("1.63"));
+
+        assertThat(quatreSurCinq).contains("""
+                ## Coût indicatif de la semaine
+
+                4,00 $, calculé sur 4 sessions sur 5 (équivalent tarif API, pas une dépense réelle)
+                """);
+        assertThat(aucunSurUn).contains("""
+                ## Coût indicatif de la semaine
+
+                non disponible, calculé sur 0 session sur 1
+                """);
+        assertThat(unSurUn).contains("1,63 $, calculé sur 1 session sur 1 (équivalent tarif API");
+    }
+
+    private static SessionDeLaSemaine avecCout(String montant) {
+        return new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 1, false, Tokens.AUCUN,
+                new Cout.Connu(new BigDecimal(montant)));
+    }
+
+    @Test
     @DisplayName("RG-0005 : le rapport donne les quatre totaux de tokens de la semaine, sommes des sessions")
     void tokens_de_la_semaine() {
         String texte = mettreEnForme(

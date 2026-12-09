@@ -2,6 +2,7 @@ package dev.journal.adaptateur.sortie.markdown;
 
 import dev.journal.application.port.MiseEnForme;
 import dev.journal.domaine.Cout;
+import dev.journal.domaine.CoutDeLaSemaine;
 import dev.journal.domaine.RapportHebdo;
 import dev.journal.domaine.SessionDeLaSemaine;
 import dev.journal.domaine.Tokens;
@@ -46,6 +47,13 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
                 .append("- ").append(nombre(tokens.sortie())).append(" en sortie\n")
                 .append("- ").append(nombre(tokens.lusCache())).append(" lus du cache\n")
                 .append("- ").append(nombre(tokens.ecritsCache())).append(" écrits dans le cache\n");
+        CoutDeLaSemaine cout = rapport.cout();
+        texte.append("\n## Coût indicatif de la semaine\n\n")
+                .append(cout.montant().map(MarkdownMiseEnForme::montant).orElse("non disponible"))
+                .append(", calculé sur ").append(cout.retenues())
+                .append(cout.retenues() <= 1 ? " session" : " sessions").append(" sur ").append(cout.sessions())
+                .append(cout.montant().isPresent() ? " (équivalent tarif API, pas une dépense réelle)" : "")
+                .append("\n");
         return texte.toString();
     }
 
