@@ -58,6 +58,9 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
 
     /** RG-0006 : coût de la session pour la semaine. */
     public Cout coutDans(Semaine semaine) {
+        if (estACheval(semaine)) {
+            return new Cout.NonRepartissable();
+        }
         return dernierCout.<Cout>map(Cout.Connu::new).orElse(new Cout.NonDisponible());
     }
 }

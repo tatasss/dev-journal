@@ -112,6 +112,15 @@ class SessionTest {
                 .isEqualTo(new Cout.NonDisponible());
     }
 
+    @Test
+    @DisplayName("RG-0006 : une session à cheval a un coût « non répartissable », même avec un coût enregistré")
+    void cout_a_cheval() {
+        Session aCheval = sessionAvecCout(Optional.of(new BigDecimal("2.10")),
+                LocalDateTime.of(2026, 12, 6, 10, 0), LocalDateTime.of(2026, 12, 6, 14, 0));
+
+        assertThat(aCheval.coutDans(SEMAINE)).isEqualTo(new Cout.NonRepartissable());
+    }
+
     private static Session sessionAvecCout(Optional<BigDecimal> dernierCout, LocalDateTime... prompts) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(),
                 Arrays.stream(prompts).map(moment -> new PromptHumain(instant(moment))).toList(), List.of(), dernierCout);
