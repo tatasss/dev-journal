@@ -56,12 +56,17 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
                 .append("\n");
         commits(rapport, texte);
         lignesIgnorees(rapport.lignesIgnorees(), texte);
-        if (rapport.fichiersIllisibles() == 1) {
-            texte.append("1 fichier de session illisible\n");
-        } else if (rapport.fichiersIllisibles() > 1) {
-            texte.append(rapport.fichiersIllisibles()).append(" fichiers de session illisibles\n");
-        }
+        fichiersIllisibles(rapport.fichiersIllisibles(), texte);
         return texte.toString();
+    }
+
+    /** RG-0009 : fichiers de session illisibles, tous projets confondus ; rien s'il n'y en a aucun. */
+    private static void fichiersIllisibles(int fichiersIllisibles, StringBuilder texte) {
+        if (fichiersIllisibles == 1) {
+            texte.append("1 fichier de session illisible\n");
+        } else if (fichiersIllisibles > 1) {
+            texte.append(fichiersIllisibles).append(" fichiers de session illisibles\n");
+        }
     }
 
     /** RG-0009 : lignes ignorées dans les sessions du rapport. */
