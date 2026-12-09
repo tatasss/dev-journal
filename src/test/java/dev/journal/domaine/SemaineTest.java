@@ -1,0 +1,28 @@
+package dev.journal.domaine;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class SemaineTest {
+
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+
+    private static ZonedDateTime paris(int annee, int mois, int jour, int heure, int minute) {
+        return LocalDateTime.of(annee, mois, jour, heure, minute).atZone(PARIS);
+    }
+
+    @Test
+    @DisplayName("RG-0001 : la semaine se terminant le 6 décembre 2026 va du 29 novembre 11:00 au 6 décembre 11:00")
+    void bornes_de_la_semaine_designee_par_sa_date_de_fin() {
+        Semaine semaine = Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(semaine.debut()).isEqualTo(paris(2026, 11, 29, 11, 0));
+        assertThat(semaine.fin()).isEqualTo(paris(2026, 12, 6, 11, 0));
+    }
+}

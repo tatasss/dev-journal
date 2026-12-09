@@ -1,0 +1,15 @@
+package dev.journal.domaine;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+
+/** Semaine de rapport : du reset (inclus) au reset suivant (exclu), en heure locale (RG-0001). */
+public record Semaine(ZonedDateTime debut, ZonedDateTime fin) {
+
+    public static Semaine seTerminantLe(LocalDate dateFin, ReglageReset reglage, ZoneId zone) {
+        return new Semaine(
+                ZonedDateTime.of(dateFin.minusWeeks(1), reglage.heure(), zone),
+                ZonedDateTime.of(dateFin, reglage.heure(), zone));
+    }
+}
