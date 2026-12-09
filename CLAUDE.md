@@ -49,6 +49,10 @@ déterministe : aucun appel à un modèle dans le produit.
     consigné dans `docs/revues/` avec sa catégorie.
 12. **Jamais de vraies sessions dans les tests** : elles contiennent des
     données personnelles. Jeux de test synthétiques uniquement.
+13. **Une session, un sujet** (plusieurs fonctionnalités en parallèle) : une
+    demande sur une autre fonctionnalité que celle de la session est un
+    arrêt, à confirmer. Ne jamais modifier ni commiter les fichiers d'une
+    autre fonctionnalité ; `git add` fichier par fichier, jamais `-A` ni `.`.
 
 ## Pièges connus
 

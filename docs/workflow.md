@@ -379,3 +379,38 @@ gravité, catégorie, localisation, preuve, décision.
 
 Une catégorie qui revient d'une fonctionnalité à l'autre devient une règle du
 `CLAUDE.md` ou un skill. C'est l'objectif de dev-journal.
+
+## Plusieurs fonctionnalités en parallèle
+
+Plusieurs fonctionnalités peuvent être en cours en même temps, chacune dans
+sa session, toutes à des étapes différentes, sur le même dossier de travail.
+
+### Une session, un sujet
+
+- Une session porte sur **une** fonctionnalité, ou sur le workflow lui-même.
+  Claude identifie ce sujet dès la première demande.
+- Une demande qui porte sur une autre fonctionnalité que celle de la session
+  est un **arrêt** : Claude signale l'écart et demande confirmation avant
+  d'agir. Le message était peut-être destiné à une autre session.
+
+### Fichiers des autres
+
+- Claude ne modifie ni ne commite les fichiers d'une autre fonctionnalité
+  (fiche, cadrage technique, liste des tests, `.feature`, code), même
+  présents et modifiés dans le dossier de travail.
+- `git add` nomme les fichiers un par un, jamais `-A` ni `.` ; avant un
+  commit, Claude vérifie que chaque fichier relève du sujet de la session.
+- Fichiers communs (`CONTEXT.md`, `decisions.md`, `workflow.md`,
+  `session-format.md`) : la session n'y touche que ce qui relève de son
+  sujet. Un identifiant (`D-XXXX`…) se choisit en relisant le fichier juste
+  avant de l'écrire : une autre session a pu prendre le suivant.
+
+### Une fonctionnalité qui en touche une autre
+
+- Le besoin est noté en question ouverte dans la fiche de la fonctionnalité
+  qui le porte. La RG de l'autre fiche n'est modifiée qu'avec l'accord de
+  l'utilisateur ; elle repasse en `brouillon` et l'historique de sa fiche
+  cite la fonctionnalité demandeuse.
+- Si l'autre fonctionnalité est déjà mergée, la RG rouverte est réimplémentée
+  sur la branche de la fonctionnalité demandeuse, et suit ses étapes 3 à 7
+  (scénario ajouté, tests dans sa liste, revues).
