@@ -1,5 +1,6 @@
 package dev.journal.adaptateur.entree.cli;
 
+import dev.journal.application.Lancement;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 
@@ -17,7 +18,11 @@ final class CommandeProgramme implements Callable<Integer> {
     @Override
     public Integer call() {
         Assemblage assemblage = new Assemblage(environnement);
-        assemblage.lancementProgramme().lancer().produits().forEach(assemblage::afficher);
+        Lancement lancement = assemblage.lancementProgramme().lancer();
+        lancement.produits().forEach(assemblage::afficher);
+        // RG-0012 : les échecs sont affichés et consignés au journal ; le lancement a fait ce qu'il pouvait (D-0018).
+        lancement.echecs().forEach(echec -> environnement.sortie().println("Échec du rapport de "
+                + echec.projet().chemin() + ", semaine se terminant le " + echec.dateFin() + " : " + echec.cause()));
         return 0;
     }
 }

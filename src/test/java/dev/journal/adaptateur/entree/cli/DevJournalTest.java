@@ -79,6 +79,26 @@ class DevJournalTest {
     }
 
     @Test
+    @DisplayName("RG-0012 (rapportHebdo-TECH-15) : programme affiche le rapport qui n'a pas pu être produit, et rend 0")
+    void programme_affiche_l_echec() throws IOException {
+        Path projet = Files.createDirectories(racine.resolve("dev-journal"));
+        Path dossierCentral = Files.createDirectories(racine.resolve("central"));
+        // Un fichier occupe la place du sous-dossier du projet : l'écriture du rapport échoue.
+        Files.createDirectories(dossierCentral.resolve("rapports"));
+        Files.writeString(dossierCentral.resolve("rapports").resolve("dev-journal"), "occupé", StandardCharsets.UTF_8);
+        Path dossierSessions = racine.resolve("sessions");
+        Path fichierSession = Files.createDirectories(dossierSessions.resolve("projet"))
+                .resolve("3f2b8c1e-0000-4000-8000-000000000001.jsonl");
+        Files.writeString(fichierSession, promptHumain(projet, "2026-12-10T09:00:00.000Z") + "\n",
+                StandardCharsets.UTF_8);
+
+        List<String> lignes = programme(dossierSessions, dossierCentral);
+
+        assertThat(lignes).singleElement().asString()
+                .startsWith("Échec du rapport de " + projet + ", semaine se terminant le 2026-12-13 : ");
+    }
+
+    @Test
     @DisplayName("RG-0002 (rapportHebdo-TECH-01) : un projet hors dépôt désigné par un chemin relatif retrouve ses sessions")
     void projet_designe_par_un_chemin_relatif() throws IOException {
         // Hypothèse : le parent du dossier du build n'est pas dans un dépôt git (sinon git rend déjà un chemin absolu).
