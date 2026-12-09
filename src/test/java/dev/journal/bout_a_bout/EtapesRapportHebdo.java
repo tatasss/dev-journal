@@ -502,9 +502,11 @@ public class EtapesRapportHebdo {
 
     @Alors("^la session \"([^\"]*)\" est affichée sous le titre « (.+) »$")
     public void affichee_sous_le_titre(String nom, String titre) throws IOException {
-        // Format (docs/tech/rapportHebdo.md) : « - <titre> : <détail> ».
+        // Format (docs/tech/rapportHebdo.md) : « - <titre> : <détail> ». Le titre remplace l'identifiant court de
+        // la session nommée (RG-0007), qui ne doit donc plus ouvrir la ligne (rapportHebdo-TECH-12).
+        String idCourt = fichiersSessions.get(nom).getFileName().toString().substring(0, 8);
         assertThat(lignesDeSessions(fichierAffiche())).as("session " + nom + " dans le rapport")
-                .singleElement().asString().startsWith(titre + " : ");
+                .singleElement().asString().startsWith(titre + " : ").doesNotStartWith(idCourt);
     }
 
     @Alors("^le coût affiché pour la session \"([^\"]*)\" est « (.+) »$")
