@@ -19,6 +19,7 @@ public final class DevJournal {
         PrintWriter ecran = new PrintWriter(environnement.sortie(), true, StandardCharsets.UTF_8);
         return new CommandLine(new DevJournal())
                 .addSubcommand(new CommandeRapport(environnement))
+                .addSubcommand(new CommandeProgramme(environnement))
                 .setOut(ecran)
                 .setErr(ecran)
                 .execute(args);

@@ -2,6 +2,8 @@ package dev.journal.adaptateur.entree.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -51,6 +53,51 @@ class DevJournalTest {
                 .containsSubsequence("2 anciens rapports supprimés", "2026-12-06.md");
         assertThat(lignesAffichees("2026-07-26")).containsSubsequence("1 ancien rapport supprimé", "2026-12-06.md");
         assertThat(lignesAffichees("2026-10-04")).noneMatch(ligne -> ligne.contains("supprimé"));
+    }
+
+    @Test
+    @DisplayName("RG-0012 : programme affiche, pour chaque rapport produit, les anciens supprimés puis le chemin ; rien sinon")
+    void programme_affiche_les_rapports_produits() throws IOException {
+        Path projet = Files.createDirectories(racine.resolve("dev-journal"));
+        Path dossierCentral = Files.createDirectories(racine.resolve("central"));
+        Path dossierRapports = Files.createDirectories(dossierCentral.resolve("rapports").resolve("dev-journal"));
+        Files.writeString(dossierRapports.resolve("2026-07-26.md"), "ancien", StandardCharsets.UTF_8);
+        Path dossierSessions = racine.resolve("sessions");
+        Path fichierSession = Files.createDirectories(dossierSessions.resolve("projet"))
+                .resolve("3f2b8c1e-0000-4000-8000-000000000001.jsonl");
+        Files.writeString(fichierSession, promptHumain(projet, "2026-12-10T09:00:00.000Z") + "\n",
+                StandardCharsets.UTF_8);
+
+        List<String> premier = programme(dossierSessions, dossierCentral);
+        List<String> second = programme(dossierSessions, dossierCentral);
+
+        assertThat(premier).hasSize(2);
+        assertThat(premier.getFirst()).isEqualTo("1 ancien rapport supprimé");
+        assertThat(Path.of(premier.getLast())).isEqualTo(dossierRapports.resolve("2026-12-13.md").toAbsolutePath());
+        assertThat(second).isEmpty();
+    }
+
+    /** Lignes affichées par {@code programme} le dimanche 13 décembre 2026 à 11:01. */
+    private List<String> programme(Path dossierSessions, Path dossierCentral) {
+        ByteArrayOutputStream ecran = new ByteArrayOutputStream();
+        Environnement environnement = new Environnement(
+                Clock.fixed(LocalDateTime.of(2026, 12, 13, 11, 1).atZone(PARIS).toInstant(), PARIS),
+                dossierSessions,
+                dossierCentral,
+                new PrintStream(ecran, true, StandardCharsets.UTF_8));
+
+        assertThat(DevJournal.executer(new String[] {"programme"}, environnement)).isZero();
+
+        return ecran.toString(StandardCharsets.UTF_8).lines().toList();
+    }
+
+    /** Prompt humain synthétique minimal, lancé depuis {@code repertoire}. */
+    private static String promptHumain(Path repertoire, String horodatage) {
+        ObjectNode entree = new ObjectMapper().createObjectNode()
+                .put("type", "user").put("cwd", repertoire.toString()).put("timestamp", horodatage);
+        entree.putObject("origin").put("kind", "human");
+        entree.putObject("message").put("role", "user").put("content", "message synthétique");
+        return entree.toString();
     }
 
     /** Lignes affichées par la production du rapport du 6 décembre 2026, avec ces rapports déjà présents. */
