@@ -1,5 +1,6 @@
 package dev.journal.adaptateur.sortie.sessions;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -102,9 +103,17 @@ public final class JsonlSourceSessions implements SourceSessions {
         Optional<BigDecimal> dernierCout = Optional.empty();
         Optional<String> titreDonne = Optional.empty();
         Optional<String> titreGenere = Optional.empty();
+        int lignesIgnorees = 0;
         try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
             for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
-                JsonNode entree = JSON.readTree(ligne);
+                JsonNode entree;
+                try {
+                    entree = JSON.readTree(ligne);
+                } catch (JsonProcessingException e) {
+                    // RG-0009 : ligne illisible, ignorée et comptée.
+                    lignesIgnorees++;
+                    continue;
+                }
                 JsonNode cwd = entree.path("cwd");
                 if (repertoireLancement.isEmpty() && cwd.isTextual()) {
                     repertoireLancement = Optional.of(Path.of(cwd.asText()));
@@ -136,7 +145,7 @@ public final class JsonlSourceSessions implements SourceSessions {
                 }
             }
             return new Session(id, repertoireLancement, prompts, List.copyOf(appels.values()), dernierCout,
-                    titreDonne, titreGenere);
+                    titreDonne, titreGenere, lignesIgnorees);
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture de la session impossible : " + fichier, e);
         }

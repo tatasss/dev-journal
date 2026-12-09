@@ -335,6 +335,16 @@ class JsonlSourceSessionsTest {
         assertThat(session.titreGenere()).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0009 : une ligne qui n'est pas du JSON valide est ignorée et comptée, le reste de la session est lu")
+    void ligne_json_invalide() throws IOException {
+        Session session = sessionDe(promptHumain("2026-12-03T09:00:00.000Z"), "{\"type\":\"user\",", "pas du JSON",
+                promptHumain("2026-12-03T10:00:00.000Z"));
+
+        assertThat(session.prompts()).hasSize(2);
+        assertThat(session.lignesIgnorees()).isEqualTo(2);
+    }
+
     private Session sessionDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);

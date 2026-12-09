@@ -11,7 +11,7 @@ import java.util.Optional;
  */
 public record Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts,
                       List<AppelModele> appels, Optional<BigDecimal> dernierCout,
-                      Optional<String> titreDonne, Optional<String> titreGenere) {
+                      Optional<String> titreDonne, Optional<String> titreGenere, int lignesIgnorees) {
 
     /** RG-0007 : à défaut de titre, l'identifiant raccourci. */
     private static final int ID_COURT = 8;
@@ -19,6 +19,13 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
     public Session {
         prompts = List.copyOf(prompts);
         appels = List.copyOf(appels);
+    }
+
+    /** Session lue sans ligne ignorée (RG-0009). */
+    public Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts,
+                   List<AppelModele> appels, Optional<BigDecimal> dernierCout,
+                   Optional<String> titreDonne, Optional<String> titreGenere) {
+        this(id, repertoireLancement, prompts, appels, dernierCout, titreDonne, titreGenere, 0);
     }
 
     /** Session sans titre. */
