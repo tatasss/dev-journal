@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -87,6 +88,12 @@ public final class JsonlSourceSessions implements SourceSessions {
         return Optional.of(titre.asText());
     }
 
+    /** Horodatage de l'entrée, s'il y en a un ; {@link DateTimeParseException} s'il est illisible. */
+    private static Optional<Instant> horodatage(JsonNode entree) {
+        JsonNode timestamp = entree.path("timestamp");
+        return timestamp.isTextual() ? Optional.of(Instant.parse(timestamp.asText())) : Optional.empty();
+    }
+
     /** RG-0005 : les quatre totaux d'un {@code message.usage}. */
     private static Tokens tokens(JsonNode usage) {
         return new Tokens(usage.path("input_tokens").asLong(), usage.path("output_tokens").asLong(),
@@ -114,20 +121,27 @@ public final class JsonlSourceSessions implements SourceSessions {
                     lignesIgnorees++;
                     continue;
                 }
+                // RG-0009 : un horodatage illisible rend toute l'entrée illisible ; elle n'a aucun effet.
+                Optional<Instant> horodatage;
+                try {
+                    horodatage = horodatage(entree);
+                } catch (DateTimeParseException e) {
+                    lignesIgnorees++;
+                    continue;
+                }
                 JsonNode cwd = entree.path("cwd");
                 if (repertoireLancement.isEmpty() && cwd.isTextual()) {
                     repertoireLancement = Optional.of(Path.of(cwd.asText()));
                 }
-                JsonNode horodatage = entree.path("timestamp");
-                if (estPromptHumain(entree) && horodatage.isTextual()) {
-                    prompts.add(new PromptHumain(Instant.parse(horodatage.asText())));
+                if (estPromptHumain(entree) && horodatage.isPresent()) {
+                    prompts.add(new PromptHumain(horodatage.get()));
                 }
                 JsonNode usage = entree.path("message").path("usage");
-                if (estAppelModele(entree) && usage.isObject() && horodatage.isTextual()) {
+                if (estAppelModele(entree) && usage.isObject() && horodatage.isPresent()) {
                     JsonNode requestId = entree.path("requestId");
                     // Sans requestId, rien ne relie l'entrée à d'autres morceaux : c'est un appel à elle seule.
                     Object cle = requestId.isTextual() ? requestId.asText() : new Object();
-                    appels.putIfAbsent(cle, new AppelModele(Instant.parse(horodatage.asText()), tokens(usage)));
+                    appels.putIfAbsent(cle, new AppelModele(horodatage.get(), tokens(usage)));
                 }
                 // RG-0006 : coût cumulé, sans horodatage ; le dernier du fichier l'emporte.
                 JsonNode totalCostUSD = entree.path("totalCostUSD");

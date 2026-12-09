@@ -381,6 +381,17 @@ class JsonlSourceSessionsTest {
         assertThat(session.lignesIgnorees()).isZero();
     }
 
+    @Test
+    @DisplayName("RG-0009 : une entrée dont l'horodatage est illisible est ignorée et comptée, sans erreur")
+    void horodatage_illisible() throws IOException {
+        Session session = sessionDe(promptHumain("hier vers midi"), promptHumain("2026-12-03T09:00:00.000Z"),
+                assistant("03/12/2026 09:01", "req_1", "claude-opus-5-5", 3, 500, 0, 0));
+
+        assertThat(session.prompts()).hasSize(1);
+        assertThat(session.appels()).isEmpty();
+        assertThat(session.lignesIgnorees()).isEqualTo(2);
+    }
+
     private Session sessionDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
