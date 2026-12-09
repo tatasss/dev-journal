@@ -111,4 +111,14 @@ class SemaineTest {
 
         assertThat(semaine.fin()).isEqualTo(paris(2026, 12, 6, 11, 0));
     }
+
+    @Test
+    @DisplayName("RG-0001 (Q7) : avec un reset le lundi à 09:00, le dimanche 6 décembre 2026 désigne la semaine se terminant le lundi 7 décembre")
+    void la_date_designe_la_semaine_selon_le_jour_du_reset() {
+        ReglageReset lundiNeufHeures = new ReglageReset(DayOfWeek.MONDAY, LocalTime.of(9, 0));
+
+        Semaine semaine = Semaine.designeePar(LocalDate.of(2026, 12, 6), lundiNeufHeures, PARIS);
+
+        assertThat(semaine.fin()).isEqualTo(paris(2026, 12, 7, 9, 0));
+    }
 }
