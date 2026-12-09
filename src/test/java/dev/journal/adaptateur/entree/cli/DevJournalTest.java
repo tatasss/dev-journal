@@ -138,6 +138,13 @@ class DevJournalTest {
                 .containsSubsequence("2 anciens rapports n'ont pas pu être supprimés", "2026-12-06.md");
     }
 
+    @Test
+    @DisplayName("RG-0011 : rien n'est signalé quand toutes les suppressions ont eu lieu")
+    void aucune_suppression_empechee() throws IOException {
+        assertThat(lignesAvecRapportsOuverts(0)).noneMatch(ligne -> ligne.contains("pas pu être supprimé"));
+        assertThat(lignesAffichees("2026-07-26")).noneMatch(ligne -> ligne.contains("pas pu être supprimé"));
+    }
+
     /**
      * Lignes affichées par la production du rapport du 6 décembre 2026, avec {@code ouverts} anciens rapports
      * tenus ouverts par un autre programme, qui en interdit la suppression.
