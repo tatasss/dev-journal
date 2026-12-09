@@ -38,6 +38,15 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0001 : la semaine demandée par sa date de fin est celle du rapport, quelle que soit l'horloge")
+    void semaine_demandee() {
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 13));
+
+        assertThat(miseEnForme.recu.semaine())
+                .isEqualTo(Semaine.seTerminantLe(LocalDate.of(2026, 12, 13), ReglageReset.PAR_DEFAUT, PARIS));
+    }
+
+    @Test
     @DisplayName("RG-0010 : le rapport mis en forme est confié au dépôt avec le projet et la date de fin, et son emplacement est rendu")
     void le_rapport_est_confie_au_depot() {
         Path emplacement = produireRapport.produire(PROJET);
