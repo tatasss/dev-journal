@@ -1,0 +1,11 @@
+# Fins de ligne LF dans le dépôt, quel que soit le réglage core.autocrlf de la machine
+* text=auto eol=lf
+
+# Scripts Windows : CRLF obligatoire
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binaires
+*.jar binary
+*.png binary
+*.jpg binary

@@ -1,0 +1,14 @@
+# Maven
+target/
+
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# Claude Code : réglages locaux et personnels (le settings.json du projet, lui, est versionné)
+.claude/settings.local.json
+
+# OS
+Thumbs.db
+.DS_Store

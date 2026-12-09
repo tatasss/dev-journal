@@ -1,0 +1,9 @@
+{
+  "enabledPlugins": {
+    "sixth-sense@synced": false,
+    "ultrapowers-dev@synced": false,
+    "java-backend-skills@synced": false,
+    "spring-standards@synced": false,
+    "firecrawl@synced": false
+  }
+}

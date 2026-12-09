@@ -1,0 +1,101 @@
+# Décisions transverses
+
+Conventions : `docs/workflow.md` (étape 2). Une décision `retenue` s'applique à
+tout le projet ; la changer = nouvelle décision qui `remplace` l'ancienne.
+
+Contraintes de départ (données par l'utilisateur) : Java 25, Maven,
+architecture hexagonale, pas de Spring, aucun appel API (tout déterministe),
+Windows comme plateforme principale.
+
+---
+
+## D-0001 — Un seul module Maven, frontières vérifiées par ArchUnit
+
+**Statut :** retenue
+
+Contexte : l'hexagone doit être respecté (le domaine ne dépend de rien).
+Options : multi-module Maven (domaine / application / adaptateurs), le
+compilateur garantit les dépendances ; ou un module unique avec packages
+`domaine`, `application`, `adaptateur`, et des tests ArchUnit qui échouent si
+une dépendance va dans le mauvais sens.
+Choix proposé : **module unique + ArchUnit**. Même garantie en pratique, sans
+la lourdeur du multi-module pour un projet de cette taille. Passage en
+multi-module possible plus tard sans toucher au code.
+
+## D-0002 — Lecture JSON : Jackson en modèle arbre
+
+**Statut :** retenue
+
+Contexte : le JDK n'a pas de parseur JSON ; le format des sessions n'est pas
+documenté et change (rapportHebdo-RG-0009).
+Options : Jackson (mapping vers des classes, ou modèle arbre `JsonNode`),
+Gson, parseur maison.
+Choix proposé : **Jackson `jackson-databind`, modèle arbre uniquement**. On
+lit seulement les champs utiles ; un champ ou type inconnu est ignoré par
+construction, sans classe qui casse au premier changement de format. Parseur
+maison écarté (coût et bugs pour rien).
+
+## D-0003 — Historique git : appel de la commande `git`
+
+**Statut :** retenue
+
+Options : JGit (bibliothèque Java), ou lancer `git log` en sous-processus.
+Choix proposé : **commande `git`** (`git log --all` avec un format à
+séparateurs). Aucune dépendance, et c'est ce qu'utilise IntelliJ, la référence
+de rapportHebdo-RG-0008. Un commit de merge = un commit à plusieurs parents.
+Écarté : JGit, lourd et pas toujours identique au vrai git.
+
+## D-0004 — Ligne de commande : picocli
+
+**Statut :** retenue
+
+Options : picocli, ou analyse des arguments à la main.
+Choix proposé : **picocli** (un seul jar, sans dépendance transitive) : aide,
+validation et sous-commandes gratuites. À la main reste acceptable vu le peu
+de commandes : à trancher selon ta tolérance aux dépendances.
+
+## D-0005 — Configuration : fichier `.properties` dans le dossier central
+
+**Statut :** retenue
+
+Dossier central par défaut : `~/.dev-journal/`. Configuration dans
+`~/.dev-journal/config.properties`, lue avec `java.util.Properties` (aucune
+dépendance). Rapports dans `~/.dev-journal/rapports/<projet>/`. Valeurs par
+défaut codées, le fichier ne sert qu'à surcharger.
+
+## D-0006 — Planification : Planificateur de tâches Windows, application idempotente
+
+**Statut :** retenue
+
+Une tâche planifiée avec deux déclencheurs : chaque dimanche à 11:01, et à
+l'ouverture de session ; option « exécuter dès que possible si une exécution a
+été manquée ». C'est l'application qui fait le rattrapage et ne reproduit
+jamais un rapport existant (rapportHebdo-RG-0012) : la lancer en trop ne coûte
+rien, donc le déclencheur peut rester simple. La commande d'installation de la
+tâche est fournie à l'utilisateur, qui l'exécute lui-même (réglage système).
+
+## D-0007 — Livraison : jar exécutable + script de lancement
+
+**Statut :** retenue
+
+Un jar unique contenant les dépendances (plugin Maven Shade) et un script
+`dev-journal.cmd`. Image native ou jpackage écartés pour la v0.
+
+## D-0008 — Build : Maven Wrapper
+
+**Statut :** retenue
+
+Maven n'est pas installé sur la machine. Le Maven Wrapper (`mvnw`) fixe la
+version de Maven dans le projet et la télécharge au premier lancement
+(téléchargement à confirmer par l'utilisateur au moment de la mise en place).
+
+## D-0009 — Tests : JUnit 5, AssertJ, ArchUnit, horloge injectée
+
+**Statut :** retenue
+
+JUnit 5 + AssertJ pour les tests unitaires (TDD). ArchUnit pour l'hexagone
+(D-0001). Le temps passe toujours par un `java.time.Clock` injecté : aucun
+`now()` en dur, sinon les semaines ne sont pas testables. Les jeux de test
+JSONL sont **synthétiques**, jamais copiés de vraies sessions (elles
+contiennent des données personnelles). Les tests bout à bout seront traités à
+part (étape « tests bout à bout »).

@@ -1,0 +1,380 @@
+# rapportHebdo — Rapport hebdomadaire v0
+
+**Statut :** validée
+
+## Objectif
+
+Produire chaque semaine un rapport markdown qui résume le travail fait avec
+Claude Code sur un projet donné : les sessions de la semaine, ce qu'elles ont
+coûté en tokens, et les commits livrés. C'est la base factuelle sur laquelle
+les versions suivantes détecteront les recadrages et proposeront des règles.
+Tout est calculé de façon déterministe, sans appel à un modèle.
+
+## Périmètre
+
+- Lecture des sessions principales Claude Code d'un projet (format décrit dans
+  `docs/session-format.md`).
+- Lecture du `git log` du même projet.
+- Un rapport markdown : liste des sessions, totaux, liste des commits.
+
+## Hors périmètre
+
+- Détection des recadrages, refus, interruptions et reverts (v1).
+- Proposition de règles CLAUDE.md ou de skills.
+- Transcripts des sous-agents.
+- Recalcul du coût quand la session n'en fournit pas.
+- Tout appel API, toute analyse par un modèle.
+- Rapport multi-projets.
+- Page (IHM) listant tous les rapports avec leurs liens : fonctionnalité
+  séparée, à cadrer (nom provisoire `indexRapports`).
+
+## Règles de gestion
+
+### rapportHebdo-RG-0001 — Semaine couverte
+
+**Statut :** validée
+
+Une semaine est alignée sur le reset hebdomadaire du forfait Claude : elle
+commence le dimanche à 11:00:00 (inclus) et se termine le dimanche suivant à
+11:00:00 (exclu), en heure locale de la machine. Le jour et l'heure du reset
+sont modifiables par paramètre. Une semaine est désignée par la date de son
+dimanche de fin. L'utilisateur choisit la semaine ; sans choix, c'est la
+dernière semaine complète, pour que relancer le rapport donne toujours le même
+résultat.
+
+#### rapportHebdo-RG-0001-CA-01
+
+- **Étant donné** la date du jour mercredi 9 décembre 2026
+- **Quand** l'utilisateur lance le rapport sans préciser de semaine
+- **Alors** le rapport couvre du dimanche 29 novembre 11:00 au dimanche 6 décembre 2026 11:00
+
+#### rapportHebdo-RG-0001-CA-02
+
+- **Étant donné** l'utilisateur demande la semaine se terminant le 13 décembre 2026
+- **Quand** il lance le rapport
+- **Alors** le rapport couvre du dimanche 6 décembre 11:00 au dimanche 13 décembre 2026 11:00
+
+#### rapportHebdo-RG-0001-CA-03
+
+- **Étant donné** un prompt humain le dimanche 6 décembre 2026 à 11:00:00 précises
+- **Quand** les rapports sont produits
+- **Alors** il compte dans la semaine se terminant le 13 décembre, pas dans celle se terminant le 6
+
+### rapportHebdo-RG-0002 — Projet ciblé
+
+**Statut :** validée
+
+Un rapport porte sur un seul projet. Le projet d'une session est le répertoire
+depuis lequel elle a été lancée, ramené à la racine du dépôt git qui le
+contient s'il y en a un. Les répertoires dans lesquels la session se déplace
+ensuite ne comptent pas. Un projet désigné par l'utilisateur est ramené à sa
+racine git de la même façon. Le nom du dossier de stockage des sessions ne sert
+pas à décider, car il ne permet pas de retrouver le chemin.
+
+#### rapportHebdo-RG-0002-CA-01
+
+- **Étant donné** une session lancée depuis `D:\dev\claude\dev-journal`
+- **Et** qui travaille ensuite dans `D:\dev\claude\dev-journal\src`
+- **Quand** le rapport du projet `D:\dev\claude\dev-journal` est produit
+- **Alors** la session est incluse
+
+#### rapportHebdo-RG-0002-CA-02
+
+- **Étant donné** une session lancée depuis `D:\dev\claude`, qui n'est dans aucun dépôt git
+- **Et** qui travaille ensuite dans `D:\dev\claude\dev-journal`
+- **Quand** les rapports sont produits
+- **Alors** la session appartient au projet `D:\dev\claude`
+- **Et** elle n'apparaît pas dans le rapport du projet `D:\dev\claude\dev-journal`
+
+#### rapportHebdo-RG-0002-CA-03
+
+- **Étant donné** un dépôt git dont la racine est `D:\dev\claude\satisfactory-copilot`
+- **Et** une session lancée depuis `D:\dev\claude\satisfactory-copilot\copilot-web`
+- **Quand** les rapports sont produits
+- **Alors** la session appartient au projet `D:\dev\claude\satisfactory-copilot`
+
+### rapportHebdo-RG-0003 — Session de la semaine
+
+**Statut :** validée
+
+Une session principale du projet fait partie de la semaine si au moins un de
+ses prompts humains (RG-0004) est horodaté dans la semaine. Les transcripts de
+sous-agents ne sont pas des sessions. Une session à cheval sur plusieurs
+semaines apparaît dans chacune ; ses chiffres y sont limités à ce qui s'est
+passé pendant la semaine (prompts, tokens), et elle est signalée comme
+« à cheval ».
+
+#### rapportHebdo-RG-0003-CA-01
+
+- **Étant donné** une session avec des messages dans la semaine mais aucun prompt humain
+- **Quand** le rapport est produit
+- **Alors** la session n'apparaît pas
+
+#### rapportHebdo-RG-0003-CA-02
+
+- **Étant donné** un transcript de sous-agent horodaté dans la semaine
+- **Quand** le rapport est produit
+- **Alors** il n'apparaît pas comme une session
+
+#### rapportHebdo-RG-0003-CA-03
+
+- **Étant donné** une session avec 2 prompts humains le dimanche 6 décembre 2026 à 10:00 et 3 le même jour à 14:00
+- **Quand** le rapport de la semaine se terminant le 6 décembre est produit
+- **Alors** la session apparaît avec 2 prompts humains, signalée « à cheval »
+- **Et** le rapport de la semaine se terminant le 13 décembre la montre avec 3 prompts humains, signalée « à cheval »
+
+### rapportHebdo-RG-0004 — Prompt humain
+
+**Statut :** validée
+
+Un prompt humain est un message tapé par l'utilisateur. Ne sont pas des prompts
+humains : résultats d'outils, messages techniques internes, notifications de
+tâches, messages entre agents, relances automatiques.
+
+#### rapportHebdo-RG-0004-CA-01
+
+- **Étant donné** une session avec 3 messages de l'utilisateur et 40 résultats d'outils
+- **Quand** le rapport est produit
+- **Alors** la session affiche 3 prompts humains
+
+### rapportHebdo-RG-0005 — Consommation de tokens
+
+**Statut :** validée
+
+Pour chaque session, le rapport affiche quatre totaux : tokens en entrée, en
+sortie, lus depuis le cache, écrits dans le cache. Seuls les appels au modèle
+horodatés dans la semaine comptent. Chaque appel est compté une seule fois,
+même s'il apparaît en plusieurs morceaux. Les messages d'erreur générés
+localement ne comptent pas. Le rapport affiche aussi le total de la semaine.
+
+#### rapportHebdo-RG-0005-CA-01
+
+- **Étant donné** un appel au modèle enregistré en 3 morceaux, chacun annonçant 500 tokens en sortie
+- **Quand** le rapport est produit
+- **Alors** cet appel compte pour 500 tokens en sortie, pas 1500
+
+#### rapportHebdo-RG-0005-CA-02
+
+- **Étant donné** une session à cheval avec 10 000 tokens en sortie le dimanche 6 décembre 2026 avant 11:00 et 4 000 après 11:00
+- **Quand** le rapport de la semaine se terminant le 6 décembre est produit
+- **Alors** la session compte 10 000 tokens en sortie
+
+### rapportHebdo-RG-0006 — Coût indicatif
+
+**Statut :** validée
+
+Le coût d'une session est le dernier coût cumulé enregistré par Claude Code.
+Il est présenté comme un équivalent tarif API, pas comme une dépense réelle
+(forfait). Ce cumul ne peut pas être réparti entre semaines : pour une session
+à cheval, le rapport affiche « non répartissable ». Si la session n'enregistre
+aucun coût, il affiche « non disponible ». Dans les deux cas, la session est
+exclue du total de la semaine, qui précise sur combien de sessions il porte.
+
+#### rapportHebdo-RG-0006-CA-01
+
+- **Étant donné** une session qui enregistre successivement 0,40 $, 1,10 $ puis 1,63 $
+- **Quand** le rapport est produit
+- **Alors** le coût affiché est 1,63 $
+
+#### rapportHebdo-RG-0006-CA-02
+
+- **Étant donné** 5 sessions dont 1 sans coût enregistré
+- **Quand** le rapport est produit
+- **Alors** cette session affiche « non disponible »
+- **Et** le total indique qu'il porte sur 4 sessions sur 5
+
+#### rapportHebdo-RG-0006-CA-03
+
+- **Étant donné** une session à cheval sur deux semaines avec un coût enregistré de 2,10 $
+- **Quand** le rapport de l'une de ces semaines est produit
+- **Alors** son coût affiché est « non répartissable »
+- **Et** elle est exclue du total de coût de la semaine
+
+### rapportHebdo-RG-0007 — Titre de session
+
+**Statut :** validée
+
+Le titre affiché est, par priorité : le dernier titre donné par l'utilisateur,
+sinon le dernier titre généré automatiquement, sinon les 8 premiers caractères
+de l'identifiant de session.
+
+#### rapportHebdo-RG-0007-CA-01
+
+- **Étant donné** une session avec un titre généré puis un titre donné par l'utilisateur
+- **Quand** le rapport est produit
+- **Alors** le titre donné par l'utilisateur est affiché
+
+### rapportHebdo-RG-0008 — Commits de la semaine
+
+**Statut :** validée
+
+Le rapport liste les commits du projet dont la date est dans la semaine, du
+plus ancien au plus récent, avec : hash court, date, première ligne du message.
+La référence est la vue « Git Log » d'IntelliJ sur toutes les branches : tout
+l'historique connu du dépôt est pris en compte (branches locales et distantes,
+quelle que soit la branche active). Un commit présent sur plusieurs branches
+n'apparaît qu'une fois ; deux commits distincts au même message (rebase,
+cherry-pick) apparaissent tous les deux. Les commits de merge sont listés et
+marqués comme tels. Si le projet n'est pas un dépôt git, la section l'indique
+au lieu d'échouer.
+
+#### rapportHebdo-RG-0008-CA-01
+
+- **Étant donné** un projet qui n'est pas un dépôt git
+- **Quand** le rapport est produit
+- **Alors** la section commits affiche « pas de dépôt git »
+- **Et** le reste du rapport est produit normalement
+
+#### rapportHebdo-RG-0008-CA-02
+
+- **Étant donné** un commit de la semaine présent sur `main` et sur `feature/x`
+- **Et** la branche active est `feature/y`, qui ne le contient pas
+- **Quand** le rapport est produit
+- **Alors** le commit apparaît une seule fois
+
+#### rapportHebdo-RG-0008-CA-03
+
+- **Étant donné** le commit « Merge pull request #60 from tatasss/docs/ojalgo-presolve-corrige » dans la semaine
+- **Quand** le rapport est produit
+- **Alors** il apparaît dans la liste, marqué comme merge
+
+### rapportHebdo-RG-0009 — Tolérance au format
+
+**Statut :** validée
+
+Le format des sessions n'est pas documenté et évolue. Les types d'entrées et
+champs inconnus sont ignorés sans erreur. Une ligne illisible est ignorée ; le
+rapport indique le nombre de lignes ignorées.
+
+#### rapportHebdo-RG-0009-CA-01
+
+- **Étant donné** une session contenant un type d'entrée jamais vu et 2 lignes JSON invalides
+- **Quand** le rapport est produit
+- **Alors** la session est traitée normalement
+- **Et** le rapport signale 2 lignes ignorées
+
+### rapportHebdo-RG-0010 — Fichier de rapport
+
+**Statut :** validée
+
+Chaque rapport est écrit dans un fichier markdown, un par projet et par
+semaine, nommé d'après la date de fin de la semaine (`AAAA-MM-JJ.md`). Tous les rapports sont
+rangés dans un dossier central, hors des projets, avec un sous-dossier par
+projet portant le nom du répertoire du projet. Si ce nom est déjà attribué à
+un autre projet, le nouveau projet reçoit le nom préfixé par son répertoire
+parent (`a-api`). Une fois attribué, le nom d'un projet ne change plus, pour ne
+pas séparer ses rapports. Le dossier central a un
+emplacement par défaut dans le répertoire de l'utilisateur, modifiable par
+paramètre. Relancer le rapport d'une semaine remplace le fichier existant. Le
+chemin du fichier produit est affiché à l'écran.
+
+#### rapportHebdo-RG-0010-CA-01
+
+- **Étant donné** le projet `D:\dev\claude\dev-journal` et la semaine se terminant le 6 décembre 2026
+- **Quand** le rapport est produit
+- **Alors** il est écrit dans `<dossier central>/dev-journal/2026-12-06.md`
+- **Et** son chemin est affiché à l'écran
+
+#### rapportHebdo-RG-0010-CA-02
+
+- **Étant donné** un fichier `2026-12-06.md` déjà existant
+- **Quand** le rapport de cette semaine est relancé
+- **Alors** le fichier est remplacé par le nouveau rapport
+
+#### rapportHebdo-RG-0010-CA-03
+
+- **Étant donné** le projet `D:pi` dont les rapports sont déjà dans le sous-dossier `api`
+- **Quand** un rapport est produit pour la première fois pour le projet `D:pi`
+- **Alors** ses rapports sont rangés dans le sous-dossier `b-api`
+- **Et** les rapports de `D:pi` restent dans `api`
+
+### rapportHebdo-RG-0011 — Durée de conservation
+
+**Statut :** validée
+
+Les rapports sont conservés 3 mois par défaut ; la durée est modifiable par
+paramètre. Lorsqu'un rapport est produit, les rapports du même projet dont la
+semaine s'est terminée il y a plus longtemps que cette durée sont supprimés, et
+leur nombre est affiché à l'écran.
+
+Contexte : Claude Code purge ses propres sessions au bout de 30 jours par
+défaut (la plus ancienne session présente le 2026-12-09 date du 2026-11-13). Un
+rapport non produit à temps ne pourra plus être reconstitué ; les rapports sont
+donc la seule mémoire au-delà de 30 jours.
+
+#### rapportHebdo-RG-0011-CA-01
+
+- **Étant donné** une durée de conservation de 3 mois et un rapport `2026-07-26.md` pour le projet
+- **Quand** le rapport de la semaine se terminant le 6 décembre 2026 est produit
+- **Alors** `2026-07-26.md` est supprimé
+- **Et** l'écran indique « 1 ancien rapport supprimé »
+
+#### rapportHebdo-RG-0011-CA-02
+
+- **Étant donné** une durée de conservation de 3 mois et un rapport `2026-10-04.md` pour le projet
+- **Quand** le rapport de la semaine se terminant le 6 décembre 2026 est produit
+- **Alors** `2026-10-04.md` est conservé
+
+### rapportHebdo-RG-0012 — Lancement programmé
+
+**Statut :** validée
+
+Les rapports sont produits automatiquement chaque semaine, une minute après le
+reset du forfait (dimanche 11:01 par défaut). Si la machine était éteinte à ce
+moment, ils sont produits dès qu'elle redémarre. Chaque lancement produit un
+rapport pour chaque projet ayant au moins une session dans la semaine
+(RG-0003), et rattrape toutes les semaines complètes dont le rapport n'existe
+pas encore, tant que leurs sessions sont encore disponibles. Un rapport déjà
+existant n'est pas reproduit par le lancement programmé. Aucun rapport n'est
+produit pour un projet sans session dans la semaine.
+
+#### rapportHebdo-RG-0012-CA-01
+
+- **Étant donné** la machine allumée le dimanche 13 décembre 2026 à 11:01
+- **Et** des sessions sur les projets `dev-journal` et `emploie` dans la semaine se terminant le 13 décembre
+- **Quand** le lancement programmé s'exécute
+- **Alors** `dev-journal/2026-12-13.md` et `emploie/2026-12-13.md` sont produits
+- **Et** aucun rapport n'est produit pour les projets sans session cette semaine-là
+
+#### rapportHebdo-RG-0012-CA-02
+
+- **Étant donné** la machine éteinte du samedi 12 au mardi 22 décembre 2026
+- **Quand** elle est allumée le mardi 22 décembre
+- **Alors** les rapports des semaines se terminant le 13 et le 20 décembre sont produits
+
+#### rapportHebdo-RG-0012-CA-03
+
+- **Étant donné** un rapport `dev-journal/2026-12-13.md` déjà existant
+- **Quand** le lancement programmé s'exécute à nouveau pour cette semaine
+- **Alors** le fichier existant n'est pas modifié
+
+## Questions ouvertes
+
+- [x] **Q1** (RG-0001) : semaine par défaut → la dernière semaine complète.
+- [x] **Q2** (RG-0003, RG-0005, RG-0006) : session à cheval → présente dans
+  chaque semaine, chiffres limités à la semaine, coût « non répartissable ».
+- [x] **Q3** (RG-0008) : commits → tout l'historique du dépôt, pas seulement
+  la branche courante.
+- [x] **Q4** (RG-0010) : sortie → un fichier par semaine ; une page listant
+  tous les rapports fera l'objet d'une fonctionnalité séparée.
+- [x] **Q5** (RG-0010) : emplacement → un dossier central hors des projets
+  (l'objectif est de façonner Claude, pas les projets).
+- [x] **Q6** (RG-0001, RG-0012) : un lancement le dimanche 11:01 contredisait
+  une semaine lundi→dimanche → semaine alignée sur le reset du forfait
+  (dimanche 11:00 → dimanche 11:00), lancement programmé pour tous les projets
+  actifs.
+
+## Historique
+
+- 2026-12-09 : création.
+- 2026-12-09 : Q1 à Q4 tranchées ; ajout RG-0010 ; Q5 ouverte.
+- 2026-12-09 : Q5 tranchée ; RG-0008 alignée sur le Git Log d'IntelliJ
+  (merges inclus) ; ajout RG-0011 (conservation).
+- 2026-12-09 : semaine alignée sur le reset du forfait (RG-0001), fichiers
+  nommés par date de fin, ajout RG-0012 (lancement programmé) ; fiche validée
+  par l'utilisateur.
+- 2026-12-09 : RG-0002 réécrite suite au cadrage technique (Q-T1 : une session
+  change de répertoire en cours de route) ; repassée en brouillon, puis
+  revalidée par l'utilisateur.
+- 2026-12-09 : RG-0010 complétée (collisions de noms de projets, Q-T2) ;
+  repassée en brouillon, puis revalidée par l'utilisateur.

@@ -1,0 +1,141 @@
+# rapportHebdo — Cadrage technique
+
+**Statut :** validée
+**Fiche fonctionnelle :** [features/rapportHebdo.md](../features/rapportHebdo.md) (validée)
+**Décisions appliquées :** D-0001 à D-0009 ([decisions.md](../decisions.md))
+
+## Architecture
+
+Package racine `dev.journal` (nom à confirmer). Le domaine ne dépend de rien ;
+l'application ne dépend que du domaine et des ports ; les adaptateurs
+implémentent les ports. Vérifié par ArchUnit (D-0001).
+
+```
+domaine/          modèle pur, aucune I/O, aucun now()
+  Semaine, ReglageReset              calcul des bornes de semaine
+  Projet                             identité + nom de sous-dossier
+  Session, PromptHumain, AppelModele, Tokens
+  Cout (Connu | NonDisponible | NonRepartissable)
+  Commit
+  RapportHebdo                       contenu calculé, indépendant du format
+application/      cas d'usage + ports
+  ProduireRapport                    une semaine, un projet
+  LancementProgramme                 rattrapage + conservation
+  port/SourceSessions                sessions lisibles (avec nb de lignes ignorées)
+  port/HistoriqueGit                 commits d'un projet sur une période
+  port/DepotRapports                 existe / écrire / lister / supprimer
+  port/MiseEnForme                   RapportHebdo → texte
+adaptateur/
+  entree/cli/                        commandes picocli
+  sortie/sessions/JsonlSourceSessions     lecture ~/.claude/projects (Jackson)
+  sortie/git/GitCliHistorique             git log --all
+  sortie/fichiers/FichiersDepotRapports   ~/.dev-journal/rapports/
+  sortie/markdown/MarkdownMiseEnForme
+  config/ConfigurationProperties
+```
+
+Commandes prévues :
+- `dev-journal rapport [--projet <chemin>] [--semaine <AAAA-MM-JJ>]` :
+  production manuelle (RG-0001, RG-0002, RG-0010).
+- `dev-journal programme` : ce que lance la tâche planifiée (RG-0012, RG-0011).
+- `dev-journal planification` : affiche la commande Windows qui installe la
+  tâche (D-0006) ; ne modifie rien elle-même.
+
+## Matrice de couverture
+
+| RG | Composants |
+|---|---|
+| RG-0001 Semaine | `Semaine`, `ReglageReset` (domaine) ; `ConfigurationProperties` |
+| RG-0002 Projet ciblé | `Projet` ; `JsonlSourceSessions` (répertoire de la 1re entrée) ; `HistoriqueGit` (racine du dépôt) |
+| RG-0003 Session de la semaine | `ProduireRapport` (filtrage) ; `Session` |
+| RG-0004 Prompt humain | `JsonlSourceSessions` (reconnaissance) → `PromptHumain` |
+| RG-0005 Tokens | `JsonlSourceSessions` (dédoublonnage) ; `Tokens` |
+| RG-0006 Coût | `JsonlSourceSessions` (dernier coût) ; `Cout` ; `ProduireRapport` |
+| RG-0007 Titre | `JsonlSourceSessions` → `Session.titre` |
+| RG-0008 Commits | `GitCliHistorique` ; `Commit` |
+| RG-0009 Tolérance | `JsonlSourceSessions` (Jackson arbre, compteur de lignes ignorées) |
+| RG-0010 Fichier | `FichiersDepotRapports` (dont registre des noms de projets) ; `MarkdownMiseEnForme` |
+| RG-0011 Conservation | `LancementProgramme` ; `DepotRapports.lister/supprimer` |
+| RG-0012 Programmé | `LancementProgramme` ; tâche Windows (D-0006) |
+
+La traduction du format JSONL (décrit dans `docs/session-format.md`) reste
+entièrement dans `JsonlSourceSessions` : si Claude Code change de format, seul
+cet adaptateur bouge.
+
+## Algorithmes et cas limites
+
+**Bornes de semaine (RG-0001).** Fin = dernier dimanche 11:00 local ≤ instant
+de référence ; début = fin − 1 semaine, calculés en `ZonedDateTime` dans le
+fuseau local. Les changements d'heure tombent un dimanche à 2h/3h : une
+semaine peut durer 167 h ou 169 h. Ne jamais calculer « fin − 7×24 h ». Les
+horodatages des sessions sont en UTC (`…Z`) et sont convertis avant
+comparaison. CA dédié à ajouter aux tests : semaine contenant un changement
+d'heure.
+
+**Dédoublonnage des tokens (RG-0005).** Regroupement par `requestId` ;
+l'horodatage d'un appel est celui de sa première entrée. Modèle `<synthetic>`
+exclu.
+
+**Coût (RG-0006).** Les entrées de coût n'ont pas d'horodatage : on prend la
+dernière dans l'ordre du fichier. Session « à cheval » → `NonRepartissable`,
+quel que soit le coût lu.
+
+**Performance.** ~345 Mo de sessions aujourd'hui, purgées à 30 jours. Lecture
+ligne à ligne (jamais un fichier entier en mémoire). Un fichier dont la date de
+dernière modification est antérieure au début de la semaine est sauté sans
+être lu : il ne peut rien contenir de la semaine.
+
+**Session en cours d'écriture.** Si la tâche tourne pendant une session
+active, la dernière ligne peut être coupée : elle compte comme ligne ignorée
+(RG-0009), sans erreur.
+
+**Rattrapage (RG-0012).** Semaines candidates = de la semaine de la plus
+ancienne session disponible jusqu'à la dernière semaine complète. Pour chaque
+semaine et chaque projet actif : produire si le fichier n'existe pas. Puis
+conservation (RG-0011). Une semaine plus ancienne que la durée de conservation
+n'est pas produite (elle serait supprimée aussitôt).
+
+**Projet sans dépôt ou disparu (RG-0008).** `git` absent, répertoire supprimé
+ou pas un dépôt → section « pas de dépôt git », jamais d'échec du rapport.
+
+## Stratégie de test
+
+- TDD sur le domaine et les cas d'usage, ports simulés par des implémentations
+  en mémoire (pas de framework de mock nécessaire).
+- `JsonlSourceSessions` testé sur des fichiers JSONL synthétiques reproduisant
+  chaque piège de `session-format.md` (blocs multiples d'un même appel, types
+  inconnus, ligne invalide, `<synthetic>`, origines non humaines).
+- `GitCliHistorique` testé sur un dépôt git temporaire créé par le test
+  (branches, merge, commit dupliqué par cherry-pick).
+- ArchUnit : domaine sans dépendance, application sans adaptateur.
+- Chaque test cite l'identifiant du CA qu'il vérifie dans son nom d'affichage.
+- Tests bout à bout : à définir à l'étape dédiée.
+
+## Questions ouvertes
+
+- [x] **Q-T1** (RG-0002, RG-0012 — **retour au cadrage fonctionnel**) :
+  tranchée → RG-0002 réécrite selon la proposition ci-dessous, repassée en
+  brouillon dans la fiche, en attente de validation. Détail :
+  une session n'a pas un répertoire unique. Observé : 61 sessions passent par
+  57 répertoires distincts, Claude se déplace dans les sous-dossiers en cours
+  de route (`satisfactory-copilot\copilot-web\src\app\...`, et même
+  `node_modules`). RG-0002 (« le répertoire de travail est ce répertoire ou un
+  sous-répertoire ») ne dit pas lequel compte, et RG-0012 doit savoir à quel
+  projet rattacher chaque session. Proposition : **le projet d'une session est
+  son répertoire de lancement** (celui de sa première entrée, qui est aussi
+  celui qui nomme le dossier de stockage), ramené à la racine du dépôt git qui
+  le contient s'il y en a un. Vérifié : les répertoires de lancement des 61
+  sessions retombent exactement sur 6 dossiers (satisfactory-copilot 33,
+  claude 11, emploie 8, bibliotheque-api 7, dev-journal 1, loldle 1).
+  Conséquence : les 11 sessions lancées depuis
+  `D:\dev\claude` (dossier parent de plusieurs projets) forment leur propre
+  projet « claude ».
+- [x] **Q-T2** (RG-0010) : tranchée → préfixe par le parent en cas de
+  collision ; RG-0010 complétée et repassée en brouillon. Pour que le nom reste
+  stable, `FichiersDepotRapports` tient un registre `projets.properties`
+  (chemin du projet → nom de sous-dossier) dans le dossier central ; un nom
+  n'y est attribué qu'une fois. Énoncé initial : deux projets au même nom de répertoire
+  (`D:\a\api` et `D:\b\api`) écriraient dans le même sous-dossier.
+  Proposition : nom du répertoire, et en cas de collision on préfixe par le
+  répertoire parent (`a-api`, `b-api`). Touche aussi la fiche fonctionnelle.
+- [x] **Q-T3** : D-0001 à D-0009 retenues par l'utilisateur.
