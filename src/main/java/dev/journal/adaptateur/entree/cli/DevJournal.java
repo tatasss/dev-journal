@@ -1,0 +1,26 @@
+package dev.journal.adaptateur.entree.cli;
+
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+
+/** Point d'entrée de la ligne de commande. */
+@Command(name = "dev-journal", mixinStandardHelpOptions = true,
+        description = "Bilan hebdomadaire du travail fait avec Claude Code.")
+public final class DevJournal {
+
+    public static void main(String[] args) {
+        System.exit(executer(args, Environnement.reel()));
+    }
+
+    /** Exécute la commande dans l'environnement donné et renvoie le code de sortie. */
+    public static int executer(String[] args, Environnement environnement) {
+        PrintWriter ecran = new PrintWriter(environnement.sortie(), true, StandardCharsets.UTF_8);
+        return new CommandLine(new DevJournal())
+                .addSubcommand(new CommandeRapport(environnement))
+                .setOut(ecran)
+                .setErr(ecran)
+                .execute(args);
+    }
+}

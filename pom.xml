@@ -17,6 +17,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
+        <picocli.version>4.7.7</picocli.version>
         <!-- JUnit 5 (D-0009) : dernière 5.x ; Cucumber 7.x est la ligne compatible. -->
         <junit.version>5.14.5</junit.version>
         <assertj.version>3.27.7</assertj.version>
@@ -46,6 +47,13 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Ligne de commande (D-0004) -->
+        <dependency>
+            <groupId>info.picocli</groupId>
+            <artifactId>picocli</artifactId>
+            <version>${picocli.version}</version>
+        </dependency>
+
         <!-- Tests unitaires (D-0009) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
