@@ -3,6 +3,7 @@ package dev.journal.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.application.port.HistoriqueGit;
+import dev.journal.domaine.Commit;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.Session;
 import java.nio.file.Path;
@@ -92,6 +93,11 @@ class RattachementProjetTest {
         @Override
         public Optional<Path> racineDepot(Path repertoire) {
             return racines.stream().filter(repertoire::startsWith).findFirst();
+        }
+
+        @Override
+        public Optional<List<Commit>> commits(Path depot) {
+            return Optional.of(List.of());
         }
     }
 }

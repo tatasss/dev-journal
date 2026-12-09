@@ -38,11 +38,12 @@ final class CommandeRapport implements Callable<Integer> {
                 new ConfigurationProperties(environnement.dossierCentral().resolve("config.properties"));
         ReglageReset reglage = configuration.reglageReset();
         configuration.avertissements().forEach(environnement.sortie()::println);
+        GitCliHistorique git = new GitCliHistorique();
         ProduireRapport produireRapport = new ProduireRapport(
                 environnement.horloge(),
                 reglage,
-                new RattachementProjet(
-                        new JsonlSourceSessions(environnement.dossierSessions()), new GitCliHistorique()),
+                new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git),
+                git,
                 new MarkdownMiseEnForme(),
                 new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports")));
         Projet cible = new Projet(projet);

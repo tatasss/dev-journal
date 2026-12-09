@@ -3,8 +3,10 @@ package dev.journal.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.application.port.DepotRapports;
+import dev.journal.application.port.HistoriqueGit;
 import dev.journal.application.port.MiseEnForme;
 import dev.journal.domaine.AppelModele;
+import dev.journal.domaine.Commit;
 import dev.journal.domaine.Cout;
 import dev.journal.domaine.CoutDeLaSemaine;
 import dev.journal.domaine.Projet;
@@ -41,11 +43,12 @@ class ProduireRapportTest {
     private final MiseEnFormeEnMemoire miseEnForme = new MiseEnFormeEnMemoire();
     private final DepotEnMemoire depot = new DepotEnMemoire();
     private final List<Path> depotsGit = new ArrayList<>();
+    private final List<Commit> commits = new ArrayList<>();
+    private final GitEnMemoire git = new GitEnMemoire();
     private final List<Session> sessions = new ArrayList<>();
-    private final RattachementProjet rattachement = new RattachementProjet(
-            () -> sessions, repertoire -> depotsGit.stream().filter(repertoire::startsWith).findFirst());
+    private final RattachementProjet rattachement = new RattachementProjet(() -> sessions, git);
     private final ProduireRapport produireRapport =
-            new ProduireRapport(mercrediNeufDecembre, ReglageReset.PAR_DEFAUT, rattachement, miseEnForme, depot);
+            new ProduireRapport(mercrediNeufDecembre, ReglageReset.PAR_DEFAUT, rattachement, git, miseEnForme, depot);
 
     @Test
     @DisplayName("RG-0001 : sans semaine demandée, le rapport porte sur la dernière semaine complète selon l'horloge")
@@ -135,7 +138,8 @@ class ProduireRapportTest {
     @DisplayName("RG-0001 : avec un reset réglé le lundi à 09:00, le rapport par défaut porte sur la dernière semaine du lundi 09:00 au lundi 09:00")
     void reglage_du_reset_utilise() {
         ReglageReset lundiNeufHeures = new ReglageReset(DayOfWeek.MONDAY, LocalTime.of(9, 0));
-        ProduireRapport avecReglage = new ProduireRapport(mercrediNeufDecembre, lundiNeufHeures, rattachement, miseEnForme, depot);
+        ProduireRapport avecReglage =
+                new ProduireRapport(mercrediNeufDecembre, lundiNeufHeures, rattachement, git, miseEnForme, depot);
 
         avecReglage.produire(PROJET);
 
@@ -199,10 +203,41 @@ class ProduireRapportTest {
                 .containsExactly("Format des sessions");
     }
 
+    @Test
+    @DisplayName("RG-0008 : seuls les commits dont la date d'auteur est dans la semaine sont dans le rapport")
+    void commits_de_la_semaine() {
+        depotsGit.add(PROJET.chemin());
+        commits.add(commit("avant", LocalDateTime.of(2026, 11, 29, 10, 59)));
+        commits.add(commit("debut", LocalDateTime.of(2026, 11, 29, 11, 0)));
+        commits.add(commit("fin", LocalDateTime.of(2026, 12, 6, 11, 0)));
+
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.commits()).hasValueSatisfying(
+                liste -> assertThat(liste).extracting(Commit::hashCourt).containsExactly("debut"));
+    }
+
+    private static Commit commit(String hashCourt, LocalDateTime dateAuteur) {
+        return new Commit(hashCourt, dateAuteur.atZone(PARIS).toInstant(), "message de " + hashCourt, false);
+    }
+
     private static Session session(String id, Projet projet, LocalDateTime... prompts) {
         return new Session(id, Optional.of(projet.chemin()), Arrays.stream(prompts)
                 .map(moment -> new PromptHumain(moment.atZone(PARIS).toInstant()))
                 .toList());
+    }
+
+    /** Dépôts connus par leur racine ; chacun contient les {@code commits} du test. */
+    private final class GitEnMemoire implements HistoriqueGit {
+        @Override
+        public Optional<Path> racineDepot(Path repertoire) {
+            return depotsGit.stream().filter(repertoire::startsWith).findFirst();
+        }
+
+        @Override
+        public Optional<List<Commit>> commits(Path depot) {
+            return depotsGit.contains(depot) ? Optional.of(List.copyOf(commits)) : Optional.empty();
+        }
     }
 
     private static final class MiseEnFormeEnMemoire implements MiseEnForme {

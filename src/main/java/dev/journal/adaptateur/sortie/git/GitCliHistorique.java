@@ -1,11 +1,13 @@
 package dev.journal.adaptateur.sortie.git;
 
 import dev.journal.application.port.HistoriqueGit;
+import dev.journal.domaine.Commit;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 
 /** Historique git obtenu en lançant la commande {@code git} (D-0003). */
@@ -45,5 +47,10 @@ public final class GitCliHistorique implements HistoriqueGit {
             Thread.currentThread().interrupt();
             return Optional.empty();
         }
+    }
+
+    @Override
+    public Optional<List<Commit>> commits(Path depot) {
+        return Optional.empty();
     }
 }

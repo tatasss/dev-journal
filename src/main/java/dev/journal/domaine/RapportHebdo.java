@@ -1,12 +1,23 @@
 package dev.journal.domaine;
 
 import java.util.List;
+import java.util.Optional;
 
-/** Contenu calculé d'un rapport, indépendant de sa mise en forme. */
-public record RapportHebdo(Projet projet, Semaine semaine, List<SessionDeLaSemaine> sessions) {
+/**
+ * Contenu calculé d'un rapport, indépendant de sa mise en forme.
+ * {@code commits} est vide quand le projet n'est pas un dépôt git (RG-0008).
+ */
+public record RapportHebdo(Projet projet, Semaine semaine, List<SessionDeLaSemaine> sessions,
+                           Optional<List<Commit>> commits) {
 
     public RapportHebdo {
         sessions = List.copyOf(sessions);
+        commits = commits.map(List::copyOf);
+    }
+
+    /** Rapport d'un projet hors dépôt git. */
+    public RapportHebdo(Projet projet, Semaine semaine, List<SessionDeLaSemaine> sessions) {
+        this(projet, semaine, sessions, Optional.empty());
     }
 
     /** RG-0005 : total de la semaine, somme des tokens des sessions limités à la semaine. */
