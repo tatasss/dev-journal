@@ -80,7 +80,8 @@ public final class JsonlSourceSessions implements SourceSessions {
         String id = nom.substring(0, nom.length() - EXTENSION.length());
         Optional<Path> repertoireLancement = Optional.empty();
         List<PromptHumain> prompts = new ArrayList<>();
-        Map<String, AppelModele> appels = new LinkedHashMap<>();
+        // RG-0005 : un appel par requestId, à son premier morceau.
+        Map<Object, AppelModele> appels = new LinkedHashMap<>();
         try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
             for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
                 JsonNode entree = JSON.readTree(ligne);
@@ -94,8 +95,10 @@ public final class JsonlSourceSessions implements SourceSessions {
                 }
                 JsonNode usage = entree.path("message").path("usage");
                 if (estAppelModele(entree) && usage.isObject() && horodatage.isTextual()) {
-                    appels.putIfAbsent(entree.path("requestId").asText(),
-                            new AppelModele(Instant.parse(horodatage.asText()), tokens(usage)));
+                    JsonNode requestId = entree.path("requestId");
+                    // Sans requestId, rien ne relie l'entrée à d'autres morceaux : c'est un appel à elle seule.
+                    Object cle = requestId.isTextual() ? requestId.asText() : new Object();
+                    appels.putIfAbsent(cle, new AppelModele(Instant.parse(horodatage.asText()), tokens(usage)));
                 }
             }
             return new Session(id, repertoireLancement, prompts, List.copyOf(appels.values()));
