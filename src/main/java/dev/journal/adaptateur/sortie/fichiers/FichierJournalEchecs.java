@@ -31,6 +31,7 @@ public final class FichierJournalEchecs implements JournalEchecs {
         String ligne = HORODATAGE.format(instant.atZone(zone)) + " · " + echec.projet().chemin()
                 + " · semaine se terminant le " + echec.dateFin() + " · " + echec.cause() + System.lineSeparator();
         try {
+            Files.createDirectories(fichier.getParent());
             Files.writeString(fichier, ligne, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
                     StandardOpenOption.APPEND);
         } catch (IOException e) {

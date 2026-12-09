@@ -38,6 +38,17 @@ class FichierJournalEchecsTest {
     }
 
     @Test
+    @DisplayName("RG-0012 : le journal est créé, avec le dossier central, s'il n'existe pas encore")
+    void journal_cree_avec_son_dossier() {
+        Path fichier = dossierCentral.resolve("pas-encore-cree").resolve("journal.txt");
+
+        new FichierJournalEchecs(fichier, PARIS).consigner(DIMANCHE_13_A_11_01,
+                new EchecProduction(DEV_JOURNAL, LocalDate.of(2026, 12, 13), "disque plein"));
+
+        assertThat(fichier).isRegularFile();
+    }
+
+    @Test
     @DisplayName("RG-0012 : un nouvel échec s'ajoute à la fin, les lignes précédentes sont gardées")
     void ajout_en_fin_de_journal() throws IOException {
         Path fichier = dossierCentral.resolve("journal.txt");
