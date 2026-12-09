@@ -128,11 +128,13 @@ passé pendant la semaine (prompts, tokens), et elle est signalée comme
 
 ### rapportHebdo-RG-0004 — Prompt humain
 
-**Statut :** validée
+**Statut :** brouillon
 
-Un prompt humain est un message tapé par l'utilisateur. Ne sont pas des prompts
+Un prompt humain est un message tapé par l'utilisateur. Une suggestion de
+prompt acceptée par l'utilisateur en est un (Q9). Ne sont pas des prompts
 humains : résultats d'outils, messages techniques internes, notifications de
-tâches, messages entre agents, relances automatiques.
+tâches, messages entre agents, relances automatiques, commandes de Claude Code
+(`/…`) et commandes shell (`!…`) tapées par l'utilisateur (Q10).
 
 #### rapportHebdo-RG-0004-CA-01
 
@@ -376,6 +378,10 @@ produit pour un projet sans session dans la semaine.
   configuration (ex. `semaine.reset.heure=11h`) → valeur par défaut et
   avertissement à l'écran, pour que le lancement programmé, sans personne
   devant l'écran, produise quand même les rapports.
+- [x] **Q9** (RG-0004) : une suggestion de prompt acceptée par l'utilisateur
+  (non tapée) → c'est un prompt humain : il décide de l'envoyer.
+- [x] **Q10** (RG-0004) : commandes `/…` et `!…` tapées par l'utilisateur →
+  ce ne sont pas des prompts humains : elles ne sont pas envoyées au modèle.
 
 ## Historique
 
@@ -409,3 +415,5 @@ produit pour un projet sans session dans la semaine.
 - 2026-12-09 : RG-0002 implémentée. Le projet désigné est ramené à sa racine
   git ; le rattachement des sessions est prêt et servira à leur liste
   (RG-0003). Ses scénarios resteront rouges jusqu'à RG-0003 et RG-0004.
+- 2026-12-09 : Q9 et Q10 tranchées par l'utilisateur ; RG-0004 complétée et
+  repassée en brouillon.
