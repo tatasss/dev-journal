@@ -26,6 +26,7 @@ public record SessionDeLaSemaine(String id, int prompts, boolean aCheval, Tokens
 
     public static SessionDeLaSemaine de(Session session, Semaine semaine) {
         return new SessionDeLaSemaine(session.id(), session.promptsDans(semaine).size(), session.estACheval(semaine),
-                session.tokensDans(semaine), session.coutDans(semaine), session.titreAffiche());
+                session.tokensDans(semaine), session.coutDans(semaine), session.titreAffiche(),
+                session.lignesIgnorees());
     }
 }

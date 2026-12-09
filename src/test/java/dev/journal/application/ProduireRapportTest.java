@@ -191,6 +191,27 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0009 : chaque session du rapport porte ses lignes ignorées ; celles des sessions hors rapport "
+            + "ne comptent pas")
+    void lignes_ignorees_des_sessions() {
+        PromptHumain jeudi = new PromptHumain(LocalDateTime.of(2026, 12, 3, 10, 0).atZone(PARIS).toInstant());
+        PromptHumain semainePassee = new PromptHumain(LocalDateTime.of(2026, 11, 26, 10, 0).atZone(PARIS).toInstant());
+        sessions.add(avecLignesIgnorees("ici", PROJET, jeudi, 2));
+        sessions.add(avecLignesIgnorees("ailleurs", new Projet(Path.of("projets", "autre")), jeudi, 5));
+        sessions.add(avecLignesIgnorees("avant", PROJET, semainePassee, 7));
+
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.sessions()).extracting(SessionDeLaSemaine::lignesIgnorees).containsExactly(2);
+        assertThat(miseEnForme.recu.lignesIgnorees()).isEqualTo(2);
+    }
+
+    private static Session avecLignesIgnorees(String id, Projet projet, PromptHumain prompt, int lignesIgnorees) {
+        return new Session(id, Optional.of(projet.chemin()), List.of(prompt), List.of(), Optional.empty(),
+                Optional.empty(), Optional.empty(), lignesIgnorees);
+    }
+
+    @Test
     @DisplayName("RG-0007 : chaque session du rapport porte son titre affiché")
     void titres_des_sessions() {
         PromptHumain jeudi = new PromptHumain(LocalDateTime.of(2026, 12, 3, 10, 0).atZone(PARIS).toInstant());
