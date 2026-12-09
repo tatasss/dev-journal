@@ -2,12 +2,14 @@ package dev.journal.adaptateur.sortie.markdown;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.domaine.Cout;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.RapportHebdo;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.SessionDeLaSemaine;
 import dev.journal.domaine.Tokens;
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -20,9 +22,11 @@ class MarkdownMiseEnFormeTest {
     private static final Semaine SEMAINE =
             Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT, ZoneId.of("Europe/Paris"));
     private static final Projet PROJET = new Projet(Path.of("dev-journal"));
-    /** Fin de ligne d'une session sans tokens dans la semaine (RG-0005). */
-    private static final String SANS_TOKENS =
+    /** Tokens d'une session qui n'en a consommé aucun dans la semaine (RG-0005). */
+    private static final String TOKENS_A_ZERO =
             " — tokens : 0 en entrée, 0 en sortie, 0 lus du cache, 0 écrits dans le cache";
+    /** Fin de ligne d'une session sans tokens dans la semaine (RG-0005) ni coût enregistré (RG-0006). */
+    private static final String SANS_TOKENS = TOKENS_A_ZERO + " — coût : non disponible";
 
     private final MarkdownMiseEnForme miseEnForme = new MarkdownMiseEnForme();
 
@@ -81,7 +85,24 @@ class MarkdownMiseEnFormeTest {
         assertThat(mettreEnForme(new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 3, true,
                 new Tokens(1_200, 500, 8_000, 2_000))))
                 .contains("- 3f2b8c1e : 3 prompts humains, à cheval — tokens : 1 200 en entrée, 500 en sortie, "
-                        + "8 000 lus du cache, 2 000 écrits dans le cache\n");
+                        + "8 000 lus du cache, 2 000 écrits dans le cache — coût : non disponible\n");
+    }
+
+    @Test
+    @DisplayName("RG-0006 : la ligne d'une session finit par son coût, arrondi au centime, ou la raison de son absence")
+    void cout_d_une_session() {
+        String texte = mettreEnForme(
+                new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 1, false, Tokens.AUCUN,
+                        new Cout.Connu(new BigDecimal("1.625"))),
+                new SessionDeLaSemaine("9a0c44d2-0000-4000-8000-000000000002", 1, false, Tokens.AUCUN,
+                        new Cout.NonDisponible()),
+                new SessionDeLaSemaine("c7e19b05-0000-4000-8000-000000000003", 1, true, Tokens.AUCUN,
+                        new Cout.NonRepartissable()));
+
+        assertThat(texte)
+                .contains("- 3f2b8c1e : 1 prompt humain" + TOKENS_A_ZERO + " — coût : 1,63 $\n")
+                .contains("- 9a0c44d2 : 1 prompt humain" + TOKENS_A_ZERO + " — coût : non disponible\n")
+                .contains("- c7e19b05 : 1 prompt humain, à cheval" + TOKENS_A_ZERO + " — coût : non répartissable\n");
     }
 
     @Test

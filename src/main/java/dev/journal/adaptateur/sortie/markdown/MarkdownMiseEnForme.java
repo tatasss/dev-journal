@@ -1,9 +1,12 @@
 package dev.journal.adaptateur.sortie.markdown;
 
 import dev.journal.application.port.MiseEnForme;
+import dev.journal.domaine.Cout;
 import dev.journal.domaine.RapportHebdo;
 import dev.journal.domaine.SessionDeLaSemaine;
 import dev.journal.domaine.Tokens;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.format.DateTimeFormatter;
@@ -34,7 +37,8 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
                     .append(" — tokens : ").append(nombre(session.tokens().entree())).append(" en entrée, ")
                     .append(nombre(session.tokens().sortie())).append(" en sortie, ")
                     .append(nombre(session.tokens().lusCache())).append(" lus du cache, ")
-                    .append(nombre(session.tokens().ecritsCache())).append(" écrits dans le cache\n");
+                    .append(nombre(session.tokens().ecritsCache())).append(" écrits dans le cache")
+                    .append(" — coût : ").append(cout(session.cout())).append("\n");
         }
         Tokens tokens = rapport.tokens();
         texte.append("\n## Tokens de la semaine\n\n")
@@ -43,6 +47,24 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
                 .append("- ").append(nombre(tokens.lusCache())).append(" lus du cache\n")
                 .append("- ").append(nombre(tokens.ecritsCache())).append(" écrits dans le cache\n");
         return texte.toString();
+    }
+
+    private static String cout(Cout cout) {
+        return switch (cout) {
+            case Cout.Connu(BigDecimal montant) -> montant(montant);
+            case Cout.NonDisponible() -> "non disponible";
+            case Cout.NonRepartissable() -> "non répartissable";
+        };
+    }
+
+    /** Montant en dollars, arrondi au centime à l'affichage seulement (format : docs/tech/rapportHebdo.md). */
+    private static String montant(BigDecimal valeur) {
+        DecimalFormatSymbols symboles = DecimalFormatSymbols.getInstance(Locale.FRENCH);
+        symboles.setGroupingSeparator(' ');
+        symboles.setDecimalSeparator(',');
+        DecimalFormat format = new DecimalFormat("#,##0.00", symboles);
+        format.setRoundingMode(RoundingMode.HALF_UP);
+        return format.format(valeur) + " $";
     }
 
     /** Chiffres groupés par trois, séparés par une espace ordinaire (format : docs/tech/rapportHebdo.md). */
