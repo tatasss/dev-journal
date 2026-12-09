@@ -201,11 +201,13 @@ Si aucune session de la semaine n'a de coût utilisable, le total affiche
 
 ### rapportHebdo-RG-0007 — Titre de session
 
-**Statut :** validée
+**Statut :** brouillon
 
 Le titre affiché est, par priorité : le dernier titre donné par l'utilisateur,
 sinon le dernier titre généré automatiquement, sinon les 8 premiers caractères
-de l'identifiant de session.
+de l'identifiant de session. Un titre vide ou fait seulement d'espaces est
+ignoré, comme s'il n'avait pas été enregistré (observé le 2026-12-09 : un
+titre donné vide dans une vraie session).
 
 #### rapportHebdo-RG-0007-CA-01
 
