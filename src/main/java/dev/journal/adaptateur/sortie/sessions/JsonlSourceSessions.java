@@ -120,11 +120,19 @@ public final class JsonlSourceSessions implements SourceSessions {
         int lignesIgnorees = 0;
         try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
             for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
+                if (ligne.isBlank()) {
+                    continue;
+                }
                 JsonNode entree;
                 try {
                     entree = JSON.readTree(ligne);
                 } catch (JsonProcessingException e) {
                     // RG-0009 : ligne illisible, ignorée et comptée.
+                    lignesIgnorees++;
+                    continue;
+                }
+                if (!entree.isObject()) {
+                    // RG-0009 : du JSON, mais pas une entrée.
                     lignesIgnorees++;
                     continue;
                 }

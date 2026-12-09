@@ -404,6 +404,15 @@ class JsonlSourceSessionsTest {
         assertThat(session.lignesIgnorees()).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("RG-0009 : une ligne JSON qui n'est pas un objet est ignorée et comptée")
+    void ligne_json_pas_un_objet() throws IOException {
+        Session session = sessionDe("[1, 2]", "42", "\"texte\"", "null", promptHumain("2026-12-03T09:00:00.000Z"));
+
+        assertThat(session.prompts()).hasSize(1);
+        assertThat(session.lignesIgnorees()).isEqualTo(4);
+    }
+
     private Session sessionDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
