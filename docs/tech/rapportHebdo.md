@@ -137,9 +137,11 @@ ou `non disponible, calculé sur 0 session sur 1`. Deux décimales, virgule,
 arrondi au centime (moitié vers le haut), appliqué à l'affichage seulement.
 
 **Performance.** ~345 Mo de sessions aujourd'hui, purgées à 30 jours. Lecture
-ligne à ligne (jamais un fichier entier en mémoire). Un fichier dont la date de
-dernière modification est antérieure au début de la semaine est sauté sans
-être lu : il ne peut rien contenir de la semaine.
+ligne à ligne (jamais un fichier entier en mémoire). Chaque rapport relit
+tous les fichiers de session : mesuré en recette, environ 3,2 s par rapport
+pour 381 Mo, durée acceptée par l'utilisateur (rapportHebdo-TECH-08). Le saut
+des fichiers modifiés avant le début de la semaine, d'abord prévu ici, a été
+retiré (rapportHebdo-TECH-09).
 
 **Session en cours d'écriture.** Si la tâche tourne pendant une session
 active, la dernière ligne peut être coupée : elle compte comme ligne ignorée

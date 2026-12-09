@@ -13,7 +13,7 @@ Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.m
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 6 | 1 | 0 | 0 |
-| mineur | 7 | 0 | 0 | 1 |
+| mineur | 7 | 1 | 0 | 0 |
 
 Aucun mutant survivant : aucun constat `test-faible` issu de PIT. PIT ne
 porte que sur `domaine` et `application` (D-0014) ; les adaptateurs, où se
@@ -210,8 +210,9 @@ unitaire, exception consignée au cadrage technique.
   lu ». Le port `SourceSessions.sessions()` ne reçoit aucune borne, donc
   aucun fichier n'est sauté.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter. L'utilisateur a choisi le 2026-12-09 de le
-  trancher en même temps que TECH-08, avec la mesure de la recette (étape 6).
+- **Décision :** accepté par l'utilisateur le 2026-12-09, après la mesure de
+  la recette (TECH-08 accepté) : la phrase est retirée du cadrage, qui décrit
+  maintenant la relecture complète ; le port reste sans borne.
 - **Décision importante requise :** oui. Il faudrait donner une borne au
   port (contrat modifié), ou retirer la phrase du cadrage. À trancher avec
   TECH-08.
