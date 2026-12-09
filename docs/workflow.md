@@ -2,7 +2,7 @@
 
 Document vivant. Étapes : 1. cadrage fonctionnel → 2. cadrage technique →
 3. scénarios bout à bout → 4. implémentation TDD → 5. revue technique →
-6. revue fonctionnelle. Étapes 1 à 4 définies pour l'instant.
+6. revue fonctionnelle. Les six étapes sont définies.
 
 ## 1. Cadrage fonctionnel
 
@@ -42,9 +42,9 @@ Statut d'une RG, dans cet ordre :
 |---|---|---|
 | `brouillon` | rédigée, en discussion | Claude ou utilisateur |
 | `validée` | acceptée par l'utilisateur | utilisateur |
-| `implémentée` | code livré, tests unitaires verts | implémentation |
-| `testée` | tous ses CA couverts par un test bout à bout vert | tests bout à bout |
-| `vérifiée` | confirmée en revue fonctionnelle | revue fonctionnelle |
+| `implémentée` | code livré, tests unitaires verts | Claude (étape 4) |
+| `testée` | tous ses CA couverts par un scénario vert | calculé (étape 3) |
+| `vérifiée` | confirmée en revue fonctionnelle | utilisateur (étape 6) |
 | `abandonnée` | retirée, gardée pour l'historique | utilisateur |
 | `remplacée` | remplacée par une autre RG (lien obligatoire) | utilisateur |
 
@@ -241,3 +241,77 @@ et explique sans contourner, quand :
 Une session Claude Code par lot cohérent de RG, ouverte par l'utilisateur.
 Chaque session repart de `CLAUDE.md`, de la fiche, du cadrage technique et de
 `git log`. Pas de sous-agent sans demande explicite.
+
+## 5. Revue technique
+
+Ne démarre que quand l'étape 4 est finie. Se fait dans une **nouvelle
+session** (pas un sous-agent), qui ne lit que les livrables : le diff de
+`feat/<nomFonctionnalite>` contre `main`, le cadrage technique,
+`decisions.md`, `CLAUDE.md`.
+
+### D'abord les outils (D-0014, D-0015)
+
+Build, tests unitaires, scénarios, ArchUnit, PIT (mutation testing sur le
+domaine et l'application). Un mutant survivant est un constat `test-faible`.
+Le modèle ne relit qu'une fois les outils au vert ou leurs écarts notés.
+
+### Checklist du modèle
+
+- exceptions non envisagées : fichier illisible ou verrouillé, `git` absent,
+  encodage, changement d'heure, écriture interrompue, dossier central
+  inaccessible, entrée inattendue ;
+- hexagone au-delà d'ArchUnit (logique métier dans un adaptateur…) ;
+- tests faibles : vérifient l'implémentation au lieu du comportement, étape
+  `Alors` qui ne vérifie rien ;
+- décisions et hors périmètre respectés ;
+- lisibilité et nommage.
+
+## 6. Revue fonctionnelle
+
+Ne démarre qu'après la revue technique, sur le code stabilisé.
+
+1. **Fidélité des scénarios** : Claude compare chaque CA à son scénario
+   (même sens, même données significatives) et présente l'écart ; l'utilisateur
+   juge.
+2. **Recette réelle** : la fonctionnalité est exécutée sur les vraies données
+   de l'utilisateur (le résultat reste en local) ; l'utilisateur lit le
+   résultat et juge s'il est juste, lisible et utile.
+3. **Hors périmètre** respecté.
+4. L'utilisateur passe les RG à `vérifiée`. La branche est ensuite mergée dans
+   `main` (`--no-ff`, D-0013).
+
+## Constats de revue (étapes 5 et 6)
+
+### Rapport
+
+Chaque revue produit un fichier versionné `docs/revues/<nomFonctionnalite>-tech.md`
+ou `-fonc.md` (modèle : `docs/revues/_modele.md`). Un constat :
+identifiant (`<nomFonctionnalite>-TECH-NN` ou `-FONC-NN`, jamais réutilisé),
+gravité, catégorie, localisation, preuve, décision.
+
+- **Gravité** : `bloquant` | `majeur` | `mineur`.
+- **Catégorie** (liste stable, c'est ce que dev-journal agrège) :
+  `exception-non-geree`, `test-faible`, `fuite-hexagone`, `hors-perimetre`,
+  `decision-non-respectee`, `regle-mal-interpretee`, `lisibilite`,
+  `scenario-infidele`, `resultat-inutile`, `autre`. Beaucoup de `autre` =
+  catégorie manquante à créer.
+- **Décision** : `corrigé` | `accepté` | `rejeté` | `à discuter`.
+
+### Preuve et correction
+
+- Un constat `bloquant` ou `majeur` est **démontré par un test qui échoue**.
+  Indémontrable → `à discuter`, jamais `bloquant`.
+- Si la correction ne demande **aucune décision technique ou fonctionnelle
+  importante** (pas de RG modifiée, pas de nouvelle décision, pas de
+  changement de comportement visible non prévu) : Claude **corrige
+  directement**, en TDD sur la branche (le test de preuve est le rouge),
+  commit `fix:` avec `Refs:` vers la RG et le constat. Il le consigne dans le
+  rapport ; l'utilisateur le voit au résumé.
+- Sinon : arrêt, présentation du constat et des options, décision de
+  l'utilisateur. Un constat qui touche une RG renvoie à l'étape 1 (la RG
+  repasse en `brouillon`).
+
+### Boucle d'amélioration
+
+Une catégorie qui revient d'une fonctionnalité à l'autre devient une règle du
+`CLAUDE.md` ou un skill. C'est l'objectif de dev-journal.

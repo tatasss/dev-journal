@@ -12,11 +12,12 @@ déterministe : aucun appel à un modèle dans le produit.
 - `docs/features/<nom>.md` : RG et CA, la référence fonctionnelle.
 - `docs/tech/<nom>.md` et `docs/decisions.md` : conception et décisions.
 - `docs/session-format.md` : format observé des sessions Claude Code.
+- `docs/revues/` : rapports de revue et leurs constats catégorisés.
 
 ## Règles impératives
 
 1. **Seul l'utilisateur valide.** Claude ne pose jamais les statuts `validée`
-   (fiche, RG, scénarios, cadrage) ni `retenue` (décision).
+   (fiche, RG, scénarios, cadrage), `vérifiée` (RG) ni `retenue` (décision).
 2. **Une RG validée ne se réinterprète pas.** Ambiguïté ou contrainte
    technique : la signaler ; si l'utilisateur accepte de la modifier, elle
    repasse en `brouillon`.
@@ -36,7 +37,12 @@ déterministe : aucun appel à un modèle dans le produit.
 9. **Décision technique non prévue** (bibliothèque, port, pattern) : l'ajouter
    à `decisions.md` en `proposée` et attendre.
 10. **Pas de sous-agent** sans demande explicite de l'utilisateur.
-11. **Jamais de vraies sessions dans les tests** : elles contiennent des
+11. **Revues** (étapes 5 et 6) : un constat bloquant ou majeur est démontré
+    par un test qui échoue, sinon il est `à discuter`. Correction directe en
+    TDD si elle ne demande aucune décision technique ou fonctionnelle
+    importante ; sinon arrêt et décision de l'utilisateur. Chaque constat est
+    consigné dans `docs/revues/` avec sa catégorie.
+12. **Jamais de vraies sessions dans les tests** : elles contiennent des
     données personnelles. Jeux de test synthétiques uniquement.
 
 ## Pièges connus

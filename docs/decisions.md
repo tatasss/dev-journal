@@ -148,3 +148,22 @@ partie de `main`. Le cadrage (étapes 1 à 3) reste sur `main`. La branche est
 mergée dans `main` après la revue fonctionnelle, par un commit de merge
 (`--no-ff`) pour que la livraison reste visible dans l'historique. Écarté :
 travailler sur `main`, plus simple mais sans diff clair à relire.
+
+## D-0014 — Mutation testing avec PIT
+
+**Statut :** retenue
+
+Contexte : un TDD discipliné peut produire des tests faibles ; la couverture
+de code ne le détecte pas (elle encourage même les tests creux).
+Choix : **PIT** (plugin Maven) sur les packages `domaine` et `application`,
+lancé à la revue technique. Un mutant survivant est un constat `test-faible`.
+Pas de seuil bloquant au départ : on observe le score sur les premières
+fonctionnalités avant d'en fixer un. Écartés : seuil de couverture JaCoCo,
+analyseurs statiques lourds (bruyants pour cette taille de projet).
+
+## D-0015 — Avertissements du compilateur traités comme des erreurs
+
+**Statut :** retenue
+
+`-Xlint:all -Werror` à la compilation : un avertissement casse le build.
+Coût nul, empêche l'accumulation silencieuse.
