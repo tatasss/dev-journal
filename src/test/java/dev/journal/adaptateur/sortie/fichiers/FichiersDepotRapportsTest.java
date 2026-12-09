@@ -174,6 +174,18 @@ class FichiersDepotRapportsTest {
     }
 
     @Test
+    @DisplayName("RG-0010-CA-05 (rapportHebdo-TECH-14) : tous les préfixes pris, le nom reçoit le suffixe -2")
+    void suffixe_quand_tous_les_prefixes_sont_pris() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        depot.ecrire(new Projet(Path.of("D:\\a\\api")), LocalDate.of(2026, 11, 29), "api");
+        depot.ecrire(new Projet(Path.of("D:\\d\\api")), LocalDate.of(2026, 11, 29), "d-api");
+
+        Path emplacement = depot.ecrire(new Projet(Path.of("D:\\api")), LocalDate.of(2026, 12, 6), "projet");
+
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("d-api-2").resolve("2026-12-06.md"));
+    }
+
+    @Test
     @DisplayName("RG-0011 (rapportHebdo-TECH-06) : un ancien rapport ouvert par un autre programme ne fait pas échouer la suppression")
     void ancien_rapport_ouvert_ailleurs() throws IOException {
         FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
