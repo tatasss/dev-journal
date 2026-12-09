@@ -44,6 +44,15 @@ class CommandePlanificationTest {
                 .contains("New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 09:01");
     }
 
+    @Test
+    @DisplayName("RG-0012 (D-0017) : un reset à 23:59 donne un lancement le jour suivant à 00:00")
+    void reset_a_minuit_moins_une() throws IOException {
+        configuration("semaine.reset.jour=dimanche", "semaine.reset.heure=23:59");
+
+        assertThat(planification(Path.of("dev-journal.cmd")))
+                .contains("New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 00:00");
+    }
+
     private void configuration(String... lignes) throws IOException {
         Path dossierCentral = Files.createDirectories(racine.resolve("central"));
         Files.write(dossierCentral.resolve("config.properties"), List.of(lignes), StandardCharsets.UTF_8);

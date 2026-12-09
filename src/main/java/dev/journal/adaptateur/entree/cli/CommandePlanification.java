@@ -2,6 +2,7 @@ package dev.journal.adaptateur.entree.cli;
 
 import dev.journal.adaptateur.config.ConfigurationProperties;
 import dev.journal.domaine.ReglageReset;
+import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
@@ -33,7 +34,8 @@ final class CommandePlanification implements Callable<Integer> {
                 environnement.dossierCentral().resolve("config.properties")).reglageReset();
         // D-0006 : une minute après le reset du forfait.
         LocalTime heure = reglage.heure().plusMinutes(1);
-        String jour = reglage.jour().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+        DayOfWeek jourDuLancement = heure.isBefore(reglage.heure()) ? reglage.jour().plus(1) : reglage.jour();
+        String jour = jourDuLancement.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
         return """
                 # Installe (ou remplace) la tâche planifiée de dev-journal. À relire, puis à exécuter dans PowerShell.
                 $action = New-ScheduledTaskAction -Execute '%s' -Argument 'programme'
