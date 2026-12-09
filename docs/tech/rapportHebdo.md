@@ -86,7 +86,17 @@ chacun. Nombres groupés à la française (`10 000`).
 
 **Coût (RG-0006).** Les entrées de coût n'ont pas d'horodatage : on prend la
 dernière dans l'ordre du fichier. Session « à cheval » → `NonRepartissable`,
-quel que soit le coût lu.
+quel que soit le coût lu. Montant lu en décimal exact (`totalCostUSD`). Pas de
+recalcul depuis `usage` quand aucun `cost-state` n'existe : RG-0006 dit
+« non disponible ». Le champ `hasUnknownModelCost` n'est pas exploité.
+
+**Affichage du coût (RG-0006).** Format choisi par l'utilisateur le
+2026-12-09 : à la fin de la ligne de la session, ` — coût : 1,63 $` (ou
+`non disponible`, `non répartissable`) ; puis une section
+`## Coût indicatif de la semaine` :
+`4,00 $, calculé sur 4 sessions sur 5 (équivalent tarif API, pas une dépense réelle)`
+ou `non disponible, calculé sur 0 session sur 1`. Deux décimales, virgule,
+arrondi au centime (moitié vers le haut), appliqué à l'affichage seulement.
 
 **Performance.** ~345 Mo de sessions aujourd'hui, purgées à 30 jours. Lecture
 ligne à ligne (jamais un fichier entier en mémoire). Un fichier dont la date de
