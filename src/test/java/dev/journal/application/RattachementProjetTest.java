@@ -78,6 +78,15 @@ class RattachementProjetTest {
         assertThat(rattachement.projetDesigne(satisfactory.resolve("copilot-web"))).isEqualTo(new Projet(satisfactory));
     }
 
+    @Test
+    @DisplayName("RG-0002 : une session sans répertoire de lancement n'est rattachée à aucun projet, sans erreur")
+    void session_sans_repertoire_de_lancement() {
+        sessions.add(new Session("S1", Optional.empty()));
+        Session s2 = sessionLanceeDepuis("S2", DEV_JOURNAL);
+
+        assertThat(rattachement.sessionsDu(rattachement.projetDesigne(DEV_JOURNAL))).containsExactly(s2);
+    }
+
     /** Dépôts git simulés : un répertoire appartient au premier dépôt dont il est un sous-chemin. */
     private record DepotsEnMemoire(List<Path> racines) implements HistoriqueGit {
         @Override

@@ -26,7 +26,7 @@ public final class RattachementProjet {
     /** Sessions rattachées au projet. */
     public List<Session> sessionsDu(Projet projet) {
         return sources.sessions().stream()
-                .filter(session -> projetDe(session.repertoireLancement().orElseThrow()).equals(projet))
+                .filter(session -> session.repertoireLancement().map(this::projetDe).filter(projet::equals).isPresent())
                 .toList();
     }
 
