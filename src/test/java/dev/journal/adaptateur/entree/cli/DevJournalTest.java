@@ -131,6 +131,13 @@ class DevJournalTest {
                 .containsSubsequence("1 ancien rapport n'a pas pu être supprimé", "2026-12-06.md");
     }
 
+    @Test
+    @DisplayName("RG-0011 : plusieurs anciens rapports non supprimés sont signalés au pluriel")
+    void anciens_rapports_non_supprimes_affiches() throws IOException {
+        assertThat(lignesAvecRapportsOuverts(2))
+                .containsSubsequence("2 anciens rapports n'ont pas pu être supprimés", "2026-12-06.md");
+    }
+
     /**
      * Lignes affichées par la production du rapport du 6 décembre 2026, avec {@code ouverts} anciens rapports
      * tenus ouverts par un autre programme, qui en interdit la suppression.
