@@ -107,6 +107,18 @@ dernière modification est antérieure au début de la semaine est sauté sans
 active, la dernière ligne peut être coupée : elle compte comme ligne ignorée
 (RG-0009), sans erreur.
 
+**Lignes ignorées (RG-0009).** Comptée : JSON invalide (dont la ligne coupée),
+JSON qui n'est pas un objet, horodatage ou `cwd` illisible (l'entrée entière
+est alors sans effet). Ni lue ni comptée : ligne vide. Lue sans être comptée :
+type ou champ inconnu. Un octet qui n'est pas de l'UTF-8 valide est remplacé
+par U+FFFD et la ligne est lue. Le compteur est porté par chaque session ; le
+rapport additionne celles qu'il liste. Format choisi par l'utilisateur le
+2026-12-09, section `## Lecture des sessions` en fin de rapport :
+« N lignes ignorées (illisibles ou d'un format inconnu) », « 1 ligne ignorée
+(illisible ou d'un format inconnu) », « aucune ligne ignorée ». Un fichier
+entier illisible ou verrouillé fait encore échouer le rapport (hors RG-0009,
+pour la revue technique).
+
 **Rattrapage (RG-0012).** Semaines candidates = de la semaine de la plus
 ancienne session disponible jusqu'à la dernière semaine complète. Pour chaque
 semaine et chaque projet actif : produire si le fichier n'existe pas. Puis
