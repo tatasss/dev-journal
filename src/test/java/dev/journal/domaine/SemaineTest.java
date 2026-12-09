@@ -25,4 +25,12 @@ class SemaineTest {
         assertThat(semaine.debut()).isEqualTo(paris(2026, 11, 29, 11, 0));
         assertThat(semaine.fin()).isEqualTo(paris(2026, 12, 6, 11, 0));
     }
+
+    @Test
+    @DisplayName("RG-0001 : un instant à 11:00:00 pile le dimanche de début appartient à la semaine")
+    void le_debut_est_inclus() {
+        Semaine semaine = Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(semaine.contient(paris(2026, 11, 29, 11, 0).toInstant())).isTrue();
+    }
 }

@@ -1,5 +1,6 @@
 package dev.journal.domaine;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -11,5 +12,9 @@ public record Semaine(ZonedDateTime debut, ZonedDateTime fin) {
         return new Semaine(
                 ZonedDateTime.of(dateFin.minusWeeks(1), reglage.heure(), zone),
                 ZonedDateTime.of(dateFin, reglage.heure(), zone));
+    }
+
+    public boolean contient(Instant instant) {
+        return !instant.isBefore(debut.toInstant());
     }
 }
