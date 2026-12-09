@@ -56,6 +56,7 @@ public final class ProduireRapport {
         // RG-0008 : commits dont la date d'auteur est dans la semaine.
         Optional<List<Commit>> commits = git.commits(projet.chemin()).map(tous -> tous.stream()
                 .filter(commit -> semaine.contient(commit.dateAuteur()))
+                .sorted(Comparator.comparing(Commit::dateAuteur))
                 .toList());
         String contenu = miseEnForme.mettreEnForme(new RapportHebdo(projet, semaine, sessions, commits));
         return depot.ecrire(projet, semaine.fin().toLocalDate(), contenu);

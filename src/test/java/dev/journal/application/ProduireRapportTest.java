@@ -217,6 +217,20 @@ class ProduireRapportTest {
                 liste -> assertThat(liste).extracting(Commit::hashCourt).containsExactly("debut"));
     }
 
+    @Test
+    @DisplayName("RG-0008 : les commits sont listés du plus ancien au plus récent")
+    void commits_du_plus_ancien_au_plus_recent() {
+        depotsGit.add(PROJET.chemin());
+        commits.add(commit("jeudi", LocalDateTime.of(2026, 12, 3, 10, 0)));
+        commits.add(commit("lundi", LocalDateTime.of(2026, 11, 30, 18, 0)));
+        commits.add(commit("samedi", LocalDateTime.of(2026, 12, 5, 9, 0)));
+
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.commits()).hasValueSatisfying(
+                liste -> assertThat(liste).extracting(Commit::hashCourt).containsExactly("lundi", "jeudi", "samedi"));
+    }
+
     private static Commit commit(String hashCourt, LocalDateTime dateAuteur) {
         return new Commit(hashCourt, dateAuteur.atZone(PARIS).toInstant(), "message de " + hashCourt, false);
     }
