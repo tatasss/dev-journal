@@ -20,6 +20,7 @@ public final class DevJournal {
         return new CommandLine(new DevJournal())
                 .addSubcommand(new CommandeRapport(environnement))
                 .addSubcommand(new CommandeProgramme(environnement))
+                .addSubcommand(new CommandePlanification(environnement))
                 .setOut(ecran)
                 .setErr(ecran)
                 .execute(args);

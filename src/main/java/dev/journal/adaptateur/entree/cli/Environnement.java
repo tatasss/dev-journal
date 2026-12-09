@@ -11,10 +11,18 @@ import java.util.Optional;
  * locale, le dossier des sessions Claude Code, le dossier central et l'écran. Les scénarios bout à
  * bout en fournissent un sur mesure.
  */
-public record Environnement(Clock horloge, Path dossierSessions, Path dossierCentral, PrintStream sortie) {
+public record Environnement(Clock horloge, Path dossierSessions, Path dossierCentral, PrintStream sortie,
+                            Path lanceur) {
 
     /** D-0016 : variable d'environnement qui déplace le dossier central. */
     static final String DOSSIER_CENTRAL = "DEV_JOURNAL_DOSSIER";
+    /** D-0007 : script de lancement livré à côté du jar. */
+    static final String LANCEUR = "dev-journal.cmd";
+
+    /** Environnement dont le lanceur n'importe pas : celui du dossier courant. */
+    public Environnement(Clock horloge, Path dossierSessions, Path dossierCentral, PrintStream sortie) {
+        this(horloge, dossierSessions, dossierCentral, sortie, Path.of(LANCEUR));
+    }
 
     /** Environnement de la machine : horloge système, dossiers par défaut (D-0005). */
     public static Environnement reel() {
