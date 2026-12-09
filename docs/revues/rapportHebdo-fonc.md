@@ -10,11 +10,29 @@
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 0 | 0 | 0 | 0 |
-| mineur | 0 | 0 | 0 | 0 |
+| mineur | 0 | 0 | 0 | 1 |
 
 ## Constats
 
-Aucun pour l'instant.
+### rapportHebdo-FONC-01 — Rapports lisibles, mais pas exploitables pour créer des skills ou des agents
+
+- **Gravité :** mineur (à revoir avec l'utilisateur)
+- **Catégorie :** resultat-inutile
+- **Localisation :** fonctionnalité entière ; fiche, section « Hors périmètre »
+- **Constat :** à la lecture des rapports réels, l'utilisateur les trouve
+  bons pour un humain. Il doute qu'ils lui servent demain à créer ses skills
+  et ses agents, ce qui est le but de dev-journal (« façonner Claude »). Les
+  rapports donnent un inventaire (sessions, prompts, tokens, coût, commits),
+  pas ce qui s'est mal passé ni ce qui revient d'une session à l'autre. Les
+  matières qui le permettraient sont hors périmètre de la v1 : détection des
+  recadrages, refus, interruptions et reverts, et proposition de règles
+  CLAUDE.md ou de skills.
+- **Preuve :** non démontré (jugement d'utilité, recette réelle du
+  2026-12-09).
+- **Décision :** à discuter
+- **Décision importante requise :** oui, fonctionnelle : garder la v1 comme
+  inventaire et cadrer une fonctionnalité suivante, ou revoir le périmètre de
+  rapportHebdo avant le merge.
 
 ## Fidélité des scénarios (revue fonctionnelle)
 
