@@ -23,7 +23,8 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
         for (SessionDeLaSemaine session : rapport.sessions()) {
             texte.append("- ").append(session.id(), 0, ID_COURT)
                     .append(" : ").append(session.prompts())
-                    .append(session.prompts() == 1 ? " prompt humain" : " prompts humains").append("\n");
+                    .append(session.prompts() == 1 ? " prompt humain" : " prompts humains")
+                    .append(session.aCheval() ? ", à cheval" : "").append("\n");
         }
         return texte.toString();
     }

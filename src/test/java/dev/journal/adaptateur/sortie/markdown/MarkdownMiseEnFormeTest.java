@@ -54,6 +54,13 @@ class MarkdownMiseEnFormeTest {
                 .contains("- 3f2b8c1e : 1 prompt humain\n");
     }
 
+    @Test
+    @DisplayName("RG-0003 : une session à cheval est signalée « à cheval »")
+    void session_a_cheval() {
+        assertThat(mettreEnForme(new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 2, true)))
+                .contains("- 3f2b8c1e : 2 prompts humains, à cheval\n");
+    }
+
     private String mettreEnForme(SessionDeLaSemaine... sessions) {
         return miseEnForme.mettreEnForme(new RapportHebdo(PROJET, SEMAINE, List.of(sessions)));
     }
