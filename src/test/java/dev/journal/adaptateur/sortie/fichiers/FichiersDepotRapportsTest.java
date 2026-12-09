@@ -81,4 +81,16 @@ class FichiersDepotRapportsTest {
 
         assertThat(troisieme).isEqualTo(dossierCentral.resolve("y-a-api").resolve("2026-12-06.md"));
     }
+
+    @Test
+    @DisplayName("RG-0010 : la lettre du lecteur compte comme dernier parent")
+    void lettre_du_lecteur() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        LocalDate dimanche = LocalDate.of(2026, 12, 6);
+
+        depot.ecrire(new Projet(Path.of("D:\\api")), dimanche, "D");
+        Path second = depot.ecrire(new Projet(Path.of("E:\\api")), dimanche, "E");
+
+        assertThat(second).isEqualTo(dossierCentral.resolve("e-api").resolve("2026-12-06.md"));
+    }
 }

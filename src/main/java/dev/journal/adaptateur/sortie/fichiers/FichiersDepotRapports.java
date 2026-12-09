@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.Properties;
 
 /**
@@ -50,13 +51,21 @@ public final class FichiersDepotRapports implements DepotRapports {
         }
         Path chemin = projet.chemin();
         String nom = chemin.getFileName().toString();
-        for (Path parent = chemin.getParent(); registre.containsValue(nom) && parent.getFileName() != null;
+        for (Path parent = chemin.getParent(); registre.containsValue(nom) && parent != null;
                 parent = parent.getParent()) {
-            nom = parent.getFileName() + "-" + nom;
+            nom = nomDuParent(parent) + "-" + nom;
         }
         registre.setProperty(cle, nom);
         ecrireRegistre(registre);
         return nom;
+    }
+
+    /** Nom du répertoire ; pour la racine ({@code E:\}), la lettre du lecteur en minuscule (RG-0010). */
+    private static String nomDuParent(Path parent) {
+        if (parent.getFileName() != null) {
+            return parent.getFileName().toString();
+        }
+        return parent.toString().replaceAll("[^\\p{Alnum}]", "").toLowerCase(Locale.ROOT);
     }
 
     private Properties lireRegistre() throws IOException {
