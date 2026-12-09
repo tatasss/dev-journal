@@ -269,14 +269,16 @@ rapport indique le nombre de lignes ignorées dans les sessions qu'il liste
 
 ### rapportHebdo-RG-0010 — Fichier de rapport
 
-**Statut :** validée
+**Statut :** brouillon
 
 Chaque rapport est écrit dans un fichier markdown, un par projet et par
 semaine, nommé d'après la date de fin de la semaine (`AAAA-MM-JJ.md`). Tous les rapports sont
 rangés dans un dossier central, hors des projets, avec un sous-dossier par
 projet portant le nom du répertoire du projet. Si ce nom est déjà attribué à
 un autre projet, le nouveau projet reçoit le nom préfixé par son répertoire
-parent (`a-api`). Une fois attribué, le nom d'un projet ne change plus, pour ne
+parent (`a-api`) ; si ce nom-là est pris aussi, on remonte d'un parent de plus
+(`y-a-api`), et ainsi de suite, la lettre du lecteur comptant comme dernier
+parent (`d-api`). Une fois attribué, le nom d'un projet ne change plus, pour ne
 pas séparer ses rapports. Le dossier central a un
 emplacement par défaut dans le répertoire de l'utilisateur, modifiable par
 paramètre. Relancer le rapport d'une semaine remplace le fichier existant. Le
@@ -304,7 +306,7 @@ chemin du fichier produit est affiché à l'écran.
 
 ### rapportHebdo-RG-0011 — Durée de conservation
 
-**Statut :** validée
+**Statut :** brouillon
 
 Les rapports sont conservés 3 mois par défaut ; la durée est modifiable par
 paramètre. Lorsqu'un rapport est produit, les rapports du même projet dont la
