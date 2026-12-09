@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.temporal.TemporalAdjusters;
 
 /** Semaine de rapport : du reset (inclus) au reset suivant (exclu), en heure locale (RG-0001). */
 public record Semaine(ZonedDateTime debut, ZonedDateTime fin) {
@@ -12,6 +13,11 @@ public record Semaine(ZonedDateTime debut, ZonedDateTime fin) {
         return new Semaine(
                 ZonedDateTime.of(dateFin.minusWeeks(1), reglage.heure(), zone),
                 ZonedDateTime.of(dateFin, reglage.heure(), zone));
+    }
+
+    public static Semaine derniereComplete(Instant maintenant, ReglageReset reglage, ZoneId zone) {
+        LocalDate dateFin = maintenant.atZone(zone).toLocalDate().with(TemporalAdjusters.previous(reglage.jour()));
+        return seTerminantLe(dateFin, reglage, zone);
     }
 
     public boolean contient(Instant instant) {

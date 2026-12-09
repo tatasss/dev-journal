@@ -41,4 +41,12 @@ class SemaineTest {
 
         assertThat(semaine.contient(paris(2026, 12, 6, 11, 0).toInstant())).isFalse();
     }
+
+    @Test
+    @DisplayName("RG-0001 : le mercredi 9 décembre 2026 à 15:00, la dernière semaine complète se termine le 6 décembre")
+    void derniere_semaine_complete_un_mercredi() {
+        Semaine semaine = Semaine.derniereComplete(paris(2026, 12, 9, 15, 0).toInstant(), ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(semaine.fin()).isEqualTo(paris(2026, 12, 6, 11, 0));
+    }
 }
