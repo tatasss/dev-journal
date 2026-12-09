@@ -19,7 +19,7 @@ public record Semaine(ZonedDateTime debut, ZonedDateTime fin) {
 
     /** Semaine désignée par une date : celle qui se termine au prochain jour de reset (Q7). */
     public static Semaine designeePar(LocalDate date, ReglageReset reglage, ZoneId zone) {
-        return seTerminantLe(date.with(TemporalAdjusters.next(DayOfWeek.SUNDAY)), reglage, zone);
+        return seTerminantLe(date.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY)), reglage, zone);
     }
 
     public static Semaine derniereComplete(Instant maintenant, ReglageReset reglage, ZoneId zone) {
