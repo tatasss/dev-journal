@@ -123,6 +123,20 @@ public class EtapesRapportHebdo {
         ajouter(nom, entreeAvecCwd(nom, "attachment", transposer(repertoire)));
     }
 
+    @Étantdonné("la session {string} contient une entrée d'un type jamais vu")
+    public void contient_une_entree_d_un_type_jamais_vu(String nom) throws IOException {
+        ObjectNode inconnue = JSON.createObjectNode().put("type", "type-jamais-vu").put("champJamaisVu", 42);
+        inconnue.putObject("objetJamaisVu").put("x", "y");
+        ajouter(nom, inconnue);
+    }
+
+    @Étantdonné("la session {string} contient {int} lignes illisibles")
+    public void contient_des_lignes_illisibles(String nom, int nombre) throws IOException {
+        for (int i = 1; i <= nombre; i++) {
+            ajouterLigne(nom, "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"coupée " + i);
+        }
+    }
+
     @Étantdonné("la session {string} contient un prompt humain le {moment}")
     public void contient_un_prompt_humain(String nom, LocalDateTime quand) throws IOException {
         ajouter(nom, promptHumain(nom, quand));
@@ -333,6 +347,13 @@ public class EtapesRapportHebdo {
                 .hasValueSatisfying(ligne -> assertThat(ligne).contains(" en entrée, " + sortie + " en sortie, "));
     }
 
+    @Alors("le rapport signale {int} lignes ignorées")
+    public void signale_des_lignes_ignorees(int nombre) throws IOException {
+        List<String> section = lignesDeLaSection(fichierAffiche(), "## Lecture des sessions");
+        assertThat(section).hasSize(1);
+        assertThat(section.getFirst()).startsWith(nombre + " lignes ignorées");
+    }
+
     @Alors("la section des commits indique « pas de dépôt git »")
     public void section_des_commits_sans_depot() throws IOException {
         assertThat(lignesDeLaSection(fichierAffiche(), "## Commits")).containsExactly("pas de dépôt git");
@@ -519,7 +540,11 @@ public class EtapesRapportHebdo {
     }
 
     private void ajouter(String nom, ObjectNode entree) throws IOException {
-        Files.writeString(fichiersSessions.get(nom), entree + "\n", StandardCharsets.UTF_8,
+        ajouterLigne(nom, entree.toString());
+    }
+
+    private void ajouterLigne(String nom, String ligne) throws IOException {
+        Files.writeString(fichiersSessions.get(nom), ligne + "\n", StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
