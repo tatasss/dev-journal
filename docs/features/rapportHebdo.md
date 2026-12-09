@@ -306,7 +306,7 @@ chemin du fichier produit est affiché à l'écran.
 
 ### rapportHebdo-RG-0011 — Durée de conservation
 
-**Statut :** validée
+**Statut :** implémentée
 
 Les rapports sont conservés 3 mois par défaut ; la durée est modifiable par
 paramètre. Lorsqu'un rapport est produit, les rapports du même projet dont la
@@ -348,7 +348,7 @@ donc la seule mémoire au-delà de 30 jours.
 
 ### rapportHebdo-RG-0012 — Lancement programmé
 
-**Statut :** validée
+**Statut :** implémentée
 
 Les rapports sont produits automatiquement chaque semaine, une minute après le
 reset du forfait (dimanche 11:01 par défaut). Si la machine était éteinte à ce

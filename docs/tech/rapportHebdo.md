@@ -19,8 +19,8 @@ domaine/          modèle pur, aucune I/O, aucun now()
   Commit
   RapportHebdo                       contenu calculé, indépendant du format
 application/      cas d'usage + ports
-  ProduireRapport                    une semaine, un projet
-  LancementProgramme                 rattrapage + conservation
+  ProduireRapport                    une semaine, un projet, puis conservation
+  LancementProgramme                 rattrapage
   port/SourceSessions                sessions lisibles (avec nb de lignes ignorées)
   port/HistoriqueGit                 commits d'un projet sur une période
   port/DepotRapports                 existe / écrire / lister / supprimer
@@ -55,7 +55,7 @@ Commandes prévues :
 | RG-0008 Commits | `GitCliHistorique` ; `Commit` |
 | RG-0009 Tolérance | `JsonlSourceSessions` (Jackson arbre, compteur de lignes ignorées) |
 | RG-0010 Fichier | `FichiersDepotRapports` (dont registre des noms de projets) ; `MarkdownMiseEnForme` |
-| RG-0011 Conservation | `LancementProgramme` ; `DepotRapports.lister/supprimer` |
+| RG-0011 Conservation | `ProduireRapport` ; `DepotRapports.lister/supprimer` |
 | RG-0012 Programmé | `LancementProgramme` ; tâche Windows (D-0006) |
 
 La traduction du format JSONL (décrit dans `docs/session-format.md`) reste
@@ -121,9 +121,21 @@ pour la revue technique).
 
 **Rattrapage (RG-0012).** Semaines candidates = de la semaine de la plus
 ancienne session disponible jusqu'à la dernière semaine complète. Pour chaque
-semaine et chaque projet actif : produire si le fichier n'existe pas. Puis
-conservation (RG-0011). Une semaine plus ancienne que la durée de conservation
-n'est pas produite (elle serait supprimée aussitôt).
+semaine et chaque projet actif : produire si le fichier n'existe pas ; chaque
+production applique la conservation (RG-0011). Une semaine plus ancienne que la
+durée de conservation n'est pas produite (elle serait supprimée au rapport
+suivant).
+
+**Conservation (RG-0011).** Dans `ProduireRapport`, après l'écriture, à chaque
+production (manuelle ou programmée) : limite = date du jour (horloge) moins la
+durée ; supprimés : les rapports du projet (racine du dépôt) dont la date de
+fin est strictement antérieure, sauf celui qui vient d'être produit. Durée :
+`rapports.conservation.mois` dans `config.properties`, entier ≥ 1, défaut 3
+(illisible → défaut + avertissement, Q8). `produire` rend un `RapportProduit`
+(fichier, anciens supprimés) ; l'écran affiche le message avant le chemin, qui
+reste la dernière ligne. Seuls les fichiers `AAAA-MM-JJ.md` formant une vraie
+date sont des rapports. Un fichier verrouillé fait échouer la suppression (et
+le lancement) : à voir en revue technique.
 
 **Répertoire de lancement (RG-0002).** C'est le `cwd` de la première entrée
 qui en porte un. Observé le 2026-12-09 sur 63 sessions : la 1re ligne n'en
