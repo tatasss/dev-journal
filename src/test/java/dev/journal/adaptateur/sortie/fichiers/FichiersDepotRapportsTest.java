@@ -114,6 +114,20 @@ class FichiersDepotRapportsTest {
     }
 
     @Test
+    @DisplayName("RG-0011 : supprimer efface le rapport de cette date, et lui seul")
+    void supprime_le_rapport_d_une_date() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        Projet projet = new Projet(Path.of("D:\\dev\\claude\\dev-journal"));
+        Path ancien = depot.ecrire(projet, LocalDate.of(2026, 7, 26), "ancien");
+        Path recent = depot.ecrire(projet, LocalDate.of(2026, 12, 6), "récent");
+
+        depot.supprimer(projet, LocalDate.of(2026, 7, 26));
+
+        assertThat(ancien).doesNotExist();
+        assertThat(recent).exists();
+    }
+
+    @Test
     @DisplayName("RG-0010 : le registre relu conserve les chemins Windows tels quels")
     void registre_conserve_les_chemins_windows() {
         Projet particulier = new Projet(Path.of("D:\\dev\\mes projets\\café=1\\api"));

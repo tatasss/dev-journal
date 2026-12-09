@@ -79,6 +79,13 @@ public final class FichiersDepotRapports implements DepotRapports {
 
     @Override
     public void supprimer(Projet projet, LocalDate dateFin) {
+        Path fichier = dossierCentral;
+        try {
+            fichier = dossierCentral.resolve(nom(projet)).resolve(dateFin + ".md");
+            Files.deleteIfExists(fichier);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Suppression du rapport impossible : " + fichier, e);
+        }
     }
 
     /** RG-0010 : le nom déjà attribué, sinon le nom du répertoire, préfixé par son parent s'il est pris. */
