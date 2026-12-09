@@ -15,6 +15,7 @@ import io.cucumber.java.fr.Étantdonné;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,6 +36,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -170,6 +173,28 @@ public class EtapesRapportHebdo {
         }
     }
 
+    @Étantdonné("^la session \"([^\"]*)\" enregistre successivement les coûts (.+)$")
+    public void enregistre_successivement_les_couts(String nom, String couts) throws IOException {
+        Matcher montant = Pattern.compile("(\\d+,\\d{2}) \\$").matcher(couts);
+        while (montant.find()) {
+            ajouter(nom, etatDeCout(nom, montant.group(1)));
+        }
+    }
+
+    @Étantdonné("les sessions suivantes lancées depuis {string}, chacune avec un prompt humain le {moment} :")
+    public void les_sessions_suivantes(String repertoire, LocalDateTime quand, List<Map<String, String>> lignes)
+            throws IOException {
+        for (Map<String, String> ligne : lignes) {
+            String nom = ligne.get("session");
+            une_session_lancee_depuis(nom, repertoire);
+            contient_un_prompt_humain(nom, quand);
+            String cout = ligne.get("coût enregistré");
+            if (!cout.equals("aucun")) {
+                enregistre_successivement_les_couts(nom, cout);
+            }
+        }
+    }
+
     @Étantdonné("la session {string} contient les prompts humains suivants :")
     public void contient_les_prompts_humains_suivants(String nom, List<Map<String, String>> lignes) throws IOException {
         for (Map<String, String> ligne : lignes) {
@@ -263,6 +288,22 @@ public class EtapesRapportHebdo {
                 .hasValueSatisfying(ligne -> assertThat(ligne).contains(" en entrée, " + sortie + " en sortie, "));
     }
 
+    @Alors("^le coût affiché pour la session \"([^\"]*)\" est « (.+) »$")
+    public void le_cout_affiche_pour_la_session(String nom, String cout) throws IOException {
+        // Format (docs/tech/rapportHebdo.md) : la ligne finit par « — coût : <coût> ».
+        assertThat(ligneDeSession(fichierAffiche(), nom)).as("session " + nom + " dans le rapport")
+                .hasValueSatisfying(ligne -> assertThat(ligne).endsWith(" — coût : " + cout));
+    }
+
+    @Alors("^le coût total de la semaine est « (.+) », calculé sur (\\d+ sessions? sur \\d+)$")
+    public void le_cout_total_de_la_semaine(String total, String portee) throws IOException {
+        List<String> lignes = Files.readAllLines(fichierAffiche(), StandardCharsets.UTF_8);
+        int section = lignes.indexOf("## Coût indicatif de la semaine");
+        assertThat(section).as("section du coût de la semaine").isNotNegative();
+        assertThat(lignes.subList(section + 1, lignes.size())).filteredOn(ligne -> !ligne.isBlank()).first()
+                .asString().matches(Pattern.quote(total + ", calculé sur " + portee) + "( \\(.+\\))?");
+    }
+
     @Alors("le rapport du projet {string} liste la session {string}")
     public void le_rapport_du_projet_liste(String projet, String nom) throws IOException {
         assertThat(ligneDeSession(rapportsParProjet.get(projet), nom)).as("session " + nom).isPresent();
@@ -354,6 +395,14 @@ public class EtapesRapportHebdo {
         prompt.putObject("origin").put("kind", "human");
         prompt.putObject("message").put("role", "user").put("content", "prompt synthétique");
         return prompt;
+    }
+
+    /** État de coût cumulé, sans horodatage, au format observé : montant en nombre décimal (docs/session-format.md). */
+    private ObjectNode etatDeCout(String nom, String montantFrancais) {
+        String id = fichiersSessions.get(nom).getFileName().toString().replace(".jsonl", "");
+        return JSON.createObjectNode().put("type", "cost-state").put("sessionId", id)
+                .put("totalCostUSD", new BigDecimal(montantFrancais.replace(',', '.')))
+                .put("hasUnknownModelCost", false);
     }
 
     /** {@code nombre} moments répartis strictement à l'intérieur de l'intervalle. */
