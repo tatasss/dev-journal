@@ -5,6 +5,7 @@ import dev.journal.adaptateur.sortie.fichiers.FichiersDepotRapports;
 import dev.journal.adaptateur.sortie.markdown.MarkdownMiseEnForme;
 import dev.journal.application.ProduireRapport;
 import dev.journal.domaine.Projet;
+import dev.journal.domaine.ReglageReset;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.concurrent.Callable;
@@ -32,9 +33,11 @@ final class CommandeRapport implements Callable<Integer> {
     public Integer call() {
         ConfigurationProperties configuration =
                 new ConfigurationProperties(environnement.dossierCentral().resolve("config.properties"));
+        ReglageReset reglage = configuration.reglageReset();
+        configuration.avertissements().forEach(environnement.sortie()::println);
         ProduireRapport produireRapport = new ProduireRapport(
                 environnement.horloge(),
-                configuration.reglageReset(),
+                reglage,
                 new MarkdownMiseEnForme(),
                 new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports")));
         Projet cible = new Projet(projet);
