@@ -51,11 +51,13 @@ public final class ConfigurationProperties {
         return List.copyOf(avertissements);
     }
 
-    private static DayOfWeek jour(String valeur) {
+    private DayOfWeek jour(String valeur) {
         try {
             return DayOfWeek.from(JOUR.parse(valeur));
         } catch (DateTimeParseException e) {
-            return ReglageReset.PAR_DEFAUT.jour();
+            DayOfWeek parDefaut = ReglageReset.PAR_DEFAUT.jour();
+            avertissements.add(avertissement(CLE_JOUR, valeur, JOUR.format(parDefaut)));
+            return parDefaut;
         }
     }
 

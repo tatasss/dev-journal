@@ -84,6 +84,17 @@ class ConfigurationPropertiesTest {
                 .asString().contains("semaine.reset.heure", "11h", "11:00");
     }
 
+    @Test
+    @DisplayName("RG-0001 (Q8) : un jour illisible produit un avertissement citant la clé, la valeur lue et la valeur retenue")
+    void avertissement_pour_un_jour_illisible() throws IOException {
+        ConfigurationProperties configuration = configuration("semaine.reset.jour=dimange");
+
+        configuration.reglageReset();
+
+        assertThat(configuration.avertissements()).singleElement()
+                .asString().contains("semaine.reset.jour", "dimange", "dimanche");
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
