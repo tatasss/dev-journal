@@ -2,7 +2,7 @@
 
 **Date :** 2026-12-09
 **Branche / commit relu :** feat/rapportHebdo @ acbd52f (corrections jusqu'à 0ad6402, voir chaque constat)
-**Outils :** au départ : build ✓ · tests ✓ (169) · scénarios 28/28 · ArchUnit ✓ · PIT 100 % (73/73, lignes 156/156). Après corrections : build ✓ · tests ✓ (189, aucun désactivé) · scénarios 30/30 · ArchUnit ✓ · PIT 100 % (75/75 mutants tués, lignes 166/166, `domaine` et `application`)
+**Outils :** au départ : build ✓ · tests ✓ (169) · scénarios 28/28 · ArchUnit ✓ · PIT 100 % (73/73, lignes 156/156). Après corrections : build ✓ · tests ✓ (204, aucun désactivé) · scénarios 32/32 · ArchUnit ✓ · PIT 100 % (77/77 mutants tués, lignes 173/173, `domaine` et `application`)
 
 Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.md`,
 `docs/decisions.md`, `CLAUDE.md`.
@@ -13,7 +13,7 @@ Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.m
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 6 | 0 | 0 | 1 |
-| mineur | 5 | 0 | 0 | 3 |
+| mineur | 6 | 0 | 0 | 2 |
 
 Aucun mutant survivant : aucun constat `test-faible` issu de PIT. PIT ne
 porte que sur `domaine` et `application` (D-0014) ; les adaptateurs, où se
@@ -308,10 +308,10 @@ unitaire, exception consignée au cadrage technique.
   (TECH-04 à 06, dossier central inaccessible, disque plein) n'est vue de
   personne. Elle interrompt aussi tous les rapports restants du lancement.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter. Option retenue par l'utilisateur le 2026-12-09 :
-  isoler chaque échec et l'écrire dans `<dossier central>/journal.txt`.
-  RG-0012 est complétée (CA-04) et repassée en `brouillon` ; elle attend sa
-  validation.
+- **Décision :** corrigé (commits 0539d1a à abc4078), option choisie par
+  l'utilisateur le 2026-12-09 : isoler chaque échec et l'écrire dans
+  `<dossier central>/journal.txt`. RG-0012 complétée (CA-04), validée, puis
+  implémentée selon D-0018 (retenue).
 - **Décision importante requise :** oui (comportement visible, nouveau
   fichier ; tranchée)
 

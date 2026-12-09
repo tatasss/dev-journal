@@ -56,8 +56,13 @@ fichier), une ligne par échec :
 La date et l'heure sont locales, au format `AAAA-MM-JJ HH:MM`.
 Le projet est désigné par son chemin complet (jamais ambigu, contrairement au
 nom de sous-dossier) et la date de fin au format ISO, comme les noms des
-rapports (formats validés par l'utilisateur le 2026-12-09). Conception du
-journal : voir D-0018 (proposée).
+rapports (formats validés par l'utilisateur le 2026-12-09). Conception
+(D-0018) : `LancementProgramme` isole chaque production et rend un
+`Lancement(produits, echecs)` ; chaque `EchecProduction` est consigné par le
+port `JournalEchecs` (adaptateur `adaptateur/sortie/fichiers/FichierJournalEchecs`,
+qui crée le dossier au besoin et met la cause sur une ligne) ; `programme`
+affiche « Échec du rapport de <projet>, semaine se terminant le <date> :
+<cause> » après les rapports produits, et rend 0.
 `planification` (D-0017) affiche un script `Register-ScheduledTask` (tâche
 `dev-journal`, `-Force`) : hebdomadaire au jour du reset, une minute après son
 heure (jour suivant si 23:59), à l'ouverture de session, `StartWhenAvailable` ;
@@ -87,7 +92,7 @@ maintenant l'encodage de l'écran comme le reste (rapportHebdo-TECH-11).
 | RG-0009 Tolérance | `JsonlSourceSessions` (Jackson arbre, compteur de lignes ignorées, fichiers illisibles sautés et comptés) ; `RattachementProjet.lectureDu` ; `RapportHebdo` ; `MarkdownMiseEnForme` |
 | RG-0010 Fichier | `FichiersDepotRapports` (dont registre des noms de projets) ; `MarkdownMiseEnForme` |
 | RG-0011 Conservation | `ProduireRapport` ; `DepotRapports.lister/supprimer` (rend `false` si empêchée) ; `RapportProduit` ; `Assemblage.afficher` |
-| RG-0012 Programmé | `LancementProgramme` ; tâche Windows (D-0006) |
+| RG-0012 Programmé | `LancementProgramme` ; tâche Windows (D-0006) ; `JournalEchecs` / `FichierJournalEchecs` (D-0018) |
 
 La traduction du format JSONL (décrit dans `docs/session-format.md`) reste
 entièrement dans `JsonlSourceSessions` : si Claude Code change de format, seul
