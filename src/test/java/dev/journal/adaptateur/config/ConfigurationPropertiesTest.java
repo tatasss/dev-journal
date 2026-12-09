@@ -53,6 +53,16 @@ class ConfigurationPropertiesTest {
         assertThat(configuration.reglageReset()).isEqualTo(new ReglageReset(DayOfWeek.SATURDAY, LocalTime.of(11, 0)));
     }
 
+    @Test
+    @DisplayName("RG-0001 (Q8) : une heure illisible prend la valeur par défaut, le jour reste celui du fichier")
+    void heure_illisible() throws IOException {
+        ConfigurationProperties configuration = configuration(
+                "semaine.reset.jour=lundi",
+                "semaine.reset.heure=11h");
+
+        assertThat(configuration.reglageReset()).isEqualTo(new ReglageReset(DayOfWeek.MONDAY, LocalTime.of(11, 0)));
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

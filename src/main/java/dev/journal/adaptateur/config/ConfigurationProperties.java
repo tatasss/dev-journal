@@ -11,6 +11,7 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.Properties;
 
@@ -37,7 +38,15 @@ public final class ConfigurationProperties {
         String heure = proprietes.getProperty("semaine.reset.heure");
         return new ReglageReset(
                 jour == null ? ReglageReset.PAR_DEFAUT.jour() : DayOfWeek.from(JOUR.parse(jour.strip())),
-                heure == null ? ReglageReset.PAR_DEFAUT.heure() : LocalTime.parse(heure.strip()));
+                heure == null ? ReglageReset.PAR_DEFAUT.heure() : heure(heure.strip()));
+    }
+
+    private static LocalTime heure(String valeur) {
+        try {
+            return LocalTime.parse(valeur);
+        } catch (DateTimeParseException e) {
+            return ReglageReset.PAR_DEFAUT.heure();
+        }
     }
 
     private Properties lire() {
