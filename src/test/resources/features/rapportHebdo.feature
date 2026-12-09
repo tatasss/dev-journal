@@ -175,6 +175,18 @@ Fonctionnalité: Rapport hebdomadaire
       Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 6 décembre 2026
       Alors la session "S1" est affichée sous le titre « Format des sessions »
 
+    @rapportHebdo-RG-0007-CA-02
+    Scénario: Un titre sur plusieurs lignes est affiché sur une seule
+      Étant donné une session "S1" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "S1" contient un prompt humain le jeudi 3 décembre 2026 à 10:00
+      Et la session "S1" reçoit le titre donné par l'utilisateur :
+        """
+        Format
+        des sessions
+        """
+      Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 6 décembre 2026
+      Alors la session "S1" est affichée sous le titre « Format des sessions »
+
   @rapportHebdo-RG-0008
   Règle: Les commits de la semaine viennent de tout l'historique du dépôt
 
@@ -321,3 +333,14 @@ Fonctionnalité: Rapport hebdomadaire
       Et la session "S1" contient un prompt humain le jeudi 10 décembre 2026 à 10:00
       Quand le lancement programmé s'exécute le dimanche 13 décembre 2026 à 11:01
       Alors le fichier "dev-journal/2026-12-13.md" contient toujours « rapport déjà produit »
+
+    @rapportHebdo-RG-0012-CA-04
+    Scénario: Un rapport impossible à écrire n'empêche pas les suivants
+      Étant donné une session "S1" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "S1" contient un prompt humain le jeudi 10 décembre 2026 à 10:00
+      Et une session "S2" lancée depuis "D:\dev\emploie"
+      Et la session "S2" contient un prompt humain le vendredi 11 décembre 2026 à 10:00
+      Et le rapport du projet "D:\dev\claude\dev-journal" ne peut pas être écrit
+      Quand le lancement programmé s'exécute le dimanche 13 décembre 2026 à 11:01
+      Alors le fichier "emploie/2026-12-13.md" existe dans le dossier central
+      Et le journal du dossier central signale l'échec du rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 13 décembre 2026

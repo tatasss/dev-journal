@@ -231,6 +231,11 @@ public class EtapesRapportHebdo {
                 .put(genere ? "aiTitle" : "customTitle", titre).put("sessionId", id));
     }
 
+    @Étantdonné("la session {string} reçoit le titre donné par l'utilisateur :")
+    public void recoit_le_titre_sur_plusieurs_lignes(String nom, String titre) throws IOException {
+        recoit_le_titre(nom, "donné par l'utilisateur", titre);
+    }
+
     @Étantdonné("la session {string} contient les prompts humains suivants :")
     public void contient_les_prompts_humains_suivants(String nom, List<Map<String, String>> lignes) throws IOException {
         for (Map<String, String> ligne : lignes) {
@@ -377,6 +382,23 @@ public class EtapesRapportHebdo {
         // Un vrai rapport, pour que le nom soit attribué par l'application elle-même.
         je_lance_le_rapport_pour_la_semaine(projet, LocalDate.of(2026, 11, 29));
         assertThat(rapportsParProjet.get(projet).getParent().getFileName()).hasToString(sousDossier);
+    }
+
+    @Étantdonné("le rapport du projet {string} ne peut pas être écrit")
+    public void rapport_impossible_a_ecrire(String projet) throws IOException {
+        // Un fichier occupe la place du sous-dossier du projet : vraie erreur d'écriture, sans bouchon.
+        Path place = dossierCentral().resolve("rapports").resolve(transposer(projet).getFileName().toString());
+        Files.createDirectories(place.getParent());
+        Files.writeString(place, "occupé", StandardCharsets.UTF_8);
+    }
+
+    @Alors("le journal du dossier central signale l'échec du rapport du projet {string} pour la semaine se terminant le {date}")
+    public void journal_signale_l_echec(String projet, LocalDate dateFin) throws IOException {
+        // Format (docs/tech/rapportHebdo.md) : « <date et heure> · <projet> · semaine se terminant le <date> · <cause> ».
+        Path journal = dossierCentral().resolve("journal.txt");
+        assertThat(journal).as("journal du dossier central").isRegularFile();
+        assertThat(Files.readAllLines(journal, StandardCharsets.UTF_8))
+                .anyMatch(ligne -> ligne.contains(" · " + transposer(projet) + " · semaine se terminant le " + dateFin + " · "));
     }
 
     @Alors("le fichier {string} existe dans le dossier central")

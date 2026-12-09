@@ -56,7 +56,7 @@ class LancementProgrammeTest {
         session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 3, 10, 0), LocalDateTime.of(2026, 12, 17, 10, 0));
         session("S2", EMPLOIE, LocalDateTime.of(2026, 12, 10, 10, 0));
 
-        List<RapportProduit> produits = lancement(LocalDateTime.of(2026, 12, 22, 9, 0)).lancer();
+        List<RapportProduit> produits = lancement(LocalDateTime.of(2026, 12, 22, 9, 0)).lancer().produits();
 
         assertThat(depot.ecritures).containsExactly(
                 "dev-journal/2026-12-06", "emploie/2026-12-13", "dev-journal/2026-12-20");
@@ -70,7 +70,7 @@ class LancementProgrammeTest {
         session("S2", EMPLOIE, LocalDateTime.of(2026, 12, 11, 10, 0));
         depot.existe(DEV_JOURNAL, DIMANCHE_13);
 
-        List<RapportProduit> produits = lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer();
+        List<RapportProduit> produits = lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer().produits();
 
         assertThat(depot.ecritures).containsExactly("emploie/2026-12-13");
         assertThat(produits).hasSize(1);
@@ -81,7 +81,7 @@ class LancementProgrammeTest {
     void semaine_en_cours_pas_produite() {
         session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 10, 10, 0));
 
-        List<RapportProduit> produits = lancement(LocalDateTime.of(2026, 12, 13, 10, 59)).lancer();
+        List<RapportProduit> produits = lancement(LocalDateTime.of(2026, 12, 13, 10, 59)).lancer().produits();
 
         assertThat(produits).isEmpty();
         assertThat(depot.ecritures).isEmpty();
@@ -103,7 +103,7 @@ class LancementProgrammeTest {
         sessions.add(new Session("sans-repertoire", Optional.empty(),
                 List.of(new PromptHumain(LocalDateTime.of(2026, 12, 10, 10, 0).atZone(PARIS).toInstant()))));
 
-        assertThat(lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer()).isEmpty();
+        assertThat(lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer().produits()).isEmpty();
         assertThat(depot.ecritures).isEmpty();
     }
 

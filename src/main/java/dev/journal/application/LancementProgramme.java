@@ -37,7 +37,7 @@ public final class LancementProgramme {
     }
 
     /** Produit les rapports manquants et les rend, du plus ancien au plus récent. */
-    public List<RapportProduit> lancer() {
+    public Lancement lancer() {
         Map<Projet, List<Session>> sessionsParProjet = rattachement.sessionsParProjet();
         List<RapportProduit> produits = new ArrayList<>();
         for (Semaine semaine : semainesCandidates(sessionsParProjet)) {
@@ -49,7 +49,7 @@ public final class LancementProgramme {
                 }
             });
         }
-        return produits;
+        return new Lancement(produits);
     }
 
     /** Semaines complètes, de celle du plus ancien prompt à la dernière, dans l'ordre chronologique. */

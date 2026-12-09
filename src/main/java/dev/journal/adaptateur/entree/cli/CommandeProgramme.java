@@ -17,7 +17,7 @@ final class CommandeProgramme implements Callable<Integer> {
     @Override
     public Integer call() {
         Assemblage assemblage = new Assemblage(environnement);
-        assemblage.lancementProgramme().lancer().forEach(assemblage::afficher);
+        assemblage.lancementProgramme().lancer().produits().forEach(assemblage::afficher);
         return 0;
     }
 }
