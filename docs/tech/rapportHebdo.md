@@ -53,6 +53,7 @@ rapportHebdo-TECH-15) : le lancement passe au rapport suivant ; l'échec est
 affiché et ajouté à `<dossier central>/journal.txt` (UTF-8, ajout en fin de
 fichier), une ligne par échec :
 `<date et heure> · <chemin complet du projet> · semaine se terminant le <AAAA-MM-JJ> · <cause>`.
+La date et l'heure sont locales, au format `AAAA-MM-JJ HH:MM`.
 Le projet est désigné par son chemin complet (jamais ambigu, contrairement au
 nom de sous-dossier) et la date de fin au format ISO, comme les noms des
 rapports (formats validés par l'utilisateur le 2026-12-09). Conception du
@@ -241,6 +242,12 @@ sans commit : « Aucun commit cette semaine. » ; sans dépôt : `## Commits` pu
   unitaire `FichiersDepotRapportsTest.projet_a_la_racine_d_un_lecteur`, qui
   utilise une vraie racine sans rien y écrire (décision de l'utilisateur,
   2026-12-09).
+- **Même exception pour rapportHebdo-RG-0010-CA-05** (suffixe numérique quand
+  tous les préfixes sont pris) : transposé, `D:\api` remonterait vers
+  `D-api`, `disques-D-api`… sans jamais épuiser les parents à la lettre du
+  lecteur, et `D-api` se confondrait avec `d-api`. Couvert par des tests
+  unitaires de `FichiersDepotRapportsTest` sur un vrai `D:\api`, sans rien y
+  écrire (décision de l'utilisateur, 2026-12-09).
 
 ## Questions ouvertes
 
