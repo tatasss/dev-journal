@@ -3,6 +3,7 @@ package dev.journal.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.application.port.HistoriqueGit;
+import dev.journal.domaine.Projet;
 import dev.journal.domaine.Session;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -66,6 +67,15 @@ class RattachementProjetTest {
         Session s1 = sessionLanceeDepuis("S1", satisfactory.resolve("copilot-web"));
 
         assertThat(rattachement.sessionsDu(rattachement.projetDesigne(satisfactory))).containsExactly(s1);
+    }
+
+    @Test
+    @DisplayName("RG-0002 : un projet désigné par un sous-répertoire de dépôt est ramené à la racine du dépôt")
+    void projet_designe_ramene_a_la_racine() {
+        Path satisfactory = Path.of("D:\\dev\\claude\\satisfactory-copilot");
+        depots.add(satisfactory);
+
+        assertThat(rattachement.projetDesigne(satisfactory.resolve("copilot-web"))).isEqualTo(new Projet(satisfactory));
     }
 
     /** Dépôts git simulés : un répertoire appartient au premier dépôt dont il est un sous-chemin. */

@@ -20,7 +20,7 @@ public final class RattachementProjet {
 
     /** Projet désigné par l'utilisateur. */
     public Projet projetDesigne(Path repertoire) {
-        return new Projet(repertoire);
+        return projetDe(repertoire);
     }
 
     /** Sessions rattachées au projet. */
