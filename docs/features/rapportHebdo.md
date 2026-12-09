@@ -269,7 +269,7 @@ rapport indique le nombre de lignes ignorées dans les sessions qu'il liste
 
 ### rapportHebdo-RG-0010 — Fichier de rapport
 
-**Statut :** validée
+**Statut :** implémentée
 
 Chaque rapport est écrit dans un fichier markdown, un par projet et par
 semaine, nommé d'après la date de fin de la semaine (`AAAA-MM-JJ.md`). Tous les rapports sont

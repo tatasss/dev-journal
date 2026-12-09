@@ -140,6 +140,14 @@ sans session : « Aucune session cette semaine. ». Depuis RG-0007, la ligne
 commence par le titre affiché, l'identifiant court n'étant que son dernier
 recours.
 
+**Noms de projets (RG-0010).** Registre `<dossier central>/rapports/projets.properties`
+(chemin du projet → sous-dossier), relu à chaque rapport et réécrit à chaque
+nom attribué (`Properties`, qui échappe `\`, `:` et `=`). Collision : on
+préfixe par les parents successifs ; pour la racine, la lettre du lecteur en
+minuscule (`E:\api` → `e-api`). Un sous-dossier déjà présent sans entrée au
+registre n'est pas réservé : le premier projet qui en porte le nom le reprend.
+Dossier central : `DEV_JOURNAL_DOSSIER` (D-0016), sinon `~/.dev-journal/`.
+
 **Projet sans dépôt ou disparu (RG-0008).** `git` absent, répertoire supprimé
 ou pas un dépôt → section « pas de dépôt git », jamais d'échec du rapport.
 
