@@ -124,8 +124,9 @@ recette : les sessions `derived-from` / `relocated` (reprises ou déplacées).
 2026-12-09 : une section `## Sessions (N)`, une ligne par session
 `- <8 premiers caractères de l'id> : N prompts humains[, à cheval]`
 (« 1 prompt humain » au singulier), triées par premier prompt de la semaine ;
-sans session : « Aucune session cette semaine. ». L'identifiant court sera
-remplacé par le titre avec RG-0007.
+sans session : « Aucune session cette semaine. ». Depuis RG-0007, la ligne
+commence par le titre affiché, l'identifiant court n'étant que son dernier
+recours.
 
 **Projet sans dépôt ou disparu (RG-0008).** `git` absent, répertoire supprimé
 ou pas un dépôt → section « pas de dépôt git », jamais d'échec du rapport.

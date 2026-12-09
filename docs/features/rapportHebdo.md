@@ -201,7 +201,7 @@ Si aucune session de la semaine n'a de coût utilisable, le total affiche
 
 ### rapportHebdo-RG-0007 — Titre de session
 
-**Statut :** validée
+**Statut :** implémentée
 
 Le titre affiché est, par priorité : le dernier titre donné par l'utilisateur,
 sinon le dernier titre généré automatiquement, sinon les 8 premiers caractères
