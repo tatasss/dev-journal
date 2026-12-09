@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
@@ -22,6 +23,8 @@ public final class ConfigurationProperties {
 
     private static final String CLE_JOUR = "semaine.reset.jour";
     private static final String CLE_HEURE = "semaine.reset.heure";
+    private static final String CLE_CONSERVATION = "rapports.conservation.mois";
+    private static final Period CONSERVATION_PAR_DEFAUT = Period.ofMonths(3);
     private static final DateTimeFormatter JOUR = new DateTimeFormatterBuilder()
             .parseCaseInsensitive()
             .appendPattern("EEEE")
@@ -44,6 +47,11 @@ public final class ConfigurationProperties {
         return new ReglageReset(
                 jour == null ? ReglageReset.PAR_DEFAUT.jour() : jour(jour.strip()),
                 heure == null ? ReglageReset.PAR_DEFAUT.heure() : heure(heure.strip()));
+    }
+
+    /** RG-0011 : durée de conservation des rapports. */
+    public Period conservation() {
+        return CONSERVATION_PAR_DEFAUT;
     }
 
     /** Avertissements sur les paramètres illisibles rencontrés lors des lectures (Q8). */

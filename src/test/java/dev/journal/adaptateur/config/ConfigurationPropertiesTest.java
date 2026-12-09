@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.time.Period;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -93,6 +94,14 @@ class ConfigurationPropertiesTest {
 
         assertThat(configuration.avertissements()).singleElement()
                 .asString().contains("semaine.reset.jour", "dimange", "dimanche");
+    }
+
+    @Test
+    @DisplayName("RG-0011 : sans paramètre, les rapports sont conservés 3 mois")
+    void conservation_par_defaut() throws IOException {
+        assertThat(new ConfigurationProperties(dossierCentral.resolve("config.properties")).conservation())
+                .isEqualTo(Period.ofMonths(3));
+        assertThat(configuration("autre.parametre=valeur").conservation()).isEqualTo(Period.ofMonths(3));
     }
 
     private ConfigurationProperties configuration(String... lignes) throws IOException {
