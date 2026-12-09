@@ -1,12 +1,19 @@
 package dev.journal.application;
 
 import dev.journal.application.port.DepotRapports;
+import dev.journal.domaine.Projet;
+import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
+import dev.journal.domaine.Session;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.Period;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /** RG-0012 : ce que lance la tâche planifiée, produire et rattraper les rapports de tous les projets actifs. */
 public final class LancementProgramme {
@@ -30,13 +37,35 @@ public final class LancementProgramme {
 
     /** Produit les rapports manquants et les rend, du plus ancien au plus récent. */
     public List<RapportProduit> lancer() {
-        Semaine semaine = Semaine.derniereComplete(horloge.instant(), reglage, horloge.getZone());
+        Map<Projet, List<Session>> sessionsParProjet = rattachement.sessionsParProjet();
         List<RapportProduit> produits = new ArrayList<>();
-        rattachement.sessionsParProjet().forEach((projet, sessions) -> {
-            if (sessions.stream().anyMatch(session -> session.faitPartieDe(semaine))) {
-                produits.add(produireRapport.produire(projet, semaine.fin().toLocalDate()));
-            }
-        });
+        for (Semaine semaine : semainesCandidates(sessionsParProjet)) {
+            sessionsParProjet.forEach((projet, sessions) -> {
+                if (sessions.stream().anyMatch(session -> session.faitPartieDe(semaine))) {
+                    produits.add(produireRapport.produire(projet, semaine.fin().toLocalDate()));
+                }
+            });
+        }
         return produits;
+    }
+
+    /** Semaines complètes, de celle du plus ancien prompt à la dernière, dans l'ordre chronologique. */
+    private List<Semaine> semainesCandidates(Map<Projet, List<Session>> sessionsParProjet) {
+        Optional<Instant> plusAncien = sessionsParProjet.values().stream()
+                .flatMap(List::stream)
+                .flatMap(session -> session.prompts().stream())
+                .map(PromptHumain::horodatage)
+                .min(Comparator.naturalOrder());
+        if (plusAncien.isEmpty()) {
+            return List.of();
+        }
+        List<Semaine> semaines = new ArrayList<>();
+        for (Semaine semaine = Semaine.derniereComplete(horloge.instant(), reglage, horloge.getZone());
+                semaine.fin().toInstant().isAfter(plusAncien.get());
+                semaine = Semaine.seTerminantLe(semaine.fin().toLocalDate().minusWeeks(1), reglage,
+                        horloge.getZone())) {
+            semaines.add(semaine);
+        }
+        return semaines.reversed();
     }
 }

@@ -49,6 +49,19 @@ class LancementProgrammeTest {
         assertThat(depot.projetsAyantUnRapportLe(DIMANCHE_13)).containsExactlyInAnyOrder(DEV_JOURNAL, EMPLOIE);
     }
 
+    @Test
+    @DisplayName("RG-0012 : les semaines manquées sont rattrapées depuis la plus ancienne session, dans l'ordre")
+    void semaines_manquees_rattrapees() {
+        session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 3, 10, 0), LocalDateTime.of(2026, 12, 17, 10, 0));
+        session("S2", EMPLOIE, LocalDateTime.of(2026, 12, 10, 10, 0));
+
+        List<RapportProduit> produits = lancement(LocalDateTime.of(2026, 12, 22, 9, 0)).lancer();
+
+        assertThat(depot.ecritures).containsExactly(
+                "dev-journal/2026-12-06", "emploie/2026-12-13", "dev-journal/2026-12-20");
+        assertThat(produits).hasSize(3);
+    }
+
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
         RattachementProjet rattachement = new RattachementProjet(() -> sessions, new SansDepotGit());
