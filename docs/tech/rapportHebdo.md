@@ -41,6 +41,24 @@ Commandes prévues :
 - `dev-journal planification` : affiche la commande Windows qui installe la
   tâche (D-0006) ; ne modifie rien elle-même.
 
+**Lancement programmé (RG-0012).** `LancementProgramme` part de la dernière
+semaine complète et remonte tant que la semaine peut contenir le plus ancien
+prompt et que sa fin n'est pas avant la limite de conservation ; puis, de la
+plus ancienne à la plus récente, il produit (via `ProduireRapport`, donc avec
+la conservation) le rapport de chaque projet ayant une session dans la semaine
+et pas encore de fichier. `programme` affiche, par rapport produit, les
+anciens supprimés puis le chemin ; rien si rien n'est produit.
+`planification` (D-0017) affiche un script `Register-ScheduledTask` (tâche
+`dev-journal`, `-Force`) : hebdomadaire au jour du reset, une minute après son
+heure (jour suivant si 23:59), à l'ouverture de session, `StartWhenAvailable` ;
+action `<dossier du jar>\dev-journal.cmd programme`, apostrophes doublées. Les
+avertissements de configuration n'y sont pas affichés (ils casseraient le
+script). Livraison (D-0007) : `target/dev-journal.jar` (Shade) et
+`target/dev-journal.cmd`, vérifiés par `LivraisonIT` dans `verify`.
+Points pour la revue technique : chaque production relit toutes les sessions
+(rattrapage de N semaines × P projets) ; la console Windows n'affiche pas les
+accents, ce qui casserait un chemin de lanceur accentué copié depuis l'écran.
+
 ## Matrice de couverture
 
 | RG | Composants |
