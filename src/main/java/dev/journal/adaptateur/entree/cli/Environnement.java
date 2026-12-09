@@ -3,6 +3,7 @@ package dev.journal.adaptateur.entree.cli;
 import java.io.PrintStream;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.util.Map;
 
 /**
  * Ce que le point d'entrée reçoit de l'extérieur (D-0011) : l'horloge, dont le fuseau est l'heure
@@ -11,13 +12,22 @@ import java.time.Clock;
  */
 public record Environnement(Clock horloge, Path dossierSessions, Path dossierCentral, PrintStream sortie) {
 
+    /** D-0016 : variable d'environnement qui déplace le dossier central. */
+    static final String DOSSIER_CENTRAL = "DEV_JOURNAL_DOSSIER";
+
     /** Environnement de la machine : horloge système, dossiers par défaut (D-0005). */
     public static Environnement reel() {
-        Path accueil = Path.of(System.getProperty("user.home"));
+        return machine(System.getenv(), Path.of(System.getProperty("user.home")));
+    }
+
+    /** Environnement de la machine décrite par ses variables d'environnement et le répertoire de l'utilisateur. */
+    static Environnement machine(Map<String, String> variables, Path accueil) {
         return new Environnement(
                 Clock.systemDefaultZone(),
                 accueil.resolve(".claude").resolve("projects"),
-                accueil.resolve(".dev-journal"),
+                variables.containsKey(DOSSIER_CENTRAL)
+                        ? Path.of(variables.get(DOSSIER_CENTRAL))
+                        : accueil.resolve(".dev-journal"),
                 System.out);
     }
 }
