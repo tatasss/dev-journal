@@ -42,6 +42,14 @@ class RattachementProjetTest {
         assertThat(rattachement.sessionsDu(rattachement.projetDesigne(DEV_JOURNAL))).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0002 : une session lancée depuis un sous-répertoire du projet, hors de tout dépôt git, n'est pas rattachée au projet")
+    void session_lancee_depuis_un_sous_repertoire_hors_depot() {
+        sessionLanceeDepuis("S1", DEV_JOURNAL.resolve("src"));
+
+        assertThat(rattachement.sessionsDu(rattachement.projetDesigne(DEV_JOURNAL))).isEmpty();
+    }
+
     /** Dépôts git simulés : un répertoire appartient au premier dépôt dont il est un sous-chemin. */
     private record DepotsEnMemoire(List<Path> racines) implements HistoriqueGit {
         @Override
