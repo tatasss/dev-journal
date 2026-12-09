@@ -102,7 +102,8 @@ public final class FichiersDepotRapports implements DepotRapports {
             return existant.get();
         }
         Path chemin = projet.chemin();
-        String nom = chemin.getFileName().toString();
+        // RG-0010 : un projet à la racine d'un lecteur porte la lettre du lecteur, comme un parent racine.
+        String nom = nomDuParent(chemin);
         for (Path parent = chemin.getParent(); registre.containsValue(nom) && parent != null;
                 parent = parent.getParent()) {
             nom = nomDuParent(parent) + "-" + nom;

@@ -153,13 +153,13 @@ class FichiersDepotRapportsTest {
         assertThat(relu).isEqualTo(dossierCentral.resolve("claude").resolve("2026-12-06.md"));
     }
 
-    @Disabled("rapportHebdo-TECH-04 : preuve rouge, correction en attente de décision (docs/revues/rapportHebdo-tech.md)")
     @Test
-    @DisplayName("RG-0010 (rapportHebdo-TECH-04) : un projet à la racine d'un lecteur reçoit un sous-dossier, sans erreur")
+    @DisplayName("RG-0010-CA-04 (rapportHebdo-TECH-04) : un projet à la racine d'un lecteur est rangé sous la lettre du lecteur")
     void projet_a_la_racine_d_un_lecteur() {
         Path emplacement = new FichiersDepotRapports(dossierCentral)
                 .ecrire(new Projet(Path.of("D:\\")), LocalDate.of(2026, 12, 6), "1");
 
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("d").resolve("2026-12-06.md"));
         assertThat(emplacement).isRegularFile();
     }
 
