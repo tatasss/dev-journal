@@ -80,6 +80,23 @@ class SessionTest {
         assertThat(session.tokensDans(SEMAINE)).isEqualTo(new Tokens(15, 10_200, 3_000, 40_007));
     }
 
+    @Test
+    @DisplayName("RG-0001 : un appel au modèle à 11:00 pile compte dans la semaine qui commence, pas dans celle qui finit")
+    void appel_a_11h_pile() {
+        Tokens tokens = new Tokens(1, 2, 3, 4);
+        Session debut = sessionAvecAppels(new AppelModele(instant(LocalDateTime.of(2026, 11, 29, 11, 0)), tokens));
+        Session fin = sessionAvecAppels(new AppelModele(instant(LocalDateTime.of(2026, 12, 6, 11, 0)), tokens));
+
+        assertThat(debut.tokensDans(SEMAINE)).isEqualTo(tokens);
+        assertThat(fin.tokensDans(SEMAINE)).isEqualTo(Tokens.AUCUN);
+    }
+
+    @Test
+    @DisplayName("RG-0005 : une session sans appel au modèle compte zéro token")
+    void sans_appel() {
+        assertThat(sessionAvecAppels().tokensDans(SEMAINE)).isEqualTo(Tokens.AUCUN);
+    }
+
     private static Session sessionAvecAppels(AppelModele... appels) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), List.of(), List.of(appels));
     }
