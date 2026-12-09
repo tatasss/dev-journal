@@ -150,6 +150,17 @@ class LancementProgrammeTest {
                         "java.io.IOException: Écriture du rapport impossible : disque plein"));
     }
 
+    @Test
+    @DisplayName("RG-0012 (rapportHebdo-TECH-15) : un échec sur une semaine n'empêche pas le rattrapage des suivantes")
+    void echec_d_une_semaine_isole() {
+        session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 3, 10, 0), LocalDateTime.of(2026, 12, 10, 10, 0));
+        depot.echoueEnEcrivant(DEV_JOURNAL, LocalDate.of(2026, 12, 6));
+
+        lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer();
+
+        assertThat(depot.ecritures).containsExactly("dev-journal/2026-12-13");
+    }
+
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
         RattachementProjet rattachement = new RattachementProjet(() -> new LectureSessions(sessions, 0), new SansDepotGit());
@@ -185,10 +196,16 @@ class LancementProgrammeTest {
         final Map<Projet, SortedSet<LocalDate>> rapports = new HashMap<>();
         final List<String> ecritures = new ArrayList<>();
         final Set<Projet> enEchec = new HashSet<>();
+        final Set<String> semainesEnEchec = new HashSet<>();
 
         /** L'écriture des rapports de ce projet échoue, comme un disque plein ou un dossier inaccessible. */
         void echoueEnEcrivant(Projet projet) {
             enEchec.add(projet);
+        }
+
+        /** Seule l'écriture de ce rapport-là échoue. */
+        void echoueEnEcrivant(Projet projet, LocalDate dateFin) {
+            semainesEnEchec.add(projet.chemin().getFileName() + "/" + dateFin);
         }
 
         void existe(Projet projet, LocalDate dateFin) {
@@ -204,7 +221,7 @@ class LancementProgrammeTest {
 
         @Override
         public Path ecrire(Projet projet, LocalDate dateFin, String contenu) {
-            if (enEchec.contains(projet)) {
+            if (enEchec.contains(projet) || semainesEnEchec.contains(projet.chemin().getFileName() + "/" + dateFin)) {
                 throw new UncheckedIOException(new IOException("Écriture du rapport impossible : disque plein"));
             }
             existe(projet, dateFin);
