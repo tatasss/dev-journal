@@ -323,6 +323,22 @@ public class EtapesRapportHebdo {
         fichier_existant(relatif, "ancien rapport");
     }
 
+    @Étantdonné("aucun rapport du projet {string} n'existe dans le dossier central")
+    public void aucun_rapport_du_projet(String projet) throws IOException {
+        Path dossier = dossierCentral().resolve("rapports").resolve(transposer(projet).getFileName().toString());
+        if (Files.isDirectory(dossier)) {
+            try (Stream<Path> fichiers = Files.list(dossier)) {
+                assertThat(fichiers.map(Path::getFileName).map(Path::toString)).noneMatch(nom -> nom.endsWith(".md"));
+            }
+        }
+    }
+
+    @Quand("le lancement programmé s'exécute le {moment}")
+    public void le_lancement_programme_s_execute(LocalDateTime quand) {
+        horloge = Clock.fixed(quand.atZone(zone).toInstant(), zone);
+        lancer("programme");
+    }
+
     @Étantdonné("la durée de conservation est de {int} mois")
     public void duree_de_conservation(int mois) throws IOException {
         Files.createDirectories(dossierCentral());
@@ -347,6 +363,16 @@ public class EtapesRapportHebdo {
     @Alors("le fichier {string} n'existe plus dans le dossier central")
     public void fichier_supprime(String relatif) {
         assertThat(rapportCentral(relatif)).doesNotExist();
+    }
+
+    @Alors("le fichier {string} n'existe pas dans le dossier central")
+    public void fichier_absent(String relatif) {
+        assertThat(rapportCentral(relatif)).doesNotExist();
+    }
+
+    @Alors("^le fichier \"([^\"]*)\" contient toujours « (.+) »$")
+    public void fichier_contient_toujours(String relatif, String contenu) throws IOException {
+        assertThat(Files.readString(rapportCentral(relatif), StandardCharsets.UTF_8)).isEqualTo(contenu);
     }
 
     @Alors("le fichier {string} existe toujours dans le dossier central")
