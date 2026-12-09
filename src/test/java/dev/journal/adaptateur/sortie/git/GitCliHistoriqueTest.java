@@ -1,6 +1,7 @@
 package dev.journal.adaptateur.sortie.git;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.journal.domaine.Commit;
 import java.io.IOException;
@@ -111,6 +112,26 @@ class GitCliHistoriqueTest {
         assertThat(git.commits(depot)).hasValueSatisfying(commits -> assertThat(commits)
                 .filteredOn(commit -> commit.sujet().equals("Corrige le calcul"))
                 .extracting(Commit::hashCourt).doesNotHaveDuplicates().hasSize(2));
+    }
+
+    @Test
+    @DisplayName("RG-0008 : un commit de merge est reconnu comme tel, un commit ordinaire non")
+    void commit_de_merge() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        commiter(depot, "Premier commit", "2026-12-01T10:00:00+01:00");
+        lancerGit(depot, "checkout", "--quiet", "-b", "docs/ojalgo-presolve-corrige");
+        commiter(depot, "Corrige la doc", "2026-12-02T10:00:00+01:00");
+        lancerGit(depot, "checkout", "--quiet", "-");
+        lancerGit(depot, Map.of("GIT_AUTHOR_DATE", "2026-12-03T10:00:00+01:00",
+                        "GIT_COMMITTER_DATE", "2026-12-03T10:00:00+01:00"),
+                "merge", "--quiet", "--no-ff", "-m", "Merge pull request #60 from tatasss/docs/ojalgo-presolve-corrige",
+                "docs/ojalgo-presolve-corrige");
+
+        assertThat(git.commits(depot)).hasValueSatisfying(commits -> assertThat(commits)
+                .extracting(Commit::sujet, Commit::merge).containsExactlyInAnyOrder(
+                        tuple("Merge pull request #60 from tatasss/docs/ojalgo-presolve-corrige", true),
+                        tuple("Corrige la doc", false),
+                        tuple("Premier commit", false)));
     }
 
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */

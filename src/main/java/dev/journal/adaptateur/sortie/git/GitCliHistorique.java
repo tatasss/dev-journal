@@ -74,7 +74,7 @@ public final class GitCliHistorique implements HistoriqueGit {
                 }
                 String[] champs = enregistrement.split("\u001f", 4);
                 commits.add(new Commit(champs[0].strip(), OffsetDateTime.parse(champs[1]).toInstant(),
-                        champs[3].strip(), false));
+                        champs[3].strip(), champs[2].strip().split(" ").length > 1));
             }
             return Optional.of(commits);
         } catch (IOException e) {
