@@ -53,6 +53,9 @@ final class Assemblage {
         } else if (produit.anciensSupprimes() > 1) {
             environnement.sortie().println(produit.anciensSupprimes() + " anciens rapports supprimés");
         }
+        if (produit.anciensNonSupprimes() == 1) {
+            environnement.sortie().println("1 ancien rapport n'a pas pu être supprimé");
+        }
         environnement.sortie().println(produit.fichier().toAbsolutePath());
     }
 }

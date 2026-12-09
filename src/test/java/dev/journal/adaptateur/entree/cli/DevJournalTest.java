@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
@@ -121,6 +122,54 @@ class DevJournalTest {
         entree.putObject("origin").put("kind", "human");
         entree.putObject("message").put("role", "user").put("content", "message synthétique");
         return entree.toString();
+    }
+
+    @Test
+    @DisplayName("RG-0011 : l'écran indique, avant le chemin, l'ancien rapport qui n'a pas pu être supprimé")
+    void ancien_rapport_non_supprime_affiche() throws IOException {
+        assertThat(lignesAvecRapportsOuverts(1))
+                .containsSubsequence("1 ancien rapport n'a pas pu être supprimé", "2026-12-06.md");
+    }
+
+    /**
+     * Lignes affichées par la production du rapport du 6 décembre 2026, avec {@code ouverts} anciens rapports
+     * tenus ouverts par un autre programme, qui en interdit la suppression.
+     */
+    private List<String> lignesAvecRapportsOuverts(int ouverts) throws IOException {
+        Path dossierCentral = Files.createTempDirectory(racine, "central");
+        Path dossierRapports = Files.createDirectories(dossierCentral.resolve("rapports").resolve("dev-journal"));
+        List<java.io.FileInputStream> tenus = new java.util.ArrayList<>();
+        try {
+            for (int i = 0; i < ouverts; i++) {
+                Path ancien = dossierRapports.resolve(LocalDate.of(2026, 7, 26).plusWeeks(i) + ".md");
+                Files.writeString(ancien, "ancien", StandardCharsets.UTF_8);
+                // FileInputStream ouvre sans partage de suppression sous Windows, comme un éditeur.
+                tenus.add(new java.io.FileInputStream(ancien.toFile()));
+            }
+            return lignesProduites(dossierCentral);
+        } finally {
+            for (java.io.FileInputStream tenu : tenus) {
+                tenu.close();
+            }
+        }
+    }
+
+    /** Lignes affichées par la production du rapport du 6 décembre 2026 dans ce dossier central. */
+    private List<String> lignesProduites(Path dossierCentral) throws IOException {
+        Path projet = Files.createDirectories(racine.resolve("dev-journal"));
+        ByteArrayOutputStream ecran = new ByteArrayOutputStream();
+        Environnement environnement = new Environnement(
+                Clock.fixed(LocalDateTime.of(2026, 12, 9, 15, 0).atZone(PARIS).toInstant(), PARIS),
+                racine.resolve("sessions"),
+                dossierCentral,
+                new PrintStream(ecran, true, StandardCharsets.UTF_8));
+
+        DevJournal.executer(new String[] {"rapport", "--projet", projet.toString(), "--semaine", "2026-12-06"},
+                environnement);
+
+        return ecran.toString(StandardCharsets.UTF_8).lines()
+                .map(ligne -> ligne.endsWith("2026-12-06.md") ? "2026-12-06.md" : ligne)
+                .toList();
     }
 
     /** Lignes affichées par la production du rapport du 6 décembre 2026, avec ces rapports déjà présents. */
