@@ -324,6 +324,17 @@ class JsonlSourceSessionsTest {
                 .contains("Analyse des sessions");
     }
 
+    @Test
+    @DisplayName("RG-0007 : un titre vide ou fait seulement d'espaces est ignoré, comme s'il n'avait pas été enregistré")
+    void titre_vide_ignore() throws IOException {
+        Session session = sessionDe(
+                titre("custom-title", "customTitle", "Format des sessions"), titre("custom-title", "customTitle", ""),
+                titre("ai-title", "aiTitle", "   "));
+
+        assertThat(session.titreDonne()).contains("Format des sessions");
+        assertThat(session.titreGenere()).isEmpty();
+    }
+
     private Session sessionDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);

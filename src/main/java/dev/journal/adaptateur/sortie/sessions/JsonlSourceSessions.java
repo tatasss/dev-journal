@@ -77,6 +77,15 @@ public final class JsonlSourceSessions implements SourceSessions {
                 && !entree.path("message").path("model").asText().equals("<synthetic>");
     }
 
+    /** RG-0007 : titre porté par l'entrée, s'il est de ce type ; un titre vide ou blanc est ignoré. */
+    private static Optional<String> titre(JsonNode entree, String type, String champ) {
+        JsonNode titre = entree.path(champ);
+        if (!entree.path("type").asText().equals(type) || !titre.isTextual() || titre.asText().isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.of(titre.asText());
+    }
+
     /** RG-0005 : les quatre totaux d'un {@code message.usage}. */
     private static Tokens tokens(JsonNode usage) {
         return new Tokens(usage.path("input_tokens").asLong(), usage.path("output_tokens").asLong(),
@@ -117,13 +126,13 @@ public final class JsonlSourceSessions implements SourceSessions {
                     dernierCout = Optional.of(totalCostUSD.decimalValue());
                 }
                 // RG-0007 : titres répétés, sans horodatage ; le dernier du fichier l'emporte.
-                JsonNode customTitle = entree.path("customTitle");
-                if (entree.path("type").asText().equals("custom-title") && customTitle.isTextual()) {
-                    titreDonne = Optional.of(customTitle.asText());
+                Optional<String> donne = titre(entree, "custom-title", "customTitle");
+                if (donne.isPresent()) {
+                    titreDonne = donne;
                 }
-                JsonNode aiTitle = entree.path("aiTitle");
-                if (entree.path("type").asText().equals("ai-title") && aiTitle.isTextual()) {
-                    titreGenere = Optional.of(aiTitle.asText());
+                Optional<String> genere = titre(entree, "ai-title", "aiTitle");
+                if (genere.isPresent()) {
+                    titreGenere = genere;
                 }
             }
             return new Session(id, repertoireLancement, prompts, List.copyOf(appels.values()), dernierCout,
