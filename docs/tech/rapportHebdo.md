@@ -21,7 +21,7 @@ domaine/          modèle pur, aucune I/O, aucun now()
 application/      cas d'usage + ports
   ProduireRapport                    une semaine, un projet, puis conservation
   LancementProgramme                 rattrapage
-  port/SourceSessions                sessions lisibles (avec nb de lignes ignorées)
+  port/SourceSessions                LectureSessions : sessions lisibles (avec nb de lignes ignorées) + nb de fichiers illisibles
   port/HistoriqueGit                 commits d'un projet sur une période
   port/DepotRapports                 existe / écrire / lister / supprimer
   port/MiseEnForme                   RapportHebdo → texte
@@ -71,7 +71,7 @@ accents, ce qui casserait un chemin de lanceur accentué copié depuis l'écran.
 | RG-0006 Coût | `JsonlSourceSessions` (dernier coût) ; `Cout` ; `ProduireRapport` |
 | RG-0007 Titre | `JsonlSourceSessions` → `Session.titre` |
 | RG-0008 Commits | `GitCliHistorique` ; `Commit` |
-| RG-0009 Tolérance | `JsonlSourceSessions` (Jackson arbre, compteur de lignes ignorées) |
+| RG-0009 Tolérance | `JsonlSourceSessions` (Jackson arbre, compteur de lignes ignorées, fichiers illisibles sautés et comptés) ; `RattachementProjet.lectureDu` ; `RapportHebdo` ; `MarkdownMiseEnForme` |
 | RG-0010 Fichier | `FichiersDepotRapports` (dont registre des noms de projets) ; `MarkdownMiseEnForme` |
 | RG-0011 Conservation | `ProduireRapport` ; `DepotRapports.lister/supprimer` |
 | RG-0012 Programmé | `LancementProgramme` ; tâche Windows (D-0006) |
@@ -134,8 +134,12 @@ rapport additionne celles qu'il liste. Format choisi par l'utilisateur le
 2026-12-09, section `## Lecture des sessions` en fin de rapport :
 « N lignes ignorées (illisibles ou d'un format inconnu) », « 1 ligne ignorée
 (illisible ou d'un format inconnu) », « aucune ligne ignorée ». Un fichier
-entier illisible ou verrouillé fait encore échouer le rapport (hors RG-0009,
-pour la revue technique).
+entier illisible ou verrouillé est sauté (RG-0009 complétée après la revue
+technique, rapportHebdo-TECH-05) : le port rend un `LectureSessions`
+(sessions lues, nombre de fichiers illisibles) ; ce nombre, tous projets
+confondus, suit le rapport et s'affiche dans la même section, après les
+lignes ignorées : « 1 fichier de session illisible », « N fichiers de session
+illisibles », rien si aucun.
 
 **Rattrapage (RG-0012).** Semaines candidates = de la semaine de la plus
 ancienne session disponible jusqu'à la dernière semaine complète. Pour chaque
