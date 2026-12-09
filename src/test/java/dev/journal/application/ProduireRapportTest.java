@@ -5,9 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.journal.application.port.DepotRapports;
 import dev.journal.application.port.MiseEnForme;
 import dev.journal.domaine.Projet;
+import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.RapportHebdo;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
+import dev.journal.domaine.Session;
+import dev.journal.domaine.SessionDeLaSemaine;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.DayOfWeek;
@@ -16,7 +19,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -30,8 +35,9 @@ class ProduireRapportTest {
     private final MiseEnFormeEnMemoire miseEnForme = new MiseEnFormeEnMemoire();
     private final DepotEnMemoire depot = new DepotEnMemoire();
     private final List<Path> depotsGit = new ArrayList<>();
+    private final List<Session> sessions = new ArrayList<>();
     private final RattachementProjet rattachement = new RattachementProjet(
-            List::of, repertoire -> depotsGit.stream().filter(repertoire::startsWith).findFirst());
+            () -> sessions, repertoire -> depotsGit.stream().filter(repertoire::startsWith).findFirst());
     private final ProduireRapport produireRapport =
             new ProduireRapport(mercrediNeufDecembre, ReglageReset.PAR_DEFAUT, rattachement, miseEnForme, depot);
 
@@ -63,6 +69,18 @@ class ProduireRapportTest {
 
         assertThat(miseEnForme.recu.projet()).isEqualTo(new Projet(satisfactory));
         assertThat(depot.projet).isEqualTo(new Projet(satisfactory));
+    }
+
+    @Test
+    @DisplayName("RG-0003 : le rapport contient les sessions du projet qui ont un prompt dans la semaine, pas les autres")
+    void sessions_de_la_semaine() {
+        sessions.add(session("dans-la-semaine", PROJET, LocalDateTime.of(2026, 12, 3, 10, 0)));
+        sessions.add(session("semaine-precedente", PROJET, LocalDateTime.of(2026, 11, 26, 10, 0)));
+
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.sessions())
+                .containsExactly(new SessionDeLaSemaine("dans-la-semaine", 1, false));
     }
 
     @Test
@@ -103,6 +121,12 @@ class ProduireRapportTest {
         assertThat(depot.dateFin).isEqualTo(LocalDate.of(2026, 12, 6));
         assertThat(depot.contenu).isEqualTo("contenu mis en forme");
         assertThat(emplacement).isEqualTo(depot.emplacement);
+    }
+
+    private static Session session(String id, Projet projet, LocalDateTime... prompts) {
+        return new Session(id, Optional.of(projet.chemin()), Arrays.stream(prompts)
+                .map(moment -> new PromptHumain(moment.atZone(PARIS).toInstant()))
+                .toList());
     }
 
     private static final class MiseEnFormeEnMemoire implements MiseEnForme {

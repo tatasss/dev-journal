@@ -6,9 +6,11 @@ import dev.journal.domaine.Projet;
 import dev.journal.domaine.RapportHebdo;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
+import dev.journal.domaine.SessionDeLaSemaine;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 
 /** Produit le rapport d'un projet pour une semaine. */
 public final class ProduireRapport {
@@ -40,7 +42,11 @@ public final class ProduireRapport {
 
     private Path produire(Projet designe, Semaine semaine) {
         Projet projet = rattachement.projetDesigne(designe.chemin());
-        String contenu = miseEnForme.mettreEnForme(new RapportHebdo(projet, semaine));
+        List<SessionDeLaSemaine> sessions = rattachement.sessionsDu(projet).stream()
+                .filter(session -> session.faitPartieDe(semaine))
+                .map(session -> SessionDeLaSemaine.de(session, semaine))
+                .toList();
+        String contenu = miseEnForme.mettreEnForme(new RapportHebdo(projet, semaine, sessions));
         return depot.ecrire(projet, semaine.fin().toLocalDate(), contenu);
     }
 }
