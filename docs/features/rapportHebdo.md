@@ -145,7 +145,7 @@ tâches, messages entre agents, relances automatiques, commandes de Claude Code
 
 ### rapportHebdo-RG-0005 — Consommation de tokens
 
-**Statut :** validée
+**Statut :** implémentée
 
 Pour chaque session, le rapport affiche quatre totaux : tokens en entrée, en
 sortie, lus depuis le cache, écrits dans le cache. Seuls les appels au modèle
