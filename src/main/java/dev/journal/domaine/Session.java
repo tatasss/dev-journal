@@ -24,6 +24,11 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
         return !promptsDans(semaine).isEmpty();
     }
 
+    /** RG-0003 (Q11) : à cheval si un prompt humain est hors de la semaine. */
+    public boolean estACheval(Semaine semaine) {
+        return promptsDans(semaine).size() < prompts.size();
+    }
+
     /** RG-0003 : les chiffres d'une session sont limités à ce qui s'est passé pendant la semaine. */
     public List<PromptHumain> promptsDans(Semaine semaine) {
         return prompts.stream().filter(prompt -> semaine.contient(prompt.horodatage())).toList();

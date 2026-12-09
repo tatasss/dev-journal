@@ -43,6 +43,16 @@ class SessionTest {
         assertThat(session.promptsDans(suivante)).hasSize(3);
     }
 
+    @Test
+    @DisplayName("RG-0003 (Q11) : une session est à cheval si elle a un prompt avant ou après la semaine, sinon non")
+    void a_cheval() {
+        LocalDateTime pendant = LocalDateTime.of(2026, 12, 3, 10, 0);
+
+        assertThat(sessionAvecPrompts(LocalDateTime.of(2026, 11, 29, 10, 59), pendant).estACheval(SEMAINE)).isTrue();
+        assertThat(sessionAvecPrompts(pendant, LocalDateTime.of(2026, 12, 6, 11, 0)).estACheval(SEMAINE)).isTrue();
+        assertThat(sessionAvecPrompts(LocalDateTime.of(2026, 11, 29, 11, 0), pendant).estACheval(SEMAINE)).isFalse();
+    }
+
     private static Session sessionAvecPrompts(LocalDateTime... moments) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), Arrays.stream(moments)
                 .map(moment -> new PromptHumain(moment.atZone(PARIS).toInstant()))
