@@ -167,7 +167,7 @@ localement ne comptent pas. Le rapport affiche aussi le total de la semaine.
 
 ### rapportHebdo-RG-0006 — Coût indicatif
 
-**Statut :** validée
+**Statut :** implémentée
 
 Le coût d'une session est le dernier coût cumulé enregistré par Claude Code.
 Il est présenté comme un équivalent tarif API, pas comme une dépense réelle
