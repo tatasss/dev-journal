@@ -1,9 +1,13 @@
 package dev.journal.adaptateur.sortie.sessions;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.journal.application.port.SourceSessions;
 import dev.journal.domaine.Session;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -17,6 +21,7 @@ import java.util.stream.Stream;
 public final class JsonlSourceSessions implements SourceSessions {
 
     private static final String EXTENSION = ".jsonl";
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final Path dossierSessions;
 
@@ -36,6 +41,15 @@ public final class JsonlSourceSessions implements SourceSessions {
 
     private static Session lire(Path fichier) {
         String nom = fichier.getFileName().toString();
-        return new Session(nom.substring(0, nom.length() - EXTENSION.length()), Optional.empty());
+        return new Session(nom.substring(0, nom.length() - EXTENSION.length()), repertoireLancement(fichier));
+    }
+
+    private static Optional<Path> repertoireLancement(Path fichier) {
+        try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
+            JsonNode cwd = JSON.readTree(lecteur.readLine()).path("cwd");
+            return cwd.isTextual() ? Optional.of(Path.of(cwd.asText())) : Optional.empty();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Lecture de la session impossible : " + fichier, e);
+        }
     }
 }

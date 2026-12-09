@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -30,6 +31,17 @@ class JsonlSourceSessionsTest {
         ecrireSession("D--dev-claude-dev-journal", ID, entree("attachment", "D:\\dev\\claude\\dev-journal"));
 
         assertThat(sessions()).extracting(Session::id).containsExactly(ID);
+    }
+
+    @Test
+    @DisplayName("RG-0002 : le répertoire de lancement est le premier cwd ; les cwd suivants sont ignorés")
+    void premier_cwd() throws IOException {
+        ecrireSession("D--dev-claude-dev-journal", ID,
+                entree("attachment", "D:\\dev\\claude\\dev-journal"),
+                entree("user", "D:\\dev\\claude\\dev-journal\\src"));
+
+        assertThat(sessions()).extracting(Session::repertoireLancement)
+                .containsExactly(Optional.of(Path.of("D:\\dev\\claude\\dev-journal")));
     }
 
     private List<Session> sessions() {
