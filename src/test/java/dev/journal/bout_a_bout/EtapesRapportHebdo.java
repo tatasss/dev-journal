@@ -13,9 +13,11 @@ import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Étantdonné;
 import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.math.BigDecimal;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -66,6 +68,10 @@ public class EtapesRapportHebdo {
     private Path fichierAttendu;
     /** Dépôt git créé par le scénario, où les étapes suivantes ajoutent leurs commits. */
     private Path depotGit;
+    /** Dernier fichier placé dans le dossier central par le scénario (« ce fichier »). */
+    private Path dernierFichierCentral;
+    /** Fichiers tenus ouverts ou verrouillés comme par un autre programme, relâchés en fin de scénario. */
+    private final List<AutoCloseable> ouvertsAilleurs = new ArrayList<>();
 
     @Before
     public void preparer() throws IOException {
@@ -73,7 +79,10 @@ public class EtapesRapportHebdo {
     }
 
     @After
-    public void nettoyer() throws IOException {
+    public void nettoyer() throws Exception {
+        for (AutoCloseable ouvert : ouvertsAilleurs) {
+            ouvert.close();
+        }
         try (Stream<Path> chemins = Files.walk(racine)) {
             for (Path chemin : chemins.sorted(Comparator.reverseOrder()).toList()) {
                 chemin.toFile().setWritable(true); // les objets git sont en lecture seule sous Windows
@@ -316,6 +325,22 @@ public class EtapesRapportHebdo {
         Path fichier = rapportCentral(relatif);
         Files.createDirectories(fichier.getParent());
         Files.writeString(fichier, contenu, StandardCharsets.UTF_8);
+        dernierFichierCentral = fichier;
+    }
+
+    @Étantdonné("ce fichier est ouvert par un autre programme qui en interdit la suppression")
+    public void fichier_ouvert_ailleurs() throws IOException {
+        assertThat(dernierFichierCentral).as("fichier du dossier central désigné par « ce fichier »").isNotNull();
+        // FileInputStream ouvre sans partage de suppression sous Windows, comme un éditeur qui garde le fichier.
+        ouvertsAilleurs.add(new FileInputStream(dernierFichierCentral.toFile()));
+    }
+
+    @Étantdonné("le fichier de la session {string} est verrouillé par un autre programme")
+    public void session_verrouillee(String nom) throws IOException {
+        FileChannel canal = FileChannel.open(fichiersSessions.get(nom), StandardOpenOption.READ, StandardOpenOption.WRITE);
+        ouvertsAilleurs.add(canal);
+        // Verrou exclusif : sous Windows, il interdit la lecture aux autres programmes ; fermer le canal le relâche.
+        assertThat(canal.lock().isValid()).isTrue();
     }
 
     @Étantdonné("le fichier {string} existe déjà dans le dossier central")
@@ -452,6 +477,12 @@ public class EtapesRapportHebdo {
         List<String> section = lignesDeLaSection(fichierAffiche(), "## Lecture des sessions");
         assertThat(section).hasSize(1);
         assertThat(section.getFirst()).startsWith(nombre + " lignes ignorées");
+    }
+
+    @Alors("^le rapport signale (\\d+) fichiers? de session illisibles?$")
+    public void signale_des_fichiers_illisibles(int nombre) throws IOException {
+        assertThat(lignesDeLaSection(fichierAffiche(), "## Lecture des sessions"))
+                .contains(nombre == 1 ? "1 fichier de session illisible" : nombre + " fichiers de session illisibles");
     }
 
     @Alors("la section des commits indique « pas de dépôt git »")

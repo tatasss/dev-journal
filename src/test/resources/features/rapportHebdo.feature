@@ -215,6 +215,16 @@ Fonctionnalité: Rapport hebdomadaire
       Alors le rapport liste la session "S1" avec 1 prompt humain
       Et le rapport signale 2 lignes ignorées
 
+    @rapportHebdo-RG-0009-CA-02
+    Scénario: Un fichier de session verrouillé n'empêche pas le rapport
+      Étant donné une session "S1" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "S1" contient un prompt humain le jeudi 3 décembre 2026 à 10:00
+      Et une session "S2" lancée depuis "D:\dev\claude\dev-journal"
+      Et le fichier de la session "S2" est verrouillé par un autre programme
+      Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 6 décembre 2026
+      Alors le rapport liste la session "S1" avec 1 prompt humain
+      Et le rapport signale 1 fichier de session illisible
+
   @rapportHebdo-RG-0010
   Règle: Chaque rapport est un fichier daté, rangé par projet dans le dossier central
 
@@ -265,6 +275,18 @@ Fonctionnalité: Rapport hebdomadaire
       Et la session "S1" contient un prompt humain le jeudi 3 décembre 2026 à 10:00
       Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 6 décembre 2026
       Alors le fichier "dev-journal/2026-10-04.md" existe toujours dans le dossier central
+
+    @rapportHebdo-RG-0011-CA-03
+    Scénario: Un ancien rapport impossible à supprimer est laissé en place
+      Étant donné que la durée de conservation est de 3 mois
+      Et que le fichier "dev-journal/2026-07-26.md" existe déjà dans le dossier central
+      Et que ce fichier est ouvert par un autre programme qui en interdit la suppression
+      Et une session "S1" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "S1" contient un prompt humain le jeudi 3 décembre 2026 à 10:00
+      Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 6 décembre 2026
+      Alors le fichier "dev-journal/2026-12-06.md" existe dans le dossier central
+      Et l'écran affiche « 1 ancien rapport n'a pas pu être supprimé »
+      Et le fichier "dev-journal/2026-07-26.md" existe toujours dans le dossier central
 
   @rapportHebdo-RG-0012
   Règle: Le lancement programmé produit et rattrape les rapports de tous les projets actifs
