@@ -359,6 +359,19 @@ class JsonlSourceSessionsTest {
         assertThat(session.lignesIgnorees()).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("RG-0009 : un type d'entrée inconnu et des champs inconnus sont ignorés sans être comptés")
+    void type_et_champs_inconnus() throws IOException {
+        ObjectNode promptEnrichi = (ObjectNode) JSON.readTree(promptHumain("2026-12-03T09:00:00.000Z"));
+        promptEnrichi.put("champJamaisVu", 42).putObject("objetJamaisVu").put("x", "y");
+        String typeInconnu = JSON.createObjectNode().put("type", "type-jamais-vu").put("sessionId", ID).toString();
+
+        Session session = sessionDe(typeInconnu, promptEnrichi.toString());
+
+        assertThat(session.prompts()).hasSize(1);
+        assertThat(session.lignesIgnorees()).isZero();
+    }
+
     private Session sessionDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
