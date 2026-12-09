@@ -8,7 +8,10 @@
 
 Package racine `dev.journal` (nom à confirmer). Le domaine ne dépend de rien ;
 l'application ne dépend que du domaine et des ports ; les adaptateurs
-implémentent les ports. Vérifié par ArchUnit (D-0001).
+implémentent les ports, rangés en trois packages (D-0019) : `presentation`
+(les entrées), `persistance` (ce que l'application écrit et sa mise en forme)
+et `source` (ce qu'elle lit sans le posséder). Vérifié par ArchUnit (D-0001,
+D-0019).
 
 ```
 domaine/          modèle pur, aucune I/O, aucun now()
@@ -25,13 +28,17 @@ application/      cas d'usage + ports
   port/HistoriqueGit                 commits d'un projet sur une période
   port/DepotRapports                 existe / écrire / lister / supprimer
   port/MiseEnForme                   RapportHebdo → texte
-adaptateur/
-  entree/cli/                        commandes picocli
-  sortie/sessions/JsonlSourceSessions     lecture ~/.claude/projects (Jackson)
-  sortie/git/GitCliHistorique             git log --all
-  sortie/fichiers/FichiersDepotRapports   ~/.dev-journal/rapports/
-  sortie/markdown/MarkdownMiseEnForme
-  config/ConfigurationProperties
+  port/JournalEchecs                 échecs du lancement programmé (D-0018)
+presentation/     les entrées
+  cli/                               commandes picocli, Environnement, Assemblage
+persistance/      ce que l'application écrit
+  fichiers/FichiersDepotRapports     ~/.dev-journal/rapports/
+  fichiers/FichierJournalEchecs      ~/.dev-journal/journal.txt
+  markdown/MarkdownMiseEnForme
+source/           ce que l'application lit sans le posséder
+  sessions/JsonlSourceSessions       lecture ~/.claude/projects (Jackson)
+  git/GitCliHistorique               git log --all
+  config/ConfigurationProperties     ~/.dev-journal/config.properties
 ```
 
 Commandes prévues :
@@ -59,7 +66,7 @@ nom de sous-dossier) et la date de fin au format ISO, comme les noms des
 rapports (formats validés par l'utilisateur le 2026-12-09). Conception
 (D-0018) : `LancementProgramme` isole chaque production et rend un
 `Lancement(produits, echecs)` ; chaque `EchecProduction` est consigné par le
-port `JournalEchecs` (adaptateur `adaptateur/sortie/fichiers/FichierJournalEchecs`,
+port `JournalEchecs` (adaptateur `persistance/fichiers/FichierJournalEchecs`,
 qui crée le dossier au besoin et met la cause sur une ligne) ; `programme`
 affiche « Échec du rapport de <projet>, semaine se terminant le <date> :
 <cause> » après les rapports produits, et rend 0.
@@ -234,7 +241,7 @@ sans commit : « Aucun commit cette semaine. » ; sans dépôt : `## Commits` pu
   inconnus, ligne invalide, `<synthetic>`, origines non humaines).
 - `GitCliHistorique` testé sur un dépôt git temporaire créé par le test
   (branches, merge, commit dupliqué par cherry-pick).
-- ArchUnit : domaine sans dépendance, application sans adaptateur.
+- ArchUnit : domaine sans dépendance, application sans adaptateur ; presentation, persistance et source séparés (D-0019).
 - Chaque test cite l'identifiant du CA qu'il vérifie dans son nom d'affichage.
 - Tests bout à bout : à définir à l'étape dédiée.
 - Dans les scénarios, « le fichier `<projet>/<date>.md` dans le dossier
