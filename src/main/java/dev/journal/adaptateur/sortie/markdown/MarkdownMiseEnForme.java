@@ -1,6 +1,7 @@
 package dev.journal.adaptateur.sortie.markdown;
 
 import dev.journal.application.port.MiseEnForme;
+import dev.journal.domaine.Commit;
 import dev.journal.domaine.Cout;
 import dev.journal.domaine.CoutDeLaSemaine;
 import dev.journal.domaine.RapportHebdo;
@@ -10,7 +11,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 
 /** Rapport hebdomadaire au format markdown (format : docs/tech/rapportHebdo.md). */
@@ -51,7 +54,28 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
                 .append(cout.retenues() <= 1 ? " session" : " sessions").append(" sur ").append(cout.sessions())
                 .append(cout.montant().isPresent() ? " (équivalent tarif API, pas une dépense réelle)" : "")
                 .append("\n");
+        commits(rapport, texte);
         return texte.toString();
+    }
+
+    /** RG-0008 : {@code - <hash> · <date d'auteur> · <première ligne>[ (merge)]}. */
+    private static void commits(RapportHebdo rapport, StringBuilder texte) {
+        if (rapport.commits().isEmpty()) {
+            texte.append("\n## Commits\n\npas de dépôt git\n");
+            return;
+        }
+        List<Commit> commits = rapport.commits().get();
+        texte.append("\n## Commits (").append(commits.size()).append(")\n\n");
+        if (commits.isEmpty()) {
+            texte.append("Aucun commit cette semaine.\n");
+        }
+        ZoneId zone = rapport.semaine().fin().getZone();
+        for (Commit commit : commits) {
+            texte.append("- ").append(commit.hashCourt())
+                    .append(" · ").append(MOMENT.format(commit.dateAuteur().atZone(zone)))
+                    .append(" · ").append(commit.sujet())
+                    .append(commit.merge() ? " (merge)" : "").append("\n");
+        }
     }
 
     private static String cout(Cout cout) {

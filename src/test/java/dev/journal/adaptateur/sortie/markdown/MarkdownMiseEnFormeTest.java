@@ -2,6 +2,7 @@ package dev.journal.adaptateur.sortie.markdown;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.domaine.Commit;
 import dev.journal.domaine.Cout;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.RapportHebdo;
@@ -12,8 +13,10 @@ import dev.journal.domaine.Tokens;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -140,6 +143,38 @@ class MarkdownMiseEnFormeTest {
                 new Cout.NonDisponible(), "Format des sessions")))
                 .contains("- Format des sessions : 3 prompts humains" + SANS_TOKENS + "\n")
                 .doesNotContain("3f2b8c1e");
+    }
+
+    @Test
+    @DisplayName("RG-0008 : la section des commits liste hash court, date et message, marque les merges, "
+            + "et indique l'absence de dépôt ou de commit")
+    void section_des_commits() {
+        ZoneId paris = ZoneId.of("Europe/Paris");
+        List<Commit> commits = List.of(
+                new Commit("3f2b8c1", LocalDateTime.of(2026, 12, 3, 10, 0).atZone(paris).toInstant(),
+                        "Ajoute le calcul de semaine", false),
+                new Commit("9a0c44d", LocalDateTime.of(2026, 12, 3, 18, 30).atZone(paris).toInstant(),
+                        "Merge pull request #60 from tatasss/docs/ojalgo-presolve-corrige", true));
+
+        assertThat(miseEnForme.mettreEnForme(new RapportHebdo(PROJET, SEMAINE, List.of(), Optional.of(commits))))
+                .contains("""
+                        ## Commits (2)
+
+                        - 3f2b8c1 · jeudi 3 décembre 2026 à 10:00 · Ajoute le calcul de semaine
+                        - 9a0c44d · jeudi 3 décembre 2026 à 18:30 · Merge pull request #60 from tatasss/docs/ojalgo-presolve-corrige (merge)
+                        """);
+        assertThat(miseEnForme.mettreEnForme(new RapportHebdo(PROJET, SEMAINE, List.of(), Optional.empty())))
+                .contains("""
+                        ## Commits
+
+                        pas de dépôt git
+                        """);
+        assertThat(miseEnForme.mettreEnForme(new RapportHebdo(PROJET, SEMAINE, List.of(), Optional.of(List.of()))))
+                .contains("""
+                        ## Commits (0)
+
+                        Aucun commit cette semaine.
+                        """);
     }
 
     @Test
