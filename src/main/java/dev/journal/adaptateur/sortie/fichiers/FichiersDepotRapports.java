@@ -115,9 +115,10 @@ public final class FichiersDepotRapports implements DepotRapports {
                 parent = parent.getParent()) {
             nom = nomDuRepertoire(parent) + "-" + nom;
         }
-        if (registre.containsValue(nom)) {
-            // RG-0010 : tous les préfixes sont pris, suffixe numérique en dernier recours (rapportHebdo-TECH-14).
-            nom = nom + "-2";
+        // RG-0010 : tous les préfixes sont pris, plus petit suffixe libre en dernier recours (rapportHebdo-TECH-14).
+        String prefixe = nom;
+        for (int suffixe = 2; registre.containsValue(nom); suffixe++) {
+            nom = prefixe + "-" + suffixe;
         }
         registre.setProperty(cle, nom);
         ecrireRegistre(registre);
