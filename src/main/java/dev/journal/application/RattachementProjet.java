@@ -25,6 +25,8 @@ public final class RattachementProjet {
 
     /** Sessions rattachées au projet. */
     public List<Session> sessionsDu(Projet projet) {
-        return sources.sessions();
+        return sources.sessions().stream()
+                .filter(session -> session.repertoireLancement().orElseThrow().startsWith(projet.chemin()))
+                .toList();
     }
 }
