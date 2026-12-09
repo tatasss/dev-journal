@@ -161,6 +161,18 @@ class LancementProgrammeTest {
         assertThat(depot.ecritures).containsExactly("dev-journal/2026-12-13");
     }
 
+    @Test
+    @DisplayName("RG-0012 : rien n'est consigné au journal quand tous les rapports sont produits")
+    void aucun_echec_rien_consigne() {
+        session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 10, 10, 0));
+        session("S2", EMPLOIE, LocalDateTime.of(2026, 12, 11, 10, 0));
+
+        Lancement lancement = lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer();
+
+        assertThat(lancement.echecs()).isEmpty();
+        assertThat(journal).isEmpty();
+    }
+
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
         RattachementProjet rattachement = new RattachementProjet(() -> new LectureSessions(sessions, 0), new SansDepotGit());
