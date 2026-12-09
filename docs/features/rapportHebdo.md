@@ -366,6 +366,10 @@ produit pour un projet sans session dans la semaine.
   une semaine lundi→dimanche → semaine alignée sur le reset du forfait
   (dimanche 11:00 → dimanche 11:00), lancement programmé pour tous les projets
   actifs.
+- [ ] **Q7** (RG-0001) : l'utilisateur demande une semaine par une date qui
+  n'est pas le jour du reset (ex. `--semaine 2026-12-09`, un mercredi) →
+  refus avec message, ou semaine qui contient cette date ? Relevé à l'étape 4.
+  Bloque ce cas seulement ; les CA de RG-0001 n'en dépendent pas.
 
 ## Historique
 
@@ -389,3 +393,5 @@ produit pour un projet sans session dans la semaine.
   repassée en brouillon, puis revalidée par l'utilisateur.
 - 2026-12-09 : scénarios bout à bout (rapportHebdo.feature) validés par
   l'utilisateur.
+- 2026-12-09 : Q7 ouverte (date de semaine qui n'est pas le jour du reset),
+  relevée au début de l'implémentation.
