@@ -62,6 +62,7 @@ Maven Wrapper (D-0008) : `.\mvnw.cmd` sous PowerShell, `./mvnw` sous bash.
 | Tests unitaires + ArchUnit | `.\mvnw.cmd test` | ArchUnit : `dev.journal.architecture.HexagoneTest` |
 | Un test | `.\mvnw.cmd test -Dtest=NomDuTest` | |
 | Scénarios bout à bout | `.\mvnw.cmd verify -Pscenarios` | rouges pendant l'étape 4 : ne bloquent pas le build ; compter les verts dans le résumé `N scenarios (…)` ; rapport HTML `target/cucumber/rapport.html` |
+| Un scénario | `.\mvnw.cmd verify -Pscenarios "-Dcucumber.filter.tags=@rapportHebdo-RG-0001-CA-01"` | |
 | Mutation testing (PIT) | `.\mvnw.cmd test-compile pitest:mutationCoverage` | revue technique ; `domaine` et `application` ; rapport `target/pit-reports/index.html` |
 | Index des RG | — | générateur pas encore écrit |
 
