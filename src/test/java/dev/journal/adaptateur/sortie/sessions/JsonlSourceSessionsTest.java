@@ -316,6 +316,14 @@ class JsonlSourceSessionsTest {
                 .contains("Format des sessions");
     }
 
+    @Test
+    @DisplayName("RG-0007 : parmi plusieurs titres générés, le dernier du fichier est retenu")
+    void dernier_titre_genere() throws IOException {
+        assertThat(sessionDe(titre("ai-title", "aiTitle", "Premier titre généré"), promptHumain("2026-12-03T09:00:00.000Z"),
+                titre("ai-title", "aiTitle", "Analyse des sessions")).titreGenere())
+                .contains("Analyse des sessions");
+    }
+
     private Session sessionDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);

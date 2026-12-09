@@ -92,6 +92,7 @@ public final class JsonlSourceSessions implements SourceSessions {
         Map<Object, AppelModele> appels = new LinkedHashMap<>();
         Optional<BigDecimal> dernierCout = Optional.empty();
         Optional<String> titreDonne = Optional.empty();
+        Optional<String> titreGenere = Optional.empty();
         try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
             for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
                 JsonNode entree = JSON.readTree(ligne);
@@ -120,9 +121,13 @@ public final class JsonlSourceSessions implements SourceSessions {
                 if (entree.path("type").asText().equals("custom-title") && customTitle.isTextual()) {
                     titreDonne = Optional.of(customTitle.asText());
                 }
+                JsonNode aiTitle = entree.path("aiTitle");
+                if (entree.path("type").asText().equals("ai-title") && aiTitle.isTextual()) {
+                    titreGenere = Optional.of(aiTitle.asText());
+                }
             }
             return new Session(id, repertoireLancement, prompts, List.copyOf(appels.values()), dernierCout,
-                    titreDonne, Optional.empty());
+                    titreDonne, titreGenere);
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture de la session impossible : " + fichier, e);
         }
