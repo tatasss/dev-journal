@@ -1,0 +1,115 @@
+package dev.journal.application;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.application.port.DepotRapports;
+import dev.journal.application.port.HistoriqueGit;
+import dev.journal.domaine.Commit;
+import dev.journal.domaine.Projet;
+import dev.journal.domaine.PromptHumain;
+import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.Session;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Period;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class LancementProgrammeTest {
+
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+    private static final Projet DEV_JOURNAL = new Projet(Path.of("D:\\dev\\claude\\dev-journal"));
+    private static final Projet EMPLOIE = new Projet(Path.of("D:\\dev\\emploie"));
+    private static final Projet LOLDLE = new Projet(Path.of("D:\\dev\\claude\\loldle"));
+    private static final LocalDate DIMANCHE_13 = LocalDate.of(2026, 12, 13);
+
+    private final List<Session> sessions = new ArrayList<>();
+    private final DepotEnMemoire depot = new DepotEnMemoire();
+
+    @Test
+    @DisplayName("RG-0012 : pour la dernière semaine complète, un rapport par projet ayant une session dans la semaine")
+    void un_rapport_par_projet_actif() {
+        session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 10, 10, 0));
+        session("S2", EMPLOIE, LocalDateTime.of(2026, 12, 11, 10, 0));
+        session("S3", LOLDLE, LocalDateTime.of(2026, 12, 2, 10, 0));
+
+        lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer();
+
+        assertThat(depot.projetsAyantUnRapportLe(DIMANCHE_13)).containsExactlyInAnyOrder(DEV_JOURNAL, EMPLOIE);
+    }
+
+    private LancementProgramme lancement(LocalDateTime maintenant) {
+        Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
+        RattachementProjet rattachement = new RattachementProjet(() -> sessions, new SansDepotGit());
+        Period conservation = Period.ofMonths(3);
+        ProduireRapport produireRapport = new ProduireRapport(horloge, ReglageReset.PAR_DEFAUT, rattachement,
+                new SansDepotGit(), rapport -> "rapport", depot, conservation);
+        return new LancementProgramme(horloge, ReglageReset.PAR_DEFAUT, rattachement, produireRapport, depot,
+                conservation);
+    }
+
+    private void session(String id, Projet projet, LocalDateTime... prompts) {
+        sessions.add(new Session(id, Optional.of(projet.chemin()), Arrays.stream(prompts)
+                .map(moment -> new PromptHumain(moment.atZone(PARIS).toInstant()))
+                .toList()));
+    }
+
+    /** Aucun répertoire n'est dans un dépôt git : chaque projet est son répertoire de lancement. */
+    private static final class SansDepotGit implements HistoriqueGit {
+
+        @Override
+        public Optional<Path> racineDepot(Path repertoire) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<List<Commit>> commits(Path depot) {
+            return Optional.empty();
+        }
+    }
+
+    /** Rapports présents, par projet ; chaque écriture est comptée. */
+    private static final class DepotEnMemoire implements DepotRapports {
+        final Map<Projet, SortedSet<LocalDate>> rapports = new HashMap<>();
+        final List<String> ecritures = new ArrayList<>();
+
+        void existe(Projet projet, LocalDate dateFin) {
+            rapports.computeIfAbsent(projet, p -> new TreeSet<>()).add(dateFin);
+        }
+
+        List<Projet> projetsAyantUnRapportLe(LocalDate dateFin) {
+            return rapports.entrySet().stream()
+                    .filter(entree -> entree.getValue().contains(dateFin))
+                    .map(Map.Entry::getKey)
+                    .toList();
+        }
+
+        @Override
+        public Path ecrire(Projet projet, LocalDate dateFin, String contenu) {
+            existe(projet, dateFin);
+            ecritures.add(projet.chemin().getFileName() + "/" + dateFin);
+            return projet.chemin().resolve(dateFin + ".md");
+        }
+
+        @Override
+        public List<LocalDate> lister(Projet projet) {
+            return List.copyOf(rapports.getOrDefault(projet, new TreeSet<>()));
+        }
+
+        @Override
+        public void supprimer(Projet projet, LocalDate dateFin) {
+            rapports.getOrDefault(projet, new TreeSet<>()).remove(dateFin);
+        }
+    }
+}
