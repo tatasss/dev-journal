@@ -267,3 +267,29 @@ des sessions, de git et de la configuration y serait rangée à tort dans
 `persistance`, qui redeviendrait un fourre-tout ; `MarkdownMiseEnForme` dans
 `presentation`, réservé aux entrées ; `Assemblage` dans un package à part,
 inutile tant qu'il n'est créé que par les commandes.
+
+## D-0020 — Intégration continue : GitHub Actions lance `verify` sous Windows
+
+**Statut :** proposée
+
+Contexte : avant de merger `feat/rapportHebdo` dans `master`, l'utilisateur
+veut qu'un build complet, sans rien sauter, tourne automatiquement sur GitHub
+(`tatasss/dev-journal`), qui n'avait aucune intégration continue.
+Choix :
+- Un workflow GitHub Actions, `.github/workflows/build.yml`, déclenché à
+  chaque `push` sur toute branche et à chaque pull request.
+- Machine `windows-latest` : Windows est la plateforme principale, et les
+  tests en dépendent (chemins `D:\…`, verrous de fichiers Windows, lanceur
+  `.cmd` vérifié par `LivraisonIT`).
+- JDK 25 Temurin par `actions/setup-java`, avec le cache Maven ; build par le
+  wrapper (D-0008) : `.\mvnw.cmd --batch-mode verify`. C'est le build complet
+  de `CLAUDE.md` : compilation `-Werror`, tests unitaires, ArchUnit, jar, les
+  32 scénarios et `LivraisonIT`. Rien n'est sauté.
+- PIT n'y est pas : il reste un outil de la revue technique (D-0014), lancé à
+  la main.
+- Durée maximale : 20 minutes ; le rapport Cucumber
+  (`target/cucumber/rapport.html`) est gardé comme artefact du build, même en
+  cas d'échec.
+Écarté : une machine Linux, moins chère et plus rapide, mais les tests
+écrits pour Windows y échoueraient ; `mvn package`, qui s'arrête avant les
+scénarios et `LivraisonIT` (phase `verify`).
