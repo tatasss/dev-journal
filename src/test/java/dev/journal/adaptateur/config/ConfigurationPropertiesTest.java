@@ -73,6 +73,17 @@ class ConfigurationPropertiesTest {
         assertThat(configuration.reglageReset()).isEqualTo(new ReglageReset(DayOfWeek.SUNDAY, LocalTime.of(9, 0)));
     }
 
+    @Test
+    @DisplayName("RG-0001 (Q8) : une valeur illisible produit un avertissement citant la clé, la valeur lue et la valeur retenue")
+    void avertissement_pour_une_valeur_illisible() throws IOException {
+        ConfigurationProperties configuration = configuration("semaine.reset.heure=11h");
+
+        configuration.reglageReset();
+
+        assertThat(configuration.avertissements()).singleElement()
+                .asString().contains("semaine.reset.heure", "11h", "11:00");
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

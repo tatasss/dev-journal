@@ -12,18 +12,23 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
 
 /** Paramètres lus dans {@code config.properties} du dossier central (D-0005). */
 public final class ConfigurationProperties {
 
+    private static final String CLE_JOUR = "semaine.reset.jour";
+    private static final String CLE_HEURE = "semaine.reset.heure";
     private static final DateTimeFormatter JOUR = new DateTimeFormatterBuilder()
             .parseCaseInsensitive()
             .appendPattern("EEEE")
             .toFormatter(Locale.FRENCH);
 
     private final Path fichier;
+    private final List<String> avertissements = new ArrayList<>();
 
     public ConfigurationProperties(Path fichier) {
         this.fichier = fichier;
@@ -34,11 +39,16 @@ public final class ConfigurationProperties {
             return ReglageReset.PAR_DEFAUT;
         }
         Properties proprietes = lire();
-        String jour = proprietes.getProperty("semaine.reset.jour");
-        String heure = proprietes.getProperty("semaine.reset.heure");
+        String jour = proprietes.getProperty(CLE_JOUR);
+        String heure = proprietes.getProperty(CLE_HEURE);
         return new ReglageReset(
                 jour == null ? ReglageReset.PAR_DEFAUT.jour() : jour(jour.strip()),
                 heure == null ? ReglageReset.PAR_DEFAUT.heure() : heure(heure.strip()));
+    }
+
+    /** Avertissements sur les paramètres illisibles rencontrés lors des lectures (Q8). */
+    public List<String> avertissements() {
+        return List.copyOf(avertissements);
     }
 
     private static DayOfWeek jour(String valeur) {
@@ -49,12 +59,18 @@ public final class ConfigurationProperties {
         }
     }
 
-    private static LocalTime heure(String valeur) {
+    private LocalTime heure(String valeur) {
         try {
             return LocalTime.parse(valeur);
         } catch (DateTimeParseException e) {
-            return ReglageReset.PAR_DEFAUT.heure();
+            LocalTime parDefaut = ReglageReset.PAR_DEFAUT.heure();
+            avertissements.add(avertissement(CLE_HEURE, valeur, parDefaut.toString()));
+            return parDefaut;
         }
+    }
+
+    private static String avertissement(String cle, String valeur, String retenue) {
+        return "Paramètre " + cle + " illisible (« " + valeur + " ») : valeur par défaut " + retenue + " utilisée.";
     }
 
     private Properties lire() {
