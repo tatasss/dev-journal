@@ -302,6 +302,12 @@ class JsonlSourceSessionsTest {
         assertThat(coutDe(promptHumain("2026-12-03T09:00:00.000Z"))).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0006 : le montant est lu sans perte de précision")
+    void montant_exact() throws IOException {
+        assertThat(coutDe(etatDeCout("1.005"))).contains(new BigDecimal("1.005"));
+    }
+
     private Optional<BigDecimal> coutDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
