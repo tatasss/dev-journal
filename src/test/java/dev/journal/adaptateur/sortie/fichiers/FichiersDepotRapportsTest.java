@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -150,5 +151,30 @@ class FichiersDepotRapportsTest {
         Path relu = depot.ecrire(new Projet(Path.of("d:\\dev\\claude")), LocalDate.of(2026, 12, 6), "2");
 
         assertThat(relu).isEqualTo(dossierCentral.resolve("claude").resolve("2026-12-06.md"));
+    }
+
+    @Disabled("rapportHebdo-TECH-04 : preuve rouge, correction en attente de décision (docs/revues/rapportHebdo-tech.md)")
+    @Test
+    @DisplayName("RG-0010 (rapportHebdo-TECH-04) : un projet à la racine d'un lecteur reçoit un sous-dossier, sans erreur")
+    void projet_a_la_racine_d_un_lecteur() {
+        Path emplacement = new FichiersDepotRapports(dossierCentral)
+                .ecrire(new Projet(Path.of("D:\\")), LocalDate.of(2026, 12, 6), "1");
+
+        assertThat(emplacement).isRegularFile();
+    }
+
+    @Disabled("rapportHebdo-TECH-06 : preuve rouge, correction en attente de décision (docs/revues/rapportHebdo-tech.md)")
+    @Test
+    @DisplayName("RG-0011 (rapportHebdo-TECH-06) : un ancien rapport ouvert par un autre programme ne fait pas échouer la suppression")
+    void ancien_rapport_ouvert_ailleurs() throws IOException {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        Projet projet = new Projet(Path.of("D:\\dev\\claude\\dev-journal"));
+        Path ancien = depot.ecrire(projet, LocalDate.of(2026, 7, 26), "ancien");
+
+        // FileInputStream ouvre sans partage de suppression sous Windows, comme un éditeur qui garde le fichier.
+        try (var ouvert = new java.io.FileInputStream(ancien.toFile())) {
+            assertThat(ouvert).isNotNull();
+            assertThatCode(() -> depot.supprimer(projet, LocalDate.of(2026, 7, 26))).doesNotThrowAnyException();
+        }
     }
 }

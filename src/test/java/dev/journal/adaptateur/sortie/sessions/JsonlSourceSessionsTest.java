@@ -12,14 +12,18 @@ import dev.journal.domaine.Tokens;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -484,6 +488,23 @@ class JsonlSourceSessionsTest {
                 .put("cache_read_input_tokens", lusCache)
                 .put("cache_creation_input_tokens", ecritsCache);
         return morceau.toString();
+    }
+
+    @Disabled("rapportHebdo-TECH-05 : preuve rouge, correction en attente de décision (docs/revues/rapportHebdo-tech.md)")
+    @Test
+    @DisplayName("rapportHebdo-TECH-05 : une session verrouillée par un autre programme n'empêche pas de lire les autres")
+    void session_verrouillee() throws IOException {
+        String autre = "3f2b8c1e-0000-4000-8000-000000000002";
+        ecrireSession("D--dev-claude-dev-journal", ID, entree("attachment", CWD));
+        ecrireSession("D--dev-claude-dev-journal", autre, entree("attachment", CWD));
+        Path verrouillee = dossierSessions.resolve("D--dev-claude-dev-journal").resolve(autre + ".jsonl");
+
+        // Verrou exclusif : sous Windows, il interdit la lecture aux autres programmes.
+        try (FileChannel canal = FileChannel.open(verrouillee, StandardOpenOption.READ, StandardOpenOption.WRITE);
+                FileLock verrou = canal.lock()) {
+            assertThat(verrou.isValid()).isTrue();
+            assertThat(sessions()).extracting(Session::id).contains(ID);
+        }
     }
 
     private List<Session> sessions() {
