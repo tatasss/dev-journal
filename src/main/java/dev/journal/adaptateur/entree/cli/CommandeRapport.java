@@ -6,11 +6,13 @@ import dev.journal.adaptateur.sortie.git.GitCliHistorique;
 import dev.journal.adaptateur.sortie.markdown.MarkdownMiseEnForme;
 import dev.journal.adaptateur.sortie.sessions.JsonlSourceSessions;
 import dev.journal.application.ProduireRapport;
+import dev.journal.application.RapportProduit;
 import dev.journal.application.RattachementProjet;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
@@ -37,6 +39,7 @@ final class CommandeRapport implements Callable<Integer> {
         ConfigurationProperties configuration =
                 new ConfigurationProperties(environnement.dossierCentral().resolve("config.properties"));
         ReglageReset reglage = configuration.reglageReset();
+        Period conservation = configuration.conservation();
         configuration.avertissements().forEach(environnement.sortie()::println);
         GitCliHistorique git = new GitCliHistorique();
         ProduireRapport produireRapport = new ProduireRapport(
@@ -45,10 +48,12 @@ final class CommandeRapport implements Callable<Integer> {
                 new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git),
                 git,
                 new MarkdownMiseEnForme(),
-                new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports")));
+                new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports")),
+                conservation);
         Projet cible = new Projet(projet);
-        Path fichier = semaine == null ? produireRapport.produire(cible) : produireRapport.produire(cible, semaine);
-        environnement.sortie().println(fichier.toAbsolutePath());
+        RapportProduit produit =
+                semaine == null ? produireRapport.produire(cible) : produireRapport.produire(cible, semaine);
+        environnement.sortie().println(produit.fichier().toAbsolutePath());
         return 0;
     }
 }

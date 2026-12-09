@@ -25,6 +25,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.Period;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,6 +38,7 @@ class ProduireRapportTest {
 
     private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
     private static final Projet PROJET = new Projet(Path.of("projets", "dev-journal"));
+    private static final Period TROIS_MOIS = Period.ofMonths(3);
 
     private final Clock mercrediNeufDecembre =
             Clock.fixed(LocalDateTime.of(2026, 12, 9, 15, 0).atZone(PARIS).toInstant(), PARIS);
@@ -48,7 +50,8 @@ class ProduireRapportTest {
     private final List<Session> sessions = new ArrayList<>();
     private final RattachementProjet rattachement = new RattachementProjet(() -> sessions, git);
     private final ProduireRapport produireRapport =
-            new ProduireRapport(mercrediNeufDecembre, ReglageReset.PAR_DEFAUT, rattachement, git, miseEnForme, depot);
+            new ProduireRapport(mercrediNeufDecembre, ReglageReset.PAR_DEFAUT, rattachement, git, miseEnForme, depot,
+                    TROIS_MOIS);
 
     @Test
     @DisplayName("RG-0001 : sans semaine demandée, le rapport porte sur la dernière semaine complète selon l'horloge")
@@ -120,7 +123,7 @@ class ProduireRapportTest {
     @Test
     @DisplayName("RG-0010 : pour une semaine demandée, l'emplacement rendu est celui du dépôt")
     void emplacement_rendu_pour_une_semaine_demandee() {
-        Path emplacement = produireRapport.produire(PROJET, LocalDate.of(2026, 12, 13));
+        Path emplacement = produireRapport.produire(PROJET, LocalDate.of(2026, 12, 13)).fichier();
 
         assertThat(emplacement).isEqualTo(depot.emplacement);
     }
@@ -139,7 +142,8 @@ class ProduireRapportTest {
     void reglage_du_reset_utilise() {
         ReglageReset lundiNeufHeures = new ReglageReset(DayOfWeek.MONDAY, LocalTime.of(9, 0));
         ProduireRapport avecReglage =
-                new ProduireRapport(mercrediNeufDecembre, lundiNeufHeures, rattachement, git, miseEnForme, depot);
+                new ProduireRapport(mercrediNeufDecembre, lundiNeufHeures, rattachement, git, miseEnForme, depot,
+                        TROIS_MOIS);
 
         avecReglage.produire(PROJET);
 
@@ -150,7 +154,7 @@ class ProduireRapportTest {
     @Test
     @DisplayName("RG-0010 : le rapport mis en forme est confié au dépôt avec le projet et la date de fin, et son emplacement est rendu")
     void le_rapport_est_confie_au_depot() {
-        Path emplacement = produireRapport.produire(PROJET);
+        Path emplacement = produireRapport.produire(PROJET).fichier();
 
         assertThat(depot.projet).isEqualTo(PROJET);
         assertThat(depot.dateFin).isEqualTo(LocalDate.of(2026, 12, 6));
