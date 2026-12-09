@@ -39,4 +39,17 @@ class FichiersDepotRapportsTest {
 
         assertThat(emplacement).hasContent("nouveau").usingCharset(StandardCharsets.UTF_8);
     }
+
+    @Test
+    @DisplayName("RG-0010 : un second projet au même nom de répertoire reçoit le nom préfixé par son parent")
+    void collision_prefixe_par_le_parent() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+
+        Path premier = depot.ecrire(new Projet(Path.of("D:\\a\\api")), LocalDate.of(2026, 12, 6), "rapport de a");
+        Path second = depot.ecrire(new Projet(Path.of("D:\\b\\api")), LocalDate.of(2026, 12, 6), "rapport de b");
+
+        assertThat(premier).isEqualTo(dossierCentral.resolve("api").resolve("2026-12-06.md"));
+        assertThat(premier).hasContent("rapport de a").usingCharset(StandardCharsets.UTF_8);
+        assertThat(second).isEqualTo(dossierCentral.resolve("b-api").resolve("2026-12-06.md"));
+    }
 }
