@@ -84,6 +84,19 @@ class GitCliHistoriqueTest {
                 .extracting(Commit::sujet).contains("Commit poussé par un collègue"));
     }
 
+    @Test
+    @DisplayName("RG-0008 : un commit présent sur plusieurs branches n'est lu qu'une fois")
+    void commit_sur_plusieurs_branches() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        commiter(depot, "Ajoute le calcul de semaine", "2026-12-03T10:00:00+01:00");
+        lancerGit(depot, "branch", "feature/x");
+        lancerGit(depot, "branch", "feature/y");
+        lancerGit(depot, "update-ref", "refs/remotes/origin/main", "HEAD");
+
+        assertThat(git.commits(depot)).hasValueSatisfying(commits -> assertThat(commits)
+                .extracting(Commit::sujet).containsExactly("Ajoute le calcul de semaine"));
+    }
+
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
     private static String commiter(Path depot, String message, String dateAuteur) throws Exception {
         return commiter(depot, message, dateAuteur, dateAuteur);
