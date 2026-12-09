@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.entree.cli;
+package dev.journal.presentation.cli;
 
 import dev.journal.application.Lancement;
 import java.util.concurrent.Callable;

@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import dev.journal.adaptateur.entree.cli.DevJournal;
-import dev.journal.adaptateur.entree.cli.Environnement;
+import dev.journal.presentation.cli.DevJournal;
+import dev.journal.presentation.cli.Environnement;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.ParameterType;

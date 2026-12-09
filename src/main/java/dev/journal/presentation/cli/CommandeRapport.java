@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.entree.cli;
+package dev.journal.presentation.cli;
 
 import dev.journal.application.ProduireRapport;
 import dev.journal.domaine.Projet;
