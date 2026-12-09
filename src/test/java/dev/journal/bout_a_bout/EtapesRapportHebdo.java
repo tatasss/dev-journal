@@ -33,6 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -52,6 +53,8 @@ public class EtapesRapportHebdo {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final Map<String, Path> fichiersSessions = new HashMap<>();
+    private final Map<String, Path> rapportsParProjet = new HashMap<>();
+    private final Map<LocalDate, Path> rapportsParSemaine = new HashMap<>();
     private Path racine;
     private ZoneId zone;
     private Clock horloge;
@@ -101,7 +104,7 @@ public class EtapesRapportHebdo {
 
     @Étantdonné("une session {string} lancée depuis {string}")
     public void une_session_lancee_depuis(String nom, String repertoire) throws IOException {
-        Path cwd = transposer(repertoire);
+        Path cwd = Files.createDirectories(transposer(repertoire)); // une session est lancée depuis un dossier existant
         Path dossier = Files.createDirectories(dossierSessions().resolve(encoder(cwd)));
         Path fichier = dossier.resolve(UUID.nameUUIDFromBytes(nom.getBytes(StandardCharsets.UTF_8)) + ".jsonl");
         fichiersSessions.put(nom, fichier);
@@ -169,20 +172,108 @@ public class EtapesRapportHebdo {
         assertThat(git(dossier, "rev-parse", "--show-toplevel")).as("git rev-parse dans " + dossier).isNotZero();
     }
 
+    @Étantdonné("la session {string} a un sous-agent {string} actif le {moment}")
+    public void un_sous_agent_actif(String nom, String sousAgent, LocalDateTime quand) throws IOException {
+        Path session = fichiersSessions.get(nom);
+        String id = session.getFileName().toString().replace(".jsonl", "");
+        // Forme observée (docs/session-format.md) : <sessionId>/subagents/agent-*.jsonl, à côté de la session.
+        Path dossier = Files.createDirectories(session.resolveSibling(id).resolve("subagents"));
+        Path fichier = dossier.resolve("agent-" + UUID.nameUUIDFromBytes(sousAgent.getBytes(StandardCharsets.UTF_8))
+                + ".jsonl");
+        fichiersSessions.put(sousAgent, fichier);
+        // Pire cas : le sous-agent porte un cwd du projet et une entrée d'origine humaine dans la semaine.
+        ajouter(sousAgent, entreeAvecCwd(sousAgent, "attachment", transposer("D:\\dev\\claude\\dev-journal")));
+        ajouter(sousAgent, promptHumain(sousAgent, quand));
+    }
+
     @Quand("je lance le rapport du projet {string} sans préciser de semaine")
     public void je_lance_le_rapport_sans_semaine(String projet) {
         lancer("rapport", "--projet", transposer(projet).toString());
+        rapportsParProjet.put(projet, fichierAffiche());
     }
 
     @Quand("je lance le rapport du projet {string} pour la semaine se terminant le {date}")
     public void je_lance_le_rapport_pour_la_semaine(String projet, LocalDate dateFin) {
         lancer("rapport", "--projet", transposer(projet).toString(), "--semaine", dateFin.toString());
+        rapportsParProjet.put(projet, fichierAffiche());
+        rapportsParSemaine.put(dateFin, fichierAffiche());
     }
 
     @Alors("^le rapport couvre du (.+) au (.+)$")
     public void le_rapport_couvre(String debut, String fin) throws IOException {
         assertThat(Files.readString(fichierAffiche(), StandardCharsets.UTF_8))
                 .contains("du " + debut + " au " + fin);
+    }
+
+    @Alors("le rapport liste la session {string}")
+    public void le_rapport_liste_la_session(String nom) throws IOException {
+        assertThat(ligneDeSession(fichierAffiche(), nom)).as("session " + nom + " dans le rapport").isPresent();
+    }
+
+    @Alors("le rapport ne liste pas la session {string}")
+    public void le_rapport_ne_liste_pas_la_session(String nom) throws IOException {
+        assertThat(ligneDeSession(fichierAffiche(), nom)).as("session " + nom + " dans le rapport").isEmpty();
+    }
+
+    @Alors("le rapport ne liste pas {string} comme une session")
+    public void le_rapport_ne_liste_pas_comme_une_session(String nom) throws IOException {
+        le_rapport_ne_liste_pas_la_session(nom);
+    }
+
+    @Alors("^le rapport liste (\\d+) sessions?$")
+    public void le_rapport_liste_n_sessions(int nombre) throws IOException {
+        assertThat(lignesDeSessions(fichierAffiche())).hasSize(nombre);
+    }
+
+    @Alors("^le rapport liste la session \"([^\"]*)\" avec (\\d+ prompts? humains?)$")
+    public void le_rapport_liste_la_session_avec(String nom, String prompts) throws IOException {
+        assertThat(ligneDeSession(fichierAffiche(), nom)).contains(prompts);
+    }
+
+    @Alors("le rapport du projet {string} liste la session {string}")
+    public void le_rapport_du_projet_liste(String projet, String nom) throws IOException {
+        assertThat(ligneDeSession(rapportsParProjet.get(projet), nom)).as("session " + nom).isPresent();
+    }
+
+    @Alors("le rapport du projet {string} ne liste pas la session {string}")
+    public void le_rapport_du_projet_ne_liste_pas(String projet, String nom) throws IOException {
+        assertThat(ligneDeSession(rapportsParProjet.get(projet), nom)).as("session " + nom).isEmpty();
+    }
+
+    @Alors("le rapport de la semaine se terminant le {date} ne liste pas la session {string}")
+    public void le_rapport_de_la_semaine_ne_liste_pas(LocalDate dateFin, String nom) throws IOException {
+        assertThat(ligneDeSession(rapportsParSemaine.get(dateFin), nom)).as("session " + nom).isEmpty();
+    }
+
+    @Alors("^le rapport de la semaine se terminant le (\\d{1,2} \\S+ \\d{4}) liste la session \"([^\"]*)\" "
+            + "avec (\\d+ prompts? humains?)(, signalée « à cheval »)?$")
+    public void le_rapport_de_la_semaine_liste(String dateFin, String nom, String prompts, String aCheval)
+            throws IOException {
+        Path rapport = rapportsParSemaine.get(LocalDate.parse(dateFin, DATE));
+        assertThat(ligneDeSession(rapport, nom)).contains(prompts + (aCheval == null ? "" : ", à cheval"));
+    }
+
+    /** Lignes de la section « Sessions » : {@code <id court> : <détail>} (docs/tech/rapportHebdo.md). */
+    private static List<String> lignesDeSessions(Path rapport) throws IOException {
+        assertThat(rapport).as("rapport produit").isNotNull();
+        List<String> lignes = Files.readAllLines(rapport, StandardCharsets.UTF_8);
+        int section = lignes.indexOf(lignes.stream().filter(ligne -> ligne.startsWith("## Sessions")).findFirst()
+                .orElseThrow(() -> new AssertionError("pas de section Sessions dans " + rapport)));
+        return lignes.subList(section + 1, lignes.size()).stream()
+                .takeWhile(ligne -> !ligne.startsWith("## "))
+                .filter(ligne -> ligne.startsWith("- "))
+                .map(ligne -> ligne.substring(2))
+                .toList();
+    }
+
+    /** Détail de la session dans le rapport (après {@code " : "}), si elle y est listée. */
+    private Optional<String> ligneDeSession(Path rapport, String nom) throws IOException {
+        // Identifiant tel que le rapport l'afficherait : nom du fichier sans extension (agent-… pour un sous-agent).
+        String idCourt = fichiersSessions.get(nom).getFileName().toString().substring(0, 8);
+        return lignesDeSessions(rapport).stream()
+                .filter(ligne -> ligne.startsWith(idCourt + " : "))
+                .map(ligne -> ligne.substring((idCourt + " : ").length()))
+                .findFirst();
     }
 
     private void lancer(String... arguments) {
