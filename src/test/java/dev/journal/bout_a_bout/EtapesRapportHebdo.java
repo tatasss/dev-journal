@@ -318,6 +318,18 @@ public class EtapesRapportHebdo {
         Files.writeString(fichier, contenu, StandardCharsets.UTF_8);
     }
 
+    @Étantdonné("le fichier {string} existe déjà dans le dossier central")
+    public void fichier_existant(String relatif) throws IOException {
+        fichier_existant(relatif, "ancien rapport");
+    }
+
+    @Étantdonné("la durée de conservation est de {int} mois")
+    public void duree_de_conservation(int mois) throws IOException {
+        Files.createDirectories(dossierCentral());
+        Files.write(dossierCentral().resolve("config.properties"), List.of("rapports.conservation.mois=" + mois),
+                StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    }
+
     @Étantdonné("le projet {string} a déjà ses rapports dans le sous-dossier {string}")
     public void projet_avec_rapports(String projet, String sousDossier) throws IOException {
         Files.createDirectories(transposer(projet));
@@ -330,6 +342,21 @@ public class EtapesRapportHebdo {
     public void fichier_dans_le_dossier_central(String relatif) {
         fichierAttendu = rapportCentral(relatif);
         assertThat(fichierAttendu).isRegularFile();
+    }
+
+    @Alors("le fichier {string} n'existe plus dans le dossier central")
+    public void fichier_supprime(String relatif) {
+        assertThat(rapportCentral(relatif)).doesNotExist();
+    }
+
+    @Alors("le fichier {string} existe toujours dans le dossier central")
+    public void fichier_conserve(String relatif) {
+        assertThat(rapportCentral(relatif)).isRegularFile();
+    }
+
+    @Alors("^l'écran affiche « (.+) »$")
+    public void ecran_affiche(String message) {
+        assertThat(ecran.lines()).contains(message);
     }
 
     @Alors("l'écran affiche le chemin de ce fichier")
