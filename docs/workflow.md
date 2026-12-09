@@ -1,8 +1,9 @@
 # Workflow de dev
 
 Document vivant. Étapes : 1. cadrage fonctionnel → 2. cadrage technique →
-3. scénarios bout à bout → 4. implémentation TDD → 5. revue technique →
-6. revue fonctionnelle. Les six étapes sont définies.
+3. scénarios bout à bout → 4. liste des tests unitaires → 5. implémentation
+TDD → 6. revue technique → 7. revue fonctionnelle. Les sept étapes sont
+définies.
 
 ## 1. Cadrage fonctionnel
 
@@ -42,9 +43,9 @@ Statut d'une RG, dans cet ordre :
 |---|---|---|
 | `brouillon` | rédigée, en discussion | Claude ou utilisateur |
 | `validée` | acceptée par l'utilisateur | utilisateur |
-| `implémentée` | code livré, tests unitaires verts | Claude (étape 4) |
+| `implémentée` | code livré, tests unitaires verts | Claude (étape 5) |
 | `testée` | tous ses CA couverts par un scénario vert | calculé (étape 3) |
-| `vérifiée` | confirmée en revue fonctionnelle | utilisateur (étape 6) |
+| `vérifiée` | confirmée en revue fonctionnelle | utilisateur (étape 7) |
 | `abandonnée` | retirée, gardée pour l'historique | utilisateur |
 | `remplacée` | remplacée par une autre RG (lien obligatoire) | utilisateur |
 
@@ -111,7 +112,7 @@ silence.
 
 Ne démarre que sur une fiche fonctionnelle et un cadrage technique `validés`,
 et **avant toute implémentation**. Les scénarios sont la boucle extérieure du
-TDD : rouges au départ, chaque cycle de l'étape 4 en rapproche un du vert.
+TDD : rouges au départ, chaque cycle de l'étape 5 en rapproche un du vert.
 
 ### Livrables
 
@@ -148,6 +149,23 @@ src/test/java/.../bout_a_bout/                           code des étapes (glue)
    Si un scénario s'avère faux pendant l'implémentation, Claude s'arrête et le
    signale ; il ne l'adapte jamais pour faire passer le code.
 
+### Ajout de scénarios à un fichier validé
+
+Claude **ajoute** un scénario à un fichier `validée` sans demander d'accord,
+à toute étape (liste des tests, TDD, revues), aux conditions suivantes :
+
+- **ajout pur** : l'en-tête (statut, `Contexte`) et chaque règle, scénario ou
+  tableau d'exemples existant restent identiques et dans le même ordre ; le
+  hook le vérifie et demande l'accord dans tous les autres cas (modification,
+  suppression, étape ajoutée dans un scénario existant, écriture par le shell) ;
+- le scénario est étiqueté avec un **CA validé** de la fiche : un CA nouveau
+  passe d'abord par l'étape 1 (`brouillon`, puis validation par
+  l'utilisateur) ;
+- l'ajout est **signalé** dans le résumé de fin de RG ou dans le rapport de
+  revue, et sa fidélité au CA est contrôlée en revue fonctionnelle.
+
+Une fois ajouté, le scénario est gelé comme les autres.
+
 ### Périmètre « bout à bout » (D-0011)
 
 - Le scénario passe par le vrai point d'entrée de la CLI, avec les vrais
@@ -164,11 +182,58 @@ src/test/java/.../bout_a_bout/                           code des étapes (glue)
 Une RG passe à `testée` quand tous ses CA ont un scénario vert. C'est calculé
 (exécution des scénarios + étiquettes), pas déclaré.
 
-## 4. Implémentation TDD
+## 4. Liste des tests unitaires
 
 Ne démarre que sur une fiche, un cadrage technique et des scénarios
-`validés`. Se fait sur la branche `feat/<nomFonctionnalite>` (D-0013), jamais
-sur `main`.
+`validés`, et **avant toute implémentation**. L'utilisateur valide en une fois
+les tests unitaires de **toutes les RG** de la fonctionnalité ; l'étape 5
+peut ensuite enchaîner les RG sans arrêt.
+
+### Livrable
+
+```
+docs/tests/<nomFonctionnalite>.md   liste des tests unitaires, même nom que la fiche
+```
+
+- En-tête : titre `# <nomFonctionnalite> — tests unitaires`, ligne
+  `**Statut :** brouillon | validée`, lien vers la fiche et le cadrage
+  technique.
+- Une section `## <id RG> — <intitulé>` par RG `validée`, dans l'ordre
+  d'implémentation prévu (cf. étape 5, « Ordre »).
+- Une ligne par test, en langage clair, décrivant le comportement vérifié (pas
+  l'implémentation). Exemple pour RG-0001 : « une semaine contenant le
+  changement d'heure dure 169 h ». La ligne peut nommer le composant visé
+  (matrice de couverture du cadrage technique).
+- Une RG sans test unitaire le dit et dit pourquoi (ex. « couverte par les
+  scénarios seuls : simple câblage d'adaptateur »).
+- Les tests unitaires portent sur les règles internes ; ils ne recopient pas
+  les CA, couverts par les scénarios. La liste ne contient **pas** de
+  scénarios : un scénario manquant s'ajoute au `.feature` (étape 3, « Ajout de
+  scénarios ») et se signale dans la présentation de la liste.
+
+### Rédaction et validation
+
+1. Claude rédige la liste complète ; statut `brouillon`.
+2. L'utilisateur valide, retire ou ajoute, puis passe le statut à `validée`.
+   L'utilisateur contrôle **ce qui est testé** ; Claude garantit **comment**.
+3. Une RG dont une question ouverte bloque l'implémentation reste dans la
+   liste avec la mention « bloquée par <question> » ; ses tests seront
+   présentés à nouveau quand la question sera tranchée.
+
+### Pendant l'implémentation
+
+- Un test découvert en route est **ajouté** à la liste avec la mention
+  « (ajouté en route) », sans arrêt, et signalé dans le résumé de fin de RG.
+- **Retirer** un test prévu, ou en changer le comportement vérifié, est un
+  arrêt : Claude explique et l'utilisateur décide.
+- Une RG qui repasse en `brouillon` (étape 1) voit sa section repasser en
+  revue : ses tests sont présentés à nouveau avant d'être implémentés.
+
+## 5. Implémentation TDD
+
+Ne démarre que sur une fiche, un cadrage technique, des scénarios et une
+liste des tests unitaires `validés`. Se fait sur la branche
+`feat/<nomFonctionnalite>` (D-0013), jamais sur `main`.
 
 ### Ordre
 
@@ -178,19 +243,14 @@ sur `main`.
 3. **RG par RG**, du domaine pur vers les adaptateurs et le lancement
    programmé.
 
-### Liste de tests, validée par RG
+### Liste de tests
 
-Avant de commencer une RG, Claude **s'arrête** et présente la liste des tests
-unitaires prévus : une ligne par test, en langage clair, décrivant le
-comportement vérifié (pas l'implémentation). Exemple pour RG-0001 : « une
-semaine contenant le changement d'heure dure 169 h ». L'utilisateur valide,
-retire ou ajoute. L'utilisateur contrôle **ce qui est testé** ; Claude
-garantit **comment**.
+La liste validée à l'étape 4 (`docs/tests/<nomFonctionnalite>.md`) fait foi.
+Claude ne s'arrête pas avant chaque RG : il prend la section de la RG et
+l'implémente. Ajout en route, retrait, RG revenue en `brouillon` : règles de
+l'étape 4.
 
-Un test découvert en cours de route peut être ajouté sans nouvel arrêt, mais
-il est signalé dans le résumé de fin de RG.
-
-### Cycle (autonome, une fois la liste validée)
+### Cycle (autonome)
 
 1. Écrire **un** test de la liste.
 2. Le lancer et laisser l'échec visible dans la session, pour la bonne raison,
@@ -200,7 +260,7 @@ il est signalé dans le résumé de fin de RG.
 5. Refactorer tests verts ; commit `refactor:` séparé.
 
 En fin de RG, un résumé court : tests prévus / écrits / ajoutés en route,
-commits, statut passé à `implémentée`.
+scénarios ajoutés, commits, statut passé à `implémentée`.
 
 La preuve du rouge repose sur la trace de session, pas sur un contrôle
 mécanique. dev-journal la vérifiera plus tard ; un hook ne sera ajouté que si
@@ -215,13 +275,13 @@ scénarios.
 - **Jamais de commit avec un test unitaire ou ArchUnit rouge.**
 - Les scénarios bout à bout, eux, sont rouges par construction tant que la
   fonctionnalité n'est pas finie : ils tournent dans une commande dédiée et ne
-  bloquent pas le build pendant l'étape 4. Leur nombre de verts est suivi.
+  bloquent pas le build pendant l'étape 5. Leur nombre de verts est suivi.
 
 ### Arrêts obligatoires
 
-Claude s'arrête, en plus de la validation de la liste de tests de chaque RG,
-et explique sans contourner, quand :
+Claude s'arrête et explique sans contourner, quand :
 - un scénario validé semble faux ;
+- un test de la liste validée devrait être retiré ou changer de sens ;
 - une règle non écrite apparaît (elle est ajoutée à la fiche en `brouillon`) ;
 - une décision technique non prévue au cadrage est nécessaire (nouvelle
   bibliothèque, nouveau port, nouveau pattern) : ajout dans `decisions.md` en
@@ -242,9 +302,9 @@ Une session Claude Code par lot cohérent de RG, ouverte par l'utilisateur.
 Chaque session repart de `CLAUDE.md`, de la fiche, du cadrage technique et de
 `git log`. Pas de sous-agent sans demande explicite.
 
-## 5. Revue technique
+## 6. Revue technique
 
-Ne démarre que quand l'étape 4 est finie. Se fait dans une **nouvelle
+Ne démarre que quand l'étape 5 est finie. Se fait dans une **nouvelle
 session** (pas un sous-agent), qui ne lit que les livrables : le diff de
 `feat/<nomFonctionnalite>` contre `main`, le cadrage technique,
 `decisions.md`, `CLAUDE.md`.
@@ -266,7 +326,11 @@ Le modèle ne relit qu'une fois les outils au vert ou leurs écarts notés.
 - décisions et hors périmètre respectés ;
 - lisibilité et nommage.
 
-## 6. Revue fonctionnelle
+Un scénario manquant (CA validé mal couvert) s'ajoute sans accord, par ajout
+pur (étape 3, « Ajout de scénarios ») ; il peut servir de preuve rouge d'un
+constat et est mentionné dans le rapport.
+
+## 7. Revue fonctionnelle
 
 Ne démarre qu'après la revue technique, sur le code stabilisé.
 
@@ -280,7 +344,7 @@ Ne démarre qu'après la revue technique, sur le code stabilisé.
 4. L'utilisateur passe les RG à `vérifiée`. La branche est ensuite mergée dans
    `main` (`--no-ff`, D-0013).
 
-## Constats de revue (étapes 5 et 6)
+## Constats de revue (étapes 6 et 7)
 
 ### Rapport
 

@@ -11,6 +11,7 @@ déterministe : aucun appel à un modèle dans le produit.
 - `docs/CONTEXT.md` : glossaire et index des RG (index généré, ne pas éditer).
 - `docs/features/<nom>.md` : RG et CA, la référence fonctionnelle.
 - `docs/tech/<nom>.md` et `docs/decisions.md` : conception et décisions.
+- `docs/tests/<nom>.md` : liste des tests unitaires validée (étape 4).
 - `docs/session-format.md` : format observé des sessions Claude Code.
 - `docs/revues/` : rapports de revue et leurs constats catégorisés.
 
@@ -25,11 +26,15 @@ déterministe : aucun appel à un modèle dans le produit.
 4. **Le hors périmètre n'est pas implémenté**, même si c'est simple.
 5. **Les scénarios validés sont gelés.** Ne jamais adapter un scénario ni un
    test existant pour faire passer le code : s'arrêter et expliquer.
-6. **TDD** : avant chaque RG, s'arrêter et faire valider la liste des tests
-   unitaires prévus (une ligne par comportement). Puis, en autonomie : un test
-   à la fois ; le lancer et laisser son échec visible avant d'écrire le code ;
-   le minimum pour passer ; refactor tests verts. Test ajouté en route :
-   le signaler dans le résumé de fin de RG.
+   Exception : **ajouter** un scénario (ajout pur, étiqueté avec un CA validé)
+   ne demande pas d'accord ; le signaler dans le résumé ou le rapport de revue.
+6. **Liste des tests unitaires** (étape 4) : avant tout code, rédiger
+   `docs/tests/<nom>.md` pour toutes les RG (une ligne par comportement) et
+   la faire valider en une fois. Puis **TDD** en autonomie, sans arrêt par
+   RG : un test à la fois ; le lancer et laisser son échec visible avant
+   d'écrire le code ; le minimum pour passer ; refactor tests verts. Test
+   ajouté en route : l'ajouter à la liste et le signaler dans le résumé de fin
+   de RG. Retirer un test prévu : s'arrêter.
 7. **Commits** (D-0012) : `<type>: <résumé>` + `Refs: <id RG>` ; un commit à
    chaque vert ; refactor à part ; jamais avec un test unitaire rouge.
 8. **Branches** (D-0013) : le code se fait sur `feat/<nomFonctionnalite>`,
@@ -37,7 +42,7 @@ déterministe : aucun appel à un modèle dans le produit.
 9. **Décision technique non prévue** (bibliothèque, port, pattern) : l'ajouter
    à `decisions.md` en `proposée` et attendre.
 10. **Pas de sous-agent** sans demande explicite de l'utilisateur.
-11. **Revues** (étapes 5 et 6) : un constat bloquant ou majeur est démontré
+11. **Revues** (étapes 6 et 7) : un constat bloquant ou majeur est démontré
     par un test qui échoue, sinon il est `à discuter`. Correction directe en
     TDD si elle ne demande aucune décision technique ou fonctionnelle
     importante ; sinon arrêt et décision de l'utilisateur. Chaque constat est

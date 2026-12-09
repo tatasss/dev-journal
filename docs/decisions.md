@@ -144,7 +144,7 @@ RG, plus lisible mais qui efface le cycle.
 **Statut :** retenue
 
 L'implémentation d'une fonctionnalité se fait sur `feat/<nomFonctionnalite>`,
-partie de `main`. Le cadrage (étapes 1 à 3) reste sur `main`. La branche est
+partie de `main`. Le cadrage (étapes 1 à 4) reste sur `main`. La branche est
 mergée dans `main` après la revue fonctionnelle, par un commit de merge
 (`--no-ff`) pour que la livraison reste visible dans l'historique. Écarté :
 travailler sur `main`, plus simple mais sans diff clair à relire.
