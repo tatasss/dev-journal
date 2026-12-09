@@ -98,7 +98,7 @@ pas à décider, car il ne permet pas de retrouver le chemin.
 
 ### rapportHebdo-RG-0003 — Session de la semaine
 
-**Statut :** brouillon
+**Statut :** validée
 
 Une session principale du projet fait partie de la semaine si au moins un de
 ses prompts humains (RG-0004) est horodaté dans la semaine. Les transcripts de
@@ -129,7 +129,7 @@ hors de la semaine (Q11).
 
 ### rapportHebdo-RG-0004 — Prompt humain
 
-**Statut :** brouillon
+**Statut :** validée
 
 Un prompt humain est un message tapé par l'utilisateur. Une suggestion de
 prompt acceptée par l'utilisateur en est un (Q9). Ne sont pas des prompts
