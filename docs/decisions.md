@@ -170,7 +170,7 @@ Coût nul, empêche l'accumulation silencieuse.
 
 ## D-0016 — Emplacement du dossier central modifiable par variable d'environnement
 
-**Statut :** proposée
+**Statut :** retenue
 
 Contexte : rapportHebdo-RG-0010 veut un dossier central « modifiable par
 paramètre ». Il ne peut pas l'être par `config.properties`, qui se trouve
