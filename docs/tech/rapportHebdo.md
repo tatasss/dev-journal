@@ -46,7 +46,7 @@ Commandes prévues :
 | RG | Composants |
 |---|---|
 | RG-0001 Semaine | `Semaine`, `ReglageReset` (domaine) ; `ConfigurationProperties` |
-| RG-0002 Projet ciblé | `Projet` ; `JsonlSourceSessions` (répertoire de la 1re entrée) ; `HistoriqueGit` (racine du dépôt) |
+| RG-0002 Projet ciblé | `Projet` ; `JsonlSourceSessions` (`cwd` de la 1re entrée qui en porte un) ; `HistoriqueGit` (racine du dépôt) |
 | RG-0003 Session de la semaine | `ProduireRapport` (filtrage) ; `Session` |
 | RG-0004 Prompt humain | `JsonlSourceSessions` (reconnaissance) → `PromptHumain` |
 | RG-0005 Tokens | `JsonlSourceSessions` (dédoublonnage) ; `Tokens` |
@@ -94,6 +94,13 @@ ancienne session disponible jusqu'à la dernière semaine complète. Pour chaque
 semaine et chaque projet actif : produire si le fichier n'existe pas. Puis
 conservation (RG-0011). Une semaine plus ancienne que la durée de conservation
 n'est pas produite (elle serait supprimée aussitôt).
+
+**Répertoire de lancement (RG-0002).** C'est le `cwd` de la première entrée
+qui en porte un. Observé le 2026-12-09 sur 63 sessions : la 1re ligne n'en
+porte jamais (`queue-operation`, `api-request-route`, `mode`…), le premier
+`cwd` arrive entre la 3e et la 6e ligne, le plus souvent sur un `attachment`.
+Une session sans aucun `cwd` n'est rattachée à aucun projet. À vérifier en
+recette : les sessions `derived-from` / `relocated` (reprises ou déplacées).
 
 **Projet sans dépôt ou disparu (RG-0008).** `git` absent, répertoire supprimé
 ou pas un dépôt → section « pas de dépôt git », jamais d'échec du rapport.
