@@ -64,6 +64,14 @@ class JsonlSourceSessionsTest {
         assertThat(source.sessions()).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0002 : une session dont aucune entrée ne porte de cwd est lue sans répertoire de lancement")
+    void session_sans_aucun_cwd() throws IOException {
+        ecrireSession("D--dev-claude-dev-journal", ID, entree("queue-operation", null), entree("mode", null));
+
+        assertThat(sessions()).extracting(Session::repertoireLancement).containsExactly(Optional.empty());
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions();
     }
