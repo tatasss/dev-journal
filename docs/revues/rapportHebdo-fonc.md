@@ -1,0 +1,66 @@
+# rapportHebdo — Revue fonctionnelle
+
+**Date :** 2026-12-09
+**Branche / commit relu :** feat/rapportHebdo @ 12b375d
+**Outils :** build ✓ · tests ✓ (208) · scénarios 32/32 · ArchUnit ✓
+
+## Synthèse
+
+| gravité | corrigé | accepté | rejeté | à discuter |
+|---|---|---|---|---|
+| bloquant | 0 | 0 | 0 | 0 |
+| majeur | 0 | 0 | 0 | 0 |
+| mineur | 0 | 0 | 0 | 0 |
+
+## Constats
+
+Aucun pour l'instant.
+
+## Fidélité des scénarios (revue fonctionnelle)
+
+34 CA, 32 scénarios. Chaque CA a été comparé à son scénario (sens et données
+significatives). « Aucun » : même sens, mêmes données ; les données ajoutées
+par le scénario (heures, nombre de résultats d'outils…) ne changent pas le
+sens.
+
+| CA | écart constaté | jugement utilisateur |
+|---|---|---|
+| RG-0001-CA-01 | Aucun. | |
+| RG-0001-CA-02 | Aucun ; le scénario fixe la date du jour au 16 décembre, que le CA ne donne pas. | |
+| RG-0001-CA-03 | Aucun. | |
+| RG-0002-CA-01 | Aucun. | |
+| RG-0002-CA-02 | Aucun. | |
+| RG-0002-CA-03 | Aucun. | |
+| RG-0003-CA-01 | Aucun ; les « messages » du CA sont 12 résultats d'outils. | |
+| RG-0003-CA-02 | Aucun. | |
+| RG-0003-CA-03 | Aucun. | |
+| RG-0004-CA-01 | Aucun. | |
+| RG-0005-CA-01 | Aucun. | |
+| RG-0005-CA-02 | Aucun. | |
+| RG-0006-CA-01 | Aucun. | |
+| RG-0006-CA-02 | Aucun ; le scénario précise les montants et vérifie aussi le total (4,00 $). | |
+| RG-0006-CA-03 | Partiel : le CA dit que la session à cheval est exclue du total **et**, si elle est seule, que le total est « non disponible ». Le scénario ne montre que le second cas ; l'exclusion d'une session à cheval parmi d'autres n'est vérifiée que par les tests unitaires. | |
+| RG-0007-CA-01 | Aucun. | |
+| RG-0007-CA-02 | Aucun. | |
+| RG-0008-CA-01 | Aucun. | |
+| RG-0008-CA-02 | Aucun. | |
+| RG-0008-CA-03 | Aucun. | |
+| RG-0009-CA-01 | Aucun. | |
+| RG-0009-CA-02 | Aucun. | |
+| RG-0010-CA-01 | Aucun. | |
+| RG-0010-CA-02 | Aucun. | |
+| RG-0010-CA-03 | Aucun. | |
+| RG-0010-CA-04 | Pas de scénario (faux vert inévitable) : test unitaire, exception validée et consignée au cadrage. | |
+| RG-0010-CA-05 | Pas de scénario, même raison : tests unitaires, exception validée. | |
+| RG-0011-CA-01 | Aucun ; la date du jour, dont dépend la durée, est implicite dans le CA comme dans le scénario (le code d'étapes la fixe au 9 décembre 2026). | |
+| RG-0011-CA-02 | Même remarque que CA-01. | |
+| RG-0011-CA-03 | Aucun. | |
+| RG-0012-CA-01 | Aucun. | |
+| RG-0012-CA-02 | Aucun ; « machine éteinte du 12 au 22 » est rendu par l'absence de rapport et un lancement le mardi 22 à 09:00. | |
+| RG-0012-CA-03 | Aucun. | |
+| RG-0012-CA-04 | Aucun. | |
+
+## Recette réelle (revue fonctionnelle)
+
+À faire : données, projets et observations de l'utilisateur. Mesure de la
+durée de `programme` pour rapportHebdo-TECH-08 et TECH-09.
