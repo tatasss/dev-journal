@@ -148,6 +148,13 @@ class SessionTest {
                 .isEqualTo("Format des sessions");
     }
 
+    @Test
+    @DisplayName("RG-0007 : un saut de ligne Windows du titre généré devient une seule espace")
+    void saut_de_ligne_windows_du_titre_genere() {
+        assertThat(sessionAvecTitres(Optional.empty(), Optional.of("Analyse\r\ndes sessions")).titreAffiche())
+                .isEqualTo("Analyse des sessions");
+    }
+
     private static Session sessionAvecTitres(Optional<String> titreDonne, Optional<String> titreGenere) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), List.of(), List.of(),
                 Optional.empty(), titreDonne, titreGenere);
