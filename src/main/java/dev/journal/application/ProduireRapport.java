@@ -67,19 +67,25 @@ public final class ProduireRapport {
                 new RapportHebdo(projet, semaine, sessions, commits, lecture.fichiersIllisibles()));
         LocalDate dateFin = semaine.fin().toLocalDate();
         Path fichier = depot.ecrire(projet, dateFin, contenu);
-        return new RapportProduit(fichier, supprimerAnciens(projet, dateFin));
+        return supprimerAnciens(fichier, projet, dateFin);
     }
 
     /**
      * RG-0011 : supprime les rapports du projet dont la semaine s'est terminée avant aujourd'hui moins la durée,
-     * sauf celui qui vient d'être produit.
+     * sauf celui qui vient d'être produit ; ceux qu'un autre programme empêche de supprimer restent en place et sont
+     * comptés à part (ils seront retentés à la production suivante).
      */
-    private int supprimerAnciens(Projet projet, LocalDate produit) {
+    private RapportProduit supprimerAnciens(Path fichier, Projet projet, LocalDate produit) {
         LocalDate limite = LocalDate.now(horloge).minus(conservation);
         List<LocalDate> anciens = depot.lister(projet).stream()
                 .filter(dateFin -> dateFin.isBefore(limite) && !dateFin.equals(produit))
                 .toList();
-        anciens.forEach(dateFin -> depot.supprimer(projet, dateFin));
-        return anciens.size();
+        int supprimes = 0;
+        for (LocalDate dateFin : anciens) {
+            if (depot.supprimer(projet, dateFin)) {
+                supprimes++;
+            }
+        }
+        return new RapportProduit(fichier, supprimes, anciens.size() - supprimes);
     }
 }

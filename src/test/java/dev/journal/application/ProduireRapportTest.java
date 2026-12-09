@@ -31,9 +31,11 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import org.junit.jupiter.api.DisplayName;
@@ -244,6 +246,19 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0011 : un ancien rapport qui ne peut pas être supprimé est compté à part ; les autres sont supprimés")
+    void ancien_rapport_non_supprime_compte_a_part() {
+        depot.existe(PROJET, LocalDate.of(2026, 7, 26), LocalDate.of(2026, 8, 2), LocalDate.of(2026, 8, 9));
+        depot.ouvertsAilleurs.add(LocalDate.of(2026, 8, 2));
+
+        RapportProduit produit = produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(produit.anciensSupprimes()).isEqualTo(2);
+        assertThat(produit.anciensNonSupprimes()).isEqualTo(1);
+        assertThat(depot.lister(PROJET)).containsExactly(LocalDate.of(2026, 8, 2), LocalDate.of(2026, 12, 6));
+    }
+
+    @Test
     @DisplayName("RG-0011 : un rapport dont la semaine s'est terminée il y a exactement 3 mois est conservé")
     void rapport_d_exactement_la_duree_conserve() {
         depot.existe(PROJET, LocalDate.of(2026, 9, 8), LocalDate.of(2026, 9, 9));
@@ -379,6 +394,9 @@ class ProduireRapportTest {
         /** Dates des rapports présents, par projet (RG-0011). */
         final Map<Projet, SortedSet<LocalDate>> rapports = new HashMap<>();
 
+        /** Rapports ouverts par un autre programme, dont la suppression échoue (RG-0011). */
+        final Set<LocalDate> ouvertsAilleurs = new HashSet<>();
+
         void existe(Projet projet, LocalDate... dates) {
             rapports.computeIfAbsent(projet, p -> new TreeSet<>()).addAll(List.of(dates));
         }
@@ -399,6 +417,9 @@ class ProduireRapportTest {
 
         @Override
         public boolean supprimer(Projet projet, LocalDate dateFin) {
+            if (ouvertsAilleurs.contains(dateFin)) {
+                return false;
+            }
             return rapports.getOrDefault(projet, new TreeSet<>()).remove(dateFin);
         }
     }
