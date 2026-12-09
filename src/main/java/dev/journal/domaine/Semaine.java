@@ -1,5 +1,6 @@
 package dev.journal.domaine;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -14,6 +15,11 @@ public record Semaine(ZonedDateTime debut, ZonedDateTime fin) {
         return new Semaine(
                 ZonedDateTime.of(dateFin.minusWeeks(1), reglage.heure(), zone),
                 ZonedDateTime.of(dateFin, reglage.heure(), zone));
+    }
+
+    /** Semaine désignée par une date : celle qui se termine au prochain jour de reset (Q7). */
+    public static Semaine designeePar(LocalDate date, ReglageReset reglage, ZoneId zone) {
+        return seTerminantLe(date.with(TemporalAdjusters.next(DayOfWeek.SUNDAY)), reglage, zone);
     }
 
     public static Semaine derniereComplete(Instant maintenant, ReglageReset reglage, ZoneId zone) {

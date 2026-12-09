@@ -95,4 +95,12 @@ class SemaineTest {
         assertThat(semaine.debut()).isEqualTo(paris(2026, 11, 30, 9, 0));
         assertThat(semaine.fin()).isEqualTo(paris(2026, 12, 7, 9, 0));
     }
+
+    @Test
+    @DisplayName("RG-0001 (Q7) : le mercredi 9 décembre 2026 désigne la semaine se terminant le dimanche 13 décembre")
+    void un_mercredi_designe_la_semaine_qui_le_contient() {
+        Semaine semaine = Semaine.designeePar(LocalDate.of(2026, 12, 9), ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(semaine.fin()).isEqualTo(paris(2026, 12, 13, 11, 0));
+    }
 }
