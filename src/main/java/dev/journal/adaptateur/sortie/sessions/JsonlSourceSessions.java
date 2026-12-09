@@ -3,6 +3,7 @@ package dev.journal.adaptateur.sortie.sessions;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.journal.application.port.SourceSessions;
+import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.Session;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -10,6 +11,8 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -44,18 +47,22 @@ public final class JsonlSourceSessions implements SourceSessions {
 
     private static Session lire(Path fichier) {
         String nom = fichier.getFileName().toString();
-        return new Session(nom.substring(0, nom.length() - EXTENSION.length()), repertoireLancement(fichier));
-    }
-
-    private static Optional<Path> repertoireLancement(Path fichier) {
+        String id = nom.substring(0, nom.length() - EXTENSION.length());
+        Optional<Path> repertoireLancement = Optional.empty();
+        List<PromptHumain> prompts = new ArrayList<>();
         try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
             for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
-                JsonNode cwd = JSON.readTree(ligne).path("cwd");
-                if (cwd.isTextual()) {
-                    return Optional.of(Path.of(cwd.asText()));
+                JsonNode entree = JSON.readTree(ligne);
+                JsonNode cwd = entree.path("cwd");
+                if (repertoireLancement.isEmpty() && cwd.isTextual()) {
+                    repertoireLancement = Optional.of(Path.of(cwd.asText()));
+                }
+                JsonNode horodatage = entree.path("timestamp");
+                if (horodatage.isTextual()) {
+                    prompts.add(new PromptHumain(Instant.parse(horodatage.asText())));
                 }
             }
-            return Optional.empty();
+            return new Session(id, repertoireLancement, prompts);
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture de la session impossible : " + fichier, e);
         }

@@ -4,11 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.Session;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +23,7 @@ class JsonlSourceSessionsTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String ID = "3f2b8c1e-0000-4000-8000-000000000001";
+    private static final String CWD = "D:\\dev\\claude\\dev-journal";
 
     @TempDir
     Path dossierSessions;
@@ -72,6 +75,13 @@ class JsonlSourceSessionsTest {
         assertThat(sessions()).extracting(Session::repertoireLancement).containsExactly(Optional.empty());
     }
 
+    @Test
+    @DisplayName("RG-0004 : une entrée user d'origine humaine est un prompt humain, horodaté par son timestamp")
+    void prompt_d_origine_humaine() throws IOException {
+        assertThat(promptsDe(promptHumain("2026-12-03T09:00:00.000Z")))
+                .containsExactly(new PromptHumain(Instant.parse("2026-12-03T09:00:00Z")));
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions();
     }
@@ -79,6 +89,34 @@ class JsonlSourceSessionsTest {
     private void ecrireSession(String dossierProjet, String id, String... lignes) throws IOException {
         Path dossier = Files.createDirectories(dossierSessions.resolve(dossierProjet));
         Files.write(dossier.resolve(id + ".jsonl"), Arrays.asList(lignes), StandardCharsets.UTF_8);
+    }
+
+    private List<PromptHumain> promptsDe(String... lignes) throws IOException {
+        String[] session = new String[lignes.length + 1];
+        session[0] = entree("attachment", CWD);
+        System.arraycopy(lignes, 0, session, 1, lignes.length);
+        ecrireSession("D--dev-claude-dev-journal", ID, session);
+        return sessions().getFirst().prompts();
+    }
+
+    /** Entrée {@code user} sans origine ni contenu : à compléter selon le cas. */
+    private static ObjectNode user(String horodatage) {
+        return JSON.createObjectNode().put("type", "user").put("cwd", CWD).put("timestamp", horodatage);
+    }
+
+    private static ObjectNode texte(ObjectNode entree) {
+        entree.putObject("message").put("role", "user").put("content", "message synthétique");
+        return entree;
+    }
+
+    private static ObjectNode origine(ObjectNode entree, String kind, String turnOrigin) {
+        entree.putObject("origin").put("kind", kind);
+        entree.put("turnOrigin", turnOrigin);
+        return entree;
+    }
+
+    private static String promptHumain(String horodatage) {
+        return texte(origine(user(horodatage), "human", "human")).put("promptSource", "sdk").toString();
     }
 
     private static String entree(String type, String cwd) {
