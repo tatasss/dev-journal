@@ -2,6 +2,7 @@ package dev.journal.domaine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -95,6 +96,18 @@ class SessionTest {
     @DisplayName("RG-0005 : une session sans appel au modèle compte zéro token")
     void sans_appel() {
         assertThat(sessionAvecAppels().tokensDans(SEMAINE)).isEqualTo(Tokens.AUCUN);
+    }
+
+    @Test
+    @DisplayName("RG-0006 : le coût d'une session est le dernier coût cumulé qu'elle a enregistré")
+    void dernier_cout_enregistre() {
+        assertThat(sessionAvecCout(Optional.of(new BigDecimal("1.63")), LocalDateTime.of(2026, 12, 3, 10, 0))
+                .coutDans(SEMAINE)).isEqualTo(new Cout.Connu(new BigDecimal("1.63")));
+    }
+
+    private static Session sessionAvecCout(Optional<BigDecimal> dernierCout, LocalDateTime... prompts) {
+        return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(),
+                Arrays.stream(prompts).map(moment -> new PromptHumain(instant(moment))).toList(), List.of(), dernierCout);
     }
 
     private static Session sessionAvecAppels(AppelModele... appels) {

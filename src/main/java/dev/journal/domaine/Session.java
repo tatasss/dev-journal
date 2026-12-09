@@ -1,5 +1,6 @@
 package dev.journal.domaine;
 
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -9,11 +10,17 @@ import java.util.Optional;
  * Les prompts humains et les appels au modèle sont dans l'ordre du fichier.
  */
 public record Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts,
-                      List<AppelModele> appels) {
+                      List<AppelModele> appels, Optional<BigDecimal> dernierCout) {
 
     public Session {
         prompts = List.copyOf(prompts);
         appels = List.copyOf(appels);
+    }
+
+    /** Session sans coût enregistré. */
+    public Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts,
+                   List<AppelModele> appels) {
+        this(id, repertoireLancement, prompts, appels, Optional.empty());
     }
 
     /** Session dont les appels au modèle ne sont pas connus ou pas utiles. */
@@ -47,5 +54,10 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
                 .filter(appel -> semaine.contient(appel.horodatage()))
                 .map(AppelModele::tokens)
                 .reduce(Tokens.AUCUN, Tokens::plus);
+    }
+
+    /** RG-0006 : coût de la session pour la semaine. */
+    public Cout coutDans(Semaine semaine) {
+        return new Cout.Connu(dernierCout.orElseThrow());
     }
 }
