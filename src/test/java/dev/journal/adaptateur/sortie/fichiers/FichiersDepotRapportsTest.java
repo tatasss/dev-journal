@@ -68,4 +68,17 @@ class FichiersDepotRapportsTest {
         assertThat(b).isEqualTo(dossierCentral.resolve("b-api").resolve("2026-12-06.md"));
         assertThat(a).isEqualTo(dossierCentral.resolve("api").resolve("2026-12-06.md"));
     }
+
+    @Test
+    @DisplayName("RG-0010 : si le nom préfixé est pris aussi, on remonte d'un parent de plus")
+    void collision_du_nom_prefixe() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        LocalDate dimanche = LocalDate.of(2026, 12, 6);
+
+        depot.ecrire(new Projet(Path.of("D:\\a\\api")), dimanche, "api");
+        depot.ecrire(new Projet(Path.of("D:\\x\\a\\api")), dimanche, "a-api");
+        Path troisieme = depot.ecrire(new Projet(Path.of("D:\\y\\a\\api")), dimanche, "y-a-api");
+
+        assertThat(troisieme).isEqualTo(dossierCentral.resolve("y-a-api").resolve("2026-12-06.md"));
+    }
 }

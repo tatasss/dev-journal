@@ -50,8 +50,9 @@ public final class FichiersDepotRapports implements DepotRapports {
         }
         Path chemin = projet.chemin();
         String nom = chemin.getFileName().toString();
-        if (registre.containsValue(nom)) {
-            nom = chemin.getParent().getFileName() + "-" + nom;
+        for (Path parent = chemin.getParent(); registre.containsValue(nom) && parent.getFileName() != null;
+                parent = parent.getParent()) {
+            nom = parent.getFileName() + "-" + nom;
         }
         registre.setProperty(cle, nom);
         ecrireRegistre(registre);
