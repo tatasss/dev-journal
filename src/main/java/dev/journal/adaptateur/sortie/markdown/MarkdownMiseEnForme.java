@@ -56,6 +56,9 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
                 .append("\n");
         commits(rapport, texte);
         lignesIgnorees(rapport.lignesIgnorees(), texte);
+        if (rapport.fichiersIllisibles() == 1) {
+            texte.append("1 fichier de session illisible\n");
+        }
         return texte.toString();
     }
 

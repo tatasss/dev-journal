@@ -159,6 +159,22 @@ class MarkdownMiseEnFormeTest {
         assertThat(rapportAvecLignesIgnorees(0)).contains("\naucune ligne ignorée\n");
     }
 
+    @Test
+    @DisplayName("RG-0009 : un fichier de session illisible est signalé au singulier, après les lignes ignorées")
+    void un_fichier_illisible() {
+        assertThat(rapportAvecFichiersIllisibles(1)).endsWith("""
+                ## Lecture des sessions
+
+                aucune ligne ignorée
+                1 fichier de session illisible
+                """);
+    }
+
+    private String rapportAvecFichiersIllisibles(int fichiersIllisibles) {
+        return miseEnForme.mettreEnForme(
+                new RapportHebdo(PROJET, SEMAINE, List.of(), Optional.of(List.of()), fichiersIllisibles));
+    }
+
     private String rapportAvecLignesIgnorees(int lignesIgnorees) {
         String id = "3f2b8c1e-0000-4000-8000-000000000001";
         return miseEnForme.mettreEnForme(new RapportHebdo(PROJET, SEMAINE, List.of(new SessionDeLaSemaine(id, 1,
