@@ -93,6 +93,16 @@ class JsonlSourceSessionsTest {
         assertThat(promptsDe(assistant, systeme)).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0004 : un résultat d'outil n'est pas un prompt humain")
+    void resultat_d_outil() throws IOException {
+        ObjectNode resultat = user("2026-12-03T09:00:03.000Z");
+        resultat.putObject("message").put("role", "user").putArray("content")
+                .addObject().put("type", "tool_result").put("tool_use_id", "toolu_synthetique").put("content", "ok");
+
+        assertThat(promptsDe(resultat.toString())).isEmpty();
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions();
     }

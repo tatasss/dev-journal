@@ -45,6 +45,12 @@ public final class JsonlSourceSessions implements SourceSessions {
         }
     }
 
+    /** RG-0004, liste blanche : seule une origine humaine désigne un message envoyé par l'utilisateur. */
+    private static boolean estPromptHumain(JsonNode entree) {
+        return entree.path("type").asText().equals("user")
+                && entree.path("origin").path("kind").asText().equals("human");
+    }
+
     private static Session lire(Path fichier) {
         String nom = fichier.getFileName().toString();
         String id = nom.substring(0, nom.length() - EXTENSION.length());
@@ -58,7 +64,7 @@ public final class JsonlSourceSessions implements SourceSessions {
                     repertoireLancement = Optional.of(Path.of(cwd.asText()));
                 }
                 JsonNode horodatage = entree.path("timestamp");
-                if (entree.path("type").asText().equals("user") && horodatage.isTextual()) {
+                if (estPromptHumain(entree) && horodatage.isTextual()) {
                     prompts.add(new PromptHumain(Instant.parse(horodatage.asText())));
                 }
             }
