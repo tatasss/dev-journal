@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.application.port.DepotRapports;
 import dev.journal.application.port.MiseEnForme;
+import dev.journal.domaine.AppelModele;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.RapportHebdo;
@@ -11,9 +12,11 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.Session;
 import dev.journal.domaine.SessionDeLaSemaine;
+import dev.journal.domaine.Tokens;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -146,6 +149,22 @@ class ProduireRapportTest {
         assertThat(depot.dateFin).isEqualTo(LocalDate.of(2026, 12, 6));
         assertThat(depot.contenu).isEqualTo("contenu mis en forme");
         assertThat(emplacement).isEqualTo(depot.emplacement);
+    }
+
+    @Test
+    @DisplayName("RG-0005 : chaque session du rapport porte ses tokens limités à la semaine")
+    void tokens_de_la_semaine() {
+        Instant dimancheAvantReset = LocalDateTime.of(2026, 12, 6, 10, 30).atZone(PARIS).toInstant();
+        Instant dimancheApresReset = LocalDateTime.of(2026, 12, 6, 14, 30).atZone(PARIS).toInstant();
+        sessions.add(new Session("a-cheval", Optional.of(PROJET.chemin()),
+                List.of(new PromptHumain(LocalDateTime.of(2026, 12, 6, 10, 0).atZone(PARIS).toInstant())),
+                List.of(new AppelModele(dimancheAvantReset, new Tokens(1, 10_000, 2, 3)),
+                        new AppelModele(dimancheApresReset, new Tokens(1, 4_000, 2, 3)))));
+
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.sessions()).extracting(SessionDeLaSemaine::tokens)
+                .containsExactly(new Tokens(1, 10_000, 2, 3));
     }
 
     private static Session session(String id, Projet projet, LocalDateTime... prompts) {
