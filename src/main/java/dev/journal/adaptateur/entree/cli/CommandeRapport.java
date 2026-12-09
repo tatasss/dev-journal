@@ -1,16 +1,17 @@
 package dev.journal.adaptateur.entree.cli;
 
+import dev.journal.adaptateur.config.ConfigurationProperties;
 import dev.journal.adaptateur.sortie.fichiers.FichiersDepotRapports;
 import dev.journal.adaptateur.sortie.markdown.MarkdownMiseEnForme;
 import dev.journal.application.ProduireRapport;
 import dev.journal.domaine.Projet;
-import dev.journal.domaine.ReglageReset;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-/** {@code dev-journal rapport --projet <chemin>} : production manuelle d'un rapport. */
+/** {@code dev-journal rapport --projet <chemin> [--semaine <AAAA-MM-JJ>]} : production manuelle d'un rapport. */
 @Command(name = "rapport", description = "Produit le rapport hebdomadaire d'un projet.")
 final class CommandeRapport implements Callable<Integer> {
 
@@ -19,18 +20,25 @@ final class CommandeRapport implements Callable<Integer> {
     @Option(names = "--projet", required = true, description = "Répertoire du projet.")
     private Path projet;
 
+    @Option(names = "--semaine", paramLabel = "AAAA-MM-JJ",
+            description = "Date de fin de la semaine. Par défaut : la dernière semaine complète.")
+    private LocalDate semaine;
+
     CommandeRapport(Environnement environnement) {
         this.environnement = environnement;
     }
 
     @Override
     public Integer call() {
+        ConfigurationProperties configuration =
+                new ConfigurationProperties(environnement.dossierCentral().resolve("config.properties"));
         ProduireRapport produireRapport = new ProduireRapport(
                 environnement.horloge(),
-                ReglageReset.PAR_DEFAUT,
+                configuration.reglageReset(),
                 new MarkdownMiseEnForme(),
                 new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports")));
-        Path fichier = produireRapport.produire(new Projet(projet));
+        Projet cible = new Projet(projet);
+        Path fichier = semaine == null ? produireRapport.produire(cible) : produireRapport.produire(cible, semaine);
         environnement.sortie().println(fichier.toAbsolutePath());
         return 0;
     }
