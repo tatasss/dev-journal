@@ -147,6 +147,16 @@ class GitCliHistoriqueTest {
                 new Commit(hashCourt, Instant.parse("2026-12-03T09:00:00Z"), "Ajoute le calcul de semaine", false)));
     }
 
+    @Test
+    @DisplayName("RG-0008 : un message accentué est lu correctement")
+    void message_accentue() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        commiter(depot, "Corrigé : la fenêtre d'été « à cheval »", "2026-12-03T10:00:00+01:00");
+
+        assertThat(git.commits(depot)).hasValueSatisfying(commits -> assertThat(commits)
+                .extracting(Commit::sujet).containsExactly("Corrigé : la fenêtre d'été « à cheval »"));
+    }
+
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
     private static String commiter(Path depot, String message, String dateAuteur) throws Exception {
         return commiter(depot, message, dateAuteur, dateAuteur);
