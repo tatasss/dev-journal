@@ -3,8 +3,10 @@ package dev.journal.adaptateur.sortie.sessions;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.journal.application.port.SourceSessions;
+import dev.journal.domaine.AppelModele;
 import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.Session;
+import dev.journal.domaine.Tokens;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -59,11 +61,18 @@ public final class JsonlSourceSessions implements SourceSessions {
                 && !entree.path("isMeta").asBoolean();
     }
 
+    /** RG-0005 : les quatre totaux d'un {@code message.usage}. */
+    private static Tokens tokens(JsonNode usage) {
+        return new Tokens(usage.path("input_tokens").asLong(), usage.path("output_tokens").asLong(),
+                usage.path("cache_read_input_tokens").asLong(), usage.path("cache_creation_input_tokens").asLong());
+    }
+
     private static Session lire(Path fichier) {
         String nom = fichier.getFileName().toString();
         String id = nom.substring(0, nom.length() - EXTENSION.length());
         Optional<Path> repertoireLancement = Optional.empty();
         List<PromptHumain> prompts = new ArrayList<>();
+        List<AppelModele> appels = new ArrayList<>();
         try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
             for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
                 JsonNode entree = JSON.readTree(ligne);
@@ -75,8 +84,12 @@ public final class JsonlSourceSessions implements SourceSessions {
                 if (estPromptHumain(entree) && horodatage.isTextual()) {
                     prompts.add(new PromptHumain(Instant.parse(horodatage.asText())));
                 }
+                JsonNode usage = entree.path("message").path("usage");
+                if (entree.path("type").asText().equals("assistant") && usage.isObject() && horodatage.isTextual()) {
+                    appels.add(new AppelModele(Instant.parse(horodatage.asText()), tokens(usage)));
+                }
             }
-            return new Session(id, repertoireLancement, prompts);
+            return new Session(id, repertoireLancement, prompts, appels);
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture de la session impossible : " + fichier, e);
         }

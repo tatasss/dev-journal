@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.journal.domaine.AppelModele;
 import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.Session;
+import dev.journal.domaine.Tokens;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -226,6 +228,38 @@ class JsonlSourceSessionsTest {
                 entree("attachment", CWD), promptHumain("2026-12-03T09:05:00.000Z"));
 
         assertThat(sessions()).extracting(Session::id).containsExactly(ID);
+    }
+
+    @Test
+    @DisplayName("RG-0005 : les quatre totaux d'un appel au modèle sont lus dans son usage")
+    void quatre_totaux_d_un_appel() throws IOException {
+        assertThat(appelsDe(assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 20_000, 1_200)))
+                .containsExactly(new AppelModele(Instant.parse("2026-12-03T09:01:00Z"), new Tokens(3, 500, 20_000, 1_200)));
+    }
+
+    private List<AppelModele> appelsDe(String... lignes) throws IOException {
+        String[] session = new String[lignes.length + 1];
+        session[0] = entree("attachment", CWD);
+        System.arraycopy(lignes, 0, session, 1, lignes.length);
+        ecrireSession("D--dev-claude-dev-journal", ID, session);
+        return sessions().getFirst().appels();
+    }
+
+    /** Un morceau d'appel au modèle, tel que Claude Code l'enregistre (docs/session-format.md). */
+    private static String assistant(String horodatage, String requestId, String modele,
+                                    long entree, long sortie, long lusCache, long ecritsCache) {
+        ObjectNode morceau = JSON.createObjectNode().put("type", "assistant").put("cwd", CWD).put("timestamp", horodatage);
+        if (requestId != null) {
+            morceau.put("requestId", requestId);
+        }
+        ObjectNode message = morceau.putObject("message").put("role", "assistant").put("model", modele);
+        message.putArray("content").addObject().put("type", "text").put("text", "réponse synthétique");
+        message.putObject("usage")
+                .put("input_tokens", entree)
+                .put("output_tokens", sortie)
+                .put("cache_read_input_tokens", lusCache)
+                .put("cache_creation_input_tokens", ecritsCache);
+        return morceau.toString();
     }
 
     private List<Session> sessions() {
