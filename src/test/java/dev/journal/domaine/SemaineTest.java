@@ -2,9 +2,11 @@ package dev.journal.domaine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import org.junit.jupiter.api.DisplayName;
@@ -81,5 +83,16 @@ class SemaineTest {
         Semaine semaine = Semaine.seTerminantLe(LocalDate.of(2026, 3, 29), ReglageReset.PAR_DEFAUT, PARIS);
 
         assertThat(semaine.duree()).isEqualTo(Duration.ofHours(167));
+    }
+
+    @Test
+    @DisplayName("RG-0001 : avec un reset réglé le lundi à 09:00, la semaine va du lundi 09:00 au lundi suivant 09:00")
+    void reset_regle_sur_un_autre_jour_et_une_autre_heure() {
+        ReglageReset lundiNeufHeures = new ReglageReset(DayOfWeek.MONDAY, LocalTime.of(9, 0));
+
+        Semaine semaine = Semaine.derniereComplete(paris(2026, 12, 9, 15, 0).toInstant(), lundiNeufHeures, PARIS);
+
+        assertThat(semaine.debut()).isEqualTo(paris(2026, 11, 30, 9, 0));
+        assertThat(semaine.fin()).isEqualTo(paris(2026, 12, 7, 9, 0));
     }
 }
