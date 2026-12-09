@@ -2,8 +2,11 @@ package dev.journal.adaptateur.entree.cli;
 
 import dev.journal.adaptateur.config.ConfigurationProperties;
 import dev.journal.adaptateur.sortie.fichiers.FichiersDepotRapports;
+import dev.journal.adaptateur.sortie.git.GitCliHistorique;
 import dev.journal.adaptateur.sortie.markdown.MarkdownMiseEnForme;
+import dev.journal.adaptateur.sortie.sessions.JsonlSourceSessions;
 import dev.journal.application.ProduireRapport;
+import dev.journal.application.RattachementProjet;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import java.nio.file.Path;
@@ -38,6 +41,8 @@ final class CommandeRapport implements Callable<Integer> {
         ProduireRapport produireRapport = new ProduireRapport(
                 environnement.horloge(),
                 reglage,
+                new RattachementProjet(
+                        new JsonlSourceSessions(environnement.dossierSessions()), new GitCliHistorique()),
                 new MarkdownMiseEnForme(),
                 new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports")));
         Projet cible = new Projet(projet);

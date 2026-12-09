@@ -146,7 +146,7 @@ public class EtapesRapportHebdo {
         }
         ByteArrayOutputStream sortie = new ByteArrayOutputStream();
         Environnement environnement = new Environnement(
-                horloge, dossierCentral(), new PrintStream(sortie, true, StandardCharsets.UTF_8));
+                horloge, dossierSessions(), dossierCentral(), new PrintStream(sortie, true, StandardCharsets.UTF_8));
         int code = DevJournal.executer(arguments, environnement);
         ecran = sortie.toString(StandardCharsets.UTF_8);
         assertThat(code).as("code de sortie, écran :%n%s", ecran).isZero();

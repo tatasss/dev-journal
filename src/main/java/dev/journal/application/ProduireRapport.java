@@ -15,12 +15,15 @@ public final class ProduireRapport {
 
     private final Clock horloge;
     private final ReglageReset reglage;
+    private final RattachementProjet rattachement;
     private final MiseEnForme miseEnForme;
     private final DepotRapports depot;
 
-    public ProduireRapport(Clock horloge, ReglageReset reglage, MiseEnForme miseEnForme, DepotRapports depot) {
+    public ProduireRapport(Clock horloge, ReglageReset reglage, RattachementProjet rattachement,
+                           MiseEnForme miseEnForme, DepotRapports depot) {
         this.horloge = horloge;
         this.reglage = reglage;
+        this.rattachement = rattachement;
         this.miseEnForme = miseEnForme;
         this.depot = depot;
     }

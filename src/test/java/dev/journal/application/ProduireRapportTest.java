@@ -15,6 +15,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -27,8 +29,11 @@ class ProduireRapportTest {
             Clock.fixed(LocalDateTime.of(2026, 12, 9, 15, 0).atZone(PARIS).toInstant(), PARIS);
     private final MiseEnFormeEnMemoire miseEnForme = new MiseEnFormeEnMemoire();
     private final DepotEnMemoire depot = new DepotEnMemoire();
+    private final List<Path> depotsGit = new ArrayList<>();
+    private final RattachementProjet rattachement = new RattachementProjet(
+            List::of, repertoire -> depotsGit.stream().filter(repertoire::startsWith).findFirst());
     private final ProduireRapport produireRapport =
-            new ProduireRapport(mercrediNeufDecembre, ReglageReset.PAR_DEFAUT, miseEnForme, depot);
+            new ProduireRapport(mercrediNeufDecembre, ReglageReset.PAR_DEFAUT, rattachement, miseEnForme, depot);
 
     @Test
     @DisplayName("RG-0001 : sans semaine demandée, le rapport porte sur la dernière semaine complète selon l'horloge")
@@ -69,7 +74,7 @@ class ProduireRapportTest {
     @DisplayName("RG-0001 : avec un reset réglé le lundi à 09:00, le rapport par défaut porte sur la dernière semaine du lundi 09:00 au lundi 09:00")
     void reglage_du_reset_utilise() {
         ReglageReset lundiNeufHeures = new ReglageReset(DayOfWeek.MONDAY, LocalTime.of(9, 0));
-        ProduireRapport avecReglage = new ProduireRapport(mercrediNeufDecembre, lundiNeufHeures, miseEnForme, depot);
+        ProduireRapport avecReglage = new ProduireRapport(mercrediNeufDecembre, lundiNeufHeures, rattachement, miseEnForme, depot);
 
         avecReglage.produire(PROJET);
 

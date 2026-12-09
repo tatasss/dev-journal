@@ -31,6 +31,7 @@ class DevJournalTest {
         ByteArrayOutputStream ecran = new ByteArrayOutputStream();
         Environnement environnement = new Environnement(
                 Clock.fixed(LocalDateTime.of(2026, 12, 9, 15, 0).atZone(PARIS).toInstant(), PARIS),
+                racine.resolve("sessions"),
                 dossierCentral,
                 new PrintStream(ecran, true, StandardCharsets.UTF_8));
 
