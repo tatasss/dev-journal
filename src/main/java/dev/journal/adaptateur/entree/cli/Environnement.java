@@ -1,6 +1,8 @@
 package dev.journal.adaptateur.entree.cli;
 
 import java.io.PrintStream;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Map;
@@ -26,7 +28,19 @@ public record Environnement(Clock horloge, Path dossierSessions, Path dossierCen
 
     /** Environnement de la machine : horloge système, dossiers par défaut (D-0005). */
     public static Environnement reel() {
-        return machine(System.getenv(), Path.of(System.getProperty("user.home")));
+        Environnement machine = machine(System.getenv(), Path.of(System.getProperty("user.home")));
+        return new Environnement(machine.horloge(), machine.dossierSessions(), machine.dossierCentral(),
+                machine.sortie(), lanceurDuJar());
+    }
+
+    /** D-0017 : le lanceur livré à côté du jar en cours d'exécution ; hors jar, celui du dossier courant. */
+    private static Path lanceurDuJar() {
+        try {
+            Path code = Path.of(DevJournal.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            return Files.isRegularFile(code) ? code.getParent().resolve(LANCEUR) : Path.of(LANCEUR);
+        } catch (URISyntaxException | SecurityException e) {
+            return Path.of(LANCEUR);
+        }
     }
 
     /** Environnement de la machine décrite par ses variables d'environnement et le répertoire de l'utilisateur. */
