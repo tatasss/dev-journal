@@ -15,7 +15,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -72,7 +74,7 @@ public final class JsonlSourceSessions implements SourceSessions {
         String id = nom.substring(0, nom.length() - EXTENSION.length());
         Optional<Path> repertoireLancement = Optional.empty();
         List<PromptHumain> prompts = new ArrayList<>();
-        List<AppelModele> appels = new ArrayList<>();
+        Map<String, AppelModele> appels = new LinkedHashMap<>();
         try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
             for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
                 JsonNode entree = JSON.readTree(ligne);
@@ -86,10 +88,11 @@ public final class JsonlSourceSessions implements SourceSessions {
                 }
                 JsonNode usage = entree.path("message").path("usage");
                 if (entree.path("type").asText().equals("assistant") && usage.isObject() && horodatage.isTextual()) {
-                    appels.add(new AppelModele(Instant.parse(horodatage.asText()), tokens(usage)));
+                    appels.put(entree.path("requestId").asText(),
+                            new AppelModele(Instant.parse(horodatage.asText()), tokens(usage)));
                 }
             }
-            return new Session(id, repertoireLancement, prompts, appels);
+            return new Session(id, repertoireLancement, prompts, List.copyOf(appels.values()));
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture de la session impossible : " + fichier, e);
         }

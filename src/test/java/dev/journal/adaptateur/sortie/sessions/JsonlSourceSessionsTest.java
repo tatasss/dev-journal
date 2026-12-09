@@ -237,6 +237,19 @@ class JsonlSourceSessionsTest {
                 .containsExactly(new AppelModele(Instant.parse("2026-12-03T09:01:00Z"), new Tokens(3, 500, 20_000, 1_200)));
     }
 
+    @Test
+    @DisplayName("RG-0005 : les morceaux qui portent le même requestId forment un seul appel au modèle")
+    void morceaux_d_un_meme_appel() throws IOException {
+        List<AppelModele> appels = appelsDe(
+                assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 20_000, 1_200),
+                assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 20_000, 1_200),
+                assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 20_000, 1_200),
+                assistant("2026-12-03T09:02:00.000Z", "req_2", "claude-opus-5-5", 1, 40, 21_000, 300));
+
+        assertThat(appels).extracting(AppelModele::tokens)
+                .containsExactly(new Tokens(3, 500, 20_000, 1_200), new Tokens(1, 40, 21_000, 300));
+    }
+
     private List<AppelModele> appelsDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
