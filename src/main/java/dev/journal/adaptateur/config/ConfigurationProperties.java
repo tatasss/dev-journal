@@ -37,8 +37,16 @@ public final class ConfigurationProperties {
         String jour = proprietes.getProperty("semaine.reset.jour");
         String heure = proprietes.getProperty("semaine.reset.heure");
         return new ReglageReset(
-                jour == null ? ReglageReset.PAR_DEFAUT.jour() : DayOfWeek.from(JOUR.parse(jour.strip())),
+                jour == null ? ReglageReset.PAR_DEFAUT.jour() : jour(jour.strip()),
                 heure == null ? ReglageReset.PAR_DEFAUT.heure() : heure(heure.strip()));
+    }
+
+    private static DayOfWeek jour(String valeur) {
+        try {
+            return DayOfWeek.from(JOUR.parse(valeur));
+        } catch (DateTimeParseException e) {
+            return ReglageReset.PAR_DEFAUT.jour();
+        }
     }
 
     private static LocalTime heure(String valeur) {
