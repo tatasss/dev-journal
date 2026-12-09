@@ -218,6 +218,16 @@ class JsonlSourceSessionsTest {
         assertThat(promptsDe(commande.toString(), shell.toString())).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0003 : un transcript de sous-agent n'est pas lu comme une session, même avec un prompt d'origine humaine")
+    void transcript_de_sous_agent() throws IOException {
+        ecrireSession("D--dev-claude-dev-journal", ID, entree("attachment", CWD), promptHumain("2026-12-03T09:00:00.000Z"));
+        ecrireSession("D--dev-claude-dev-journal/" + ID + "/subagents", "agent-a1",
+                entree("attachment", CWD), promptHumain("2026-12-03T09:05:00.000Z"));
+
+        assertThat(sessions()).extracting(Session::id).containsExactly(ID);
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions();
     }
