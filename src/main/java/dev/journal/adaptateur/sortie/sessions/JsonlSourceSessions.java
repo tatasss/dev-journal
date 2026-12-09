@@ -17,6 +17,7 @@ import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
@@ -94,6 +95,12 @@ public final class JsonlSourceSessions implements SourceSessions {
         return timestamp.isTextual() ? Optional.of(Instant.parse(timestamp.asText())) : Optional.empty();
     }
 
+    /** Répertoire de travail de l'entrée, s'il y en a un ; {@link InvalidPathException} s'il est illisible. */
+    private static Optional<Path> repertoire(JsonNode entree) {
+        JsonNode cwd = entree.path("cwd");
+        return cwd.isTextual() ? Optional.of(Path.of(cwd.asText())) : Optional.empty();
+    }
+
     /** RG-0005 : les quatre totaux d'un {@code message.usage}. */
     private static Tokens tokens(JsonNode usage) {
         return new Tokens(usage.path("input_tokens").asLong(), usage.path("output_tokens").asLong(),
@@ -121,17 +128,18 @@ public final class JsonlSourceSessions implements SourceSessions {
                     lignesIgnorees++;
                     continue;
                 }
-                // RG-0009 : un horodatage illisible rend toute l'entrée illisible ; elle n'a aucun effet.
+                // RG-0009 : un horodatage ou un répertoire illisible rend toute l'entrée illisible ; elle n'a aucun effet.
                 Optional<Instant> horodatage;
+                Optional<Path> repertoire;
                 try {
                     horodatage = horodatage(entree);
-                } catch (DateTimeParseException e) {
+                    repertoire = repertoire(entree);
+                } catch (DateTimeParseException | InvalidPathException e) {
                     lignesIgnorees++;
                     continue;
                 }
-                JsonNode cwd = entree.path("cwd");
-                if (repertoireLancement.isEmpty() && cwd.isTextual()) {
-                    repertoireLancement = Optional.of(Path.of(cwd.asText()));
+                if (repertoireLancement.isEmpty()) {
+                    repertoireLancement = repertoire;
                 }
                 if (estPromptHumain(entree) && horodatage.isPresent()) {
                     prompts.add(new PromptHumain(horodatage.get()));

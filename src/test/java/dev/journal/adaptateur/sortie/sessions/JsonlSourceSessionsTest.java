@@ -392,6 +392,18 @@ class JsonlSourceSessionsTest {
         assertThat(session.lignesIgnorees()).isEqualTo(2);
     }
 
+    @Test
+    @DisplayName("RG-0009 : une entrée dont le répertoire n'est pas un chemin valide est ignorée et comptée, sans erreur")
+    void repertoire_invalide() throws IOException {
+        ecrireSession("D--dev-claude-dev-journal", ID, entree("attachment", "D:\\dev\u0000invalide"),
+                entree("attachment", CWD));
+
+        Session session = sessions().getFirst();
+
+        assertThat(session.repertoireLancement()).contains(Path.of(CWD));
+        assertThat(session.lignesIgnorees()).isEqualTo(1);
+    }
+
     private Session sessionDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
