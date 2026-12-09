@@ -110,6 +110,11 @@ ou pas un dépôt → section « pas de dépôt git », jamais d'échec du rappo
 - ArchUnit : domaine sans dépendance, application sans adaptateur.
 - Chaque test cite l'identifiant du CA qu'il vérifie dans son nom d'affichage.
 - Tests bout à bout : à définir à l'étape dédiée.
+- Dans les scénarios, « le fichier `<projet>/<date>.md` dans le dossier
+  central » désigne `<dossier central>/rapports/<projet>/<date>.md` : les
+  rapports restent dans `rapports/` (D-0005). C'est le code d'étapes qui fait
+  cette traduction ; les scénarios ne changent pas (décision de l'utilisateur,
+  2026-12-09).
 
 ## Questions ouvertes
 
