@@ -15,6 +15,6 @@ public record Semaine(ZonedDateTime debut, ZonedDateTime fin) {
     }
 
     public boolean contient(Instant instant) {
-        return !instant.isBefore(debut.toInstant());
+        return !instant.isBefore(debut.toInstant()) && instant.isBefore(fin.toInstant());
     }
 }

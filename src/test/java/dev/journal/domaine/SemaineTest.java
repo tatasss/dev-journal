@@ -33,4 +33,12 @@ class SemaineTest {
 
         assertThat(semaine.contient(paris(2026, 11, 29, 11, 0).toInstant())).isTrue();
     }
+
+    @Test
+    @DisplayName("RG-0001 : un instant à 11:00:00 pile le dimanche de fin n'appartient pas à la semaine")
+    void la_fin_est_exclue() {
+        Semaine semaine = Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(semaine.contient(paris(2026, 12, 6, 11, 0).toInstant())).isFalse();
+    }
 }
