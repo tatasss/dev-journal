@@ -13,7 +13,7 @@ Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.m
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 6 | 0 | 0 | 1 |
-| mineur | 3 | 0 | 0 | 5 |
+| mineur | 5 | 0 | 0 | 3 |
 
 Aucun mutant survivant : aucun constat `test-faible` issu de PIT. PIT ne
 porte que sur `domaine` et `application` (D-0014) ; les adaptateurs, où se
@@ -278,9 +278,9 @@ unitaire, exception consignée au cadrage technique.
   ligne est recopié tel quel et coupe la ligne de la session. Ce cas n'a pas
   été observé.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter. Option retenue par l'utilisateur le 2026-12-09 :
-  chaque saut de ligne devient une espace. RG-0007 est complétée (CA-02) et
-  repassée en `brouillon` ; elle attend sa validation.
+- **Décision :** corrigé (commits 01a3e15 à 564651a), option choisie par
+  l'utilisateur le 2026-12-09 : chaque saut de ligne devient une espace.
+  RG-0007 complétée (CA-02), validée, puis implémentée.
 - **Décision importante requise :** oui, mineure (affichage d'un titre ; tranchée)
 
 ### rapportHebdo-TECH-14 — Collision épuisée : nom attribué en double
@@ -293,9 +293,10 @@ unitaire, exception consignée au cadrage technique.
   attribue quand même ce nom : deux projets partagent alors un sous-dossier.
   RG-0010 ne dit pas quoi faire dans ce cas.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter. Option retenue par l'utilisateur le 2026-12-09 :
-  suffixe numérique en dernier recours (`d-api-2`). RG-0010 est complétée
-  (CA-05) et repassée en `brouillon` ; elle attend sa validation.
+- **Décision :** corrigé (commits c38522a, ff45204), option choisie par
+  l'utilisateur le 2026-12-09 : plus petit suffixe numérique libre en dernier
+  recours (`d-api-2`). RG-0010 complétée (CA-05), validée, puis implémentée ;
+  CA-05 couvert par tests unitaires (exception consignée au cadrage).
 - **Décision importante requise :** oui (règle à compléter ; tranchée)
 
 ### rapportHebdo-TECH-15 — Échec de `programme` invisible, projets suivants abandonnés
