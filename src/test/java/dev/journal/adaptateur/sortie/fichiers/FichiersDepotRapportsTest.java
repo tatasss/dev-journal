@@ -186,4 +186,29 @@ class FichiersDepotRapportsTest {
             assertThatCode(() -> depot.supprimer(projet, LocalDate.of(2026, 7, 26))).doesNotThrowAnyException();
         }
     }
+
+    @Test
+    @DisplayName("RG-0011 : une suppression empêchée par un autre programme est signalée et le rapport reste en place")
+    void suppression_empechee_signalee() throws IOException {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        Projet projet = new Projet(Path.of("D:\\dev\\claude\\dev-journal"));
+        Path ancien = depot.ecrire(projet, LocalDate.of(2026, 7, 26), "ancien");
+
+        try (var ouvert = new java.io.FileInputStream(ancien.toFile())) {
+            assertThat(ouvert).isNotNull();
+            assertThat(depot.supprimer(projet, LocalDate.of(2026, 7, 26))).isFalse();
+        }
+        assertThat(ancien).exists();
+    }
+
+    @Test
+    @DisplayName("RG-0011 : une suppression réussie est signalée")
+    void suppression_reussie_signalee() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        Projet projet = new Projet(Path.of("D:\\dev\\claude\\dev-journal"));
+        Path ancien = depot.ecrire(projet, LocalDate.of(2026, 7, 26), "ancien");
+
+        assertThat(depot.supprimer(projet, LocalDate.of(2026, 7, 26))).isTrue();
+        assertThat(ancien).doesNotExist();
+    }
 }
