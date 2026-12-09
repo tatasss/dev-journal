@@ -98,7 +98,7 @@ pas à décider, car il ne permet pas de retrouver le chemin.
 
 ### rapportHebdo-RG-0003 — Session de la semaine
 
-**Statut :** validée
+**Statut :** implémentée
 
 Une session principale du projet fait partie de la semaine si au moins un de
 ses prompts humains (RG-0004) est horodaté dans la semaine. Les transcripts de
@@ -129,7 +129,7 @@ hors de la semaine (Q11).
 
 ### rapportHebdo-RG-0004 — Prompt humain
 
-**Statut :** validée
+**Statut :** implémentée
 
 Un prompt humain est un message tapé par l'utilisateur. Une suggestion de
 prompt acceptée par l'utilisateur en est un (Q9). Ne sont pas des prompts
@@ -428,3 +428,6 @@ produit pour un projet sans session dans la semaine.
 - 2026-12-09 : le rapport liste les sessions de la semaine. Scénarios verts :
   RG-0001 (3/3), RG-0002 (3/3), RG-0003 (3/3), RG-0004 (1/1). RG-0002
   implémentée ; RG-0003 et RG-0004 attendent leur revalidation.
+- 2026-12-09 : RG-0003 et RG-0004 revalidées par l'utilisateur, puis
+  implémentées. La limitation des tokens à la semaine (RG-0003) sera
+  vérifiée avec RG-0005.
