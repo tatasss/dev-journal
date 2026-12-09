@@ -18,9 +18,6 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
 
     private static final DateTimeFormatter MOMENT =
             DateTimeFormatter.ofPattern("EEEE d MMMM uuuu 'à' HH:mm", Locale.FRENCH);
-    /** Titre de secours de RG-0007, en attendant les titres de session. */
-    private static final int ID_COURT = 8;
-
     @Override
     public String mettreEnForme(RapportHebdo rapport) {
         StringBuilder texte = new StringBuilder()
@@ -31,7 +28,7 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
             texte.append("Aucune session cette semaine.\n");
         }
         for (SessionDeLaSemaine session : rapport.sessions()) {
-            texte.append("- ").append(session.id(), 0, ID_COURT)
+            texte.append("- ").append(session.titre())
                     .append(" : ").append(session.prompts())
                     .append(session.prompts() == 1 ? " prompt humain" : " prompts humains")
                     .append(session.aCheval() ? ", à cheval" : "")

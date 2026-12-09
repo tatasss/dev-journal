@@ -134,6 +134,15 @@ class MarkdownMiseEnFormeTest {
     }
 
     @Test
+    @DisplayName("RG-0007 : la ligne d'une session commence par son titre, à la place de l'identifiant court")
+    void titre_en_tete_de_ligne() {
+        assertThat(mettreEnForme(new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 3, false, Tokens.AUCUN,
+                new Cout.NonDisponible(), "Format des sessions")))
+                .contains("- Format des sessions : 3 prompts humains" + SANS_TOKENS + "\n")
+                .doesNotContain("3f2b8c1e");
+    }
+
+    @Test
     @DisplayName("RG-0005 : le rapport donne les quatre totaux de tokens de la semaine, sommes des sessions")
     void tokens_de_la_semaine() {
         String texte = mettreEnForme(
