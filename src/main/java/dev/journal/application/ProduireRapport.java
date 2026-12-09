@@ -30,9 +30,9 @@ public final class ProduireRapport {
         return produire(projet, Semaine.derniereComplete(horloge.instant(), reglage, horloge.getZone()));
     }
 
-    /** Produit le rapport de la semaine se terminant à {@code dateFin} et renvoie l'emplacement du fichier. */
-    public Path produire(Projet projet, LocalDate dateFin) {
-        return produire(projet, Semaine.seTerminantLe(dateFin, reglage, horloge.getZone()));
+    /** Produit le rapport de la semaine désignée par {@code date} et renvoie l'emplacement du fichier. */
+    public Path produire(Projet projet, LocalDate date) {
+        return produire(projet, Semaine.designeePar(date, reglage, horloge.getZone()));
     }
 
     private Path produire(Projet projet, Semaine semaine) {

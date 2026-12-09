@@ -49,6 +49,15 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0001 (Q7) : une date demandée qui n'est pas le jour du reset désigne la semaine qui la contient")
+    void date_demandee_hors_jour_du_reset() {
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 9));
+
+        assertThat(miseEnForme.recu.semaine())
+                .isEqualTo(Semaine.seTerminantLe(LocalDate.of(2026, 12, 13), ReglageReset.PAR_DEFAUT, PARIS));
+    }
+
+    @Test
     @DisplayName("RG-0001 : avec un reset réglé le lundi à 09:00, le rapport par défaut porte sur la dernière semaine du lundi 09:00 au lundi 09:00")
     void reglage_du_reset_utilise() {
         ReglageReset lundiNeufHeures = new ReglageReset(DayOfWeek.MONDAY, LocalTime.of(9, 0));
