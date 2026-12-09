@@ -45,10 +45,16 @@ public final class JsonlSourceSessions implements SourceSessions {
         }
     }
 
-    /** RG-0004, liste blanche : seule une origine humaine désigne un message envoyé par l'utilisateur. */
+    /**
+     * RG-0004, liste blanche : seule une origine humaine désigne un message envoyé par l'utilisateur.
+     * Format courant : {@code origin.kind} ; format plus ancien, sans {@code origin} : {@code turnOrigin}.
+     */
     private static boolean estPromptHumain(JsonNode entree) {
-        return entree.path("type").asText().equals("user")
-                && entree.path("origin").path("kind").asText().equals("human");
+        JsonNode origine = entree.path("origin");
+        String humaine = origine.isMissingNode()
+                ? entree.path("turnOrigin").asText()
+                : origine.path("kind").asText();
+        return entree.path("type").asText().equals("user") && humaine.equals("human");
     }
 
     private static Session lire(Path fichier) {

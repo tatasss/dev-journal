@@ -103,6 +103,14 @@ class JsonlSourceSessionsTest {
         assertThat(promptsDe(resultat.toString())).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0004 : une entrée user sans origin mais avec turnOrigin human est un prompt humain")
+    void prompt_au_format_sans_origin() throws IOException {
+        String ancien = texte(user("2026-12-03T09:00:04.000Z")).put("turnOrigin", "human").toString();
+
+        assertThat(promptsDe(ancien)).containsExactly(new PromptHumain(Instant.parse("2026-12-03T09:00:04Z")));
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions();
     }
