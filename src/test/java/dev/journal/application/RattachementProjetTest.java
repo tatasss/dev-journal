@@ -1,0 +1,44 @@
+package dev.journal.application;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.application.port.HistoriqueGit;
+import dev.journal.domaine.Session;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class RattachementProjetTest {
+
+    private static final Path DEV_JOURNAL = Path.of("D:\\dev\\claude\\dev-journal");
+
+    private final List<Session> sessions = new ArrayList<>();
+    private final List<Path> depots = new ArrayList<>();
+    private final RattachementProjet rattachement =
+            new RattachementProjet(() -> sessions, new DepotsEnMemoire(depots));
+
+    private Session sessionLanceeDepuis(String id, Path repertoire) {
+        Session session = new Session(id, Optional.of(repertoire));
+        sessions.add(session);
+        return session;
+    }
+
+    @Test
+    @DisplayName("RG-0002 : une session lancée depuis le répertoire du projet est rattachée au projet")
+    void session_lancee_depuis_le_projet() {
+        Session s1 = sessionLanceeDepuis("S1", DEV_JOURNAL);
+
+        assertThat(rattachement.sessionsDu(rattachement.projetDesigne(DEV_JOURNAL))).containsExactly(s1);
+    }
+
+    /** Dépôts git simulés : un répertoire appartient au premier dépôt dont il est un sous-chemin. */
+    private record DepotsEnMemoire(List<Path> racines) implements HistoriqueGit {
+        @Override
+        public Optional<Path> racineDepot(Path repertoire) {
+            return racines.stream().filter(repertoire::startsWith).findFirst();
+        }
+    }
+}
