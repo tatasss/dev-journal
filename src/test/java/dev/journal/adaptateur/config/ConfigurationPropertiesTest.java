@@ -3,7 +3,13 @@ package dev.journal.adaptateur.config;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.domaine.ReglageReset;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -19,5 +25,21 @@ class ConfigurationPropertiesTest {
         ConfigurationProperties configuration = new ConfigurationProperties(dossierCentral.resolve("config.properties"));
 
         assertThat(configuration.reglageReset()).isEqualTo(ReglageReset.PAR_DEFAUT);
+    }
+
+    @Test
+    @DisplayName("RG-0001 : semaine.reset.jour=lundi et semaine.reset.heure=09:00 règlent le reset le lundi à 09:00")
+    void jour_et_heure_lus_dans_le_fichier() throws IOException {
+        ConfigurationProperties configuration = configuration(
+                "semaine.reset.jour=lundi",
+                "semaine.reset.heure=09:00");
+
+        assertThat(configuration.reglageReset()).isEqualTo(new ReglageReset(DayOfWeek.MONDAY, LocalTime.of(9, 0)));
+    }
+
+    private ConfigurationProperties configuration(String... lignes) throws IOException {
+        Path fichier = dossierCentral.resolve("config.properties");
+        Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
+        return new ConfigurationProperties(fichier);
     }
 }
