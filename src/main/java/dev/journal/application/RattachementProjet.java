@@ -26,7 +26,11 @@ public final class RattachementProjet {
     /** Sessions rattachées au projet. */
     public List<Session> sessionsDu(Projet projet) {
         return sources.sessions().stream()
-                .filter(session -> session.repertoireLancement().orElseThrow().equals(projet.chemin()))
+                .filter(session -> projetDe(session.repertoireLancement().orElseThrow()).equals(projet))
                 .toList();
+    }
+
+    private Projet projetDe(Path repertoireLancement) {
+        return new Projet(git.racineDepot(repertoireLancement).orElse(repertoireLancement));
     }
 }

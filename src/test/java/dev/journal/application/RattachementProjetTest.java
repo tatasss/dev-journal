@@ -58,6 +58,16 @@ class RattachementProjetTest {
         assertThat(rattachement.sessionsDu(rattachement.projetDesigne(DEV_JOURNAL))).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0002 : une session lancée depuis un sous-répertoire d'un dépôt git est rattachée au projet racine du dépôt")
+    void session_lancee_depuis_un_sous_repertoire_de_depot() {
+        Path satisfactory = Path.of("D:\\dev\\claude\\satisfactory-copilot");
+        depots.add(satisfactory);
+        Session s1 = sessionLanceeDepuis("S1", satisfactory.resolve("copilot-web"));
+
+        assertThat(rattachement.sessionsDu(rattachement.projetDesigne(satisfactory))).containsExactly(s1);
+    }
+
     /** Dépôts git simulés : un répertoire appartient au premier dépôt dont il est un sous-chemin. */
     private record DepotsEnMemoire(List<Path> racines) implements HistoriqueGit {
         @Override
