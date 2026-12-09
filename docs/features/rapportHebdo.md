@@ -169,6 +169,8 @@ Il est présenté comme un équivalent tarif API, pas comme une dépense réelle
 à cheval, le rapport affiche « non répartissable ». Si la session n'enregistre
 aucun coût, il affiche « non disponible ». Dans les deux cas, la session est
 exclue du total de la semaine, qui précise sur combien de sessions il porte.
+Si aucune session de la semaine n'a de coût utilisable, le total affiche
+« non disponible » plutôt qu'un montant nul.
 
 #### rapportHebdo-RG-0006-CA-01
 
@@ -189,6 +191,7 @@ exclue du total de la semaine, qui précise sur combien de sessions il porte.
 - **Quand** le rapport de l'une de ces semaines est produit
 - **Alors** son coût affiché est « non répartissable »
 - **Et** elle est exclue du total de coût de la semaine
+- **Et** si c'est la seule session de la semaine, le total affiche « non disponible »
 
 ### rapportHebdo-RG-0007 — Titre de session
 
@@ -283,10 +286,10 @@ chemin du fichier produit est affiché à l'écran.
 
 #### rapportHebdo-RG-0010-CA-03
 
-- **Étant donné** le projet `D:pi` dont les rapports sont déjà dans le sous-dossier `api`
-- **Quand** un rapport est produit pour la première fois pour le projet `D:pi`
+- **Étant donné** le projet `D:\a\api` dont les rapports sont déjà dans le sous-dossier `api`
+- **Quand** un rapport est produit pour la première fois pour le projet `D:\b\api`
 - **Alors** ses rapports sont rangés dans le sous-dossier `b-api`
-- **Et** les rapports de `D:pi` restent dans `api`
+- **Et** les rapports de `D:\a\api` restent dans `api`
 
 ### rapportHebdo-RG-0011 — Durée de conservation
 
@@ -378,3 +381,11 @@ produit pour un projet sans session dans la semaine.
   revalidée par l'utilisateur.
 - 2026-12-09 : RG-0010 complétée (collisions de noms de projets, Q-T2) ;
   repassée en brouillon, puis revalidée par l'utilisateur.
+- 2026-12-09 : correction de RG-0010-CA-03, dont les chemins de projet
+  avaient été corrompus à l'écriture (caractères de contrôle). Le sens est
+  inchangé.
+- 2026-12-09 : RG-0006 complétée (total « non disponible » quand aucune
+  session n'a de coût utilisable), relevé en rédigeant les scénarios ;
+  repassée en brouillon, puis revalidée par l'utilisateur.
+- 2026-12-09 : scénarios bout à bout (rapportHebdo.feature) validés par
+  l'utilisateur.
