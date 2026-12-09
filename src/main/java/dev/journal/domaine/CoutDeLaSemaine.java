@@ -18,7 +18,7 @@ public record CoutDeLaSemaine(Optional<BigDecimal> montant, int retenues, int se
                     }
                 })
                 .toList();
-        return new CoutDeLaSemaine(Optional.of(connus.stream().reduce(BigDecimal.ZERO, BigDecimal::add)),
-                connus.size(), couts.size());
+        Optional<BigDecimal> montant = connus.stream().reduce(BigDecimal::add);
+        return new CoutDeLaSemaine(montant, connus.size(), couts.size());
     }
 }
