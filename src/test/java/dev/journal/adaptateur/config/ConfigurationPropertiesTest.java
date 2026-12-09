@@ -45,6 +45,14 @@ class ConfigurationPropertiesTest {
         assertThat(configuration.reglageReset()).isEqualTo(ReglageReset.PAR_DEFAUT);
     }
 
+    @Test
+    @DisplayName("RG-0001 : avec seulement semaine.reset.jour=samedi, le reset est le samedi à 11:00")
+    void seul_le_jour_est_donne() throws IOException {
+        ConfigurationProperties configuration = configuration("semaine.reset.jour=samedi");
+
+        assertThat(configuration.reglageReset()).isEqualTo(new ReglageReset(DayOfWeek.SATURDAY, LocalTime.of(11, 0)));
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
