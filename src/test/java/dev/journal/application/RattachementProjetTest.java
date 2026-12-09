@@ -9,6 +9,7 @@ import dev.journal.domaine.Session;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -86,6 +87,21 @@ class RattachementProjetTest {
         Session s2 = sessionLanceeDepuis("S2", DEV_JOURNAL);
 
         assertThat(rattachement.sessionsDu(rattachement.projetDesigne(DEV_JOURNAL))).containsExactly(s2);
+    }
+
+    @Test
+    @DisplayName("RG-0012 : toutes les sessions sont regroupées par projet (racine du dépôt), sans celles sans répertoire")
+    void sessions_regroupees_par_projet() {
+        Path satisfactory = Path.of("D:\\dev\\claude\\satisfactory-copilot");
+        depots.add(satisfactory);
+        Session s1 = sessionLanceeDepuis("S1", DEV_JOURNAL);
+        Session s2 = sessionLanceeDepuis("S2", satisfactory.resolve("copilot-web"));
+        Session s3 = sessionLanceeDepuis("S3", satisfactory);
+        sessions.add(new Session("S4", Optional.empty()));
+
+        assertThat(rattachement.sessionsParProjet()).containsOnly(
+                Map.entry(new Projet(DEV_JOURNAL), List.of(s1)),
+                Map.entry(new Projet(satisfactory), List.of(s2, s3)));
     }
 
     /** Dépôts git simulés : un répertoire appartient au premier dépôt dont il est un sous-chemin. */
