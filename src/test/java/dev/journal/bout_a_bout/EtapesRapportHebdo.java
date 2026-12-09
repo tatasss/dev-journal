@@ -2,6 +2,8 @@ package dev.journal.bout_a_bout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.journal.adaptateur.entree.cli.DevJournal;
 import dev.journal.adaptateur.entree.cli.Environnement;
 import io.cucumber.java.After;
@@ -16,15 +18,20 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
@@ -39,6 +46,9 @@ public class EtapesRapportHebdo {
     /** Heure de la machine quand un scénario ne la précise pas : sans effet sur ces scénarios-là. */
     private static final LocalDateTime MAINTENANT_PAR_DEFAUT = LocalDateTime.of(2026, 12, 31, 12, 0);
 
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private final Map<String, Path> fichiersSessions = new HashMap<>();
     private Path racine;
     private ZoneId zone;
     private Clock horloge;
@@ -53,6 +63,7 @@ public class EtapesRapportHebdo {
     public void nettoyer() throws IOException {
         try (Stream<Path> chemins = Files.walk(racine)) {
             for (Path chemin : chemins.sorted(Comparator.reverseOrder()).toList()) {
+                chemin.toFile().setWritable(true); // les objets git sont en lecture seule sous Windows
                 Files.delete(chemin);
             }
         }
@@ -85,6 +96,34 @@ public class EtapesRapportHebdo {
         horloge = Clock.fixed(maintenant.atZone(zone).toInstant(), zone);
     }
 
+    @Étantdonné("une session {string} lancée depuis {string}")
+    public void une_session_lancee_depuis(String nom, String repertoire) throws IOException {
+        Path cwd = transposer(repertoire);
+        Path dossier = Files.createDirectories(dossierSessions().resolve(encoder(cwd)));
+        Path fichier = dossier.resolve(UUID.nameUUIDFromBytes(nom.getBytes(StandardCharsets.UTF_8)) + ".jsonl");
+        fichiersSessions.put(nom, fichier);
+        // Forme observée (docs/tech/rapportHebdo.md) : entrées techniques sans cwd, puis un attachment qui le porte.
+        ajouter(nom, JSON.createObjectNode().put("type", "queue-operation"));
+        ajouter(nom, entreeAvecCwd(nom, "attachment", cwd));
+    }
+
+    @Étantdonné("la session {string} travaille ensuite dans {string}")
+    public void la_session_travaille_ensuite_dans(String nom, String repertoire) throws IOException {
+        ajouter(nom, entreeAvecCwd(nom, "attachment", transposer(repertoire)));
+    }
+
+    @Étantdonné("{string} est la racine d'un dépôt git")
+    public void racine_d_un_depot_git(String repertoire) throws IOException, InterruptedException {
+        Path depot = Files.createDirectories(transposer(repertoire));
+        assertThat(git(depot, "init", "--quiet")).as("git init").isZero();
+    }
+
+    @Étantdonné("{string} n'est dans aucun dépôt git")
+    public void dans_aucun_depot_git(String repertoire) throws IOException, InterruptedException {
+        Path dossier = Files.createDirectories(transposer(repertoire));
+        assertThat(git(dossier, "rev-parse", "--show-toplevel")).as("git rev-parse dans " + dossier).isNotZero();
+    }
+
     @Quand("je lance le rapport du projet {string} sans préciser de semaine")
     public void je_lance_le_rapport_sans_semaine(String projet) {
         lancer("rapport", "--projet", transposer(projet).toString());
@@ -111,6 +150,36 @@ public class EtapesRapportHebdo {
         int code = DevJournal.executer(arguments, environnement);
         ecran = sortie.toString(StandardCharsets.UTF_8);
         assertThat(code).as("code de sortie, écran :%n%s", ecran).isZero();
+    }
+
+    /** Équivalent de {@code ~/.claude/projects}, avec des sessions synthétiques uniquement. */
+    private Path dossierSessions() {
+        return racine.resolve("sessions");
+    }
+
+    /** Nom du dossier de stockage d'une session : {@code :}, {@code \} et {@code /} deviennent {@code -}. */
+    private static String encoder(Path cwd) {
+        return cwd.toString().replaceAll("[:\\\\/]", "-");
+    }
+
+    private ObjectNode entreeAvecCwd(String nom, String type, Path cwd) {
+        String id = fichiersSessions.get(nom).getFileName().toString().replace(".jsonl", "");
+        return JSON.createObjectNode().put("type", type).put("cwd", cwd.toString()).put("sessionId", id);
+    }
+
+    private void ajouter(String nom, ObjectNode entree) throws IOException {
+        Files.writeString(fichiersSessions.get(nom), entree + "\n", StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    }
+
+    private static int git(Path dossier, String... arguments) throws IOException, InterruptedException {
+        List<String> commande = new ArrayList<>(List.of("git", "-C", dossier.toString()));
+        commande.addAll(List.of(arguments));
+        return new ProcessBuilder(commande)
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .start()
+                .waitFor();
     }
 
     /**
