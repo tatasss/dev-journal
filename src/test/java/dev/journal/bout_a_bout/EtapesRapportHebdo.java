@@ -144,6 +144,32 @@ public class EtapesRapportHebdo {
         }
     }
 
+    @Étantdonné("^la session \"([^\"]*)\" contient un appel au modèle le (.+ à \\d{2}:\\d{2}) "
+            + "avec (\\d{1,3}(?: \\d{3})*) tokens en sortie$")
+    public void contient_un_appel_au_modele(String nom, String quand, String sortie) throws IOException {
+        contient_un_appel_en_morceaux(nom, quand, 1, sortie);
+    }
+
+    @Étantdonné("^la session \"([^\"]*)\" contient un appel au modèle le (.+ à \\d{2}:\\d{2}), "
+            + "enregistré en (\\d+) morceaux annonçant chacun (\\d{1,3}(?: \\d{3})*) tokens en sortie$")
+    public void contient_un_appel_en_morceaux(String nom, String quand, int morceaux, String sortie)
+            throws IOException {
+        // Forme observée (docs/session-format.md) : un morceau par bloc de contenu, même requestId, même usage.
+        String requestId = "req_" + UUID.nameUUIDFromBytes((nom + quand).getBytes(StandardCharsets.UTF_8));
+        LocalDateTime moment = moment(quand);
+        for (int i = 0; i < morceaux; i++) {
+            ObjectNode morceau = JSON.createObjectNode().put("type", "assistant")
+                    .put("sessionId", fichiersSessions.get(nom).getFileName().toString().replace(".jsonl", ""))
+                    .put("requestId", requestId)
+                    .put("timestamp", DateTimeFormatter.ISO_INSTANT.format(moment.atZone(zone).toInstant()));
+            ObjectNode message = morceau.putObject("message").put("role", "assistant").put("model", "claude-opus-5-5");
+            message.putArray("content").addObject().put("type", "text").put("text", "réponse synthétique");
+            message.putObject("usage").put("input_tokens", 0).put("output_tokens", Long.parseLong(sortie.replace(" ", "")))
+                    .put("cache_read_input_tokens", 0).put("cache_creation_input_tokens", 0);
+            ajouter(nom, morceau);
+        }
+    }
+
     @Étantdonné("la session {string} contient les prompts humains suivants :")
     public void contient_les_prompts_humains_suivants(String nom, List<Map<String, String>> lignes) throws IOException {
         for (Map<String, String> ligne : lignes) {
@@ -228,6 +254,13 @@ public class EtapesRapportHebdo {
     @Alors("^le rapport liste la session \"([^\"]*)\" avec (\\d+ prompts? humains?)$")
     public void le_rapport_liste_la_session_avec(String nom, String prompts) throws IOException {
         assertThat(ligneDeSession(fichierAffiche(), nom)).contains(prompts);
+    }
+
+    @Alors("^la session \"([^\"]*)\" compte (\\d{1,3}(?: \\d{3})*) tokens en sortie$")
+    public void la_session_compte_des_tokens_en_sortie(String nom, String sortie) throws IOException {
+        // Format (docs/tech/rapportHebdo.md) : « — tokens : N en entrée, N en sortie, … ».
+        assertThat(ligneDeSession(fichierAffiche(), nom)).as("session " + nom + " dans le rapport")
+                .hasValueSatisfying(ligne -> assertThat(ligne).contains(" en entrée, " + sortie + " en sortie, "));
     }
 
     @Alors("le rapport du projet {string} liste la session {string}")
