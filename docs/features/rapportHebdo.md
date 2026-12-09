@@ -201,7 +201,7 @@ Si aucune session de la semaine n'a de coût utilisable, le total affiche
 
 ### rapportHebdo-RG-0007 — Titre de session
 
-**Statut :** brouillon
+**Statut :** validée
 
 Le titre affiché est, par priorité : le dernier titre donné par l'utilisateur,
 sinon le dernier titre généré automatiquement, sinon les 8 premiers caractères
@@ -292,7 +292,7 @@ illisible » ou « N fichiers de session illisibles » ; rien si aucun.
 
 ### rapportHebdo-RG-0010 — Fichier de rapport
 
-**Statut :** brouillon
+**Statut :** validée
 
 Chaque rapport est écrit dans un fichier markdown, un par projet et par
 semaine, nommé d'après la date de fin de la semaine (`AAAA-MM-JJ.md`). Tous les rapports sont
@@ -405,7 +405,7 @@ donc la seule mémoire au-delà de 30 jours.
 
 ### rapportHebdo-RG-0012 — Lancement programmé
 
-**Statut :** brouillon
+**Statut :** validée
 
 Les rapports sont produits automatiquement chaque semaine, une minute après le
 reset du forfait (dimanche 11:01 par défaut). Si la machine était éteinte à ce
