@@ -41,6 +41,15 @@ class GitCliHistoriqueTest {
         assertThat(git.racineDepot(racine.resolve("supprime"))).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0002 : si la commande git est introuvable, aucune racine n'est trouvée, sans erreur")
+    void git_introuvable() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        GitCliHistorique sansGit = new GitCliHistorique("git-introuvable-dev-journal");
+
+        assertThat(sansGit.racineDepot(depot)).isEmpty();
+    }
+
     private static Path creerDepot(Path dossier) throws IOException, InterruptedException {
         Files.createDirectories(dossier);
         Process init = new ProcessBuilder("git", "init", "--quiet", dossier.toString())

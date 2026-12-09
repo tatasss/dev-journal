@@ -4,7 +4,6 @@ import dev.journal.application.port.HistoriqueGit;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -40,7 +39,8 @@ public final class GitCliHistorique implements HistoriqueGit {
             }
             return Optional.of(Path.of(premiereLigne.strip()));
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            // git absent ou impossible à lancer : le projet est traité comme hors dépôt (RG-0008).
+            return Optional.empty();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Optional.empty();
