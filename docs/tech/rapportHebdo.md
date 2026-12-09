@@ -74,7 +74,15 @@ d'heure.
 
 **Dédoublonnage des tokens (RG-0005).** Regroupement par `requestId` ;
 l'horodatage d'un appel est celui de sa première entrée. Modèle `<synthetic>`
-exclu.
+exclu. Choix de l'utilisateur le 2026-12-09 : une entrée `assistant` sans
+`requestId` (non observée) compte comme un appel distinct ; un champ de
+`usage` absent compte pour zéro.
+
+**Affichage des tokens (RG-0005).** Format choisi par l'utilisateur le
+2026-12-09 : à la suite de la ligne de la session,
+` — tokens : N en entrée, N en sortie, N lus du cache, N écrits dans le cache` ;
+puis une section `## Tokens de la semaine` avec les quatre totaux, une ligne
+chacun. Nombres groupés à la française (`10 000`).
 
 **Coût (RG-0006).** Les entrées de coût n'ont pas d'horodatage : on prend la
 dernière dans l'ordre du fichier. Session « à cheval » → `NonRepartissable`,
