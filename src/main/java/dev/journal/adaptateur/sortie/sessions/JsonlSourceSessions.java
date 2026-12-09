@@ -54,7 +54,9 @@ public final class JsonlSourceSessions implements SourceSessions {
         String humaine = origine.isMissingNode()
                 ? entree.path("turnOrigin").asText()
                 : origine.path("kind").asText();
-        return entree.path("type").asText().equals("user") && humaine.equals("human");
+        return entree.path("type").asText().equals("user")
+                && humaine.equals("human")
+                && !entree.path("isMeta").asBoolean();
     }
 
     private static Session lire(Path fichier) {

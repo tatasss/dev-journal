@@ -111,6 +111,14 @@ class JsonlSourceSessionsTest {
         assertThat(promptsDe(ancien)).containsExactly(new PromptHumain(Instant.parse("2026-12-03T09:00:04Z")));
     }
 
+    @Test
+    @DisplayName("RG-0004 : une entrée isMeta n'est pas un prompt humain, même d'origine humaine")
+    void entree_meta() throws IOException {
+        String meta = texte(origine(user("2026-12-03T09:00:05.000Z"), "human", "human")).put("isMeta", true).toString();
+
+        assertThat(promptsDe(meta)).isEmpty();
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions();
     }
