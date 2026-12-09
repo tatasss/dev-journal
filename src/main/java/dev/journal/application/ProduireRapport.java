@@ -10,6 +10,7 @@ import dev.journal.domaine.SessionDeLaSemaine;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 /** Produit le rapport d'un projet pour une semaine. */
@@ -44,6 +45,7 @@ public final class ProduireRapport {
         Projet projet = rattachement.projetDesigne(designe.chemin());
         List<SessionDeLaSemaine> sessions = rattachement.sessionsDu(projet).stream()
                 .filter(session -> session.faitPartieDe(semaine))
+                .sorted(Comparator.comparing(session -> session.promptsDans(semaine).getFirst().horodatage()))
                 .map(session -> SessionDeLaSemaine.de(session, semaine))
                 .toList();
         String contenu = miseEnForme.mettreEnForme(new RapportHebdo(projet, semaine, sessions));

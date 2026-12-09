@@ -84,6 +84,20 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0003 : les sessions sont triées par leur premier prompt de la semaine")
+    void sessions_triees_par_premier_prompt() {
+        sessions.add(session("jeudi", PROJET, LocalDateTime.of(2026, 12, 3, 10, 0)));
+        sessions.add(session("a-cheval-mardi", PROJET,
+                LocalDateTime.of(2026, 11, 20, 10, 0), LocalDateTime.of(2026, 12, 1, 9, 0)));
+        sessions.add(session("lundi", PROJET, LocalDateTime.of(2026, 11, 30, 18, 0)));
+
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.sessions()).extracting(SessionDeLaSemaine::id)
+                .containsExactly("lundi", "a-cheval-mardi", "jeudi");
+    }
+
+    @Test
     @DisplayName("RG-0010 : pour une semaine demandée, l'emplacement rendu est celui du dépôt")
     void emplacement_rendu_pour_une_semaine_demandee() {
         Path emplacement = produireRapport.produire(PROJET, LocalDate.of(2026, 12, 13));
