@@ -32,7 +32,7 @@ Tout est calculé de façon déterministe, sans appel à un modèle.
 
 ### rapportHebdo-RG-0001 — Semaine couverte
 
-**Statut :** validée
+**Statut :** implémentée
 
 Une semaine est alignée sur le reset hebdomadaire du forfait Claude : elle
 commence le dimanche à 11:00:00 (inclus) et se termine le dimanche suivant à
@@ -403,3 +403,6 @@ produit pour un projet sans session dans la semaine.
   relevée au début de l'implémentation.
 - 2026-12-09 : Q7 et Q8 tranchées par l'utilisateur ; RG-0001 complétée et
   repassée en brouillon.
+- 2026-12-09 : RG-0001 revalidée par l'utilisateur, puis implémentée. Son
+  scénario CA-03 restera rouge jusqu'à RG-0003 (lecture et liste des
+  sessions) ; la règle qu'il vérifie est couverte par les tests unitaires.
