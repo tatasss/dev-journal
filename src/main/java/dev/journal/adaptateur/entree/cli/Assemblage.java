@@ -1,6 +1,7 @@
 package dev.journal.adaptateur.entree.cli;
 
 import dev.journal.adaptateur.config.ConfigurationProperties;
+import dev.journal.adaptateur.sortie.fichiers.FichierJournalEchecs;
 import dev.journal.adaptateur.sortie.fichiers.FichiersDepotRapports;
 import dev.journal.adaptateur.sortie.git.GitCliHistorique;
 import dev.journal.adaptateur.sortie.markdown.MarkdownMiseEnForme;
@@ -43,7 +44,8 @@ final class Assemblage {
 
     LancementProgramme lancementProgramme() {
         return new LancementProgramme(environnement.horloge(), reglage, rattachement, produireRapport(), depot,
-                conservation, (instant, echec) -> { });
+                conservation, new FichierJournalEchecs(environnement.dossierCentral().resolve("journal.txt"),
+                        environnement.horloge().getZone()));
     }
 
     /** RG-0011 puis RG-0010 : les anciens rapports supprimés, puis le chemin, qui reste la dernière ligne. */
