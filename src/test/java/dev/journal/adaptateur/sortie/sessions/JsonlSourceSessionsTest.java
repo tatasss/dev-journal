@@ -82,6 +82,17 @@ class JsonlSourceSessionsTest {
                 .containsExactly(new PromptHumain(Instant.parse("2026-12-03T09:00:00Z")));
     }
 
+    @Test
+    @DisplayName("RG-0004 : les entrées d'un autre type que user ne sont jamais des prompts humains")
+    void autres_types() throws IOException {
+        String assistant = JSON.createObjectNode().put("type", "assistant")
+                .put("timestamp", "2026-12-03T09:00:01.000Z").toString();
+        String systeme = JSON.createObjectNode().put("type", "system")
+                .put("timestamp", "2026-12-03T09:00:02.000Z").toString();
+
+        assertThat(promptsDe(assistant, systeme)).isEmpty();
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions();
     }

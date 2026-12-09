@@ -58,7 +58,7 @@ public final class JsonlSourceSessions implements SourceSessions {
                     repertoireLancement = Optional.of(Path.of(cwd.asText()));
                 }
                 JsonNode horodatage = entree.path("timestamp");
-                if (horodatage.isTextual()) {
+                if (entree.path("type").asText().equals("user") && horodatage.isTextual()) {
                     prompts.add(new PromptHumain(Instant.parse(horodatage.asText())));
                 }
             }
