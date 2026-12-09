@@ -372,6 +372,15 @@ class JsonlSourceSessionsTest {
         assertThat(session.lignesIgnorees()).isZero();
     }
 
+    @Test
+    @DisplayName("RG-0009 : une ligne vide n'est ni lue ni comptée")
+    void ligne_vide() throws IOException {
+        Session session = sessionDe("", promptHumain("2026-12-03T09:00:00.000Z"), "   ");
+
+        assertThat(session.prompts()).hasSize(1);
+        assertThat(session.lignesIgnorees()).isZero();
+    }
+
     private Session sessionDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
