@@ -253,11 +253,12 @@ au lieu d'échouer.
 
 ### rapportHebdo-RG-0009 — Tolérance au format
 
-**Statut :** validée
+**Statut :** brouillon
 
 Le format des sessions n'est pas documenté et évolue. Les types d'entrées et
 champs inconnus sont ignorés sans erreur. Une ligne illisible est ignorée ; le
-rapport indique le nombre de lignes ignorées.
+rapport indique le nombre de lignes ignorées dans les sessions qu'il liste
+(celles des autres projets ou des autres semaines ne comptent pas).
 
 #### rapportHebdo-RG-0009-CA-01
 
