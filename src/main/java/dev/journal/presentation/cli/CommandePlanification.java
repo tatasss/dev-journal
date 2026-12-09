@@ -1,6 +1,6 @@
 package dev.journal.presentation.cli;
 
-import dev.journal.adaptateur.config.ConfigurationProperties;
+import dev.journal.source.config.ConfigurationProperties;
 import dev.journal.domaine.ReglageReset;
 import java.time.DayOfWeek;
 import java.time.LocalTime;

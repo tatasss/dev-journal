@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.sortie.sessions;
+package dev.journal.source.sessions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

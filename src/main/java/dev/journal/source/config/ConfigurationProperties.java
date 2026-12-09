@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.config;
+package dev.journal.source.config;
 
 import dev.journal.domaine.ReglageReset;
 import java.io.BufferedReader;

@@ -1,11 +1,11 @@
 package dev.journal.presentation.cli;
 
-import dev.journal.adaptateur.config.ConfigurationProperties;
+import dev.journal.source.config.ConfigurationProperties;
 import dev.journal.persistance.fichiers.FichierJournalEchecs;
 import dev.journal.persistance.fichiers.FichiersDepotRapports;
-import dev.journal.adaptateur.sortie.git.GitCliHistorique;
+import dev.journal.source.git.GitCliHistorique;
 import dev.journal.persistance.markdown.MarkdownMiseEnForme;
-import dev.journal.adaptateur.sortie.sessions.JsonlSourceSessions;
+import dev.journal.source.sessions.JsonlSourceSessions;
 import dev.journal.application.LancementProgramme;
 import dev.journal.application.ProduireRapport;
 import dev.journal.application.RapportProduit;

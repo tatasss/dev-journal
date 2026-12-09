@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.sortie.sessions;
+package dev.journal.source.sessions;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;

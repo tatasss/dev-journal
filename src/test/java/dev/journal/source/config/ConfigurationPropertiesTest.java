@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.config;
+package dev.journal.source.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

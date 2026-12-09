@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.sortie.git;
+package dev.journal.source.git;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
