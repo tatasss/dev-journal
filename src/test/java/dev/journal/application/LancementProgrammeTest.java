@@ -137,6 +137,19 @@ class LancementProgrammeTest {
                 "java.io.IOException: Écriture du rapport impossible : disque plein"));
     }
 
+    @Test
+    @DisplayName("RG-0012 (rapportHebdo-TECH-15) : chaque échec est consigné au journal, à l'heure du lancement")
+    void echec_consigne() {
+        session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 10, 10, 0));
+        depot.echoueEnEcrivant(DEV_JOURNAL);
+
+        lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer();
+
+        assertThat(journal).containsExactly(LocalDateTime.of(2026, 12, 13, 11, 1).atZone(PARIS).toInstant() + " "
+                + new EchecProduction(DEV_JOURNAL, DIMANCHE_13,
+                        "java.io.IOException: Écriture du rapport impossible : disque plein"));
+    }
+
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
         RattachementProjet rattachement = new RattachementProjet(() -> new LectureSessions(sessions, 0), new SansDepotGit());

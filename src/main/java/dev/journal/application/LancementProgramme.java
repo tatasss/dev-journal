@@ -54,7 +54,9 @@ public final class LancementProgramme {
                         produits.add(produireRapport.produire(projet, dateFin));
                     } catch (RuntimeException echec) {
                         // RG-0012 : un rapport en échec n'arrête pas les suivants (rapportHebdo-TECH-15, D-0018).
-                        echecs.add(new EchecProduction(projet, dateFin, echec.getMessage()));
+                        EchecProduction echecProduction = new EchecProduction(projet, dateFin, echec.getMessage());
+                        journal.consigner(horloge.instant(), echecProduction);
+                        echecs.add(echecProduction);
                     }
                 }
             });
