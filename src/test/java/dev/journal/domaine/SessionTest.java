@@ -141,6 +141,13 @@ class SessionTest {
         assertThat(sessionAvecTitres(Optional.empty(), Optional.empty()).titreAffiche()).isEqualTo("3f2b8c1e");
     }
 
+    @Test
+    @DisplayName("RG-0007 : un saut de ligne du titre donné devient une espace")
+    void saut_de_ligne_du_titre_donne() {
+        assertThat(sessionAvecTitres(Optional.of("Format\ndes sessions"), Optional.empty()).titreAffiche())
+                .isEqualTo("Format des sessions");
+    }
+
     private static Session sessionAvecTitres(Optional<String> titreDonne, Optional<String> titreGenere) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), List.of(), List.of(),
                 Optional.empty(), titreDonne, titreGenere);
