@@ -58,7 +58,7 @@ public final class JsonlSourceSessions implements SourceSessions {
         }
         try (Stream<Path> fichiers = Files.find(dossierSessions, 2,
                 (chemin, attributs) -> attributs.isRegularFile() && chemin.getFileName().toString().endsWith(EXTENSION))) {
-            return new LectureSessions(fichiers.map(JsonlSourceSessions::lire).toList(), 0);
+            return new LectureSessions(fichiers.flatMap(fichier -> lire(fichier).stream()).toList(), 0);
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture des sessions impossible : " + dossierSessions, e);
         }
@@ -111,7 +111,8 @@ public final class JsonlSourceSessions implements SourceSessions {
                 usage.path("cache_read_input_tokens").asLong(), usage.path("cache_creation_input_tokens").asLong());
     }
 
-    private static Session lire(Path fichier) {
+    /** La session du fichier ; vide si le fichier ne peut pas être lu du tout (RG-0009). */
+    private static Optional<Session> lire(Path fichier) {
         String nom = fichier.getFileName().toString();
         String id = nom.substring(0, nom.length() - EXTENSION.length());
         Optional<Path> repertoireLancement = Optional.empty();
@@ -183,10 +184,11 @@ public final class JsonlSourceSessions implements SourceSessions {
                     titreGenere = genere;
                 }
             }
-            return new Session(id, repertoireLancement, prompts, List.copyOf(appels.values()), dernierCout,
-                    titreDonne, titreGenere, lignesIgnorees);
+            return Optional.of(new Session(id, repertoireLancement, prompts, List.copyOf(appels.values()), dernierCout,
+                    titreDonne, titreGenere, lignesIgnorees));
         } catch (IOException e) {
-            throw new UncheckedIOException("Lecture de la session impossible : " + fichier, e);
+            // RG-0009 : fichier verrouillé ou interdit, sauté sans faire échouer la lecture des autres.
+            return Optional.empty();
         }
     }
 }
