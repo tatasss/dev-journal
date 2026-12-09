@@ -270,7 +270,7 @@ inutile tant qu'il n'est créé que par les commandes.
 
 ## D-0020 — Intégration continue : GitHub Actions lance `verify` sous Windows
 
-**Statut :** proposée
+**Statut :** retenue
 
 Contexte : avant de merger `feat/rapportHebdo` dans `master`, l'utilisateur
 veut qu'un build complet, sans rien sauter, tourne automatiquement sur GitHub
