@@ -104,6 +104,12 @@ class ConfigurationPropertiesTest {
         assertThat(configuration("autre.parametre=valeur").conservation()).isEqualTo(Period.ofMonths(3));
     }
 
+    @Test
+    @DisplayName("RG-0011 : rapports.conservation.mois=6 conserve les rapports 6 mois")
+    void conservation_lue_dans_le_fichier() throws IOException {
+        assertThat(configuration("rapports.conservation.mois= 6 ").conservation()).isEqualTo(Period.ofMonths(6));
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

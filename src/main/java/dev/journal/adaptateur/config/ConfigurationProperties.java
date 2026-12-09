@@ -51,7 +51,11 @@ public final class ConfigurationProperties {
 
     /** RG-0011 : durée de conservation des rapports. */
     public Period conservation() {
-        return CONSERVATION_PAR_DEFAUT;
+        if (!Files.exists(fichier)) {
+            return CONSERVATION_PAR_DEFAUT;
+        }
+        String mois = lire().getProperty(CLE_CONSERVATION);
+        return mois == null ? CONSERVATION_PAR_DEFAUT : Period.ofMonths(Integer.parseInt(mois.strip()));
     }
 
     /** Avertissements sur les paramètres illisibles rencontrés lors des lectures (Q8). */
