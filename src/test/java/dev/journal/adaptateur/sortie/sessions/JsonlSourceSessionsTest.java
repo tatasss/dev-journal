@@ -56,6 +56,14 @@ class JsonlSourceSessionsTest {
                 .containsExactly(Optional.of(Path.of("D:\\dev\\claude\\dev-journal")));
     }
 
+    @Test
+    @DisplayName("RG-0002 : sans dossier des sessions, aucune session et aucune erreur")
+    void dossier_des_sessions_absent() {
+        JsonlSourceSessions source = new JsonlSourceSessions(dossierSessions.resolve("inexistant"));
+
+        assertThat(source.sessions()).isEmpty();
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions();
     }

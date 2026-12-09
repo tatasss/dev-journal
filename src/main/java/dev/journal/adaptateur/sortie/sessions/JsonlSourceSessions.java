@@ -31,6 +31,9 @@ public final class JsonlSourceSessions implements SourceSessions {
 
     @Override
     public List<Session> sessions() {
+        if (!Files.isDirectory(dossierSessions)) {
+            return List.of();
+        }
         try (Stream<Path> fichiers = Files.find(dossierSessions, 2,
                 (chemin, attributs) -> attributs.isRegularFile() && chemin.getFileName().toString().endsWith(EXTENSION))) {
             return fichiers.map(JsonlSourceSessions::lire).toList();
