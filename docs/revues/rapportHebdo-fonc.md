@@ -62,5 +62,40 @@ sens.
 
 ## Recette réelle (revue fonctionnelle)
 
-À faire : données, projets et observations de l'utilisateur. Mesure de la
-durée de `programme` pour rapportHebdo-TECH-08 et TECH-09.
+Lancée le 2026-12-09 avec `target/dev-journal.jar`, sur le dossier central
+réel `~/.dev-journal` (choix de l'utilisateur). Données : 227 fichiers de
+session (381 Mo) dans `~/.claude/projects`, du 13 novembre au 9 décembre 2026.
+
+**Ce qui a été lancé**
+
+- `rapport --projet D:\dev\claude\dev-journal` : semaine se terminant le
+  6 décembre, vide (0 session, 0 commit). C'est juste : le projet a commencé
+  le 9 décembre (premier commit à 03:43).
+- `rapport --projet D:\dev\claude\dev-journal --semaine 2026-12-13`, la
+  semaine en cours : 5 sessions (3 à cheval), coût 37,80 $ sur 3 sessions
+  sur 5, 282 commits ; 3,8 s.
+- `programme` : 10 rapports produits, sur 6 projets et 4 semaines (15 novembre
+  au 6 décembre), sans échec, sans journal ; 32 s.
+
+**Contrôles faits par Claude**
+
+- Aucune ligne ignorée ni aucun fichier de session illisible dans les
+  11 rapports.
+- « pas de dépôt git » dans les 7 rapports de `claude`, `bibliotheque-api`,
+  `emploie` et `loldle` : vérifié, aucun n'est un dépôt git.
+  `satisfactory-copilot` (39, 125 et 96 commits) et `dev-journal` listent
+  leurs commits.
+- Le registre attribue un sous-dossier par projet, sans collision.
+
+**Mesure pour rapportHebdo-TECH-08 et TECH-09**
+
+Chaque rapport relit toutes les sessions : environ 3,2 s par rapport pour
+381 Mo. Le premier lancement, qui rattrape 4 semaines, a pris 32 s. Un
+lancement hebdomadaire ordinaire produit un rapport par projet actif, soit
+environ 10 à 15 s pour 3 ou 4 projets, sans personne devant l'écran. La
+durée croît avec le volume des sessions, que Claude Code purge au bout de
+30 jours.
+
+**Observations de l'utilisateur**
+
+À recueillir : les rapports sont-ils justes, lisibles, utiles ?
