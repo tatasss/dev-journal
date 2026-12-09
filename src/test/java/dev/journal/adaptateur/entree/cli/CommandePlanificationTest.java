@@ -62,6 +62,18 @@ class CommandePlanificationTest {
                 + "-Execute 'C:\\Outils d''équipe\\dev-journal\\dev-journal.cmd' -Argument 'programme'");
     }
 
+    @Test
+    @DisplayName("rapportHebdo-TECH-10 : un jour illisible est signalé en commentaire PowerShell, en tête du script")
+    void jour_illisible_en_commentaire() throws IOException {
+        configuration("semaine.reset.jour=lundy");
+
+        String affiche = planification(Path.of("dev-journal.cmd"));
+
+        assertThat(affiche.lines().findFirst()).contains(
+                "# Paramètre semaine.reset.jour illisible (« lundy ») : valeur par défaut dimanche utilisée.");
+        assertThat(affiche).contains("New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 11:01");
+    }
+
     private void configuration(String... lignes) throws IOException {
         Path dossierCentral = Files.createDirectories(racine.resolve("central"));
         Files.write(dossierCentral.resolve("config.properties"), List.of(lignes), StandardCharsets.UTF_8);

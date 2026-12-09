@@ -30,13 +30,18 @@ final class CommandePlanification implements Callable<Integer> {
     }
 
     private String script() {
-        ReglageReset reglage = new ConfigurationProperties(
-                environnement.dossierCentral().resolve("config.properties")).reglageReset();
+        ConfigurationProperties configuration = new ConfigurationProperties(
+                environnement.dossierCentral().resolve("config.properties"));
+        ReglageReset reglage = configuration.reglageReset();
+        // rapportHebdo-TECH-10 : avertissements en commentaires, que PowerShell ignore à l'exécution.
+        StringBuilder avertissements = new StringBuilder();
+        configuration.avertissements().forEach(avertissement ->
+                avertissements.append("# ").append(avertissement).append('\n'));
         // D-0006 : une minute après le reset du forfait.
         LocalTime heure = reglage.heure().plusMinutes(1);
         DayOfWeek jourDuLancement = heure.isBefore(reglage.heure()) ? reglage.jour().plus(1) : reglage.jour();
         String jour = jourDuLancement.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-        return """
+        return avertissements + """
                 # Installe (ou remplace) la tâche planifiée de dev-journal. À relire, puis à exécuter dans PowerShell.
                 $action = New-ScheduledTaskAction -Execute '%s' -Argument 'programme'
                 $hebdomadaire = New-ScheduledTaskTrigger -Weekly -DaysOfWeek %s -At %s
