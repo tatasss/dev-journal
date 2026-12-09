@@ -3,20 +3,24 @@ package dev.journal.adaptateur.sortie.fichiers;
 import dev.journal.application.port.DepotRapports;
 import dev.journal.domaine.Projet;
 import java.io.IOException;
+import java.io.Reader;
 import java.io.UncheckedIOException;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Properties;
 
-/** Rapports rangés dans le dossier central, un sous-dossier par projet (RG-0010). */
+/**
+ * Rapports rangés dans le dossier central, un sous-dossier par projet (RG-0010). Le registre
+ * {@code projets.properties} (chemin du projet → nom de sous-dossier) garde chaque nom stable.
+ */
 public final class FichiersDepotRapports implements DepotRapports {
 
+    private static final String REGISTRE = "projets.properties";
+
     private final Path dossierCentral;
-    /** Chemin du projet → nom de son sous-dossier. */
-    private final Map<String, String> noms = new HashMap<>();
 
     public FichiersDepotRapports(Path dossierCentral) {
         this.dossierCentral = dossierCentral;
@@ -24,9 +28,10 @@ public final class FichiersDepotRapports implements DepotRapports {
 
     @Override
     public Path ecrire(Projet projet, LocalDate dateFin, String contenu) {
-        Path dossierProjet = dossierCentral.resolve(nom(projet));
-        Path fichier = dossierProjet.resolve(dateFin + ".md");
+        Path fichier = dossierCentral.resolve(REGISTRE);
         try {
+            Path dossierProjet = dossierCentral.resolve(nom(projet));
+            fichier = dossierProjet.resolve(dateFin + ".md");
             Files.createDirectories(dossierProjet);
             Files.writeString(fichier, contenu, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -35,19 +40,39 @@ public final class FichiersDepotRapports implements DepotRapports {
         return fichier;
     }
 
-    /** RG-0010 : le nom du répertoire, préfixé par son parent s'il est déjà attribué à un autre projet. */
-    private String nom(Projet projet) {
+    /** RG-0010 : le nom déjà attribué, sinon le nom du répertoire, préfixé par son parent s'il est pris. */
+    private String nom(Projet projet) throws IOException {
+        Properties registre = lireRegistre();
         String cle = projet.chemin().toString();
-        String existant = noms.get(cle);
+        String existant = registre.getProperty(cle);
         if (existant != null) {
             return existant;
         }
         Path chemin = projet.chemin();
         String nom = chemin.getFileName().toString();
-        if (noms.containsValue(nom)) {
+        if (registre.containsValue(nom)) {
             nom = chemin.getParent().getFileName() + "-" + nom;
         }
-        noms.put(cle, nom);
+        registre.setProperty(cle, nom);
+        ecrireRegistre(registre);
         return nom;
+    }
+
+    private Properties lireRegistre() throws IOException {
+        Properties registre = new Properties();
+        Path fichier = dossierCentral.resolve(REGISTRE);
+        if (Files.exists(fichier)) {
+            try (Reader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
+                registre.load(lecteur);
+            }
+        }
+        return registre;
+    }
+
+    private void ecrireRegistre(Properties registre) throws IOException {
+        Files.createDirectories(dossierCentral);
+        try (Writer redacteur = Files.newBufferedWriter(dossierCentral.resolve(REGISTRE), StandardCharsets.UTF_8)) {
+            registre.store(redacteur, "Nom du sous-dossier de chaque projet (RG-0010) : ne pas modifier un nom attribué");
+        }
     }
 }

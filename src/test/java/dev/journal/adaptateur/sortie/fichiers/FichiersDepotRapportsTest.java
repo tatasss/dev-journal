@@ -52,4 +52,20 @@ class FichiersDepotRapportsTest {
         assertThat(premier).hasContent("rapport de a").usingCharset(StandardCharsets.UTF_8);
         assertThat(second).isEqualTo(dossierCentral.resolve("b-api").resolve("2026-12-06.md"));
     }
+
+    @Test
+    @DisplayName("RG-0010 : le nom attribué ne change plus, même relu par un nouveau dépôt")
+    void nom_stable_entre_deux_lancements() {
+        FichiersDepotRapports premierLancement = new FichiersDepotRapports(dossierCentral);
+        premierLancement.ecrire(new Projet(Path.of("D:\\a\\api")), LocalDate.of(2026, 11, 29), "a");
+        premierLancement.ecrire(new Projet(Path.of("D:\\b\\api")), LocalDate.of(2026, 11, 29), "b");
+
+        // Ordre inversé : sans registre, D:\b\api prendrait « api ».
+        FichiersDepotRapports secondLancement = new FichiersDepotRapports(dossierCentral);
+        Path b = secondLancement.ecrire(new Projet(Path.of("D:\\b\\api")), LocalDate.of(2026, 12, 6), "b");
+        Path a = secondLancement.ecrire(new Projet(Path.of("D:\\a\\api")), LocalDate.of(2026, 12, 6), "a");
+
+        assertThat(b).isEqualTo(dossierCentral.resolve("b-api").resolve("2026-12-06.md"));
+        assertThat(a).isEqualTo(dossierCentral.resolve("api").resolve("2026-12-06.md"));
+    }
 }
