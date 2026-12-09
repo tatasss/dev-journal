@@ -39,7 +39,7 @@ sens.
 | RG-0005-CA-02 | Aucun. | |
 | RG-0006-CA-01 | Aucun. | |
 | RG-0006-CA-02 | Aucun ; le scénario précise les montants et vérifie aussi le total (4,00 $). | |
-| RG-0006-CA-03 | Partiel : le CA dit que la session à cheval est exclue du total **et**, si elle est seule, que le total est « non disponible ». Le scénario ne montre que le second cas ; l'exclusion d'une session à cheval parmi d'autres n'est vérifiée que par les tests unitaires. | |
+| RG-0006-CA-03 | Partiel : le CA dit que la session à cheval est exclue du total **et**, si elle est seule, que le total est « non disponible ». Le scénario ne montre que le second cas ; l'exclusion d'une session à cheval parmi d'autres n'est vérifiée que par les tests unitaires. | Acceptable tel quel (2026-12-09). |
 | RG-0007-CA-01 | Aucun. | |
 | RG-0007-CA-02 | Aucun. | |
 | RG-0008-CA-01 | Aucun. | |
