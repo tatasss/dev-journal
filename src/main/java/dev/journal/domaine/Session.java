@@ -21,6 +21,11 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
 
     /** RG-0003 : la session fait partie de la semaine si un de ses prompts humains y est horodaté. */
     public boolean faitPartieDe(Semaine semaine) {
-        return prompts.stream().anyMatch(prompt -> semaine.contient(prompt.horodatage()));
+        return !promptsDans(semaine).isEmpty();
+    }
+
+    /** RG-0003 : les chiffres d'une session sont limités à ce qui s'est passé pendant la semaine. */
+    public List<PromptHumain> promptsDans(Semaine semaine) {
+        return prompts.stream().filter(prompt -> semaine.contient(prompt.horodatage())).toList();
     }
 }

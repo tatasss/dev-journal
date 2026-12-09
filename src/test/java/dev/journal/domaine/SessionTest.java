@@ -30,6 +30,19 @@ class SessionTest {
         assertThat(session.faitPartieDe(SEMAINE)).isFalse();
     }
 
+    @Test
+    @DisplayName("RG-0003 : seuls les prompts de la semaine sont comptés pour elle")
+    void prompts_limites_a_la_semaine() {
+        Session session = sessionAvecPrompts(
+                LocalDateTime.of(2026, 12, 6, 10, 0), LocalDateTime.of(2026, 12, 6, 10, 0, 1),
+                LocalDateTime.of(2026, 12, 6, 14, 0), LocalDateTime.of(2026, 12, 6, 14, 0, 1),
+                LocalDateTime.of(2026, 12, 6, 14, 0, 2));
+        Semaine suivante = Semaine.seTerminantLe(LocalDate.of(2026, 12, 13), ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(session.promptsDans(SEMAINE)).hasSize(2);
+        assertThat(session.promptsDans(suivante)).hasSize(3);
+    }
+
     private static Session sessionAvecPrompts(LocalDateTime... moments) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), Arrays.stream(moments)
                 .map(moment -> new PromptHumain(moment.atZone(PARIS).toInstant()))
