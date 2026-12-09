@@ -232,6 +232,17 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0011 : un rapport dont la semaine s'est terminée il y a exactement 3 mois est conservé")
+    void rapport_d_exactement_la_duree_conserve() {
+        depot.existe(PROJET, LocalDate.of(2026, 9, 8), LocalDate.of(2026, 9, 9));
+
+        RapportProduit produit = produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(produit.anciensSupprimes()).isEqualTo(1);
+        assertThat(depot.lister(PROJET)).containsExactly(LocalDate.of(2026, 9, 9), LocalDate.of(2026, 12, 6));
+    }
+
+    @Test
     @DisplayName("RG-0007 : chaque session du rapport porte son titre affiché")
     void titres_des_sessions() {
         PromptHumain jeudi = new PromptHumain(LocalDateTime.of(2026, 12, 3, 10, 0).atZone(PARIS).toInstant());
