@@ -7,6 +7,7 @@ import java.io.Reader;
 import java.io.StringWriter;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -83,7 +84,12 @@ public final class FichiersDepotRapports implements DepotRapports {
         Path fichier = dossierCentral;
         try {
             fichier = dossierCentral.resolve(nom(projet)).resolve(dateFin + ".md");
-            Files.deleteIfExists(fichier);
+            try {
+                Files.deleteIfExists(fichier);
+            } catch (FileSystemException e) {
+                // RG-0011 : fichier ouvert ou verrouillé par un autre programme, laissé en place.
+                return false;
+            }
             return true;
         } catch (IOException e) {
             throw new UncheckedIOException("Suppression du rapport impossible : " + fichier, e);

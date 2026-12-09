@@ -10,7 +10,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -174,7 +173,6 @@ class FichiersDepotRapportsTest {
         assertThat(emplacement).isEqualTo(dossierCentral.resolve("x-d").resolve("2026-12-06.md"));
     }
 
-    @Disabled("rapportHebdo-TECH-06 : preuve rouge, correction en attente de décision (docs/revues/rapportHebdo-tech.md)")
     @Test
     @DisplayName("RG-0011 (rapportHebdo-TECH-06) : un ancien rapport ouvert par un autre programme ne fait pas échouer la suppression")
     void ancien_rapport_ouvert_ailleurs() throws IOException {
