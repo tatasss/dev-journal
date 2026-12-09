@@ -163,6 +163,17 @@ class FichiersDepotRapportsTest {
         assertThat(emplacement).isRegularFile();
     }
 
+    @Test
+    @DisplayName("RG-0010 : un projet nommé comme la lettre d'un lecteur déjà attribuée reçoit le nom préfixé par son parent")
+    void projet_au_nom_de_la_racine() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        depot.ecrire(new Projet(Path.of("D:\\")), LocalDate.of(2026, 11, 29), "racine");
+
+        Path emplacement = depot.ecrire(new Projet(Path.of("D:\\x\\d")), LocalDate.of(2026, 12, 6), "projet d");
+
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("x-d").resolve("2026-12-06.md"));
+    }
+
     @Disabled("rapportHebdo-TECH-06 : preuve rouge, correction en attente de décision (docs/revues/rapportHebdo-tech.md)")
     @Test
     @DisplayName("RG-0011 (rapportHebdo-TECH-06) : un ancien rapport ouvert par un autre programme ne fait pas échouer la suppression")
