@@ -309,5 +309,14 @@ class ProduireRapportTest {
             this.contenu = contenu;
             return emplacement;
         }
+
+        @Override
+        public List<LocalDate> lister(Projet projet) {
+            return List.of();
+        }
+
+        @Override
+        public void supprimer(Projet projet, LocalDate dateFin) {
+        }
     }
 }

@@ -3,9 +3,12 @@ package dev.journal.adaptateur.sortie.fichiers;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.domaine.Projet;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -92,6 +95,22 @@ class FichiersDepotRapportsTest {
         Path second = depot.ecrire(new Projet(Path.of("E:\\api")), dimanche, "E");
 
         assertThat(second).isEqualTo(dossierCentral.resolve("e-api").resolve("2026-12-06.md"));
+    }
+
+    @Test
+    @DisplayName("RG-0011 : les rapports d'un projet sont listés par date ; les autres fichiers sont ignorés")
+    void liste_les_rapports_du_projet() throws IOException {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        Projet projet = new Projet(Path.of("D:\\dev\\claude\\dev-journal"));
+        depot.ecrire(projet, LocalDate.of(2026, 12, 6), "récent");
+        depot.ecrire(projet, LocalDate.of(2026, 7, 26), "ancien");
+        depot.ecrire(new Projet(Path.of("D:\\dev\\autre")), LocalDate.of(2026, 10, 4), "autre projet");
+        Path dossier = dossierCentral.resolve("dev-journal");
+        for (String autre : List.of("notes.md", "2026-13-45.md", "2026-10-04.txt", "2026-10-04.md.bak")) {
+            Files.writeString(dossier.resolve(autre), "à garder", StandardCharsets.UTF_8);
+        }
+
+        assertThat(depot.lister(projet)).containsExactly(LocalDate.of(2026, 7, 26), LocalDate.of(2026, 12, 6));
     }
 
     @Test

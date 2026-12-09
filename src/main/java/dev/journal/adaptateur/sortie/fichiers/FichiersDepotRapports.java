@@ -10,8 +10,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Properties;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Rapports rangés dans le dossier central, un sous-dossier par projet (RG-0010). Le registre
@@ -20,6 +25,8 @@ import java.util.Properties;
 public final class FichiersDepotRapports implements DepotRapports {
 
     private static final String REGISTRE = "projets.properties";
+    /** RG-0011 : seuls les fichiers {@code AAAA-MM-JJ.md} sont des rapports. */
+    private static final Pattern RAPPORT = Pattern.compile("\\d{4}-\\d{2}-\\d{2}\\.md");
 
     private final Path dossierCentral;
 
@@ -39,6 +46,39 @@ public final class FichiersDepotRapports implements DepotRapports {
             throw new UncheckedIOException("Écriture du rapport impossible : " + fichier, e);
         }
         return fichier;
+    }
+
+    @Override
+    public List<LocalDate> lister(Projet projet) {
+        Path dossierProjet = dossierCentral;
+        try {
+            dossierProjet = dossierCentral.resolve(nom(projet));
+            if (!Files.isDirectory(dossierProjet)) {
+                return List.of();
+            }
+            try (Stream<Path> fichiers = Files.list(dossierProjet)) {
+                return fichiers.map(fichier -> fichier.getFileName().toString())
+                        .filter(nom -> RAPPORT.matcher(nom).matches())
+                        .flatMap(nom -> date(nom.substring(0, nom.length() - ".md".length())).stream())
+                        .sorted()
+                        .toList();
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Lecture des rapports impossible : " + dossierProjet, e);
+        }
+    }
+
+    /** Date d'un nom {@code AAAA-MM-JJ}, s'il en forme une vraie. */
+    private static Optional<LocalDate> date(String nom) {
+        try {
+            return Optional.of(LocalDate.parse(nom));
+        } catch (DateTimeParseException e) {
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public void supprimer(Projet projet, LocalDate dateFin) {
     }
 
     /** RG-0010 : le nom déjà attribué, sinon le nom du répertoire, préfixé par son parent s'il est pris. */
