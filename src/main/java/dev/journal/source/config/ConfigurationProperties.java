@@ -1,0 +1,122 @@
+package dev.journal.source.config;
+
+import dev.journal.domaine.ReglageReset;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Properties;
+
+/** Paramètres lus dans {@code config.properties} du dossier central (D-0005). */
+public final class ConfigurationProperties {
+
+    private static final String CLE_JOUR = "semaine.reset.jour";
+    private static final String CLE_HEURE = "semaine.reset.heure";
+    private static final String CLE_CONSERVATION = "rapports.conservation.mois";
+    private static final Period CONSERVATION_PAR_DEFAUT = Period.ofMonths(3);
+    private static final DateTimeFormatter JOUR = new DateTimeFormatterBuilder()
+            .parseCaseInsensitive()
+            .appendPattern("EEEE")
+            .toFormatter(Locale.FRENCH);
+
+    private final Path fichier;
+    private final List<String> avertissements = new ArrayList<>();
+
+    public ConfigurationProperties(Path fichier) {
+        this.fichier = fichier;
+    }
+
+    public ReglageReset reglageReset() {
+        if (!Files.exists(fichier)) {
+            return ReglageReset.PAR_DEFAUT;
+        }
+        Properties proprietes = lire();
+        String jour = proprietes.getProperty(CLE_JOUR);
+        String heure = proprietes.getProperty(CLE_HEURE);
+        return new ReglageReset(
+                jour == null ? ReglageReset.PAR_DEFAUT.jour() : jour(jour.strip()),
+                heure == null ? ReglageReset.PAR_DEFAUT.heure() : heure(heure.strip()));
+    }
+
+    /** RG-0011 : durée de conservation des rapports. */
+    public Period conservation() {
+        if (!Files.exists(fichier)) {
+            return CONSERVATION_PAR_DEFAUT;
+        }
+        String mois = lire().getProperty(CLE_CONSERVATION);
+        return mois == null ? CONSERVATION_PAR_DEFAUT : conservation(mois.strip());
+    }
+
+    /** Nombre entier de mois, au moins 1 ; sinon la valeur par défaut et un avertissement (Q8). */
+    private Period conservation(String valeur) {
+        try {
+            int mois = Integer.parseInt(valeur);
+            if (mois >= 1) {
+                return Period.ofMonths(mois);
+            }
+        } catch (NumberFormatException e) {
+            // Avertissement ci-dessous, comme pour une valeur nulle ou négative.
+        }
+        avertissements.add(avertissement(CLE_CONSERVATION, valeur, CONSERVATION_PAR_DEFAUT.getMonths() + " mois"));
+        return CONSERVATION_PAR_DEFAUT;
+    }
+
+    /** Avertissements sur les paramètres illisibles rencontrés lors des lectures (Q8). */
+    public List<String> avertissements() {
+        return List.copyOf(avertissements);
+    }
+
+    private DayOfWeek jour(String valeur) {
+        try {
+            return DayOfWeek.from(JOUR.parse(valeur));
+        } catch (DateTimeParseException e) {
+            DayOfWeek parDefaut = ReglageReset.PAR_DEFAUT.jour();
+            avertissements.add(avertissement(CLE_JOUR, valeur, JOUR.format(parDefaut)));
+            return parDefaut;
+        }
+    }
+
+    private LocalTime heure(String valeur) {
+        try {
+            return LocalTime.parse(valeur);
+        } catch (DateTimeParseException e) {
+            LocalTime parDefaut = ReglageReset.PAR_DEFAUT.heure();
+            avertissements.add(avertissement(CLE_HEURE, valeur, parDefaut.toString()));
+            return parDefaut;
+        }
+    }
+
+    private static String avertissement(String cle, String valeur, String retenue) {
+        return "Paramètre " + cle + " illisible (« " + valeur + " ») : valeur par défaut " + retenue + " utilisée.";
+    }
+
+    private Properties lire() {
+        Properties proprietes = new Properties();
+        // Fichier édité à la main, parfois enregistré en ANSI : un octet qui n'est pas de l'UTF-8 est remplacé
+        // par U+FFFD ; une valeur touchée devient illisible et reçoit sa valeur par défaut (Q8).
+        CharsetDecoder utf8Tolerant = StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPLACE)
+                .onUnmappableCharacter(CodingErrorAction.REPLACE);
+        try (Reader lecteur = new BufferedReader(new InputStreamReader(Files.newInputStream(fichier), utf8Tolerant))) {
+            proprietes.load(lecteur);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Lecture de la configuration impossible : " + fichier, e);
+        }
+        return proprietes;
+    }
+}

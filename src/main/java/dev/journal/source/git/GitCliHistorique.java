@@ -1,0 +1,78 @@
+package dev.journal.source.git;
+
+import dev.journal.application.port.HistoriqueGit;
+import dev.journal.domaine.Commit;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Historique git obtenu en lançant la commande {@code git} (D-0003). */
+public final class GitCliHistorique implements HistoriqueGit {
+
+    private final String commandeGit;
+
+    public GitCliHistorique() {
+        this("git");
+    }
+
+    /** @param commandeGit exécutable git à lancer (paramétrable pour les tests). */
+    public GitCliHistorique(String commandeGit) {
+        this.commandeGit = commandeGit;
+    }
+
+    @Override
+    public Optional<Path> racineDepot(Path repertoire) {
+        return lancer(repertoire, "rev-parse", "--show-toplevel")
+                .flatMap(sortie -> sortie.lines().findFirst())
+                .map(premiereLigne -> Path.of(premiereLigne.strip()));
+    }
+
+    /**
+     * RG-0008 : {@code --all} lit toutes les références (branches locales et distantes) et liste
+     * chaque commit une fois. Enregistrements séparés par NUL ({@code -z}), champs par 0x1F.
+     */
+    @Override
+    public Optional<List<Commit>> commits(Path depot) {
+        return lancer(depot, "-c", "i18n.logOutputEncoding=UTF-8",
+                "log", "--all", "-z", "--format=%h%x1f%aI%x1f%P%x1f%B")
+                .map(GitCliHistorique::lireCommits);
+    }
+
+    private static List<Commit> lireCommits(String sortie) {
+        List<Commit> commits = new ArrayList<>();
+        for (String enregistrement : sortie.split("\0")) {
+            if (enregistrement.isBlank()) {
+                continue;
+            }
+            String[] champs = enregistrement.split("\u001f", 4);
+            String hashCourt = champs[0].strip();
+            boolean merge = champs[2].strip().split(" ").length > 1;
+            String premiereLigne = champs[3].strip().lines().findFirst().orElse("");
+            commits.add(new Commit(hashCourt, OffsetDateTime.parse(champs[1]).toInstant(), premiereLigne, merge));
+        }
+        return commits;
+    }
+
+    /**
+     * Sortie de {@code git -C <repertoire> <arguments>}, si la commande réussit. git absent, répertoire
+     * disparu ou hors dépôt : vide, sans erreur (RG-0002, RG-0008).
+     */
+    private Optional<String> lancer(Path repertoire, String... arguments) {
+        List<String> commande = new ArrayList<>(List.of(commandeGit, "-C", repertoire.toString()));
+        commande.addAll(List.of(arguments));
+        try {
+            Process processus = new ProcessBuilder(commande).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+            String sortie = new String(processus.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            return processus.waitFor() == 0 ? Optional.of(sortie) : Optional.empty();
+        } catch (IOException e) {
+            return Optional.empty();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return Optional.empty();
+        }
+    }
+}

@@ -58,11 +58,11 @@ Maven Wrapper (D-0008) : `.\mvnw.cmd` sous PowerShell, `./mvnw` sous bash.
 
 | But | Commande | Remarque |
 |---|---|---|
-| Build complet | `.\mvnw.cmd verify` | compile (`-Xlint:all -Werror`), tests unitaires + ArchUnit ; doit rester vert |
+| Build complet | `.\mvnw.cmd verify` | compile (`-Xlint:all -Werror`), tests unitaires + ArchUnit, jar `target/dev-journal.jar` + `dev-journal.cmd`, puis scénarios (`ScenariosIT`) et `LivraisonIT` ; doit rester vert |
 | Tests unitaires + ArchUnit | `.\mvnw.cmd test` | ArchUnit : `dev.journal.architecture.HexagoneTest` |
 | Un test | `.\mvnw.cmd test -Dtest=NomDuTest` | |
-| Scénarios bout à bout | `.\mvnw.cmd verify -Pscenarios` | rouges pendant l'étape 4 : ne bloquent pas le build ; compter les verts dans le résumé `N scenarios (…)` ; rapport HTML `target/cucumber/rapport.html` |
-| Un scénario | `.\mvnw.cmd verify -Pscenarios "-Dcucumber.filter.tags=@rapportHebdo-RG-0001-CA-01"` | |
+| Scénarios bout à bout | `.\mvnw.cmd verify` | dans le build depuis 28/28 verts : un scénario rouge le casse ; résumé `N scenarios (…)` ; rapport HTML `target/cucumber/rapport.html` |
+| Un scénario | `.\mvnw.cmd verify "-Dcucumber.filter.tags=@rapportHebdo-RG-0001-CA-01"` | |
 | Mutation testing (PIT) | `.\mvnw.cmd test-compile pitest:mutationCoverage` | revue technique ; `domaine` et `application` ; rapport `target/pit-reports/index.html` |
 | Index des RG | — | générateur pas encore écrit |
 

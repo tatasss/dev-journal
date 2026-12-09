@@ -167,3 +167,129 @@ analyseurs statiques lourds (bruyants pour cette taille de projet).
 
 `-Xlint:all -Werror` à la compilation : un avertissement casse le build.
 Coût nul, empêche l'accumulation silencieuse.
+
+## D-0016 — Emplacement du dossier central modifiable par variable d'environnement
+
+**Statut :** retenue
+
+Contexte : rapportHebdo-RG-0010 veut un dossier central « modifiable par
+paramètre ». Il ne peut pas l'être par `config.properties`, qui se trouve
+lui-même dans ce dossier (D-0005).
+Choix : variable d'environnement `DEV_JOURNAL_DOSSIER` ; absente ou vide, le
+défaut `~/.dev-journal/` s'applique. Elle déplace tout le dossier central :
+`config.properties` et `rapports/` suivent. Réglée une fois, elle vaut pour
+la tâche planifiée comme pour les lancements à la main.
+Écarté : option de ligne de commande `--dossier-central`, qu'il faudrait
+répéter à chaque lancement ; un oubli éparpillerait les rapports et le
+registre des noms de projets entre deux dossiers.
+
+## D-0017 — Commande `planification` : script PowerShell affiché, lanceur à côté du jar
+
+**Statut :** retenue
+
+Contexte : D-0006 veut une tâche à deux déclencheurs (hebdomadaire et à
+l'ouverture de session) avec rattrapage des exécutions manquées ;
+`schtasks /create` ne sait poser qu'un déclencheur par commande.
+Choix :
+- `dev-journal planification` affiche, sans rien exécuter, une commande
+  PowerShell `Register-ScheduledTask` : tâche `dev-journal`, déclencheur
+  hebdomadaire au jour du reset et une minute après son heure (réglage de
+  rapportHebdo-RG-0001, passage au jour suivant si l'heure dépasse 23:59),
+  déclencheur à l'ouverture de session, option `StartWhenAvailable`, action
+  `<lanceur> programme`.
+- Le lanceur est `dev-journal.cmd`, dans le dossier du jar en cours
+  d'exécution ; le point d'entrée le reçoit par `Environnement`, comme les
+  autres chemins (D-0011), pour être testable.
+- Le jar Shade et `dev-journal.cmd` (D-0007) sont construits dans
+  rapportHebdo-RG-0012, puisque la commande affichée y renvoie.
+Écarté : deux commandes `schtasks` (deux tâches à tenir à jour), et un
+fichier XML de tâche à importer (moins lisible pour l'utilisateur, qui doit
+relire ce qu'il exécute).
+
+## D-0018 — Journal des échecs du lancement programmé : nouveau port `JournalEchecs`
+
+**Statut :** retenue
+
+Contexte : rapportHebdo-RG-0012 (complétée après rapportHebdo-TECH-15) veut
+qu'un échec de production n'arrête pas le lancement programmé, et qu'il soit
+affiché et ajouté à `<dossier central>/journal.txt`.
+Choix :
+- `LancementProgramme` entoure chaque production d'un `try`/`catch
+  (RuntimeException)` : les adaptateurs signalent déjà leurs erreurs par des
+  exceptions non vérifiées (`UncheckedIOException`). Il rend un résultat
+  `Lancement(List<RapportProduit> produits, List<EchecProduction> echecs)` ;
+  `EchecProduction(Projet, LocalDate dateFin, String cause)`, la cause étant le
+  message de l'exception.
+- Nouveau port de sortie `application/port/JournalEchecs`
+  (`consigner(Instant, EchecProduction)`), appelé par `LancementProgramme` à
+  chaque échec ; adaptateur `adaptateur/sortie/fichier/FichierJournalEchecs`
+  qui ajoute la ligne (création si absent, `APPEND`).
+- `programme` affiche les rapports produits comme avant, puis chaque échec
+  (« Échec du rapport de <projet>, semaine se terminant le <date> : <cause> »).
+  Le code de sortie reste 0 : le lancement a fait ce qu'il pouvait, et le
+  journal porte les échecs.
+Écarté : un code de sortie 1 en cas d'échec (visible dans l'historique du
+Planificateur de tâches) : l'étape existante « le lancement programmé
+s'exécute », dont dépend le scénario validé RG-0012-CA-04, exige le code 0 ;
+écrire le journal depuis la commande `programme` (adaptateur
+d'entrée) : la règle « consigner chaque échec » resterait hors de
+l'application et ne serait pas testée par `LancementProgramme` ; ajouter une
+méthode à `DepotRapports` : le journal n'est pas un rapport.
+
+## D-0019 — Le package `adaptateur` est remplacé par `presentation`, `persistance` et `source`
+
+**Statut :** retenue
+
+Remplace, dans D-0001, le package `adaptateur` ; le module unique et ArchUnit
+restent.
+Contexte : à la relecture de rapportHebdo, l'utilisateur trouve que
+`adaptateur` est un fourre-tout. Il veut voir à part les entrées de
+l'application et ce qu'elle écrit.
+Choix :
+- `presentation` : les entrées. `presentation.cli` : `DevJournal`,
+  `CommandeRapport`, `CommandeProgramme`, `CommandePlanification`,
+  `Environnement`, et `Assemblage`, la racine de composition que les commandes
+  créent.
+- `persistance` : ce que l'application écrit, et la mise en forme de ce
+  qu'elle écrit. `persistance.fichiers` : `FichiersDepotRapports`,
+  `FichierJournalEchecs` ; `persistance.markdown` : `MarkdownMiseEnForme`.
+- `source` : ce que l'application lit sans le posséder.
+  `source.sessions` : `JsonlSourceSessions` ; `source.git` :
+  `GitCliHistorique` ; `source.config` : `ConfigurationProperties`.
+- ArchUnit (`HexagoneTest`) : l'application ne dépend ni de `presentation`, ni
+  de `persistance`, ni de `source` ; `persistance` et `source` ne dépendent pas
+  de `presentation`, ni l'un de l'autre.
+- Mise en œuvre : déplacement seul, sans changement de comportement ; les tests
+  suivent leurs classes ; un commit `refactor:` par package, build complet vert
+  à chaque commit ; sur `feat/rapportHebdo`, avant son merge dans `master`.
+Écarté : deux packages seulement (`presentation`, `persistance`) : la lecture
+des sessions, de git et de la configuration y serait rangée à tort dans
+`persistance`, qui redeviendrait un fourre-tout ; `MarkdownMiseEnForme` dans
+`presentation`, réservé aux entrées ; `Assemblage` dans un package à part,
+inutile tant qu'il n'est créé que par les commandes.
+
+## D-0020 — Intégration continue : GitHub Actions lance `verify` sous Windows
+
+**Statut :** retenue
+
+Contexte : avant de merger `feat/rapportHebdo` dans `master`, l'utilisateur
+veut qu'un build complet, sans rien sauter, tourne automatiquement sur GitHub
+(`tatasss/dev-journal`), qui n'avait aucune intégration continue.
+Choix :
+- Un workflow GitHub Actions, `.github/workflows/build.yml`, déclenché à
+  chaque `push` sur toute branche et à chaque pull request.
+- Machine `windows-latest` : Windows est la plateforme principale, et les
+  tests en dépendent (chemins `D:\…`, verrous de fichiers Windows, lanceur
+  `.cmd` vérifié par `LivraisonIT`).
+- JDK 25 Temurin par `actions/setup-java`, avec le cache Maven ; build par le
+  wrapper (D-0008) : `.\mvnw.cmd --batch-mode verify`. C'est le build complet
+  de `CLAUDE.md` : compilation `-Werror`, tests unitaires, ArchUnit, jar, les
+  32 scénarios et `LivraisonIT`. Rien n'est sauté.
+- PIT n'y est pas : il reste un outil de la revue technique (D-0014), lancé à
+  la main.
+- Durée maximale : 20 minutes ; le rapport Cucumber
+  (`target/cucumber/rapport.html`) est gardé comme artefact du build, même en
+  cas d'échec.
+Écarté : une machine Linux, moins chère et plus rapide, mais les tests
+écrits pour Windows y échoueraient ; `mvn package`, qui s'arrête avant les
+scénarios et `LivraisonIT` (phase `verify`).

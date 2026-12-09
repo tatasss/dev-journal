@@ -18,6 +18,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <picocli.version>4.7.7</picocli.version>
+        <jackson.version>2.23.0</jackson.version>
         <!-- JUnit 5 (D-0009) : dernière 5.x ; Cucumber 7.x est la ligne compatible. -->
         <junit.version>5.14.5</junit.version>
         <assertj.version>3.27.7</assertj.version>
@@ -52,6 +53,13 @@
             <groupId>info.picocli</groupId>
             <artifactId>picocli</artifactId>
             <version>${picocli.version}</version>
+        </dependency>
+
+        <!-- Lecture des sessions, modèle arbre uniquement (D-0002) -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
         </dependency>
 
         <!-- Tests unitaires (D-0009) -->
@@ -94,6 +102,7 @@
     </dependencies>
 
     <build>
+        <finalName>dev-journal</finalName>
         <pluginManagement>
             <plugins>
                 <plugin>
@@ -144,12 +153,94 @@
                 </configuration>
             </plugin>
 
-            <!-- Tests unitaires et ArchUnit : bloquent le build.
-                 Les scénarios (*IT) en sont exclus pendant l'étape 4 (profil « scenarios »). -->
+            <!-- Tests unitaires et ArchUnit : bloquent le build. Les *IT tournent après le package (failsafe). -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.4</version>
+            </plugin>
+
+            <!-- Livraison (D-0007) : un jar unique avec ses dépendances, target/dev-journal.jar. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/*/module-info.class</exclude>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>dev.journal.presentation.cli.DevJournal</mainClass>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Livraison (D-0007) : dev-journal.cmd à côté du jar. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>lanceur</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>src/main/dist</directory>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Bout à bout, après le package, et bloquants : scénarios (D-0010, D-0011), entrés dans le
+                 build à 28/28 verts, et livraison (D-0007), le jar et son script lancés pour de vrai. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>3.5.4</version>
+                <executions>
+                    <execution>
+                        <id>bout-a-bout</id>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>**/ScenariosIT.java</include>
+                                <include>**/LivraisonIT.java</include>
+                            </includes>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
 
             <!-- Mutation testing sur le domaine et l'application (D-0014).
@@ -188,33 +279,4 @@
         </plugins>
     </build>
 
-    <profiles>
-        <!-- Scénarios bout à bout (D-0010, D-0011) : rouges par construction pendant
-             l'étape 4, ils tournent à part. Ils rejoindront le build à 28/28 verts. -->
-        <profile>
-            <id>scenarios</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-failsafe-plugin</artifactId>
-                        <version>3.5.4</version>
-                        <executions>
-                            <execution>
-                                <goals>
-                                    <goal>integration-test</goal>
-                                    <goal>verify</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                        <configuration>
-                            <includes>
-                                <include>**/ScenariosIT.java</include>
-                            </includes>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
 </project>
