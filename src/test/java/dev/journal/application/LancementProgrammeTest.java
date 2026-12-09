@@ -2,6 +2,7 @@ package dev.journal.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.application.port.LectureSessions;
 import dev.journal.application.port.DepotRapports;
 import dev.journal.application.port.HistoriqueGit;
 import dev.journal.domaine.Commit;
@@ -108,7 +109,7 @@ class LancementProgrammeTest {
 
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
-        RattachementProjet rattachement = new RattachementProjet(() -> sessions, new SansDepotGit());
+        RattachementProjet rattachement = new RattachementProjet(() -> new LectureSessions(sessions, 0), new SansDepotGit());
         Period conservation = Period.ofMonths(3);
         ProduireRapport produireRapport = new ProduireRapport(horloge, ReglageReset.PAR_DEFAUT, rattachement,
                 new SansDepotGit(), rapport -> "rapport", depot, conservation);

@@ -2,6 +2,7 @@ package dev.journal.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.application.port.LectureSessions;
 import dev.journal.application.port.HistoriqueGit;
 import dev.journal.domaine.Commit;
 import dev.journal.domaine.Projet;
@@ -21,7 +22,7 @@ class RattachementProjetTest {
     private final List<Session> sessions = new ArrayList<>();
     private final List<Path> depots = new ArrayList<>();
     private final RattachementProjet rattachement =
-            new RattachementProjet(() -> sessions, new DepotsEnMemoire(depots));
+            new RattachementProjet(() -> new LectureSessions(sessions, 0), new DepotsEnMemoire(depots));
 
     private Session sessionLanceeDepuis(String id, Path repertoire) {
         Session session = new Session(id, Optional.of(repertoire));

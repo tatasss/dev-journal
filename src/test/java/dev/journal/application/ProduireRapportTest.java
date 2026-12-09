@@ -2,6 +2,7 @@ package dev.journal.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.application.port.LectureSessions;
 import dev.journal.application.port.DepotRapports;
 import dev.journal.application.port.HistoriqueGit;
 import dev.journal.application.port.MiseEnForme;
@@ -52,7 +53,7 @@ class ProduireRapportTest {
     private final List<Commit> commits = new ArrayList<>();
     private final GitEnMemoire git = new GitEnMemoire();
     private final List<Session> sessions = new ArrayList<>();
-    private final RattachementProjet rattachement = new RattachementProjet(() -> sessions, git);
+    private final RattachementProjet rattachement = new RattachementProjet(() -> new LectureSessions(sessions, 0), git);
     private final ProduireRapport produireRapport =
             new ProduireRapport(mercrediNeufDecembre, ReglageReset.PAR_DEFAUT, rattachement, git, miseEnForme, depot,
                     TROIS_MOIS);

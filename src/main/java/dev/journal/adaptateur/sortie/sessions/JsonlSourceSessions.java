@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.cfg.JsonNodeFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import dev.journal.application.port.LectureSessions;
 import dev.journal.application.port.SourceSessions;
 import dev.journal.domaine.AppelModele;
 import dev.journal.domaine.PromptHumain;
@@ -51,13 +52,13 @@ public final class JsonlSourceSessions implements SourceSessions {
     }
 
     @Override
-    public List<Session> sessions() {
+    public LectureSessions sessions() {
         if (!Files.isDirectory(dossierSessions)) {
-            return List.of();
+            return new LectureSessions(List.of(), 0);
         }
         try (Stream<Path> fichiers = Files.find(dossierSessions, 2,
                 (chemin, attributs) -> attributs.isRegularFile() && chemin.getFileName().toString().endsWith(EXTENSION))) {
-            return fichiers.map(JsonlSourceSessions::lire).toList();
+            return new LectureSessions(fichiers.map(JsonlSourceSessions::lire).toList(), 0);
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture des sessions impossible : " + dossierSessions, e);
         }

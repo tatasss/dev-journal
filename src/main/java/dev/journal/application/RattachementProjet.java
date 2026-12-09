@@ -28,7 +28,7 @@ public final class RattachementProjet {
 
     /** Sessions rattachées au projet. */
     public List<Session> sessionsDu(Projet projet) {
-        return sources.sessions().stream()
+        return sources.sessions().sessions().stream()
                 .filter(session -> session.repertoireLancement().map(this::projetDe).filter(projet::equals).isPresent())
                 .toList();
     }
@@ -36,7 +36,7 @@ public final class RattachementProjet {
     /** RG-0012 : toutes les sessions, par projet ; une session sans répertoire de lancement n'en a aucun. */
     public Map<Projet, List<Session>> sessionsParProjet() {
         Map<Projet, List<Session>> parProjet = new LinkedHashMap<>();
-        for (Session session : sources.sessions()) {
+        for (Session session : sources.sessions().sessions()) {
             session.repertoireLancement().map(this::projetDe)
                     .ifPresent(projet -> parProjet.computeIfAbsent(projet, p -> new ArrayList<>()).add(session));
         }

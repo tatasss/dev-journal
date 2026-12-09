@@ -74,7 +74,7 @@ class JsonlSourceSessionsTest {
     void dossier_des_sessions_absent() {
         JsonlSourceSessions source = new JsonlSourceSessions(dossierSessions.resolve("inexistant"));
 
-        assertThat(source.sessions()).isEmpty();
+        assertThat(source.sessions().sessions()).isEmpty();
     }
 
     @Test
@@ -508,7 +508,7 @@ class JsonlSourceSessionsTest {
     }
 
     private List<Session> sessions() {
-        return new JsonlSourceSessions(dossierSessions).sessions();
+        return new JsonlSourceSessions(dossierSessions).sessions().sessions();
     }
 
     private void ecrireSession(String dossierProjet, String id, String... lignes) throws IOException {
