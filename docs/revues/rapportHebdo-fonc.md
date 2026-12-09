@@ -9,7 +9,7 @@
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 0 | 0 | 0 | 0 |
+| majeur | 0 | 0 | 0 | 1 |
 | mineur | 0 | 1 | 0 | 0 |
 
 ## Constats
@@ -34,6 +34,57 @@
   de Claude Code effacerait) ; la matière utile aux skills et aux agents fera
   l'objet d'une fonctionnalité suivante, à cadrer à l'étape 1.
 - **Décision importante requise :** oui, fonctionnelle ; tranchée.
+
+### rapportHebdo-FONC-02 — Prompts et appels recopiés d'une session à l'autre comptés deux fois
+
+- **Gravité :** majeur
+- **Catégorie :** regle-mal-interpretee
+- **Localisation :** `JsonlSourceSessions.lire` (chaque fichier lu seul, aucun
+  dédoublonnage entre fichiers) ; RG-0003, RG-0004, RG-0005.
+- **Constat :** ajouté le 2026-12-09 sur master @ c222f53, après le merge.
+  Les sessions issues de `fork`, `clear` et `launch` recopient des entrées de
+  leur source, avec le même `uuid`, le même `timestamp` et, pour un appel, le
+  même `requestId` (`docs/session-format.md`, « Sessions liées et entrées
+  recopiées »). Chaque fichier étant lu seul, une entrée recopiée compte dans
+  chaque session qui la contient :
+  - un prompt humain tapé une fois compte comme deux prompts (RG-0004 : un
+    prompt est un message *tapé* par l'utilisateur) ;
+  - un appel au modèle compte deux fois dans le total de la semaine (RG-0005 :
+    « chaque appel est compté une seule fois »).
+
+  Conséquences sur RG-0003 et RG-0006, déduites de la lecture du code, non
+  démontrées par un test : une session dérivée dont les seuls prompts de la
+  semaine sont recopiés apparaît dans la semaine ; une session dérivée d'une
+  source plus ancienne a des prompts recopiés hors de la semaine, est donc
+  signalée « à cheval » et son coût devient « non répartissable », exclu du
+  total.
+
+  Exposition sur les vraies sessions (comptes seulement, 2026-12-09) :
+  1 462 `uuid` dans plusieurs fichiers sur 34 631, dont 51 prompts humains et
+  722 morceaux d'appels ; 319 `requestId` dans plusieurs fichiers sur 7 299.
+- **Preuve :** deux tests rouges dans `JsonlSourceSessionsTest` (session
+  source + session dérivée par `fork`, synthétiques) :
+  `prompt_recopie_dans_une_session_derivee` (somme des prompts des sessions de
+  la semaine : 3 au lieu de 2) et `appel_recopie_dans_une_session_derivee`
+  (tokens en sortie de la semaine : 1 040 au lieu de 540). Non commités :
+  aucun commit avec un test unitaire rouge (D-0012).
+- **Décision :** à discuter.
+- **Décision importante requise :** oui, fonctionnelle. Corriger demande de
+  dire **à quelle session** appartient une entrée recopiée, ce que les RG
+  validées ne disent pas ; les options changent ce que montre chaque session :
+  1. à la session où elle apparaît en premier (horodatage du fichier, ou lien
+     `derived-from`) ; la session dérivée ne montre que ses propres prompts et
+     appels ;
+  2. à toutes, mais le total de la semaine ne compte chaque `uuid` qu'une
+     fois (les chiffres par session ne s'additionnent plus) ;
+  3. ignorer les entrées recopiées seulement pour l'appartenance à la semaine
+     et le statut « à cheval » (RG-0003).
+
+  RG-0003, RG-0004 et RG-0005 sont `vérifiées` ; préciser l'une d'elles la
+  fait repasser en `brouillon`. La fonctionnalité étant mergée, la correction
+  se ferait sur la branche de la fonctionnalité qui la porte (workflow,
+  « Une fonctionnalité qui en touche une autre ») ; recadrages-RG-0007 pose
+  déjà le dédoublonnage par `uuid`.
 
 ## Fidélité des scénarios (revue fonctionnelle)
 
