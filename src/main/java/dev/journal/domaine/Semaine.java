@@ -16,7 +16,7 @@ public record Semaine(ZonedDateTime debut, ZonedDateTime fin) {
     }
 
     public static Semaine derniereComplete(Instant maintenant, ReglageReset reglage, ZoneId zone) {
-        LocalDate dateFin = maintenant.atZone(zone).toLocalDate().with(TemporalAdjusters.previous(reglage.jour()));
+        LocalDate dateFin = maintenant.atZone(zone).toLocalDate().with(TemporalAdjusters.previousOrSame(reglage.jour()));
         return seTerminantLe(dateFin, reglage, zone);
     }
 
