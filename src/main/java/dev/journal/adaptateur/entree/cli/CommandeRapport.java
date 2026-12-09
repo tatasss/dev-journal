@@ -29,7 +29,8 @@ final class CommandeRapport implements Callable<Integer> {
     public Integer call() {
         Assemblage assemblage = new Assemblage(environnement);
         ProduireRapport produireRapport = assemblage.produireRapport();
-        Projet cible = new Projet(projet);
+        // Les sessions portent des chemins absolus : un chemin relatif se lit depuis le dossier courant (rapportHebdo-TECH-01).
+        Projet cible = new Projet(projet.toAbsolutePath().normalize());
         assemblage.afficher(
                 semaine == null ? produireRapport.produire(cible) : produireRapport.produire(cible, semaine));
         return 0;

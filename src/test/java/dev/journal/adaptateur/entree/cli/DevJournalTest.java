@@ -77,6 +77,29 @@ class DevJournalTest {
         assertThat(second).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0002 (rapportHebdo-TECH-01) : un projet hors dépôt désigné par un chemin relatif retrouve ses sessions")
+    void projet_designe_par_un_chemin_relatif() throws IOException {
+        // Hypothèse : le parent du dossier du build n'est pas dans un dépôt git (sinon git rend déjà un chemin absolu).
+        Path parent = Path.of("..").toAbsolutePath().normalize();
+        Path dossierSessions = racine.resolve("sessions");
+        Path fichierSession = Files.createDirectories(dossierSessions.resolve("projet"))
+                .resolve("3f2b8c1e-0000-4000-8000-000000000001.jsonl");
+        Files.writeString(fichierSession, promptHumain(parent, "2026-12-03T09:00:00.000Z") + "\n",
+                StandardCharsets.UTF_8);
+        ByteArrayOutputStream ecran = new ByteArrayOutputStream();
+        Environnement environnement = new Environnement(
+                Clock.fixed(LocalDateTime.of(2026, 12, 9, 15, 0).atZone(PARIS).toInstant(), PARIS),
+                dossierSessions,
+                Files.createDirectories(racine.resolve("central")),
+                new PrintStream(ecran, true, StandardCharsets.UTF_8));
+
+        assertThat(DevJournal.executer(new String[] {"rapport", "--projet", ".."}, environnement)).isZero();
+
+        Path rapport = Path.of(ecran.toString(StandardCharsets.UTF_8).strip().lines().toList().getLast());
+        assertThat(Files.readAllLines(rapport, StandardCharsets.UTF_8)).contains("## Sessions (1)");
+    }
+
     /** Lignes affichées par {@code programme} le dimanche 13 décembre 2026 à 11:01. */
     private List<String> programme(Path dossierSessions, Path dossierCentral) {
         ByteArrayOutputStream ecran = new ByteArrayOutputStream();

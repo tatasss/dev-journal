@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -103,16 +102,6 @@ class RattachementProjetTest {
         assertThat(rattachement.sessionsParProjet()).containsOnly(
                 Map.entry(new Projet(DEV_JOURNAL), List.of(s1)),
                 Map.entry(new Projet(satisfactory), List.of(s2, s3)));
-    }
-
-    @Disabled("rapportHebdo-TECH-01 : preuve rouge, correction en attente de décision (docs/revues/rapportHebdo-tech.md)")
-    @Test
-    @DisplayName("RG-0002 (rapportHebdo-TECH-01) : un projet hors dépôt désigné par un chemin relatif retrouve ses sessions")
-    void projet_designe_par_un_chemin_relatif() {
-        Path relatif = Path.of("projet-sans-depot", "..", "projet-sans-depot");
-        Session s1 = sessionLanceeDepuis("S1", Path.of("projet-sans-depot").toAbsolutePath());
-
-        assertThat(rattachement.sessionsDu(rattachement.projetDesigne(relatif))).containsExactly(s1);
     }
 
     /** Dépôts git simulés : un répertoire appartient au premier dépôt dont il est un sous-chemin. */
