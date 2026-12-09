@@ -10,8 +10,10 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,18 @@ class ProduireRapportTest {
 
         assertThat(miseEnForme.recu.semaine())
                 .isEqualTo(Semaine.seTerminantLe(LocalDate.of(2026, 12, 13), ReglageReset.PAR_DEFAUT, PARIS));
+    }
+
+    @Test
+    @DisplayName("RG-0001 : avec un reset réglé le lundi à 09:00, le rapport par défaut porte sur la dernière semaine du lundi 09:00 au lundi 09:00")
+    void reglage_du_reset_utilise() {
+        ReglageReset lundiNeufHeures = new ReglageReset(DayOfWeek.MONDAY, LocalTime.of(9, 0));
+        ProduireRapport avecReglage = new ProduireRapport(mercrediNeufDecembre, lundiNeufHeures, miseEnForme, depot);
+
+        avecReglage.produire(PROJET);
+
+        assertThat(miseEnForme.recu.semaine())
+                .isEqualTo(Semaine.seTerminantLe(LocalDate.of(2026, 12, 7), lundiNeufHeures, PARIS));
     }
 
     @Test
