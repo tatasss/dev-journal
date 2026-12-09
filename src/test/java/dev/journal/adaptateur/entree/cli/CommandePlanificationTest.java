@@ -74,6 +74,17 @@ class CommandePlanificationTest {
         assertThat(affiche).contains("New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 11:01");
     }
 
+    @Test
+    @DisplayName("rapportHebdo-TECH-10 : un avertissement par paramètre illisible, chacun sur sa ligne de commentaire")
+    void deux_parametres_illisibles() throws IOException {
+        configuration("semaine.reset.jour=lundy", "semaine.reset.heure=11h");
+
+        assertThat(planification(Path.of("dev-journal.cmd")).lines().limit(3).toList()).containsExactly(
+                "# Paramètre semaine.reset.jour illisible (« lundy ») : valeur par défaut dimanche utilisée.",
+                "# Paramètre semaine.reset.heure illisible (« 11h ») : valeur par défaut 11:00 utilisée.",
+                "# Installe (ou remplace) la tâche planifiée de dev-journal. À relire, puis à exécuter dans PowerShell.");
+    }
+
     private void configuration(String... lignes) throws IOException {
         Path dossierCentral = Files.createDirectories(racine.resolve("central"));
         Files.write(dossierCentral.resolve("config.properties"), List.of(lignes), StandardCharsets.UTF_8);
