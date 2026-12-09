@@ -12,7 +12,7 @@ Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.m
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 6 | 0 | 0 | 1 |
+| majeur | 6 | 1 | 0 | 0 |
 | mineur | 7 | 0 | 0 | 1 |
 
 Aucun mutant survivant : aucun constat `test-faible` issu de PIT. PIT ne
@@ -188,9 +188,11 @@ unitaire, exception consignée au cadrage technique.
   environ 78 × 61 processus `git`. Le point était déjà noté au cadrage.
 - **Preuve :** non démontré (pas de seuil de durée défini ; un test qui
   compterait les lectures vérifierait l'implémentation, pas le comportement).
-- **Décision :** à discuter. Option (c) retenue par l'utilisateur le
-  2026-12-09 : mesurer la durée réelle de `programme` pendant la recette
-  (étape 6) avant de choisir un pattern.
+- **Décision :** accepté par l'utilisateur le 2026-12-09, après mesure en
+  recette (`docs/revues/rapportHebdo-fonc.md`) : environ 3,2 s par rapport
+  pour 381 Mo de sessions, 32 s pour le premier lancement (10 rapports),
+  10 à 15 s attendues par lancement hebdomadaire. La durée lui convient ;
+  aucun pattern n'est ajouté.
 - **Décision importante requise :** oui, technique (pattern). (a) Mémoriser,
   pour une exécution, les sessions lues et les racines git (décorateur de
   `SourceSessions` et `HistoriqueGit` posé dans `Assemblage`, sans toucher
