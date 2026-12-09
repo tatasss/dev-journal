@@ -27,4 +27,16 @@ class FichiersDepotRapportsTest {
         assertThat(emplacement).isEqualTo(attendu);
         assertThat(attendu).hasContent("contenu du rapport").usingCharset(StandardCharsets.UTF_8);
     }
+
+    @Test
+    @DisplayName("RG-0010 : relancer le rapport d'une semaine remplace le fichier, sans reste de l'ancien contenu")
+    void relancer_remplace_le_fichier() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        Projet projet = new Projet(Path.of("D", "dev", "claude", "dev-journal"));
+        depot.ecrire(projet, LocalDate.of(2026, 12, 6), "ancien rapport, nettement plus long que le nouveau");
+
+        Path emplacement = depot.ecrire(projet, LocalDate.of(2026, 12, 6), "nouveau");
+
+        assertThat(emplacement).hasContent("nouveau").usingCharset(StandardCharsets.UTF_8);
+    }
 }
