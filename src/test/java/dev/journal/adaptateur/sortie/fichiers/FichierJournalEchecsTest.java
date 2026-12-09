@@ -1,0 +1,39 @@
+package dev.journal.adaptateur.sortie.fichiers;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.application.EchecProduction;
+import dev.journal.domaine.Projet;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class FichierJournalEchecsTest {
+
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+    private static final Instant DIMANCHE_13_A_11_01 = LocalDateTime.of(2026, 12, 13, 11, 1).atZone(PARIS).toInstant();
+    private static final Projet DEV_JOURNAL = new Projet(Path.of("D:\\dev\\claude\\dev-journal"));
+
+    @TempDir
+    Path dossierCentral;
+
+    @Test
+    @DisplayName("RG-0012 (rapportHebdo-TECH-15) : une ligne par échec, au format validé")
+    void ligne_au_format_valide() throws IOException {
+        Path fichier = dossierCentral.resolve("journal.txt");
+
+        new FichierJournalEchecs(fichier, PARIS).consigner(DIMANCHE_13_A_11_01,
+                new EchecProduction(DEV_JOURNAL, LocalDate.of(2026, 12, 13), "disque plein"));
+
+        assertThat(Files.readAllLines(fichier, StandardCharsets.UTF_8)).containsExactly(
+                "2026-12-13 11:01 · D:\\dev\\claude\\dev-journal · semaine se terminant le 2026-12-13 · disque plein");
+    }
+}
