@@ -53,6 +53,12 @@ final class CommandeRapport implements Callable<Integer> {
         Projet cible = new Projet(projet);
         RapportProduit produit =
                 semaine == null ? produireRapport.produire(cible) : produireRapport.produire(cible, semaine);
+        // RG-0011 : avant le chemin, qui reste la dernière ligne affichée.
+        if (produit.anciensSupprimes() == 1) {
+            environnement.sortie().println("1 ancien rapport supprimé");
+        } else if (produit.anciensSupprimes() > 1) {
+            environnement.sortie().println(produit.anciensSupprimes() + " anciens rapports supprimés");
+        }
         environnement.sortie().println(produit.fichier().toAbsolutePath());
         return 0;
     }
