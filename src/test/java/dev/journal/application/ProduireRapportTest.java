@@ -1,0 +1,64 @@
+package dev.journal.application;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.application.port.DepotRapports;
+import dev.journal.application.port.MiseEnForme;
+import dev.journal.domaine.Projet;
+import dev.journal.domaine.RapportHebdo;
+import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.Semaine;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class ProduireRapportTest {
+
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+    private static final Projet PROJET = new Projet(Path.of("projets", "dev-journal"));
+
+    private final Clock mercrediNeufDecembre =
+            Clock.fixed(LocalDateTime.of(2026, 12, 9, 15, 0).atZone(PARIS).toInstant(), PARIS);
+    private final MiseEnFormeEnMemoire miseEnForme = new MiseEnFormeEnMemoire();
+    private final DepotEnMemoire depot = new DepotEnMemoire();
+    private final ProduireRapport produireRapport =
+            new ProduireRapport(mercrediNeufDecembre, ReglageReset.PAR_DEFAUT, miseEnForme, depot);
+
+    @Test
+    @DisplayName("RG-0001 : sans semaine demandée, le rapport porte sur la dernière semaine complète selon l'horloge")
+    void sans_semaine_demandee_derniere_semaine_complete() {
+        produireRapport.produire(PROJET);
+
+        assertThat(miseEnForme.recu.semaine())
+                .isEqualTo(Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT, PARIS));
+    }
+
+    private static final class MiseEnFormeEnMemoire implements MiseEnForme {
+        RapportHebdo recu;
+
+        @Override
+        public String mettreEnForme(RapportHebdo rapport) {
+            recu = rapport;
+            return "contenu mis en forme";
+        }
+    }
+
+    private static final class DepotEnMemoire implements DepotRapports {
+        Projet projet;
+        LocalDate dateFin;
+        String contenu;
+        final Path emplacement = Path.of("central", "dev-journal", "2026-12-06.md");
+
+        @Override
+        public Path ecrire(Projet projet, LocalDate dateFin, String contenu) {
+            this.projet = projet;
+            this.dateFin = dateFin;
+            this.contenu = contenu;
+            return emplacement;
+        }
+    }
+}
