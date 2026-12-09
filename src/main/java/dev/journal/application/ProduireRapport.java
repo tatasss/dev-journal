@@ -27,7 +27,7 @@ public final class ProduireRapport {
     /** Produit le rapport de la dernière semaine complète et renvoie l'emplacement du fichier. */
     public Path produire(Projet projet) {
         Semaine semaine = Semaine.derniereComplete(horloge.instant(), reglage, horloge.getZone());
-        miseEnForme.mettreEnForme(new RapportHebdo(projet, semaine));
-        return null;
+        String contenu = miseEnForme.mettreEnForme(new RapportHebdo(projet, semaine));
+        return depot.ecrire(projet, semaine.fin().toLocalDate(), contenu);
     }
 }

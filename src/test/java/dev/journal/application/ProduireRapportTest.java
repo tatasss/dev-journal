@@ -37,6 +37,17 @@ class ProduireRapportTest {
                 .isEqualTo(Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT, PARIS));
     }
 
+    @Test
+    @DisplayName("RG-0010 : le rapport mis en forme est confié au dépôt avec le projet et la date de fin, et son emplacement est rendu")
+    void le_rapport_est_confie_au_depot() {
+        Path emplacement = produireRapport.produire(PROJET);
+
+        assertThat(depot.projet).isEqualTo(PROJET);
+        assertThat(depot.dateFin).isEqualTo(LocalDate.of(2026, 12, 6));
+        assertThat(depot.contenu).isEqualTo("contenu mis en forme");
+        assertThat(emplacement).isEqualTo(depot.emplacement);
+    }
+
     private static final class MiseEnFormeEnMemoire implements MiseEnForme {
         RapportHebdo recu;
 
