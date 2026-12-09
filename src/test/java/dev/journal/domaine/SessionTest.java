@@ -121,6 +121,18 @@ class SessionTest {
         assertThat(aCheval.coutDans(SEMAINE)).isEqualTo(new Cout.NonRepartissable());
     }
 
+    @Test
+    @DisplayName("RG-0007 : le titre donné par l'utilisateur l'emporte sur le titre généré")
+    void titre_donne_prioritaire() {
+        assertThat(sessionAvecTitres(Optional.of("Format des sessions"), Optional.of("Analyse des sessions"))
+                .titreAffiche()).isEqualTo("Format des sessions");
+    }
+
+    private static Session sessionAvecTitres(Optional<String> titreDonne, Optional<String> titreGenere) {
+        return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), List.of(), List.of(),
+                Optional.empty(), titreDonne, titreGenere);
+    }
+
     private static Session sessionAvecCout(Optional<BigDecimal> dernierCout, LocalDateTime... prompts) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(),
                 Arrays.stream(prompts).map(moment -> new PromptHumain(instant(moment))).toList(), List.of(), dernierCout);

@@ -10,11 +10,21 @@ import java.util.Optional;
  * Les prompts humains et les appels au modèle sont dans l'ordre du fichier.
  */
 public record Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts,
-                      List<AppelModele> appels, Optional<BigDecimal> dernierCout) {
+                      List<AppelModele> appels, Optional<BigDecimal> dernierCout,
+                      Optional<String> titreDonne, Optional<String> titreGenere) {
+
+    /** RG-0007 : à défaut de titre, l'identifiant raccourci. */
+    private static final int ID_COURT = 8;
 
     public Session {
         prompts = List.copyOf(prompts);
         appels = List.copyOf(appels);
+    }
+
+    /** Session sans titre. */
+    public Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts,
+                   List<AppelModele> appels, Optional<BigDecimal> dernierCout) {
+        this(id, repertoireLancement, prompts, appels, dernierCout, Optional.empty(), Optional.empty());
     }
 
     /** Session sans coût enregistré. */
@@ -62,5 +72,10 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
             return new Cout.NonRepartissable();
         }
         return dernierCout.<Cout>map(Cout.Connu::new).orElse(new Cout.NonDisponible());
+    }
+
+    /** RG-0007 : titre sous lequel la session est affichée. */
+    public String titreAffiche() {
+        return titreDonne.orElseThrow();
     }
 }
