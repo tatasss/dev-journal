@@ -7,6 +7,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -30,7 +31,8 @@ public final class FichierJournalEchecs implements JournalEchecs {
         String ligne = HORODATAGE.format(instant.atZone(zone)) + " · " + echec.projet().chemin()
                 + " · semaine se terminant le " + echec.dateFin() + " · " + echec.cause() + System.lineSeparator();
         try {
-            Files.writeString(fichier, ligne, StandardCharsets.UTF_8);
+            Files.writeString(fichier, ligne, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND);
         } catch (IOException e) {
             throw new UncheckedIOException("Écriture du journal impossible : " + fichier, e);
         }

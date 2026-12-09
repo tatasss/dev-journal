@@ -36,4 +36,18 @@ class FichierJournalEchecsTest {
         assertThat(Files.readAllLines(fichier, StandardCharsets.UTF_8)).containsExactly(
                 "2026-12-13 11:01 · D:\\dev\\claude\\dev-journal · semaine se terminant le 2026-12-13 · disque plein");
     }
+
+    @Test
+    @DisplayName("RG-0012 : un nouvel échec s'ajoute à la fin, les lignes précédentes sont gardées")
+    void ajout_en_fin_de_journal() throws IOException {
+        Path fichier = dossierCentral.resolve("journal.txt");
+        Files.writeString(fichier, "ligne d'un lancement précédent" + System.lineSeparator(), StandardCharsets.UTF_8);
+
+        new FichierJournalEchecs(fichier, PARIS).consigner(DIMANCHE_13_A_11_01,
+                new EchecProduction(DEV_JOURNAL, LocalDate.of(2026, 12, 13), "disque plein"));
+
+        assertThat(Files.readAllLines(fichier, StandardCharsets.UTF_8)).containsExactly(
+                "ligne d'un lancement précédent",
+                "2026-12-13 11:01 · D:\\dev\\claude\\dev-journal · semaine se terminant le 2026-12-13 · disque plein");
+    }
 }
