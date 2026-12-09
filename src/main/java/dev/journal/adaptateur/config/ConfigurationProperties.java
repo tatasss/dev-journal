@@ -33,9 +33,12 @@ public final class ConfigurationProperties {
             return ReglageReset.PAR_DEFAUT;
         }
         Properties proprietes = lire();
-        return new ReglageReset(
-                DayOfWeek.from(JOUR.parse(proprietes.getProperty("semaine.reset.jour").strip())),
-                LocalTime.parse(proprietes.getProperty("semaine.reset.heure").strip()));
+        String jour = proprietes.getProperty("semaine.reset.jour");
+        String heure = proprietes.getProperty("semaine.reset.heure");
+        if (jour == null || heure == null) {
+            return ReglageReset.PAR_DEFAUT;
+        }
+        return new ReglageReset(DayOfWeek.from(JOUR.parse(jour.strip())), LocalTime.parse(heure.strip()));
     }
 
     private Properties lire() {

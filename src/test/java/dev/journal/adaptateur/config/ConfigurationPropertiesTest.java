@@ -37,6 +37,14 @@ class ConfigurationPropertiesTest {
         assertThat(configuration.reglageReset()).isEqualTo(new ReglageReset(DayOfWeek.MONDAY, LocalTime.of(9, 0)));
     }
 
+    @Test
+    @DisplayName("RG-0001 : un fichier de configuration sans les clés du reset garde le dimanche à 11:00")
+    void fichier_sans_les_cles_du_reset() throws IOException {
+        ConfigurationProperties configuration = configuration("autre.parametre=valeur");
+
+        assertThat(configuration.reglageReset()).isEqualTo(ReglageReset.PAR_DEFAUT);
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
