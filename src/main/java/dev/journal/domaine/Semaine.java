@@ -26,7 +26,7 @@ public record Semaine(ZonedDateTime debut, ZonedDateTime fin) {
     }
 
     public Duration duree() {
-        return Duration.ofHours(169);
+        return Duration.between(debut, fin);
     }
 
     public boolean contient(Instant instant) {

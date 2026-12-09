@@ -74,4 +74,12 @@ class SemaineTest {
 
         assertThat(semaine.duree()).isEqualTo(Duration.ofHours(169));
     }
+
+    @Test
+    @DisplayName("RG-0001 : une semaine contenant le passage à l'heure d'été (29 mars 2026) dure 167 h")
+    void semaine_du_passage_a_l_heure_d_ete() {
+        Semaine semaine = Semaine.seTerminantLe(LocalDate.of(2026, 3, 29), ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(semaine.duree()).isEqualTo(Duration.ofHours(167));
+    }
 }
