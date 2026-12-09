@@ -20,6 +20,9 @@ class MarkdownMiseEnFormeTest {
     private static final Semaine SEMAINE =
             Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT, ZoneId.of("Europe/Paris"));
     private static final Projet PROJET = new Projet(Path.of("dev-journal"));
+    /** Fin de ligne d'une session sans tokens dans la semaine (RG-0005). */
+    private static final String SANS_TOKENS =
+            " — tokens : 0 en entrée, 0 en sortie, 0 lus du cache, 0 écrits dans le cache";
 
     private final MarkdownMiseEnForme miseEnForme = new MarkdownMiseEnForme();
 
@@ -43,23 +46,23 @@ class MarkdownMiseEnFormeTest {
         assertThat(texte).contains("""
                 ## Sessions (2)
 
-                - 3f2b8c1e : 3 prompts humains
-                - 9a0c44d2 : 2 prompts humains
-                """);
+                - 3f2b8c1e : 3 prompts humains%1$s
+                - 9a0c44d2 : 2 prompts humains%1$s
+                """.formatted(SANS_TOKENS));
     }
 
     @Test
     @DisplayName("RG-0003 : au singulier, la ligne indique « 1 prompt humain »")
     void un_seul_prompt() {
         assertThat(mettreEnForme(new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 1, false)))
-                .contains("- 3f2b8c1e : 1 prompt humain\n");
+                .contains("- 3f2b8c1e : 1 prompt humain" + SANS_TOKENS + "\n");
     }
 
     @Test
     @DisplayName("RG-0003 : une session à cheval est signalée « à cheval »")
     void session_a_cheval() {
         assertThat(mettreEnForme(new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 2, true)))
-                .contains("- 3f2b8c1e : 2 prompts humains, à cheval\n");
+                .contains("- 3f2b8c1e : 2 prompts humains, à cheval" + SANS_TOKENS + "\n");
     }
 
     @Test
@@ -70,6 +73,15 @@ class MarkdownMiseEnFormeTest {
 
                 Aucune session cette semaine.
                 """);
+    }
+
+    @Test
+    @DisplayName("RG-0005 : la ligne d'une session donne ses quatre totaux de tokens")
+    void tokens_d_une_session() {
+        assertThat(mettreEnForme(new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 3, true,
+                new Tokens(1_200, 500, 8_000, 2_000))))
+                .contains("- 3f2b8c1e : 3 prompts humains, à cheval — tokens : 1 200 en entrée, 500 en sortie, "
+                        + "8 000 lus du cache, 2 000 écrits dans le cache\n");
     }
 
     @Test

@@ -30,7 +30,11 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
             texte.append("- ").append(session.id(), 0, ID_COURT)
                     .append(" : ").append(session.prompts())
                     .append(session.prompts() == 1 ? " prompt humain" : " prompts humains")
-                    .append(session.aCheval() ? ", à cheval" : "").append("\n");
+                    .append(session.aCheval() ? ", à cheval" : "")
+                    .append(" — tokens : ").append(nombre(session.tokens().entree())).append(" en entrée, ")
+                    .append(nombre(session.tokens().sortie())).append(" en sortie, ")
+                    .append(nombre(session.tokens().lusCache())).append(" lus du cache, ")
+                    .append(nombre(session.tokens().ecritsCache())).append(" écrits dans le cache\n");
         }
         Tokens tokens = rapport.tokens();
         texte.append("\n## Tokens de la semaine\n\n")
