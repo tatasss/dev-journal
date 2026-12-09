@@ -14,6 +14,9 @@ public interface DepotRapports {
     /** RG-0011 : dates de fin des semaines dont le projet a un rapport, de la plus ancienne à la plus récente. */
     List<LocalDate> lister(Projet projet);
 
-    /** RG-0011 : supprime le rapport du projet pour la semaine se terminant à {@code dateFin}. */
-    void supprimer(Projet projet, LocalDate dateFin);
+    /**
+     * RG-0011 : supprime le rapport du projet pour la semaine se terminant à {@code dateFin} ;
+     * {@code false} si un autre programme en empêche la suppression (le rapport reste alors en place).
+     */
+    boolean supprimer(Projet projet, LocalDate dateFin);
 }

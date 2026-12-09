@@ -398,8 +398,8 @@ class ProduireRapportTest {
         }
 
         @Override
-        public void supprimer(Projet projet, LocalDate dateFin) {
-            rapports.getOrDefault(projet, new TreeSet<>()).remove(dateFin);
+        public boolean supprimer(Projet projet, LocalDate dateFin) {
+            return rapports.getOrDefault(projet, new TreeSet<>()).remove(dateFin);
         }
     }
 }

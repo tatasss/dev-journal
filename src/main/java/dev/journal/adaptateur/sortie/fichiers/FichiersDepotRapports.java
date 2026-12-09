@@ -79,11 +79,12 @@ public final class FichiersDepotRapports implements DepotRapports {
     }
 
     @Override
-    public void supprimer(Projet projet, LocalDate dateFin) {
+    public boolean supprimer(Projet projet, LocalDate dateFin) {
         Path fichier = dossierCentral;
         try {
             fichier = dossierCentral.resolve(nom(projet)).resolve(dateFin + ".md");
             Files.deleteIfExists(fichier);
+            return true;
         } catch (IOException e) {
             throw new UncheckedIOException("Suppression du rapport impossible : " + fichier, e);
         }
