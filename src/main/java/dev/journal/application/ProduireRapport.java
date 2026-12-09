@@ -62,15 +62,19 @@ public final class ProduireRapport {
                 .sorted(Comparator.comparing(Commit::dateAuteur))
                 .toList());
         String contenu = miseEnForme.mettreEnForme(new RapportHebdo(projet, semaine, sessions, commits));
-        Path fichier = depot.ecrire(projet, semaine.fin().toLocalDate(), contenu);
-        return new RapportProduit(fichier, supprimerAnciens(projet));
+        LocalDate dateFin = semaine.fin().toLocalDate();
+        Path fichier = depot.ecrire(projet, dateFin, contenu);
+        return new RapportProduit(fichier, supprimerAnciens(projet, dateFin));
     }
 
-    /** RG-0011 : supprime les rapports du projet dont la semaine s'est terminée avant aujourd'hui moins la durée. */
-    private int supprimerAnciens(Projet projet) {
+    /**
+     * RG-0011 : supprime les rapports du projet dont la semaine s'est terminée avant aujourd'hui moins la durée,
+     * sauf celui qui vient d'être produit.
+     */
+    private int supprimerAnciens(Projet projet, LocalDate produit) {
         LocalDate limite = LocalDate.now(horloge).minus(conservation);
         List<LocalDate> anciens = depot.lister(projet).stream()
-                .filter(dateFin -> dateFin.isBefore(limite))
+                .filter(dateFin -> dateFin.isBefore(limite) && !dateFin.equals(produit))
                 .toList();
         anciens.forEach(dateFin -> depot.supprimer(projet, dateFin));
         return anciens.size();

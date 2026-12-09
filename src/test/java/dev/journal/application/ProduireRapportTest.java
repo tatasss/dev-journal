@@ -263,6 +263,18 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0011 : le rapport qui vient d'être produit n'est pas supprimé, même plus ancien que la durée")
+    void rapport_produit_jamais_supprime() {
+        LocalDate juin = LocalDate.of(2026, 6, 7);
+        depot.existe(PROJET, LocalDate.of(2026, 5, 31));
+
+        RapportProduit produit = produireRapport.produire(PROJET, juin);
+
+        assertThat(produit.anciensSupprimes()).isEqualTo(1);
+        assertThat(depot.lister(PROJET)).containsExactly(juin);
+    }
+
+    @Test
     @DisplayName("RG-0007 : chaque session du rapport porte son titre affiché")
     void titres_des_sessions() {
         PromptHumain jeudi = new PromptHumain(LocalDateTime.of(2026, 12, 3, 10, 0).atZone(PARIS).toInstant());
