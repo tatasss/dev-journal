@@ -9,6 +9,7 @@ import dev.journal.domaine.RapportHebdo;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.SessionDeLaSemaine;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
@@ -61,6 +62,17 @@ public final class ProduireRapport {
                 .sorted(Comparator.comparing(Commit::dateAuteur))
                 .toList());
         String contenu = miseEnForme.mettreEnForme(new RapportHebdo(projet, semaine, sessions, commits));
-        return new RapportProduit(depot.ecrire(projet, semaine.fin().toLocalDate(), contenu), 0);
+        Path fichier = depot.ecrire(projet, semaine.fin().toLocalDate(), contenu);
+        return new RapportProduit(fichier, supprimerAnciens(projet));
+    }
+
+    /** RG-0011 : supprime les rapports du projet dont la semaine s'est terminée avant aujourd'hui moins la durée. */
+    private int supprimerAnciens(Projet projet) {
+        LocalDate limite = LocalDate.now(horloge).minus(conservation);
+        List<LocalDate> anciens = depot.lister(projet).stream()
+                .filter(dateFin -> dateFin.isBefore(limite))
+                .toList();
+        anciens.forEach(dateFin -> depot.supprimer(projet, dateFin));
+        return anciens.size();
     }
 }

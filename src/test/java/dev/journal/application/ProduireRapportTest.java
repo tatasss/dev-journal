@@ -29,8 +29,12 @@ import java.time.Period;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -216,6 +220,18 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0011 : les rapports dont la semaine s'est terminée il y a plus de 3 mois sont supprimés et comptés")
+    void anciens_rapports_supprimes() {
+        // Aujourd'hui : mercredi 9 décembre 2026 ; 3 mois avant : 9 septembre 2026.
+        depot.existe(PROJET, LocalDate.of(2026, 7, 26), LocalDate.of(2026, 9, 6), LocalDate.of(2026, 10, 4));
+
+        RapportProduit produit = produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(produit.anciensSupprimes()).isEqualTo(2);
+        assertThat(depot.lister(PROJET)).containsExactly(LocalDate.of(2026, 10, 4), LocalDate.of(2026, 12, 6));
+    }
+
+    @Test
     @DisplayName("RG-0007 : chaque session du rapport porte son titre affiché")
     void titres_des_sessions() {
         PromptHumain jeudi = new PromptHumain(LocalDateTime.of(2026, 12, 3, 10, 0).atZone(PARIS).toInstant());
@@ -305,22 +321,30 @@ class ProduireRapportTest {
         LocalDate dateFin;
         String contenu;
         final Path emplacement = Path.of("central", "dev-journal", "2026-12-06.md");
+        /** Dates des rapports présents, par projet (RG-0011). */
+        final Map<Projet, SortedSet<LocalDate>> rapports = new HashMap<>();
+
+        void existe(Projet projet, LocalDate... dates) {
+            rapports.computeIfAbsent(projet, p -> new TreeSet<>()).addAll(List.of(dates));
+        }
 
         @Override
         public Path ecrire(Projet projet, LocalDate dateFin, String contenu) {
             this.projet = projet;
             this.dateFin = dateFin;
             this.contenu = contenu;
+            existe(projet, dateFin);
             return emplacement;
         }
 
         @Override
         public List<LocalDate> lister(Projet projet) {
-            return List.of();
+            return List.copyOf(rapports.getOrDefault(projet, new TreeSet<>()));
         }
 
         @Override
         public void supprimer(Projet projet, LocalDate dateFin) {
+            rapports.getOrDefault(projet, new TreeSet<>()).remove(dateFin);
         }
     }
 }
