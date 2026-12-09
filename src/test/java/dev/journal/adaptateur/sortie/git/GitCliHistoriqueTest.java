@@ -169,6 +169,14 @@ class GitCliHistoriqueTest {
         assertThat(new GitCliHistorique("git-introuvable-dev-journal").commits(depot)).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0008 : un dépôt sans aucun commit donne une liste vide, pas une absence de dépôt")
+    void depot_sans_commit() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+
+        assertThat(git.commits(depot)).contains(List.of());
+    }
+
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
     private static String commiter(Path depot, String message, String dateAuteur) throws Exception {
         return commiter(depot, message, dateAuteur, dateAuteur);
