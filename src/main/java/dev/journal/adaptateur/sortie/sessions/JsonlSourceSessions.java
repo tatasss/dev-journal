@@ -58,7 +58,9 @@ public final class JsonlSourceSessions implements SourceSessions {
         }
         try (Stream<Path> fichiers = Files.find(dossierSessions, 2,
                 (chemin, attributs) -> attributs.isRegularFile() && chemin.getFileName().toString().endsWith(EXTENSION))) {
-            return new LectureSessions(fichiers.flatMap(fichier -> lire(fichier).stream()).toList(), 0);
+            List<Optional<Session>> lues = fichiers.map(JsonlSourceSessions::lire).toList();
+            int illisibles = (int) lues.stream().filter(Optional::isEmpty).count();
+            return new LectureSessions(lues.stream().flatMap(Optional::stream).toList(), illisibles);
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture des sessions impossible : " + dossierSessions, e);
         }

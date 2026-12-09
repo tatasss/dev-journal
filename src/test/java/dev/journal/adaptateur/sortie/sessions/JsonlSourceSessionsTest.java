@@ -505,6 +505,21 @@ class JsonlSourceSessionsTest {
         }
     }
 
+    @Test
+    @DisplayName("RG-0009 : la lecture compte un fichier de session illisible")
+    void compte_un_fichier_illisible() throws IOException {
+        String autre = "3f2b8c1e-0000-4000-8000-000000000002";
+        ecrireSession("D--dev-claude-dev-journal", ID, entree("attachment", CWD));
+        ecrireSession("D--dev-claude-dev-journal", autre, entree("attachment", CWD));
+        Path verrouillee = dossierSessions.resolve("D--dev-claude-dev-journal").resolve(autre + ".jsonl");
+
+        try (FileChannel canal = FileChannel.open(verrouillee, StandardOpenOption.READ, StandardOpenOption.WRITE);
+                FileLock verrou = canal.lock()) {
+            assertThat(verrou.isValid()).isTrue();
+            assertThat(new JsonlSourceSessions(dossierSessions).sessions().fichiersIllisibles()).isEqualTo(1);
+        }
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions().sessions();
     }
