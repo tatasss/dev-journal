@@ -217,7 +217,7 @@ titre donné vide dans une vraie session).
 
 ### rapportHebdo-RG-0008 — Commits de la semaine
 
-**Statut :** validée
+**Statut :** implémentée
 
 Le rapport liste les commits du projet dont la date d'auteur est dans la
 semaine, du plus ancien au plus récent, avec : hash court, date d'auteur,

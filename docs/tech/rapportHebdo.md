@@ -131,6 +131,16 @@ recours.
 **Projet sans dépôt ou disparu (RG-0008).** `git` absent, répertoire supprimé
 ou pas un dépôt → section « pas de dépôt git », jamais d'échec du rapport.
 
+**Commits (RG-0008).** `git log --all -z --format=%h%x1f%aI%x1f%P%x1f%B` :
+toutes les références, chaque commit une fois ; merge = plusieurs parents ;
+première ligne de `%B` (et non `%s`, qui joint le premier paragraphe). Le
+filtrage sur la date d'auteur se fait dans `ProduireRapport`, pas avec
+`--since` (qui porte sur la date de commit). Format choisi par l'utilisateur le
+2026-12-09, section `## Commits (N)` en fin de rapport :
+`- <hash court> · <date d'auteur> · <première ligne>[ (merge)]` ;
+sans commit : « Aucun commit cette semaine. » ; sans dépôt : `## Commits` puis
+`pas de dépôt git`.
+
 ## Stratégie de test
 
 - TDD sur le domaine et les cas d'usage, ports simulés par des implémentations
