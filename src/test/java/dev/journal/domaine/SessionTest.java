@@ -128,6 +128,13 @@ class SessionTest {
                 .titreAffiche()).isEqualTo("Format des sessions");
     }
 
+    @Test
+    @DisplayName("RG-0007 : sans titre donné par l'utilisateur, le titre affiché est le titre généré")
+    void titre_genere_a_defaut() {
+        assertThat(sessionAvecTitres(Optional.empty(), Optional.of("Analyse des sessions")).titreAffiche())
+                .isEqualTo("Analyse des sessions");
+    }
+
     private static Session sessionAvecTitres(Optional<String> titreDonne, Optional<String> titreGenere) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), List.of(), List.of(),
                 Optional.empty(), titreDonne, titreGenere);
