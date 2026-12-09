@@ -306,7 +306,7 @@ chemin du fichier produit est affiché à l'écran.
 
 ### rapportHebdo-RG-0011 — Durée de conservation
 
-**Statut :** brouillon
+**Statut :** validée
 
 Les rapports sont conservés 3 mois par défaut ; la durée est modifiable par
 paramètre. Lorsqu'un rapport est produit, les rapports du même projet dont la
