@@ -102,6 +102,13 @@ porte jamais (`queue-operation`, `api-request-route`, `mode`…), le premier
 Une session sans aucun `cwd` n'est rattachée à aucun projet. À vérifier en
 recette : les sessions `derived-from` / `relocated` (reprises ou déplacées).
 
+**Liste des sessions (RG-0003).** Format choisi par l'utilisateur le
+2026-12-09 : une section `## Sessions (N)`, une ligne par session
+`- <8 premiers caractères de l'id> : N prompts humains[, à cheval]`
+(« 1 prompt humain » au singulier), triées par premier prompt de la semaine ;
+sans session : « Aucune session cette semaine. ». L'identifiant court sera
+remplacé par le titre avec RG-0007.
+
 **Projet sans dépôt ou disparu (RG-0008).** `git` absent, répertoire supprimé
 ou pas un dépôt → section « pas de dépôt git », jamais d'échec du rapport.
 

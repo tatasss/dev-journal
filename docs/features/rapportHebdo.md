@@ -98,14 +98,15 @@ pas à décider, car il ne permet pas de retrouver le chemin.
 
 ### rapportHebdo-RG-0003 — Session de la semaine
 
-**Statut :** validée
+**Statut :** brouillon
 
 Une session principale du projet fait partie de la semaine si au moins un de
 ses prompts humains (RG-0004) est horodaté dans la semaine. Les transcripts de
 sous-agents ne sont pas des sessions. Une session à cheval sur plusieurs
 semaines apparaît dans chacune ; ses chiffres y sont limités à ce qui s'est
 passé pendant la semaine (prompts, tokens), et elle est signalée comme
-« à cheval ».
+« à cheval ». Une session est à cheval si elle a au moins un prompt humain
+hors de la semaine (Q11).
 
 #### rapportHebdo-RG-0003-CA-01
 
@@ -382,6 +383,9 @@ produit pour un projet sans session dans la semaine.
   (non tapée) → c'est un prompt humain : il décide de l'envoyer.
 - [x] **Q10** (RG-0004) : commandes `/…` et `!…` tapées par l'utilisateur →
   ce ne sont pas des prompts humains : elles ne sont pas envoyées au modèle.
+- [x] **Q11** (RG-0003) : qu'est-ce qu'une session « à cheval » ? → une
+  session qui a au moins un prompt humain hors de la semaine (pas une simple
+  activité, comme des résultats d'outils).
 
 ## Historique
 
@@ -419,3 +423,5 @@ produit pour un projet sans session dans la semaine.
   repassée en brouillon.
 - 2026-12-09 : RG-0002 remise en validée à la demande de l'utilisateur : une
   RG n'est implémentée que lorsque ses scénarios passent.
+- 2026-12-09 : Q11 tranchée par l'utilisateur ; RG-0003 complétée et
+  repassée en brouillon.
