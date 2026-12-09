@@ -253,7 +253,7 @@ public class EtapesRapportHebdo {
 
     @Alors("^le rapport liste la session \"([^\"]*)\" avec (\\d+ prompts? humains?)$")
     public void le_rapport_liste_la_session_avec(String nom, String prompts) throws IOException {
-        assertThat(ligneDeSession(fichierAffiche(), nom)).contains(prompts);
+        assertThat(promptsDeLaSession(fichierAffiche(), nom)).contains(prompts);
     }
 
     @Alors("^la session \"([^\"]*)\" compte (\\d{1,3}(?: \\d{3})*) tokens en sortie$")
@@ -283,7 +283,7 @@ public class EtapesRapportHebdo {
     public void le_rapport_de_la_semaine_liste(String dateFin, String nom, String prompts, String aCheval)
             throws IOException {
         Path rapport = rapportsParSemaine.get(LocalDate.parse(dateFin, DATE));
-        assertThat(ligneDeSession(rapport, nom)).contains(prompts + (aCheval == null ? "" : ", à cheval"));
+        assertThat(promptsDeLaSession(rapport, nom)).contains(prompts + (aCheval == null ? "" : ", à cheval"));
     }
 
     /** Lignes de la section « Sessions » : {@code <id court> : <détail>} (docs/tech/rapportHebdo.md). */
@@ -307,6 +307,11 @@ public class EtapesRapportHebdo {
                 .filter(ligne -> ligne.startsWith(idCourt + " : "))
                 .map(ligne -> ligne.substring((idCourt + " : ").length()))
                 .findFirst();
+    }
+
+    /** Détail de la session sans ses tokens (RG-0005) : {@code N prompts humains[, à cheval]}. */
+    private Optional<String> promptsDeLaSession(Path rapport, String nom) throws IOException {
+        return ligneDeSession(rapport, nom).map(ligne -> ligne.split(" — tokens : ", 2)[0]);
     }
 
     private void lancer(String... arguments) {
