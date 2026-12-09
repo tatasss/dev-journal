@@ -182,3 +182,26 @@ la tâche planifiée comme pour les lancements à la main.
 Écarté : option de ligne de commande `--dossier-central`, qu'il faudrait
 répéter à chaque lancement ; un oubli éparpillerait les rapports et le
 registre des noms de projets entre deux dossiers.
+
+## D-0017 — Commande `planification` : script PowerShell affiché, lanceur à côté du jar
+
+**Statut :** proposée
+
+Contexte : D-0006 veut une tâche à deux déclencheurs (hebdomadaire et à
+l'ouverture de session) avec rattrapage des exécutions manquées ;
+`schtasks /create` ne sait poser qu'un déclencheur par commande.
+Choix :
+- `dev-journal planification` affiche, sans rien exécuter, une commande
+  PowerShell `Register-ScheduledTask` : tâche `dev-journal`, déclencheur
+  hebdomadaire au jour du reset et une minute après son heure (réglage de
+  rapportHebdo-RG-0001, passage au jour suivant si l'heure dépasse 23:59),
+  déclencheur à l'ouverture de session, option `StartWhenAvailable`, action
+  `<lanceur> programme`.
+- Le lanceur est `dev-journal.cmd`, dans le dossier du jar en cours
+  d'exécution ; le point d'entrée le reçoit par `Environnement`, comme les
+  autres chemins (D-0011), pour être testable.
+- Le jar Shade et `dev-journal.cmd` (D-0007) sont construits dans
+  rapportHebdo-RG-0012, puisque la commande affichée y renvoie.
+Écarté : deux commandes `schtasks` (deux tâches à tenir à jour), et un
+fichier XML de tâche à importer (moins lisible pour l'utilisateur, qui doit
+relire ce qu'il exécute).
