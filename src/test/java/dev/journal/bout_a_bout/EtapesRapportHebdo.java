@@ -62,6 +62,8 @@ public class EtapesRapportHebdo {
     private ZoneId zone;
     private Clock horloge;
     private String ecran = "";
+    /** Dépôt git créé par le scénario, où les étapes suivantes ajoutent leurs commits. */
+    private Path depotGit;
 
     @Before
     public void preparer() throws IOException {
@@ -224,6 +226,40 @@ public class EtapesRapportHebdo {
     public void racine_d_un_depot_git(String repertoire) throws IOException, InterruptedException {
         Path depot = Files.createDirectories(transposer(repertoire));
         assertThat(git(depot, "init", "--quiet")).as("git init").isZero();
+        depotGit = depot;
+    }
+
+    @Étantdonné("{string} n'est pas un dépôt git")
+    public void n_est_pas_un_depot_git(String repertoire) throws IOException, InterruptedException {
+        dans_aucun_depot_git(repertoire);
+    }
+
+    @Étantdonné("^le dépôt contient le commit « (.+) » du (.+ à \\d{2}:\\d{2}), présent sur les branches "
+            + "\"([^\"]*)\" et \"([^\"]*)\"$")
+    public void commit_sur_deux_branches(String message, String quand, String branche, String autre)
+            throws IOException, InterruptedException {
+        commiterGit(moment(quand), "checkout", "--quiet", "-b", branche);
+        commiterGit(moment(quand), "commit", "--quiet", "--allow-empty", "-m", message);
+        commiterGit(moment(quand), "branch", autre);
+    }
+
+    @Étantdonné("la branche active est {string}, qui ne contient pas ce commit")
+    public void branche_active_sans_ce_commit(String branche) throws IOException, InterruptedException {
+        // Branche sans ancêtre commun, avec son propre commit, antérieur à la semaine.
+        LocalDateTime avant = LocalDateTime.of(2026, 11, 2, 10, 0);
+        commiterGit(avant, "checkout", "--quiet", "--orphan", branche);
+        commiterGit(avant, "commit", "--quiet", "--allow-empty", "-m", "Début de " + branche);
+    }
+
+    @Étantdonné("^le dépôt contient le commit de merge « (.+) » du (.+ à \\d{2}:\\d{2})$")
+    public void commit_de_merge(String message, String quand) throws IOException, InterruptedException {
+        LocalDateTime avant = LocalDateTime.of(2026, 11, 2, 10, 0);
+        commiterGit(avant, "checkout", "--quiet", "-b", "main");
+        commiterGit(avant, "commit", "--quiet", "--allow-empty", "-m", "Premier commit");
+        commiterGit(avant, "checkout", "--quiet", "-b", "docs/ojalgo-presolve-corrige");
+        commiterGit(avant, "commit", "--quiet", "--allow-empty", "-m", "Corrige la doc");
+        commiterGit(avant, "checkout", "--quiet", "main");
+        commiterGit(moment(quand), "merge", "--quiet", "--no-ff", "-m", message, "docs/ojalgo-presolve-corrige");
     }
 
     @Étantdonné("{string} n'est dans aucun dépôt git")
@@ -297,6 +333,21 @@ public class EtapesRapportHebdo {
                 .hasValueSatisfying(ligne -> assertThat(ligne).contains(" en entrée, " + sortie + " en sortie, "));
     }
 
+    @Alors("la section des commits indique « pas de dépôt git »")
+    public void section_des_commits_sans_depot() throws IOException {
+        assertThat(lignesDeLaSection(fichierAffiche(), "## Commits")).containsExactly("pas de dépôt git");
+    }
+
+    @Alors("^la section des commits liste « (.+) » une seule fois$")
+    public void section_des_commits_une_seule_fois(String message) throws IOException {
+        assertThat(messagesDesCommits(fichierAffiche())).filteredOn(message::equals).hasSize(1);
+    }
+
+    @Alors("^la section des commits liste « (.+) », marqué comme merge$")
+    public void section_des_commits_merge(String message) throws IOException {
+        assertThat(messagesDesCommits(fichierAffiche())).contains(message + " (merge)");
+    }
+
     @Alors("^la session \"([^\"]*)\" est affichée sous le titre « (.+) »$")
     public void affichee_sous_le_titre(String nom, String titre) throws IOException {
         // Format (docs/tech/rapportHebdo.md) : « - <titre> : <détail> ».
@@ -364,6 +415,40 @@ public class EtapesRapportHebdo {
                 .filter(ligne -> ligne.startsWith(idCourt + " : "))
                 .map(ligne -> ligne.substring((idCourt + " : ").length()))
                 .findFirst();
+    }
+
+    /** Lignes non vides de la section dont le titre commence par {@code titre}, jusqu'à la suivante. */
+    private static List<String> lignesDeLaSection(Path rapport, String titre) throws IOException {
+        assertThat(rapport).as("rapport produit").isNotNull();
+        List<String> lignes = Files.readAllLines(rapport, StandardCharsets.UTF_8);
+        int section = lignes.indexOf(lignes.stream().filter(ligne -> ligne.startsWith(titre)).findFirst()
+                .orElseThrow(() -> new AssertionError("pas de section " + titre + " dans " + rapport)));
+        return lignes.subList(section + 1, lignes.size()).stream()
+                .takeWhile(ligne -> !ligne.startsWith("## "))
+                .filter(ligne -> !ligne.isBlank())
+                .toList();
+    }
+
+    /** Message de chaque commit listé : {@code - <hash> · <date> · <message>[ (merge)]} (docs/tech/rapportHebdo.md). */
+    private static List<String> messagesDesCommits(Path rapport) throws IOException {
+        return lignesDeLaSection(rapport, "## Commits").stream()
+                .filter(ligne -> ligne.startsWith("- "))
+                .map(ligne -> ligne.split(" · ", 3)[2])
+                .toList();
+    }
+
+    /** Lance git dans le dépôt du scénario, avec une identité fixe et les deux dates à {@code quand}. */
+    private void commiterGit(LocalDateTime quand, String... arguments) throws IOException, InterruptedException {
+        assertThat(depotGit).as("dépôt git du scénario").isNotNull();
+        String date = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(quand.atZone(zone));
+        List<String> commande = new ArrayList<>(List.of("git", "-C", depotGit.toString(),
+                "-c", "user.name=Testeur", "-c", "user.email=testeur@example.invalid", "-c", "commit.gpgsign=false"));
+        commande.addAll(List.of(arguments));
+        ProcessBuilder constructeur = new ProcessBuilder(commande)
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD);
+        constructeur.environment().putAll(Map.of("GIT_AUTHOR_DATE", date, "GIT_COMMITTER_DATE", date));
+        assertThat(constructeur.start().waitFor()).as("git " + String.join(" ", arguments)).isZero();
     }
 
     /** Détail de la session sans ses tokens (RG-0005) : {@code N prompts humains[, à cheval]}. */
