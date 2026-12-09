@@ -123,6 +123,18 @@ class LancementProgrammeTest {
         assertThat(depot.projetsAyantUnRapportLe(DIMANCHE_13)).containsExactly(EMPLOIE);
     }
 
+    @Test
+    @DisplayName("RG-0012 (rapportHebdo-TECH-15) : l'échec rendu porte le projet, la date de fin et la cause")
+    void echec_rendu() {
+        session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 10, 10, 0));
+        depot.echoueEnEcrivant(DEV_JOURNAL);
+
+        Lancement lancement = lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer();
+
+        assertThat(lancement.echecs()).containsExactly(new EchecProduction(DEV_JOURNAL, DIMANCHE_13,
+                "java.io.IOException: Écriture du rapport impossible : disque plein"));
+    }
+
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
         RattachementProjet rattachement = new RattachementProjet(() -> new LectureSessions(sessions, 0), new SansDepotGit());

@@ -40,6 +40,7 @@ public final class LancementProgramme {
     public Lancement lancer() {
         Map<Projet, List<Session>> sessionsParProjet = rattachement.sessionsParProjet();
         List<RapportProduit> produits = new ArrayList<>();
+        List<EchecProduction> echecs = new ArrayList<>();
         for (Semaine semaine : semainesCandidates(sessionsParProjet)) {
             LocalDate dateFin = semaine.fin().toLocalDate();
             sessionsParProjet.forEach((projet, sessions) -> {
@@ -49,11 +50,12 @@ public final class LancementProgramme {
                         produits.add(produireRapport.produire(projet, dateFin));
                     } catch (RuntimeException echec) {
                         // RG-0012 : un rapport en échec n'arrête pas les suivants (rapportHebdo-TECH-15, D-0018).
+                        echecs.add(new EchecProduction(projet, dateFin, echec.getMessage()));
                     }
                 }
             });
         }
-        return new Lancement(produits);
+        return new Lancement(produits, echecs);
     }
 
     /** Semaines complètes, de celle du plus ancien prompt à la dernière, dans l'ordre chronologique. */
