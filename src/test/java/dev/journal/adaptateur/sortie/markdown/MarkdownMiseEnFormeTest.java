@@ -47,6 +47,13 @@ class MarkdownMiseEnFormeTest {
                 """);
     }
 
+    @Test
+    @DisplayName("RG-0003 : au singulier, la ligne indique « 1 prompt humain »")
+    void un_seul_prompt() {
+        assertThat(mettreEnForme(new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 1, false)))
+                .contains("- 3f2b8c1e : 1 prompt humain\n");
+    }
+
     private String mettreEnForme(SessionDeLaSemaine... sessions) {
         return miseEnForme.mettreEnForme(new RapportHebdo(PROJET, SEMAINE, List.of(sessions)));
     }

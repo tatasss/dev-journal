@@ -21,8 +21,9 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
                 .append(" au ").append(MOMENT.format(rapport.semaine().fin())).append("\n\n")
                 .append("## Sessions (").append(rapport.sessions().size()).append(")\n\n");
         for (SessionDeLaSemaine session : rapport.sessions()) {
-            texte.append("- ").append(session.id(), 0, Math.min(ID_COURT, session.id().length()))
-                    .append(" : ").append(session.prompts()).append(" prompts humains\n");
+            texte.append("- ").append(session.id(), 0, ID_COURT)
+                    .append(" : ").append(session.prompts())
+                    .append(session.prompts() == 1 ? " prompt humain" : " prompts humains").append("\n");
         }
         return texte.toString();
     }
