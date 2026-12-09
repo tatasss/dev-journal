@@ -250,6 +250,16 @@ class JsonlSourceSessionsTest {
                 .containsExactly(new Tokens(3, 500, 20_000, 1_200), new Tokens(1, 40, 21_000, 300));
     }
 
+    @Test
+    @DisplayName("RG-0005 : un appel enregistré en plusieurs morceaux est horodaté par son premier morceau")
+    void horodatage_du_premier_morceau() throws IOException {
+        List<AppelModele> appels = appelsDe(
+                assistant("2026-12-06T09:59:58.000Z", "req_1", "claude-opus-5-5", 3, 500, 20_000, 1_200),
+                assistant("2026-12-06T10:00:03.000Z", "req_1", "claude-opus-5-5", 3, 500, 20_000, 1_200));
+
+        assertThat(appels).extracting(AppelModele::horodatage).containsExactly(Instant.parse("2026-12-06T09:59:58Z"));
+    }
+
     private List<AppelModele> appelsDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);

@@ -88,7 +88,7 @@ public final class JsonlSourceSessions implements SourceSessions {
                 }
                 JsonNode usage = entree.path("message").path("usage");
                 if (entree.path("type").asText().equals("assistant") && usage.isObject() && horodatage.isTextual()) {
-                    appels.put(entree.path("requestId").asText(),
+                    appels.putIfAbsent(entree.path("requestId").asText(),
                             new AppelModele(Instant.parse(horodatage.asText()), tokens(usage)));
                 }
             }
