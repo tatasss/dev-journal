@@ -32,7 +32,7 @@ Tout est calculé de façon déterministe, sans appel à un modèle.
 
 ### rapportHebdo-RG-0001 — Semaine couverte
 
-**Statut :** validée
+**Statut :** brouillon
 
 Une semaine est alignée sur le reset hebdomadaire du forfait Claude : elle
 commence le dimanche à 11:00:00 (inclus) et se termine le dimanche suivant à
@@ -40,7 +40,10 @@ commence le dimanche à 11:00:00 (inclus) et se termine le dimanche suivant à
 sont modifiables par paramètre. Une semaine est désignée par la date de son
 dimanche de fin. L'utilisateur choisit la semaine ; sans choix, c'est la
 dernière semaine complète, pour que relancer le rapport donne toujours le même
-résultat.
+résultat. Une date qui n'est pas le jour du reset désigne la semaine qui la
+contient, c'est-à-dire celle qui se termine au jour de reset suivant (Q7). Si
+le jour ou l'heure du reset donnés en paramètre sont illisibles, la valeur par
+défaut est utilisée et un avertissement est affiché à l'écran (Q8).
 
 #### rapportHebdo-RG-0001-CA-01
 
@@ -366,10 +369,13 @@ produit pour un projet sans session dans la semaine.
   une semaine lundi→dimanche → semaine alignée sur le reset du forfait
   (dimanche 11:00 → dimanche 11:00), lancement programmé pour tous les projets
   actifs.
-- [ ] **Q7** (RG-0001) : l'utilisateur demande une semaine par une date qui
+- [x] **Q7** (RG-0001) : l'utilisateur demande une semaine par une date qui
   n'est pas le jour du reset (ex. `--semaine 2026-12-09`, un mercredi) →
-  refus avec message, ou semaine qui contient cette date ? Relevé à l'étape 4.
-  Bloque ce cas seulement ; les CA de RG-0001 n'en dépendent pas.
+  la semaine qui contient cette date (celle se terminant le 13 décembre).
+- [x] **Q8** (RG-0001 ; à étendre à RG-0011) : un paramètre illisible dans la
+  configuration (ex. `semaine.reset.heure=11h`) → valeur par défaut et
+  avertissement à l'écran, pour que le lancement programmé, sans personne
+  devant l'écran, produise quand même les rapports.
 
 ## Historique
 
@@ -395,3 +401,5 @@ produit pour un projet sans session dans la semaine.
   l'utilisateur.
 - 2026-12-09 : Q7 ouverte (date de semaine qui n'est pas le jour du reset),
   relevée au début de l'implémentation.
+- 2026-12-09 : Q7 et Q8 tranchées par l'utilisateur ; RG-0001 complétée et
+  repassée en brouillon.
