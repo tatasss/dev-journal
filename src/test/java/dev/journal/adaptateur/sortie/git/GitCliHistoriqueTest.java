@@ -1,0 +1,39 @@
+package dev.journal.adaptateur.sortie.git;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Dépôts git réels, créés par le test dans un dossier temporaire. */
+class GitCliHistoriqueTest {
+
+    @TempDir
+    Path racine;
+
+    private final GitCliHistorique git = new GitCliHistorique();
+
+    @Test
+    @DisplayName("RG-0002 : un répertoire situé dans un dépôt a pour racine la racine du dépôt")
+    void racine_d_un_sous_repertoire() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        Path sousRepertoire = Files.createDirectories(depot.resolve("copilot-web").resolve("src"));
+
+        assertThat(git.racineDepot(sousRepertoire)).isEqualTo(Optional.of(depot.toRealPath()));
+    }
+
+    private static Path creerDepot(Path dossier) throws IOException, InterruptedException {
+        Files.createDirectories(dossier);
+        Process init = new ProcessBuilder("git", "init", "--quiet", dossier.toString())
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .start();
+        assertThat(init.waitFor()).as("git init").isZero();
+        return dossier;
+    }
+}
