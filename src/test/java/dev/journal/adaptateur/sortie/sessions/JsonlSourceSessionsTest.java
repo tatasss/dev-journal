@@ -10,6 +10,7 @@ import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.Session;
 import dev.journal.domaine.Tokens;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -286,6 +287,28 @@ class JsonlSourceSessionsTest {
 
         assertThat(appels).extracting(AppelModele::tokens)
                 .containsExactly(new Tokens(3, 500, 20_000, 1_200), new Tokens(1, 40, 21_000, 300));
+    }
+
+    @Test
+    @DisplayName("RG-0006 : le coût retenu est celui du dernier état de coût du fichier")
+    void dernier_etat_de_cout() throws IOException {
+        assertThat(coutDe(etatDeCout("0.40"), promptHumain("2026-12-03T09:00:00.000Z"), etatDeCout("1.63"),
+                etatDeCout("1.10"))).contains(new BigDecimal("1.10"));
+    }
+
+    private Optional<BigDecimal> coutDe(String... lignes) throws IOException {
+        String[] session = new String[lignes.length + 1];
+        session[0] = entree("attachment", CWD);
+        System.arraycopy(lignes, 0, session, 1, lignes.length);
+        ecrireSession("D--dev-claude-dev-journal", ID, session);
+        return sessions().getFirst().dernierCout();
+    }
+
+    /** État de coût cumulé, sans horodatage, tel que Claude Code l'enregistre (docs/session-format.md). */
+    private static String etatDeCout(String totalCostUSD) {
+        // Écrit tel quel : le JSON réel porte un nombre décimal, pas une chaîne.
+        return "{\"type\":\"cost-state\",\"sessionId\":\"" + ID + "\",\"totalCostUSD\":" + totalCostUSD
+                + ",\"hasUnknownModelCost\":false}";
     }
 
     private List<AppelModele> appelsDe(String... lignes) throws IOException {

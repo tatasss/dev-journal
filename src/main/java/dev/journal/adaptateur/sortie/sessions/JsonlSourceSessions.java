@@ -1,7 +1,10 @@
 package dev.journal.adaptateur.sortie.sessions;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.cfg.JsonNodeFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import dev.journal.application.port.SourceSessions;
 import dev.journal.domaine.AppelModele;
 import dev.journal.domaine.PromptHumain;
@@ -10,6 +13,7 @@ import dev.journal.domaine.Tokens;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,7 +32,11 @@ import java.util.stream.Stream;
 public final class JsonlSourceSessions implements SourceSessions {
 
     private static final String EXTENSION = ".jsonl";
-    private static final ObjectMapper JSON = new ObjectMapper();
+    /** Décimaux lus exactement (RG-0006 : {@code totalCostUSD}), sans passer par un double. */
+    private static final ObjectMapper JSON = JsonMapper.builder()
+            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+            .disable(JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES)
+            .build();
 
     private final Path dossierSessions;
 
@@ -82,6 +90,7 @@ public final class JsonlSourceSessions implements SourceSessions {
         List<PromptHumain> prompts = new ArrayList<>();
         // RG-0005 : un appel par requestId, à son premier morceau.
         Map<Object, AppelModele> appels = new LinkedHashMap<>();
+        Optional<BigDecimal> dernierCout = Optional.empty();
         try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
             for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
                 JsonNode entree = JSON.readTree(ligne);
@@ -100,8 +109,13 @@ public final class JsonlSourceSessions implements SourceSessions {
                     Object cle = requestId.isTextual() ? requestId.asText() : new Object();
                     appels.putIfAbsent(cle, new AppelModele(Instant.parse(horodatage.asText()), tokens(usage)));
                 }
+                // RG-0006 : coût cumulé, sans horodatage ; le dernier du fichier l'emporte.
+                JsonNode totalCostUSD = entree.path("totalCostUSD");
+                if (entree.path("type").asText().equals("cost-state") && totalCostUSD.isNumber()) {
+                    dernierCout = Optional.of(totalCostUSD.decimalValue());
+                }
             }
-            return new Session(id, repertoireLancement, prompts, List.copyOf(appels.values()));
+            return new Session(id, repertoireLancement, prompts, List.copyOf(appels.values()), dernierCout);
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture de la session impossible : " + fichier, e);
         }
