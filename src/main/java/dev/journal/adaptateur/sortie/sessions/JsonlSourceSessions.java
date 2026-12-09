@@ -63,6 +63,12 @@ public final class JsonlSourceSessions implements SourceSessions {
                 && !entree.path("isMeta").asBoolean();
     }
 
+    /** RG-0005 : le modèle {@code <synthetic>} désigne un message d'erreur généré localement, pas un appel. */
+    private static boolean estAppelModele(JsonNode entree) {
+        return entree.path("type").asText().equals("assistant")
+                && !entree.path("message").path("model").asText().equals("<synthetic>");
+    }
+
     /** RG-0005 : les quatre totaux d'un {@code message.usage}. */
     private static Tokens tokens(JsonNode usage) {
         return new Tokens(usage.path("input_tokens").asLong(), usage.path("output_tokens").asLong(),
@@ -87,7 +93,7 @@ public final class JsonlSourceSessions implements SourceSessions {
                     prompts.add(new PromptHumain(Instant.parse(horodatage.asText())));
                 }
                 JsonNode usage = entree.path("message").path("usage");
-                if (entree.path("type").asText().equals("assistant") && usage.isObject() && horodatage.isTextual()) {
+                if (estAppelModele(entree) && usage.isObject() && horodatage.isTextual()) {
                     appels.putIfAbsent(entree.path("requestId").asText(),
                             new AppelModele(Instant.parse(horodatage.asText()), tokens(usage)));
                 }

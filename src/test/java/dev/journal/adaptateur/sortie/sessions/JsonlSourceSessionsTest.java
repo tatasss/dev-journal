@@ -260,6 +260,12 @@ class JsonlSourceSessionsTest {
         assertThat(appels).extracting(AppelModele::horodatage).containsExactly(Instant.parse("2026-12-06T09:59:58Z"));
     }
 
+    @Test
+    @DisplayName("RG-0005 : un message d'erreur généré localement (modèle <synthetic>) n'est pas un appel au modèle")
+    void message_d_erreur_local() throws IOException {
+        assertThat(appelsDe(assistant("2026-12-03T09:01:00.000Z", "req_1", "<synthetic>", 0, 12, 0, 0))).isEmpty();
+    }
+
     private List<AppelModele> appelsDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
