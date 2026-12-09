@@ -2,9 +2,14 @@ package dev.journal.adaptateur.sortie.git;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.domaine.Commit;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,6 +53,49 @@ class GitCliHistoriqueTest {
         GitCliHistorique sansGit = new GitCliHistorique("git-introuvable-dev-journal");
 
         assertThat(sansGit.racineDepot(depot)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("RG-0008 : un commit présent seulement sur une branche qui n'est pas la branche active est lu")
+    void branche_non_active() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        commiter(depot, "Premier commit", "2026-12-01T10:00:00+01:00");
+        lancerGit(depot, "checkout", "--quiet", "-b", "feature/x");
+        commiter(depot, "Commit de la branche", "2026-12-03T10:00:00+01:00");
+        lancerGit(depot, "checkout", "--quiet", "-");
+
+        assertThat(git.commits(depot)).hasValueSatisfying(commits -> assertThat(commits)
+                .extracting(Commit::sujet).containsExactlyInAnyOrder("Premier commit", "Commit de la branche"));
+    }
+
+    /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
+    private static String commiter(Path depot, String message, String dateAuteur) throws Exception {
+        return commiter(depot, message, dateAuteur, dateAuteur);
+    }
+
+    private static String commiter(Path depot, String message, String dateAuteur, String dateCommit) throws Exception {
+        lancerGit(depot, Map.of("GIT_AUTHOR_DATE", dateAuteur, "GIT_COMMITTER_DATE", dateCommit),
+                "commit", "--quiet", "--allow-empty", "-m", message);
+        return lancerGit(depot, "rev-parse", "HEAD");
+    }
+
+    private static String lancerGit(Path depot, String... arguments) throws Exception {
+        return lancerGit(depot, Map.of(), arguments);
+    }
+
+    /** Lance git dans le dépôt, sans dépendre de la configuration de la machine ; renvoie sa sortie. */
+    private static String lancerGit(Path depot, Map<String, String> environnement, String... arguments)
+            throws Exception {
+        List<String> commande = new ArrayList<>(List.of("git", "-C", depot.toString(),
+                "-c", "user.name=Testeur", "-c", "user.email=testeur@example.invalid",
+                "-c", "commit.gpgsign=false", "-c", "i18n.commitEncoding=UTF-8"));
+        commande.addAll(List.of(arguments));
+        ProcessBuilder constructeur = new ProcessBuilder(commande).redirectErrorStream(true);
+        constructeur.environment().putAll(environnement);
+        Process processus = constructeur.start();
+        String sortie = new String(processus.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
+        assertThat(processus.waitFor()).as("git %s : %s", String.join(" ", arguments), sortie).isZero();
+        return sortie;
     }
 
     private static Path creerDepot(Path dossier) throws IOException, InterruptedException {
