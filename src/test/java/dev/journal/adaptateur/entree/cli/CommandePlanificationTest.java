@@ -3,12 +3,15 @@ package dev.journal.adaptateur.entree.cli;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -30,6 +33,20 @@ class CommandePlanificationTest {
                 .contains("New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME")
                 .contains("New-ScheduledTaskSettingsSet -StartWhenAvailable")
                 .contains("Register-ScheduledTask -TaskName 'dev-journal'");
+    }
+
+    @Test
+    @DisplayName("RG-0012 (D-0017) : le déclencheur hebdomadaire est une minute après le reset réglé")
+    void declencheur_suit_le_reglage_du_reset() throws IOException {
+        configuration("semaine.reset.jour=lundi", "semaine.reset.heure=09:00");
+
+        assertThat(planification(Path.of("dev-journal.cmd")))
+                .contains("New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 09:01");
+    }
+
+    private void configuration(String... lignes) throws IOException {
+        Path dossierCentral = Files.createDirectories(racine.resolve("central"));
+        Files.write(dossierCentral.resolve("config.properties"), List.of(lignes), StandardCharsets.UTF_8);
     }
 
     private String planification(Path lanceur) {
