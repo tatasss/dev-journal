@@ -86,6 +86,16 @@ class LancementProgrammeTest {
         assertThat(depot.ecritures).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0012 : une semaine plus ancienne que la durée de conservation n'est pas produite")
+    void semaine_hors_conservation_pas_produite() {
+        session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 9, 17, 10, 0), LocalDateTime.of(2026, 9, 24, 10, 0));
+
+        lancement(LocalDateTime.of(2026, 12, 22, 9, 0)).lancer();
+
+        assertThat(depot.ecritures).containsExactly("dev-journal/2026-09-27");
+    }
+
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
         RattachementProjet rattachement = new RattachementProjet(() -> sessions, new SansDepotGit());

@@ -62,9 +62,12 @@ public final class LancementProgramme {
         if (plusAncien.isEmpty()) {
             return List.of();
         }
+        // Une semaine antérieure à la limite de conservation serait supprimée au rapport suivant (RG-0011).
+        LocalDate limite = LocalDate.now(horloge).minus(conservation);
         List<Semaine> semaines = new ArrayList<>();
         for (Semaine semaine = Semaine.derniereComplete(horloge.instant(), reglage, horloge.getZone());
-                semaine.fin().toInstant().isAfter(plusAncien.get());
+                semaine.fin().toInstant().isAfter(plusAncien.get())
+                        && !semaine.fin().toLocalDate().isBefore(limite);
                 semaine = Semaine.seTerminantLe(semaine.fin().toLocalDate().minusWeeks(1), reglage,
                         horloge.getZone())) {
             semaines.add(semaine);
