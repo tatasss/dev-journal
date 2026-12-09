@@ -348,7 +348,7 @@ donc la seule mémoire au-delà de 30 jours.
 
 ### rapportHebdo-RG-0012 — Lancement programmé
 
-**Statut :** implémentée
+**Statut :** validée
 
 Les rapports sont produits automatiquement chaque semaine, une minute après le
 reset du forfait (dimanche 11:01 par défaut). Si la machine était éteinte à ce
