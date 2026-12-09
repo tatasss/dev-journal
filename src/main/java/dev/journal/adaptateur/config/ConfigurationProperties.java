@@ -1,9 +1,13 @@
 package dev.journal.adaptateur.config;
 
 import dev.journal.domaine.ReglageReset;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.UncheckedIOException;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -103,7 +107,12 @@ public final class ConfigurationProperties {
 
     private Properties lire() {
         Properties proprietes = new Properties();
-        try (Reader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
+        // Fichier édité à la main, parfois enregistré en ANSI : un octet qui n'est pas de l'UTF-8 est remplacé
+        // par U+FFFD ; une valeur touchée devient illisible et reçoit sa valeur par défaut (Q8).
+        CharsetDecoder utf8Tolerant = StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPLACE)
+                .onUnmappableCharacter(CodingErrorAction.REPLACE);
+        try (Reader lecteur = new BufferedReader(new InputStreamReader(Files.newInputStream(fichier), utf8Tolerant))) {
             proprietes.load(lecteur);
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture de la configuration impossible : " + fichier, e);

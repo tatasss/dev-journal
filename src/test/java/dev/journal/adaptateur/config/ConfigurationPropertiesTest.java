@@ -123,6 +123,15 @@ class ConfigurationPropertiesTest {
                 .asString().contains("rapports.conservation.mois", "« " + valeur + " »", "3");
     }
 
+    @Test
+    @DisplayName("Q8 (rapportHebdo-TECH-03) : un fichier enregistré en ANSI, accent dans un commentaire, reste lisible")
+    void fichier_enregistre_en_ansi() throws IOException {
+        Path fichier = dossierCentral.resolve("config.properties");
+        Files.writeString(fichier, "# réglage du reset\nsemaine.reset.jour=lundi\n", StandardCharsets.ISO_8859_1);
+
+        assertThat(new ConfigurationProperties(fichier).reglageReset().jour()).isEqualTo(DayOfWeek.MONDAY);
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
