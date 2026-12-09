@@ -41,6 +41,8 @@ class LancementProgrammeTest {
 
     private final List<Session> sessions = new ArrayList<>();
     private final DepotEnMemoire depot = new DepotEnMemoire();
+    /** Échecs consignés, sous la forme « instant échec ». */
+    private final List<String> journal = new ArrayList<>();
 
     @Test
     @DisplayName("RG-0012 : pour la dernière semaine complète, un rapport par projet ayant une session dans la semaine")
@@ -142,7 +144,7 @@ class LancementProgrammeTest {
         ProduireRapport produireRapport = new ProduireRapport(horloge, ReglageReset.PAR_DEFAUT, rattachement,
                 new SansDepotGit(), rapport -> "rapport", depot, conservation);
         return new LancementProgramme(horloge, ReglageReset.PAR_DEFAUT, rattachement, produireRapport, depot,
-                conservation);
+                conservation, (instant, echec) -> journal.add(instant + " " + echec));
     }
 
     private void session(String id, Projet projet, LocalDateTime... prompts) {

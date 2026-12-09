@@ -1,6 +1,7 @@
 package dev.journal.application;
 
 import dev.journal.application.port.DepotRapports;
+import dev.journal.application.port.JournalEchecs;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.ReglageReset;
@@ -25,15 +26,18 @@ public final class LancementProgramme {
     private final ProduireRapport produireRapport;
     private final DepotRapports depot;
     private final Period conservation;
+    private final JournalEchecs journal;
 
     public LancementProgramme(Clock horloge, ReglageReset reglage, RattachementProjet rattachement,
-                              ProduireRapport produireRapport, DepotRapports depot, Period conservation) {
+                              ProduireRapport produireRapport, DepotRapports depot, Period conservation,
+                              JournalEchecs journal) {
         this.horloge = horloge;
         this.reglage = reglage;
         this.rattachement = rattachement;
         this.produireRapport = produireRapport;
         this.depot = depot;
         this.conservation = conservation;
+        this.journal = journal;
     }
 
     /** Produit les rapports manquants et les rend, du plus ancien au plus récent. */

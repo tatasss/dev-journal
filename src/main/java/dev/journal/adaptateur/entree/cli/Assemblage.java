@@ -43,7 +43,7 @@ final class Assemblage {
 
     LancementProgramme lancementProgramme() {
         return new LancementProgramme(environnement.horloge(), reglage, rattachement, produireRapport(), depot,
-                conservation);
+                conservation, (instant, echec) -> { });
     }
 
     /** RG-0011 puis RG-0010 : les anciens rapports supprimés, puis le chemin, qui reste la dernière ligne. */
