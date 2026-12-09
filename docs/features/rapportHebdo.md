@@ -253,7 +253,7 @@ au lieu d'échouer.
 
 ### rapportHebdo-RG-0009 — Tolérance au format
 
-**Statut :** brouillon
+**Statut :** validée
 
 Le format des sessions n'est pas documenté et évolue. Les types d'entrées et
 champs inconnus sont ignorés sans erreur. Une ligne illisible est ignorée ; le
