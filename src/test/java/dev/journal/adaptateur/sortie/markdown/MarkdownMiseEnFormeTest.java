@@ -176,6 +176,16 @@ class MarkdownMiseEnFormeTest {
         assertThat(rapportAvecFichiersIllisibles(3)).endsWith("\n3 fichiers de session illisibles\n");
     }
 
+    @Test
+    @DisplayName("RG-0009 : sans fichier de session illisible, aucune ligne n'est ajoutée")
+    void aucun_fichier_illisible() {
+        assertThat(rapportAvecFichiersIllisibles(0)).endsWith("""
+                ## Lecture des sessions
+
+                aucune ligne ignorée
+                """).doesNotContain("fichier de session");
+    }
+
     private String rapportAvecFichiersIllisibles(int fichiersIllisibles) {
         return miseEnForme.mettreEnForme(
                 new RapportHebdo(PROJET, SEMAINE, List.of(), Optional.of(List.of()), fichiersIllisibles));
