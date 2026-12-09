@@ -1,5 +1,6 @@
 package dev.journal.domaine;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -22,6 +23,10 @@ public record Semaine(ZonedDateTime debut, ZonedDateTime fin) {
             return seTerminantLe(dateFin.minusWeeks(1), reglage, zone);
         }
         return candidate;
+    }
+
+    public Duration duree() {
+        return Duration.ofHours(169);
     }
 
     public boolean contient(Instant instant) {

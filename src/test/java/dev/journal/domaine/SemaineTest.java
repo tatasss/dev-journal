@@ -2,6 +2,7 @@ package dev.journal.domaine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -64,5 +65,13 @@ class SemaineTest {
         Semaine semaine = Semaine.derniereComplete(paris(2026, 12, 6, 10, 59).toInstant(), ReglageReset.PAR_DEFAUT, PARIS);
 
         assertThat(semaine.fin()).isEqualTo(paris(2026, 11, 29, 11, 0));
+    }
+
+    @Test
+    @DisplayName("RG-0001 : une semaine contenant le passage à l'heure d'hiver (25 octobre 2026) dure 169 h")
+    void semaine_du_passage_a_l_heure_d_hiver() {
+        Semaine semaine = Semaine.seTerminantLe(LocalDate.of(2026, 10, 25), ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(semaine.duree()).isEqualTo(Duration.ofHours(169));
     }
 }
