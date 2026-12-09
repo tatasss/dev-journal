@@ -11,7 +11,7 @@ import org.junit.platform.suite.api.Suite;
 
 /**
  * Point d'entrée des scénarios bout à bout (D-0010, D-0011).
- * Lancé uniquement par le profil Maven {@code scenarios} pendant l'étape 4.
+ * Lancé par failsafe dans {@code verify}, après le package ; un scénario rouge casse le build.
  */
 @Suite
 @IncludeEngines("cucumber")

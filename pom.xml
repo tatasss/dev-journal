@@ -153,8 +153,7 @@
                 </configuration>
             </plugin>
 
-            <!-- Tests unitaires et ArchUnit : bloquent le build.
-                 Les scénarios (*IT) en sont exclus pendant l'étape 4 (profil « scenarios »). -->
+            <!-- Tests unitaires et ArchUnit : bloquent le build. Les *IT tournent après le package (failsafe). -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
@@ -221,20 +220,22 @@
                 </executions>
             </plugin>
 
-            <!-- Livraison (D-0007) : le jar et son script, lancés pour de vrai après le package (D-0011). -->
+            <!-- Bout à bout, après le package, et bloquants : scénarios (D-0010, D-0011), entrés dans le
+                 build à 28/28 verts, et livraison (D-0007), le jar et son script lancés pour de vrai. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>3.5.4</version>
                 <executions>
                     <execution>
-                        <id>livraison</id>
+                        <id>bout-a-bout</id>
                         <goals>
                             <goal>integration-test</goal>
                             <goal>verify</goal>
                         </goals>
                         <configuration>
                             <includes>
+                                <include>**/ScenariosIT.java</include>
                                 <include>**/LivraisonIT.java</include>
                             </includes>
                         </configuration>
@@ -278,33 +279,4 @@
         </plugins>
     </build>
 
-    <profiles>
-        <!-- Scénarios bout à bout (D-0010, D-0011) : rouges par construction pendant
-             l'étape 4, ils tournent à part. Ils rejoindront le build à 28/28 verts. -->
-        <profile>
-            <id>scenarios</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-failsafe-plugin</artifactId>
-                        <version>3.5.4</version>
-                        <executions>
-                            <execution>
-                                <goals>
-                                    <goal>integration-test</goal>
-                                    <goal>verify</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                        <configuration>
-                            <includes>
-                                <include>**/ScenariosIT.java</include>
-                            </includes>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
 </project>
