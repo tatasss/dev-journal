@@ -170,6 +170,12 @@ class MarkdownMiseEnFormeTest {
                 """);
     }
 
+    @Test
+    @DisplayName("RG-0009 : plusieurs fichiers de session illisibles sont signalés au pluriel")
+    void plusieurs_fichiers_illisibles() {
+        assertThat(rapportAvecFichiersIllisibles(3)).endsWith("\n3 fichiers de session illisibles\n");
+    }
+
     private String rapportAvecFichiersIllisibles(int fichiersIllisibles) {
         return miseEnForme.mettreEnForme(
                 new RapportHebdo(PROJET, SEMAINE, List.of(), Optional.of(List.of()), fichiersIllisibles));
