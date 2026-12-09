@@ -65,7 +65,7 @@ défaut est utilisée et un avertissement est affiché à l'écran (Q8).
 
 ### rapportHebdo-RG-0002 — Projet ciblé
 
-**Statut :** validée
+**Statut :** implémentée
 
 Un rapport porte sur un seul projet. Le projet d'une session est le répertoire
 depuis lequel elle a été lancée, ramené à la racine du dépôt git qui le
@@ -425,3 +425,6 @@ produit pour un projet sans session dans la semaine.
   RG n'est implémentée que lorsque ses scénarios passent.
 - 2026-12-09 : Q11 tranchée par l'utilisateur ; RG-0003 complétée et
   repassée en brouillon.
+- 2026-12-09 : le rapport liste les sessions de la semaine. Scénarios verts :
+  RG-0001 (3/3), RG-0002 (3/3), RG-0003 (3/3), RG-0004 (1/1). RG-0002
+  implémentée ; RG-0003 et RG-0004 attendent leur revalidation.
