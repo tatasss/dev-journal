@@ -201,19 +201,27 @@ Si aucune session de la semaine n'a de coût utilisable, le total affiche
 
 ### rapportHebdo-RG-0007 — Titre de session
 
-**Statut :** implémentée
+**Statut :** brouillon
 
 Le titre affiché est, par priorité : le dernier titre donné par l'utilisateur,
 sinon le dernier titre généré automatiquement, sinon les 8 premiers caractères
 de l'identifiant de session. Un titre vide ou fait seulement d'espaces est
 ignoré, comme s'il n'avait pas été enregistré (observé le 2026-12-09 : un
-titre donné vide dans une vraie session).
+titre donné vide dans une vraie session). Chaque saut de ligne d'un titre est
+remplacé par une espace, pour que la session tienne sur une ligne du rapport
+(ajout issu de la revue technique, rapportHebdo-TECH-13).
 
 #### rapportHebdo-RG-0007-CA-01
 
 - **Étant donné** une session avec un titre généré puis un titre donné par l'utilisateur
 - **Quand** le rapport est produit
 - **Alors** le titre donné par l'utilisateur est affiché
+
+#### rapportHebdo-RG-0007-CA-02
+
+- **Étant donné** une session dont le titre donné par l'utilisateur est « Format », un saut de ligne, puis « des sessions »
+- **Quand** le rapport est produit
+- **Alors** la session est affichée sous le titre « Format des sessions »
 
 ### rapportHebdo-RG-0008 — Commits de la semaine
 
@@ -284,7 +292,7 @@ illisible » ou « N fichiers de session illisibles » ; rien si aucun.
 
 ### rapportHebdo-RG-0010 — Fichier de rapport
 
-**Statut :** implémentée
+**Statut :** brouillon
 
 Chaque rapport est écrit dans un fichier markdown, un par projet et par
 semaine, nommé d'après la date de fin de la semaine (`AAAA-MM-JJ.md`). Tous les rapports sont
@@ -302,6 +310,11 @@ chemin du fichier produit est affiché à l'écran.
 Un projet qui est la racine d'un lecteur (`D:\`) n'a pas de nom de répertoire :
 son sous-dossier porte la lettre du lecteur en minuscule (`d`), selon les mêmes
 règles de collision. (Ajout issu de la revue technique, rapportHebdo-TECH-04.)
+
+Si tous les noms préfixés jusqu'à la lettre du lecteur sont déjà attribués, le
+dernier reçoit en dernier recours un suffixe numérique, le plus petit libre à
+partir de 2 (`d-api-2`) : deux projets ne partagent jamais un sous-dossier.
+(Ajout issu de la revue technique, rapportHebdo-TECH-14.)
 
 #### rapportHebdo-RG-0010-CA-01
 
@@ -328,6 +341,12 @@ règles de collision. (Ajout issu de la revue technique, rapportHebdo-TECH-04.)
 - **Étant donné** une session de la semaine se terminant le 6 décembre 2026, lancée depuis `D:\`, hors de tout dépôt git
 - **Quand** le rapport du projet `D:\` est produit
 - **Alors** il est écrit dans `<dossier central>/d/2026-12-06.md`
+
+#### rapportHebdo-RG-0010-CA-05
+
+- **Étant donné** les sous-dossiers `api` et `d-api` déjà attribués à d'autres projets
+- **Quand** un rapport est produit pour la première fois pour le projet `D:\api`
+- **Alors** ses rapports sont rangés dans le sous-dossier `d-api-2`
 
 ### rapportHebdo-RG-0011 — Durée de conservation
 
@@ -386,7 +405,7 @@ donc la seule mémoire au-delà de 30 jours.
 
 ### rapportHebdo-RG-0012 — Lancement programmé
 
-**Statut :** implémentée
+**Statut :** brouillon
 
 Les rapports sont produits automatiquement chaque semaine, une minute après le
 reset du forfait (dimanche 11:01 par défaut). Si la machine était éteinte à ce
@@ -396,6 +415,15 @@ rapport pour chaque projet ayant au moins une session dans la semaine
 pas encore, tant que leurs sessions sont encore disponibles. Un rapport déjà
 existant n'est pas reproduit par le lancement programmé. Aucun rapport n'est
 produit pour un projet sans session dans la semaine.
+
+Si la production d'un rapport échoue (dossier central inaccessible, disque
+plein…), le lancement programmé passe aux rapports suivants au lieu de
+s'arrêter. Chaque échec est affiché à l'écran et ajouté au journal
+`<dossier central>/journal.txt`, une ligne par échec :
+`<date et heure> · <projet> · semaine se terminant le <date> · <cause>`. Le
+journal est conservé d'un lancement à l'autre. Le rapport en échec n'existant
+pas, il est retenté au lancement suivant. (Ajout issu de la revue technique,
+rapportHebdo-TECH-15.)
 
 #### rapportHebdo-RG-0012-CA-01
 
@@ -416,6 +444,14 @@ produit pour un projet sans session dans la semaine.
 - **Étant donné** un rapport `dev-journal/2026-12-13.md` déjà existant
 - **Quand** le lancement programmé s'exécute à nouveau pour cette semaine
 - **Alors** le fichier existant n'est pas modifié
+
+#### rapportHebdo-RG-0012-CA-04
+
+- **Étant donné** des sessions sur les projets `dev-journal` et `emploie` dans la semaine se terminant le 13 décembre 2026
+- **Et** le rapport de `dev-journal` impossible à écrire
+- **Quand** le lancement programmé s'exécute le dimanche 13 décembre 2026 à 11:01
+- **Alors** `emploie/2026-12-13.md` est produit
+- **Et** le journal du dossier central contient l'échec du rapport de `dev-journal` pour la semaine se terminant le 13 décembre 2026
 
 ## Questions ouvertes
 

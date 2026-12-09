@@ -2,7 +2,7 @@
 
 **Date :** 2026-12-09
 **Branche / commit relu :** feat/rapportHebdo @ acbd52f (corrections jusqu'à 0ad6402, voir chaque constat)
-**Outils :** au départ : build ✓ · tests ✓ (169) · scénarios 28/28 · ArchUnit ✓ · PIT 100 % (73/73, lignes 156/156). Après corrections : build ✓ · tests ✓ (188, aucun désactivé) · scénarios 30/30 · ArchUnit ✓ · PIT 100 % (75/75 mutants tués, lignes 166/166, `domaine` et `application`)
+**Outils :** au départ : build ✓ · tests ✓ (169) · scénarios 28/28 · ArchUnit ✓ · PIT 100 % (73/73, lignes 156/156). Après corrections : build ✓ · tests ✓ (189, aucun désactivé) · scénarios 30/30 · ArchUnit ✓ · PIT 100 % (75/75 mutants tués, lignes 166/166, `domaine` et `application`)
 
 Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.md`,
 `docs/decisions.md`, `CLAUDE.md`.
@@ -13,7 +13,7 @@ Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.m
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 6 | 0 | 0 | 1 |
-| mineur | 1 | 0 | 0 | 7 |
+| mineur | 3 | 0 | 0 | 5 |
 
 Aucun mutant survivant : aucun constat `test-faible` issu de PIT. PIT ne
 porte que sur `domaine` et `application` (D-0014) ; les adaptateurs, où se
@@ -208,7 +208,8 @@ unitaire, exception consignée au cadrage technique.
   lu ». Le port `SourceSessions.sessions()` ne reçoit aucune borne, donc
   aucun fichier n'est sauté.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter
+- **Décision :** à discuter. L'utilisateur a choisi le 2026-12-09 de le
+  trancher en même temps que TECH-08, avec la mesure de la recette (étape 6).
 - **Décision importante requise :** oui. Il faudrait donner une borne au
   port (contrat modifié), ou retirer la phrase du cadrage. À trancher avec
   TECH-08.
@@ -224,25 +225,34 @@ unitaire, exception consignée au cadrage technique.
   lignes de commentaire PowerShell (`# Paramètre … illisible …`), que le
   script ignore.
 - **Preuve :** lecture du code (comportement décrit au cadrage).
-- **Décision :** à discuter
+- **Décision :** à discuter. Option retenue par l'utilisateur le 2026-12-09 :
+  afficher les avertissements en lignes de commentaire PowerShell en tête du
+  script. La liste de tests attend sa validation.
 - **Décision importante requise :** oui (affichage modifié, choix du cadrage
-  à revoir).
+  revu ; tranchée).
 
 ### rapportHebdo-TECH-11 — Accents mal affichés dans la console Windows
 
 - **Gravité :** mineur
 - **Catégorie :** autre (encodage)
 - **Localisation :** `DevJournal.java:19`
-- **Constat :** l'écran est écrit en UTF-8 alors que la console Windows
-  attend sa page de code. Tous les messages accentués s'affichent mal
-  (« supprimé », avertissements), et un chemin de lanceur accentué copié
-  depuis `planification` serait faux. Le point était déjà noté au cadrage.
-- **Preuve :** non démontré (cela dépend de la console, pas d'un test).
-- **Décision :** à discuter
-- **Décision importante requise :** oui, technique. (a) Écrire dans
-  l'encodage de la console (`stdout.encoding` du JDK) et garder l'UTF-8 pour
-  les fichiers ; (b) faire écrire par `planification` un fichier `.ps1` en
-  UTF-8 avec BOM au lieu de l'afficher (D-0017 à remplacer).
+- **Constat (corrigé le 2026-12-09) :** le constat initial était surestimé.
+  Il affirmait que tout l'écran était écrit en UTF-8. En réalité, les
+  messages de l'application (« supprimé », avertissements, script de
+  `planification`) passent par `System.out`, que le JDK encode déjà dans la
+  page de code de la console (`stdout.encoding`). Seuls les textes de
+  picocli (aide, erreurs d'options) étaient forcés en UTF-8, donc mal
+  accentués dans la console. Reste vrai : un caractère absent de la page de
+  code de la console (hors alphabet latin) ne peut pas s'y afficher, quel
+  que soit l'encodage choisi.
+- **Preuve :** `DevJournalTest.aide_dans_l_encodage_de_l_ecran` (rouge :
+  « RÃ©pertoire » sur un écran en ISO-8859-1).
+- **Décision :** corrigé (commit e1ea133). L'aide et les erreurs de picocli
+  suivent l'encodage de l'écran, comme le reste. L'option (a) avait été
+  retenue par l'utilisateur avec une décision D-0018 à proposer ; elle s'est
+  réduite à aligner picocli sur `System.out`, sans nouvelle bibliothèque, port
+  ni pattern, donc sans D-0018.
+- **Décision importante requise :** non (après correction du constat).
 
 ### rapportHebdo-TECH-12 — Étape « affichée sous le titre » : le nom de la session n'est pas vérifié
 
@@ -254,9 +264,9 @@ unitaire, exception consignée au cadrage technique.
   Elle reste juste tant que chaque scénario n'a qu'une session, mais
   n'établit pas que c'est la session nommée qui porte ce titre.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter (renforcer le code d'étape sans toucher au
-  `.feature` gelé, par exemple en vérifiant que la ligne ne commence pas par
-  l'identifiant court de la session).
+- **Décision :** corrigé (commit c27a26d), option choisie par l'utilisateur
+  le 2026-12-09. L'étape vérifie aussi que la ligne ne commence pas par
+  l'identifiant court de la session nommée ; le `.feature` n'est pas touché.
 - **Décision importante requise :** non
 
 ### rapportHebdo-TECH-13 — Titre de session sur plusieurs lignes : liste markdown cassée
@@ -268,9 +278,10 @@ unitaire, exception consignée au cadrage technique.
   ligne est recopié tel quel et coupe la ligne de la session. Ce cas n'a pas
   été observé.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter (remplacer les sauts de ligne par une espace :
-  petit choix d'affichage pour RG-0007).
-- **Décision importante requise :** oui, mineure (affichage d'un titre)
+- **Décision :** à discuter. Option retenue par l'utilisateur le 2026-12-09 :
+  chaque saut de ligne devient une espace. RG-0007 est complétée (CA-02) et
+  repassée en `brouillon` ; elle attend sa validation.
+- **Décision importante requise :** oui, mineure (affichage d'un titre ; tranchée)
 
 ### rapportHebdo-TECH-14 — Collision épuisée : nom attribué en double
 
@@ -282,9 +293,10 @@ unitaire, exception consignée au cadrage technique.
   attribue quand même ce nom : deux projets partagent alors un sous-dossier.
   RG-0010 ne dit pas quoi faire dans ce cas.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter (par exemple suffixe numérique `-2` ; RG-0010 à
-  compléter).
-- **Décision importante requise :** oui (règle à compléter)
+- **Décision :** à discuter. Option retenue par l'utilisateur le 2026-12-09 :
+  suffixe numérique en dernier recours (`d-api-2`). RG-0010 est complétée
+  (CA-05) et repassée en `brouillon` ; elle attend sa validation.
+- **Décision importante requise :** oui (règle à compléter ; tranchée)
 
 ### rapportHebdo-TECH-15 — Échec de `programme` invisible, projets suivants abandonnés
 
@@ -295,11 +307,12 @@ unitaire, exception consignée au cadrage technique.
   (TECH-04 à 06, dossier central inaccessible, disque plein) n'est vue de
   personne. Elle interrompt aussi tous les rapports restants du lancement.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter. Options : journal dans le dossier central ;
-  isoler l'échec d'un projet et passer au suivant ; à trancher avec TECH-05
-  et TECH-06.
-- **Décision importante requise :** oui (comportement visible, éventuel
-  nouveau fichier)
+- **Décision :** à discuter. Option retenue par l'utilisateur le 2026-12-09 :
+  isoler chaque échec et l'écrire dans `<dossier central>/journal.txt`.
+  RG-0012 est complétée (CA-04) et repassée en `brouillon` ; elle attend sa
+  validation.
+- **Décision importante requise :** oui (comportement visible, nouveau
+  fichier ; tranchée)
 
 ## Points de la checklist vérifiés sans constat
 

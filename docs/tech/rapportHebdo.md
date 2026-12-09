@@ -58,6 +58,9 @@ script). Livraison (D-0007) : `target/dev-journal.jar` (Shade) et
 Points pour la revue technique : chaque production relit toutes les sessions
 (rattrapage de N semaines × P projets) ; la console Windows n'affiche pas les
 accents, ce qui casserait un chemin de lanceur accentué copié depuis l'écran.
+Revue technique : relecture à mesurer en recette (rapportHebdo-TECH-08) ; pour
+les accents, seuls les textes de picocli étaient en UTF-8, ils suivent
+maintenant l'encodage de l'écran comme le reste (rapportHebdo-TECH-11).
 
 ## Matrice de couverture
 
