@@ -3,6 +3,7 @@ package dev.journal.adaptateur.sortie.sessions;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.Session;
@@ -11,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -117,6 +119,103 @@ class JsonlSourceSessionsTest {
         String meta = texte(origine(user("2026-12-03T09:00:05.000Z"), "human", "human")).put("isMeta", true).toString();
 
         assertThat(promptsDe(meta)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("RG-0004 : un message entre agents n'est pas un prompt humain")
+    void message_entre_agents() throws IOException {
+        String peer = texte(origine(user("2026-12-03T09:00:06.000Z"), "peer", "peer")).toString();
+
+        assertThat(promptsDe(peer)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("RG-0004 : une notification de tâche n'est pas un prompt humain")
+    void notification_de_tache() throws IOException {
+        String notification = texte(origine(user("2026-12-03T09:00:07.000Z"), "task-notification", "task_notification"))
+                .toString();
+
+        assertThat(promptsDe(notification)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("RG-0004 : une relance automatique n'est pas un prompt humain")
+    void relance_automatique() throws IOException {
+        String relance = texte(user("2026-12-03T09:00:08.000Z")).put("turnOrigin", "auto_continuation").toString();
+
+        assertThat(promptsDe(relance)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("RG-0004 : un message synthétique n'est pas un prompt humain")
+    void message_synthetique() throws IOException {
+        String synthetique = texte(user("2026-12-03T09:00:09.000Z")).put("turnOrigin", "host_synthetic").toString();
+
+        assertThat(promptsDe(synthetique)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("RG-0004 : une interruption ou une sortie de commande locale, sans origine, n'est pas un prompt humain")
+    void interruption_et_sortie_locale() throws IOException {
+        ObjectNode interruption = user("2026-12-03T09:00:10.000Z");
+        interruption.putObject("message").put("role", "user").put("content", "[Request interrupted by user]");
+        ObjectNode sortie = user("2026-12-03T09:00:11.000Z");
+        sortie.putObject("message").put("role", "user")
+                .put("content", "<local-command-stdout>synthétique</local-command-stdout>");
+
+        assertThat(promptsDe(interruption.toString(), sortie.toString())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("RG-0004 : un prompt humain accompagné d'une image compte comme un prompt humain")
+    void prompt_avec_image() throws IOException {
+        ObjectNode avecImage = origine(user("2026-12-03T09:00:12.000Z"), "human", "human");
+        ArrayNode contenu = avecImage.putObject("message").put("role", "user").putArray("content");
+        contenu.addObject().put("type", "image").putObject("source").put("type", "base64").put("data", "AAAA");
+        contenu.addObject().put("type", "text").put("text", "message synthétique");
+
+        assertThat(promptsDe(avecImage.toString()))
+                .containsExactly(new PromptHumain(Instant.parse("2026-12-03T09:00:12Z")));
+    }
+
+    @Test
+    @DisplayName("RG-0004 : tous les prompts humains d'une session sont lus, dans l'ordre du fichier")
+    void tous_les_prompts_dans_l_ordre() throws IOException {
+        List<String> lignes = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            lignes.add(promptHumain("2026-12-03T1" + i + ":00:00.000Z"));
+            for (int j = 0; j < 13 + i; j++) {
+                ObjectNode resultat = user("2026-12-03T1" + i + ":00:" + (10 + j) + ".000Z");
+                resultat.putObject("message").putArray("content").addObject().put("type", "tool_result");
+                lignes.add(resultat.toString());
+            }
+        }
+
+        assertThat(promptsDe(lignes.toArray(String[]::new))).containsExactly(
+                new PromptHumain(Instant.parse("2026-12-03T10:00:00Z")),
+                new PromptHumain(Instant.parse("2026-12-03T11:00:00Z")),
+                new PromptHumain(Instant.parse("2026-12-03T12:00:00Z")));
+    }
+
+    @Test
+    @DisplayName("RG-0004 (Q9) : une suggestion de prompt acceptée par l'utilisateur est un prompt humain")
+    void suggestion_acceptee() throws IOException {
+        String suggestion = texte(origine(user("2026-12-03T09:00:13.000Z"), "human", "human"))
+                .put("promptSource", "suggestion_accepted").toString();
+
+        assertThat(promptsDe(suggestion)).containsExactly(new PromptHumain(Instant.parse("2026-12-03T09:00:13Z")));
+    }
+
+    @Test
+    @DisplayName("RG-0004 (Q10) : une commande /… ou !… tapée par l'utilisateur n'est pas un prompt humain")
+    void commandes_claude_code_et_shell() throws IOException {
+        ObjectNode commande = user("2026-12-03T09:00:14.000Z");
+        commande.putObject("message").put("role", "user")
+                .put("content", "<command-name>/clear</command-name>");
+        ObjectNode shell = user("2026-12-03T09:00:15.000Z");
+        shell.putObject("message").put("role", "user").put("content", "<bash-input>git status</bash-input>");
+
+        assertThat(promptsDe(commande.toString(), shell.toString())).isEmpty();
     }
 
     private List<Session> sessions() {
