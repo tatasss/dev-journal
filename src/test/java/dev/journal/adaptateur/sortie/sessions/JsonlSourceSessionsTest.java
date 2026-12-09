@@ -266,6 +266,17 @@ class JsonlSourceSessionsTest {
         assertThat(appelsDe(assistant("2026-12-03T09:01:00.000Z", "req_1", "<synthetic>", 0, 12, 0, 0))).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0005 : un total absent de l'usage compte pour zéro")
+    void total_absent() throws IOException {
+        ObjectNode morceau = (ObjectNode) JSON.readTree(
+                assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 20_000, 1_200));
+        ((ObjectNode) morceau.path("message").path("usage"))
+                .remove(List.of("cache_read_input_tokens", "cache_creation_input_tokens"));
+
+        assertThat(appelsDe(morceau.toString())).extracting(AppelModele::tokens).containsExactly(new Tokens(3, 500, 0, 0));
+    }
+
     private List<AppelModele> appelsDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
