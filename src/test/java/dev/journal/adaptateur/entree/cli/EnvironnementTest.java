@@ -19,4 +19,14 @@ class EnvironnementTest {
 
         assertThat(environnement.dossierCentral()).isEqualTo(Path.of("E:\\journal"));
     }
+
+    @Test
+    @DisplayName("RG-0010 (D-0016) : DEV_JOURNAL_DOSSIER absente ou vide, le dossier central est ~/.dev-journal")
+    void dossier_central_par_defaut() {
+        Path defaut = ACCUEIL.resolve(".dev-journal");
+
+        assertThat(Environnement.machine(Map.of(), ACCUEIL).dossierCentral()).isEqualTo(defaut);
+        assertThat(Environnement.machine(Map.of("DEV_JOURNAL_DOSSIER", "  "), ACCUEIL).dossierCentral())
+                .isEqualTo(defaut);
+    }
 }
