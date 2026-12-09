@@ -205,3 +205,33 @@ Choix :
 Écarté : deux commandes `schtasks` (deux tâches à tenir à jour), et un
 fichier XML de tâche à importer (moins lisible pour l'utilisateur, qui doit
 relire ce qu'il exécute).
+
+## D-0018 — Journal des échecs du lancement programmé : nouveau port `JournalEchecs`
+
+**Statut :** proposée
+
+Contexte : rapportHebdo-RG-0012 (complétée après rapportHebdo-TECH-15) veut
+qu'un échec de production n'arrête pas le lancement programmé, et qu'il soit
+affiché et ajouté à `<dossier central>/journal.txt`.
+Choix :
+- `LancementProgramme` entoure chaque production d'un `try`/`catch
+  (RuntimeException)` : les adaptateurs signalent déjà leurs erreurs par des
+  exceptions non vérifiées (`UncheckedIOException`). Il rend un résultat
+  `Lancement(List<RapportProduit> produits, List<EchecProduction> echecs)` ;
+  `EchecProduction(Projet, LocalDate dateFin, String cause)`, la cause étant le
+  message de l'exception.
+- Nouveau port de sortie `application/port/JournalEchecs`
+  (`consigner(Instant, EchecProduction)`), appelé par `LancementProgramme` à
+  chaque échec ; adaptateur `adaptateur/sortie/fichier/FichierJournalEchecs`
+  qui ajoute la ligne (création si absent, `APPEND`).
+- `programme` affiche les rapports produits comme avant, puis chaque échec
+  (« Échec du rapport de <projet>, semaine se terminant le <date> : <cause> »).
+  Le code de sortie reste 0 : le lancement a fait ce qu'il pouvait, et le
+  journal porte les échecs.
+Écarté : un code de sortie 1 en cas d'échec (visible dans l'historique du
+Planificateur de tâches) : l'étape existante « le lancement programmé
+s'exécute », dont dépend le scénario validé RG-0012-CA-04, exige le code 0 ;
+écrire le journal depuis la commande `programme` (adaptateur
+d'entrée) : la règle « consigner chaque échec » resterait hors de
+l'application et ne serait pas testée par `LancementProgramme` ; ajouter une
+méthode à `DepotRapports` : le journal n'est pas un rapport.

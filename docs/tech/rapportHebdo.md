@@ -48,6 +48,15 @@ plus ancienne à la plus récente, il produit (via `ProduireRapport`, donc avec
 la conservation) le rapport de chaque projet ayant une session dans la semaine
 et pas encore de fichier. `programme` affiche, par rapport produit, les
 anciens supprimés puis le chemin ; rien si rien n'est produit.
+Échec d'une production (RG-0012, complétée après la revue technique,
+rapportHebdo-TECH-15) : le lancement passe au rapport suivant ; l'échec est
+affiché et ajouté à `<dossier central>/journal.txt` (UTF-8, ajout en fin de
+fichier), une ligne par échec :
+`<date et heure> · <chemin complet du projet> · semaine se terminant le <AAAA-MM-JJ> · <cause>`.
+Le projet est désigné par son chemin complet (jamais ambigu, contrairement au
+nom de sous-dossier) et la date de fin au format ISO, comme les noms des
+rapports (formats validés par l'utilisateur le 2026-12-09). Conception du
+journal : voir D-0018 (proposée).
 `planification` (D-0017) affiche un script `Register-ScheduledTask` (tâche
 `dev-journal`, `-Force`) : hebdomadaire au jour du reset, une minute après son
 heure (jour suivant si 23:59), à l'ouverture de session, `StartWhenAvailable` ;
