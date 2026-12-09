@@ -32,7 +32,7 @@ Tout est calculé de façon déterministe, sans appel à un modèle.
 
 ### rapportHebdo-RG-0001 — Semaine couverte
 
-**Statut :** brouillon
+**Statut :** validée
 
 Une semaine est alignée sur le reset hebdomadaire du forfait Claude : elle
 commence le dimanche à 11:00:00 (inclus) et se termine le dimanche suivant à
