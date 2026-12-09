@@ -209,6 +209,15 @@ sans commit : « Aucun commit cette semaine. » ; sans dépôt : `## Commits` pu
   cette traduction ; les scénarios ne changent pas (décision de l'utilisateur,
   2026-12-09).
 
+- **Exception à « un scénario par CA » : rapportHebdo-RG-0010-CA-04** (projet à
+  la racine d'un lecteur). Le code d'étapes transpose les chemins Windows sous
+  un dossier temporaire (`D:\` devient `<racine>/disques/D`), qui n'est jamais
+  une racine de lecteur ; et Windows ignorant la casse, `D/` passerait pour
+  `d/` : le scénario serait un faux vert. Le CA est couvert par le test
+  unitaire `FichiersDepotRapportsTest.projet_a_la_racine_d_un_lecteur`, qui
+  utilise une vraie racine sans rien y écrire (décision de l'utilisateur,
+  2026-12-09).
+
 ## Questions ouvertes
 
 - [x] **Q-T1** (RG-0002, RG-0012 — **retour au cadrage fonctionnel**) :
