@@ -1,6 +1,7 @@
 package dev.journal.adaptateur.sortie.fichiers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import dev.journal.domaine.Projet;
 import java.io.IOException;
@@ -138,5 +139,16 @@ class FichiersDepotRapportsTest {
         Path relu = new FichiersDepotRapports(dossierCentral).ecrire(particulier, LocalDate.of(2026, 12, 6), "3");
 
         assertThat(relu).isEqualTo(dossierCentral.resolve("café=1-api").resolve("2026-12-06.md"));
+    }
+
+    @Test
+    @DisplayName("RG-0010 (rapportHebdo-TECH-02) : le même projet écrit avec une autre casse garde son sous-dossier")
+    void meme_projet_avec_une_autre_casse() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+        depot.ecrire(new Projet(Path.of("D:\\dev\\claude")), LocalDate.of(2026, 11, 29), "1");
+
+        Path relu = depot.ecrire(new Projet(Path.of("d:\\dev\\claude")), LocalDate.of(2026, 12, 6), "2");
+
+        assertThat(relu).isEqualTo(dossierCentral.resolve("claude").resolve("2026-12-06.md"));
     }
 }

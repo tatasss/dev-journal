@@ -92,9 +92,13 @@ public final class FichiersDepotRapports implements DepotRapports {
     private String nom(Projet projet) throws IOException {
         Properties registre = lireRegistre();
         String cle = projet.chemin().toString();
-        String existant = registre.getProperty(cle);
-        if (existant != null) {
-            return existant;
+        // Chemins comparés comme le système de fichiers les compare : sans casse sous Windows (rapportHebdo-TECH-02).
+        Optional<String> existant = registre.stringPropertyNames().stream()
+                .filter(chemin -> Path.of(chemin).equals(projet.chemin()))
+                .findFirst()
+                .map(registre::getProperty);
+        if (existant.isPresent()) {
+            return existant.get();
         }
         Path chemin = projet.chemin();
         String nom = chemin.getFileName().toString();
