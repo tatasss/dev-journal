@@ -1,8 +1,8 @@
 # rapportHebdo — Revue technique
 
 **Date :** 2026-12-09
-**Branche / commit relu :** feat/rapportHebdo @ acbd52f (corrections : 6a8df34, c901db3, 3f1cf44, e07d515)
-**Outils :** build ✓ · tests ✓ (169 au départ ; 172 + 3 preuves désactivées après corrections) · scénarios 28/28 · ArchUnit ✓ · PIT score 100 % (73/73 mutants tués, couverture de lignes 156/156, `domaine` et `application`)
+**Branche / commit relu :** feat/rapportHebdo @ acbd52f (corrections jusqu'à 0ad6402, voir chaque constat)
+**Outils :** au départ : build ✓ · tests ✓ (169) · scénarios 28/28 · ArchUnit ✓ · PIT 100 % (73/73, lignes 156/156). Après corrections : build ✓ · tests ✓ (188, aucun désactivé) · scénarios 30/30 · ArchUnit ✓ · PIT 100 % (75/75 mutants tués, lignes 166/166, `domaine` et `application`)
 
 Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.md`,
 `docs/decisions.md`, `CLAUDE.md`.
@@ -12,16 +12,22 @@ Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.m
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 3 | 0 | 0 | 4 |
+| majeur | 6 | 0 | 0 | 1 |
 | mineur | 1 | 0 | 0 | 7 |
 
 Aucun mutant survivant : aucun constat `test-faible` issu de PIT. PIT ne
 porte que sur `domaine` et `application` (D-0014) ; les adaptateurs, où se
 trouvent presque tous les constats ci-dessous, n'y sont pas soumis.
 
-Les preuves rouges des constats en attente de décision sont commitées
-désactivées (`@Disabled("rapportHebdo-TECH-NN : …")`) : les réactiver
-redonne le rouge qui ouvre la correction.
+Les preuves rouges des constats en attente de décision ont été commitées
+désactivées (`@Disabled("rapportHebdo-TECH-NN : …")`). Toutes ont été
+réactivées comme premier rouge de leur correction ; il n'en reste aucune.
+
+Les constats TECH-04, TECH-05 et TECH-06 ont renvoyé RG-0010, RG-0009 et
+RG-0011 à l'étape 1 : RG complétées, validées par l'utilisateur, puis
+implémentées en TDD. Deux scénarios ont été ajoutés avec son accord
+(RG-0009-CA-02, RG-0011-CA-03) ; RG-0010-CA-04 est couvert par un test
+unitaire, exception consignée au cadrage technique.
 
 ## Constats
 
@@ -99,10 +105,10 @@ redonne le rouge qui ouvre la correction.
   session reste dans la durée de conservation, pour tous les projets.
 - **Preuve :** `FichiersDepotRapportsTest.projet_a_la_racine_d_un_lecteur`
   (rouge : NPE), désactivé.
-- **Décision :** à discuter. Option retenue par l'utilisateur le 2026-12-09 :
-  sous-dossier `d`. RG-0010 est complétée (CA-04) et repassée en
-  `brouillon` ; elle attend sa validation, puis son scénario et la liste de
-  tests.
+- **Décision :** corrigé (commit 235ba36, refactor b8fc632), option choisie
+  par l'utilisateur le 2026-12-09 : sous-dossier `d`. RG-0010 a été complétée
+  (CA-04) et validée, puis implémentée. La preuve, réactivée, vérifie
+  maintenant le sous-dossier `d` lui-même.
 - **Décision importante requise :** oui (tranchée). RG-0010 ne dit pas comment nommer le
   sous-dossier d'un projet qui est la racine d'un lecteur. Proposition :
   `d`, la lettre du lecteur en minuscule, comme pour les préfixes. RG-0010
@@ -120,9 +126,10 @@ redonne le rouge qui ouvre la correction.
   figurait déjà au cadrage (« hors RG-0009, pour la revue technique »).
 - **Preuve :** `JsonlSourceSessionsTest.session_verrouillee` (rouge : la
   session lisible n'est pas rendue), désactivé.
-- **Décision :** à discuter. Option (a) retenue par l'utilisateur le
-  2026-12-09. RG-0009 est complétée (CA-02) et repassée en `brouillon` ; elle
-  attend sa validation.
+- **Décision :** corrigé (commits 248f6bf à dfe6f08), option (a) choisie par
+  l'utilisateur le 2026-12-09. RG-0009 a été complétée (CA-02) et validée,
+  puis implémentée. Le port `SourceSessions` rend un `LectureSessions` ; le
+  rapport signale « N fichiers de session illisibles ».
 - **Décision importante requise :** oui, fonctionnelle (tranchée). (a) Sauter le fichier
   et le signaler dans « Lecture des sessions » (par exemple « 1 fichier de
   session illisible »), ce qui complète RG-0009, qui repasse en `brouillon` ;
@@ -139,9 +146,11 @@ redonne le rouge qui ouvre la correction.
   semaines et projets suivants. Le point figurait déjà au cadrage.
 - **Preuve :** `FichiersDepotRapportsTest.ancien_rapport_ouvert_ailleurs`
   (rouge : « le fichier est utilisé par un autre processus »), désactivé.
-- **Décision :** à discuter. Option (a) retenue par l'utilisateur le
-  2026-12-09. RG-0011 est complétée (CA-03) et repassée en `brouillon` ; elle
-  attend sa validation.
+- **Décision :** corrigé (commits 37e015b à bbf7444), option (a) choisie par
+  l'utilisateur le 2026-12-09. RG-0011 a été complétée (CA-03) et validée,
+  puis implémentée. `DepotRapports.supprimer` rend `false` quand la
+  suppression est empêchée ; l'écran indique « N anciens rapports n'ont pas pu
+  être supprimés » avant le chemin.
 - **Décision importante requise :** oui, fonctionnelle, car l'écran change (tranchée).
   (a) Ignorer la suppression ratée et l'afficher (« 1 ancien rapport n'a pas
   pu être supprimé »), puis réessayer à la prochaine production ; RG-0011

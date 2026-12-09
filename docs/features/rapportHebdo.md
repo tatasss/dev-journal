@@ -331,7 +331,7 @@ règles de collision. (Ajout issu de la revue technique, rapportHebdo-TECH-04.)
 
 ### rapportHebdo-RG-0011 — Durée de conservation
 
-**Statut :** validée
+**Statut :** implémentée
 
 Les rapports sont conservés 3 mois par défaut ; la durée est modifiable par
 paramètre. Lorsqu'un rapport est produit, les rapports du même projet dont la
