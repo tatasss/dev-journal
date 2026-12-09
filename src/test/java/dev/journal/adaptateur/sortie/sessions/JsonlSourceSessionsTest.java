@@ -296,6 +296,12 @@ class JsonlSourceSessionsTest {
                 etatDeCout("1.10"))).contains(new BigDecimal("1.10"));
     }
 
+    @Test
+    @DisplayName("RG-0006 : une session sans état de coût n'a aucun coût enregistré")
+    void sans_etat_de_cout() throws IOException {
+        assertThat(coutDe(promptHumain("2026-12-03T09:00:00.000Z"))).isEmpty();
+    }
+
     private Optional<BigDecimal> coutDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
