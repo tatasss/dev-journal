@@ -53,6 +53,15 @@ class CommandePlanificationTest {
                 .contains("New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 00:00");
     }
 
+    @Test
+    @DisplayName("RG-0012 (D-0017) : l'action lance « <lanceur> programme », apostrophes du chemin doublées")
+    void action_lance_le_lanceur() {
+        String affiche = planification(Path.of("C:\\Outils d'équipe\\dev-journal\\dev-journal.cmd"));
+
+        assertThat(affiche).contains("$action = New-ScheduledTaskAction "
+                + "-Execute 'C:\\Outils d''équipe\\dev-journal\\dev-journal.cmd' -Argument 'programme'");
+    }
+
     private void configuration(String... lignes) throws IOException {
         Path dossierCentral = Files.createDirectories(racine.resolve("central"));
         Files.write(dossierCentral.resolve("config.properties"), List.of(lignes), StandardCharsets.UTF_8);

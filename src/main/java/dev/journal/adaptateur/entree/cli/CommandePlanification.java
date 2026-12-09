@@ -43,6 +43,11 @@ final class CommandePlanification implements Callable<Integer> {
                 $ouverture = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
                 $reglages = New-ScheduledTaskSettingsSet -StartWhenAvailable
                 Register-ScheduledTask -TaskName 'dev-journal' -Action $action -Trigger $hebdomadaire, $ouverture -Settings $reglages -Force
-                """.formatted(environnement.lanceur(), jour, HEURE.format(heure));
+                """.formatted(entreApostrophes(environnement.lanceur().toString()), jour, HEURE.format(heure));
+    }
+
+    /** Contenu d'une chaîne PowerShell entre apostrophes : une apostrophe s'y écrit doublée. */
+    private static String entreApostrophes(String texte) {
+        return texte.replace("'", "''");
     }
 }
