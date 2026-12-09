@@ -313,6 +313,21 @@ paramètre. Lorsqu'un rapport est produit, les rapports du même projet dont la
 semaine s'est terminée il y a plus longtemps que cette durée sont supprimés, et
 leur nombre est affiché à l'écran.
 
+Précisions :
+- la durée se compte à partir de la date du jour, que le rapport soit lancé à
+  la main ou par la tâche programmée ;
+- un rapport dont la semaine s'est terminée il y a exactement la durée est
+  conservé ;
+- la durée est un nombre entier de mois, au moins 1 ; une valeur illisible,
+  nulle ou négative donne la durée par défaut et un avertissement à l'écran
+  (comme Q8) ;
+- seuls les rapports du projet (fichiers `AAAA-MM-JJ.md` de son sous-dossier)
+  sont concernés ; aucun autre fichier n'est supprimé ;
+- le rapport qui vient d'être produit n'est jamais supprimé, même si sa
+  semaine est plus ancienne que la durée ;
+- l'écran indique « 1 ancien rapport supprimé » ou « N anciens rapports
+  supprimés » ; rien n'est affiché si aucun rapport n'est supprimé.
+
 Contexte : Claude Code purge ses propres sessions au bout de 30 jours par
 défaut (la plus ancienne session présente le 2026-12-09 date du 2026-11-13). Un
 rapport non produit à temps ne pourra plus être reconstitué ; les rapports sont
