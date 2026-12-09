@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 0 | 0 | 0 | 0 |
-| mineur | 0 | 0 | 0 | 1 |
+| mineur | 0 | 1 | 0 | 0 |
 
 ## Constats
 
@@ -29,10 +29,11 @@
   CLAUDE.md ou de skills.
 - **Preuve :** non démontré (jugement d'utilité, recette réelle du
   2026-12-09).
-- **Décision :** à discuter
-- **Décision importante requise :** oui, fonctionnelle : garder la v1 comme
-  inventaire et cadrer une fonctionnalité suivante, ou revoir le périmètre de
-  rapportHebdo avant le merge.
+- **Décision :** accepté par l'utilisateur le 2026-12-09 : la v1 est mergée
+  comme inventaire (elle garde chaque semaine une trace que la purge à 30 jours
+  de Claude Code effacerait) ; la matière utile aux skills et aux agents fera
+  l'objet d'une fonctionnalité suivante, à cadrer à l'étape 1.
+- **Décision importante requise :** oui, fonctionnelle ; tranchée.
 
 ## Fidélité des scénarios (revue fonctionnelle)
 
@@ -116,4 +117,4 @@ durée croît avec le volume des sessions, que Claude Code purge au bout de
 
 **Observations de l'utilisateur**
 
-À recueillir : les rapports sont-ils justes, lisibles, utiles ?
+Justes et lisibles pour un humain ; peu exploitables pour créer des skills et des agents (rapportHebdo-FONC-01, accepté : fonctionnalité suivante à cadrer).
