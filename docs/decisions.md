@@ -208,7 +208,7 @@ relire ce qu'il exécute).
 
 ## D-0018 — Journal des échecs du lancement programmé : nouveau port `JournalEchecs`
 
-**Statut :** proposée
+**Statut :** retenue
 
 Contexte : rapportHebdo-RG-0012 (complétée après rapportHebdo-TECH-15) veut
 qu'un échec de production n'arrête pas le lancement programmé, et qu'il soit
