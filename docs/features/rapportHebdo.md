@@ -253,12 +253,20 @@ au lieu d'échouer.
 
 ### rapportHebdo-RG-0009 — Tolérance au format
 
-**Statut :** implémentée
+**Statut :** brouillon
 
 Le format des sessions n'est pas documenté et évolue. Les types d'entrées et
 champs inconnus sont ignorés sans erreur. Une ligne illisible est ignorée ; le
 rapport indique le nombre de lignes ignorées dans les sessions qu'il liste
 (celles des autres projets ou des autres semaines ne comptent pas).
+
+Un fichier de session qui ne peut pas être lu du tout (verrouillé par un autre
+programme, droits insuffisants) est ignoré sans faire échouer le rapport ni le
+lancement programmé. Comme on ne sait pas à quel projet ni à quelle semaine il
+appartient, le rapport indique, dans la même section, le nombre de fichiers de
+session illisibles rencontrés, tous projets confondus : « 1 fichier de session
+illisible » ou « N fichiers de session illisibles » ; rien si aucun.
+(Ajout issu de la revue technique, rapportHebdo-TECH-05.)
 
 #### rapportHebdo-RG-0009-CA-01
 
@@ -267,9 +275,16 @@ rapport indique le nombre de lignes ignorées dans les sessions qu'il liste
 - **Alors** la session est traitée normalement
 - **Et** le rapport signale 2 lignes ignorées
 
+#### rapportHebdo-RG-0009-CA-02
+
+- **Étant donné** une session de la semaine et un autre fichier de session verrouillé par un autre programme
+- **Quand** le rapport est produit
+- **Alors** la session est traitée normalement
+- **Et** le rapport signale 1 fichier de session illisible
+
 ### rapportHebdo-RG-0010 — Fichier de rapport
 
-**Statut :** implémentée
+**Statut :** brouillon
 
 Chaque rapport est écrit dans un fichier markdown, un par projet et par
 semaine, nommé d'après la date de fin de la semaine (`AAAA-MM-JJ.md`). Tous les rapports sont
@@ -283,6 +298,10 @@ pas séparer ses rapports. Le dossier central a un
 emplacement par défaut dans le répertoire de l'utilisateur, modifiable par
 paramètre. Relancer le rapport d'une semaine remplace le fichier existant. Le
 chemin du fichier produit est affiché à l'écran.
+
+Un projet qui est la racine d'un lecteur (`D:\`) n'a pas de nom de répertoire :
+son sous-dossier porte la lettre du lecteur en minuscule (`d`), selon les mêmes
+règles de collision. (Ajout issu de la revue technique, rapportHebdo-TECH-04.)
 
 #### rapportHebdo-RG-0010-CA-01
 
@@ -304,9 +323,15 @@ chemin du fichier produit est affiché à l'écran.
 - **Alors** ses rapports sont rangés dans le sous-dossier `b-api`
 - **Et** les rapports de `D:\a\api` restent dans `api`
 
+#### rapportHebdo-RG-0010-CA-04
+
+- **Étant donné** une session de la semaine se terminant le 6 décembre 2026, lancée depuis `D:\`, hors de tout dépôt git
+- **Quand** le rapport du projet `D:\` est produit
+- **Alors** il est écrit dans `<dossier central>/d/2026-12-06.md`
+
 ### rapportHebdo-RG-0011 — Durée de conservation
 
-**Statut :** implémentée
+**Statut :** brouillon
 
 Les rapports sont conservés 3 mois par défaut ; la durée est modifiable par
 paramètre. Lorsqu'un rapport est produit, les rapports du même projet dont la
@@ -326,7 +351,13 @@ Précisions :
 - le rapport qui vient d'être produit n'est jamais supprimé, même si sa
   semaine est plus ancienne que la durée ;
 - l'écran indique « 1 ancien rapport supprimé » ou « N anciens rapports
-  supprimés » ; rien n'est affiché si aucun rapport n'est supprimé.
+  supprimés » ; rien n'est affiché si aucun rapport n'est supprimé ;
+- un ancien rapport qui ne peut pas être supprimé (ouvert par un autre
+  programme) est laissé en place sans faire échouer la production ; l'écran
+  indique « 1 ancien rapport n'a pas pu être supprimé » ou « N anciens
+  rapports n'ont pas pu être supprimés », avant le chemin ; la suppression est
+  retentée à la production suivante du projet (ajout issu de la revue
+  technique, rapportHebdo-TECH-06).
 
 Contexte : Claude Code purge ses propres sessions au bout de 30 jours par
 défaut (la plus ancienne session présente le 2026-12-09 date du 2026-11-13). Un
@@ -345,6 +376,13 @@ donc la seule mémoire au-delà de 30 jours.
 - **Étant donné** une durée de conservation de 3 mois et un rapport `2026-10-04.md` pour le projet
 - **Quand** le rapport de la semaine se terminant le 6 décembre 2026 est produit
 - **Alors** `2026-10-04.md` est conservé
+
+#### rapportHebdo-RG-0011-CA-03
+
+- **Étant donné** une durée de conservation de 3 mois et un rapport `2026-07-26.md` ouvert par un autre programme qui en interdit la suppression
+- **Quand** le rapport de la semaine se terminant le 6 décembre 2026 est produit
+- **Alors** le rapport de la semaine est écrit
+- **Et** l'écran indique « 1 ancien rapport n'a pas pu être supprimé »
 
 ### rapportHebdo-RG-0012 — Lancement programmé
 

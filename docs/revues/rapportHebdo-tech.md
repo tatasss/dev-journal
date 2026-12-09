@@ -1,8 +1,8 @@
 # rapportHebdo — Revue technique
 
 **Date :** 2026-12-09
-**Branche / commit relu :** feat/rapportHebdo @ acbd52f (corrections : 6a8df34, c901db3)
-**Outils :** build ✓ · tests ✓ (169, puis 171 + 4 preuves désactivées) · scénarios 28/28 · ArchUnit ✓ · PIT score 100 % (73/73 mutants tués, couverture de lignes 156/156, `domaine` et `application`)
+**Branche / commit relu :** feat/rapportHebdo @ acbd52f (corrections : 6a8df34, c901db3, 3f1cf44, e07d515)
+**Outils :** build ✓ · tests ✓ (169 au départ ; 172 + 3 preuves désactivées après corrections) · scénarios 28/28 · ArchUnit ✓ · PIT score 100 % (73/73 mutants tués, couverture de lignes 156/156, `domaine` et `application`)
 
 Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.md`,
 `docs/decisions.md`, `CLAUDE.md`.
@@ -12,7 +12,7 @@ Livrables relus : `git diff main...feat/rapportHebdo`, `docs/tech/rapportHebdo.m
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 1 | 0 | 0 | 6 |
+| majeur | 3 | 0 | 0 | 4 |
 | mineur | 1 | 0 | 0 | 7 |
 
 Aucun mutant survivant : aucun constat `test-faible` issu de PIT. PIT ne
@@ -36,10 +36,15 @@ redonne le rouge qui ouvre la correction.
   ne liste aucune session, sans message. Par lecture du code (non testé) :
   avec `--projet .`, le sous-dossier s'appelle `.`, le rapport est donc écrit
   directement dans `rapports/` et le registre reçoit la clé `.`.
-- **Preuve :** `RattachementProjetTest.projet_designe_par_un_chemin_relatif`
-  (rouge : aucune session trouvée), désactivé.
-- **Décision :** à discuter
-- **Décision importante requise :** oui, sur la façon de prouver. Le bon
+- **Preuve :** `DevJournalTest.projet_designe_par_un_chemin_relatif`
+  (rouge : `## Sessions (0)` avec `--projet ..`). Une première preuve au
+  niveau de l'application (`RattachementProjetTest`, désactivée) a été
+  retirée, puisque la correction a été placée dans l'adaptateur.
+- **Décision :** corrigé (commit 3f1cf44), selon l'option (a) choisie par
+  l'utilisateur le 2026-12-09. Le chemin est rendu absolu et normalisé dans
+  `CommandeRapport`. La preuve suppose que le parent du dossier du build n'est
+  pas dans un dépôt git.
+- **Décision importante requise :** oui, sur la façon de prouver (tranchée). Le bon
   endroit pour corriger est l'adaptateur d'entrée (`CommandeRapport` :
   `projet.toAbsolutePath().normalize()`). Normaliser dans `RattachementProjet`
   casserait 14 tests gelés de `ProduireRapportTest`, qui désignent leurs projets
@@ -94,8 +99,11 @@ redonne le rouge qui ouvre la correction.
   session reste dans la durée de conservation, pour tous les projets.
 - **Preuve :** `FichiersDepotRapportsTest.projet_a_la_racine_d_un_lecteur`
   (rouge : NPE), désactivé.
-- **Décision :** à discuter
-- **Décision importante requise :** oui. RG-0010 ne dit pas comment nommer le
+- **Décision :** à discuter. Option retenue par l'utilisateur le 2026-12-09 :
+  sous-dossier `d`. RG-0010 est complétée (CA-04) et repassée en
+  `brouillon` ; elle attend sa validation, puis son scénario et la liste de
+  tests.
+- **Décision importante requise :** oui (tranchée). RG-0010 ne dit pas comment nommer le
   sous-dossier d'un projet qui est la racine d'un lecteur. Proposition :
   `d`, la lettre du lecteur en minuscule, comme pour les préfixes. RG-0010
   serait alors complétée et repasserait en `brouillon` (étape 1). Autre
@@ -112,8 +120,10 @@ redonne le rouge qui ouvre la correction.
   figurait déjà au cadrage (« hors RG-0009, pour la revue technique »).
 - **Preuve :** `JsonlSourceSessionsTest.session_verrouillee` (rouge : la
   session lisible n'est pas rendue), désactivé.
-- **Décision :** à discuter
-- **Décision importante requise :** oui, fonctionnelle. (a) Sauter le fichier
+- **Décision :** à discuter. Option (a) retenue par l'utilisateur le
+  2026-12-09. RG-0009 est complétée (CA-02) et repassée en `brouillon` ; elle
+  attend sa validation.
+- **Décision importante requise :** oui, fonctionnelle (tranchée). (a) Sauter le fichier
   et le signaler dans « Lecture des sessions » (par exemple « 1 fichier de
   session illisible »), ce qui complète RG-0009, qui repasse en `brouillon` ;
   (b) le sauter sans rien dire ; (c) garder l'échec, avec un message clair.
@@ -129,8 +139,10 @@ redonne le rouge qui ouvre la correction.
   semaines et projets suivants. Le point figurait déjà au cadrage.
 - **Preuve :** `FichiersDepotRapportsTest.ancien_rapport_ouvert_ailleurs`
   (rouge : « le fichier est utilisé par un autre processus »), désactivé.
-- **Décision :** à discuter
-- **Décision importante requise :** oui, fonctionnelle, car l'écran change.
+- **Décision :** à discuter. Option (a) retenue par l'utilisateur le
+  2026-12-09. RG-0011 est complétée (CA-03) et repassée en `brouillon` ; elle
+  attend sa validation.
+- **Décision importante requise :** oui, fonctionnelle, car l'écran change (tranchée).
   (a) Ignorer la suppression ratée et l'afficher (« 1 ancien rapport n'a pas
   pu être supprimé »), puis réessayer à la prochaine production ; RG-0011
   serait complétée. (b) L'ignorer sans rien dire.
@@ -146,7 +158,10 @@ redonne le rouge qui ouvre la correction.
   ferait réattribuer les noms.
 - **Preuve :** non démontré (une interruption d'écriture ne se provoque pas
   de façon fiable dans un test).
-- **Décision :** à discuter
+- **Décision :** corrigé (commit e07d515), sans test rouge : exception au TDD
+  acceptée par l'utilisateur le 2026-12-09. Le rapport et le registre sont
+  écrits dans un fichier temporaire du même dossier, puis déplacés de façon
+  atomique. Les tests existants de réécriture et du registre restent verts.
 - **Décision importante requise :** non sur le fond. Proposition : écrire
   dans un fichier temporaire du même dossier, puis
   `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)`, ce qui ne change rien de
@@ -164,7 +179,9 @@ redonne le rouge qui ouvre la correction.
   environ 78 × 61 processus `git`. Le point était déjà noté au cadrage.
 - **Preuve :** non démontré (pas de seuil de durée défini ; un test qui
   compterait les lectures vérifierait l'implémentation, pas le comportement).
-- **Décision :** à discuter
+- **Décision :** à discuter. Option (c) retenue par l'utilisateur le
+  2026-12-09 : mesurer la durée réelle de `programme` pendant la recette
+  (étape 6) avant de choisir un pattern.
 - **Décision importante requise :** oui, technique (pattern). (a) Mémoriser,
   pour une exécution, les sessions lues et les racines git (décorateur de
   `SourceSessions` et `HistoriqueGit` posé dans `Assemblage`, sans toucher
