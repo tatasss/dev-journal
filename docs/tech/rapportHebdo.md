@@ -178,7 +178,12 @@ recours.
 (chemin du projet → sous-dossier), relu à chaque rapport et réécrit à chaque
 nom attribué (`Properties`, qui échappe `\`, `:` et `=`). Collision : on
 préfixe par les parents successifs ; pour la racine, la lettre du lecteur en
-minuscule (`E:\api` → `e-api`). Un sous-dossier déjà présent sans entrée au
+minuscule (`E:\api` → `e-api`). Un projet qui est lui-même la racine d'un
+lecteur porte cette lettre (`D:\` → `d`, rapportHebdo-TECH-04). Les chemins du
+registre sont comparés comme des `Path`, donc sans tenir compte de la casse
+sous Windows (rapportHebdo-TECH-02) ; rapport et registre sont écrits dans un
+fichier temporaire puis déplacés de façon atomique (rapportHebdo-TECH-07). Un
+sous-dossier déjà présent sans entrée au
 registre n'est pas réservé : le premier projet qui en porte le nom le reprend.
 Dossier central : `DEV_JOURNAL_DOSSIER` (D-0016), sinon `~/.dev-journal/`.
 
