@@ -27,6 +27,14 @@ class GitCliHistoriqueTest {
         assertThat(git.racineDepot(sousRepertoire)).isEqualTo(Optional.of(depot.toRealPath()));
     }
 
+    @Test
+    @DisplayName("RG-0002 : un répertoire hors de tout dépôt n'a pas de racine")
+    void repertoire_hors_depot() throws IOException {
+        Path horsDepot = Files.createDirectories(racine.resolve("claude"));
+
+        assertThat(git.racineDepot(horsDepot)).isEmpty();
+    }
+
     private static Path creerDepot(Path dossier) throws IOException, InterruptedException {
         Files.createDirectories(dossier);
         Process init = new ProcessBuilder("git", "init", "--quiet", dossier.toString())

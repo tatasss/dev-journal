@@ -30,12 +30,20 @@ public final class GitCliHistorique implements HistoriqueGit {
                 .redirectError(ProcessBuilder.Redirect.DISCARD);
         try {
             Process processus = commande.start();
+            String premiereLigne;
             try (BufferedReader sortie = new BufferedReader(
                     new InputStreamReader(processus.getInputStream(), StandardCharsets.UTF_8))) {
-                return Optional.of(Path.of(sortie.readLine().strip()));
+                premiereLigne = sortie.readLine();
             }
+            if (processus.waitFor() != 0 || premiereLigne == null) {
+                return Optional.empty();
+            }
+            return Optional.of(Path.of(premiereLigne.strip()));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return Optional.empty();
         }
     }
 }
