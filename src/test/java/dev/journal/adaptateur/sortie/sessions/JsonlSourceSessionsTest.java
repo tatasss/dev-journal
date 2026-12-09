@@ -345,6 +345,20 @@ class JsonlSourceSessionsTest {
         assertThat(session.lignesIgnorees()).isEqualTo(2);
     }
 
+    @Test
+    @DisplayName("RG-0009 : la dernière ligne coupée d'une session en cours d'écriture est ignorée et comptée")
+    void derniere_ligne_coupee() throws IOException {
+        Path dossier = Files.createDirectories(dossierSessions.resolve("D--dev-claude-dev-journal"));
+        String complete = entree("attachment", CWD) + "\n" + promptHumain("2026-12-03T09:00:00.000Z") + "\n";
+        String coupee = promptHumain("2026-12-03T10:00:00.000Z").substring(0, 40);
+        Files.writeString(dossier.resolve(ID + ".jsonl"), complete + coupee, StandardCharsets.UTF_8);
+
+        Session session = sessions().getFirst();
+
+        assertThat(session.prompts()).hasSize(1);
+        assertThat(session.lignesIgnorees()).isEqualTo(1);
+    }
+
     private Session sessionDe(String... lignes) throws IOException {
         String[] session = new String[lignes.length + 1];
         session[0] = entree("attachment", CWD);
