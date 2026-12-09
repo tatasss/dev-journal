@@ -96,6 +96,16 @@ class LancementProgrammeTest {
         assertThat(depot.ecritures).containsExactly("dev-journal/2026-09-27");
     }
 
+    @Test
+    @DisplayName("RG-0012 : sans aucune session, rien n'est produit, sans erreur")
+    void sans_session_rien_produit() {
+        sessions.add(new Session("sans-repertoire", Optional.empty(),
+                List.of(new PromptHumain(LocalDateTime.of(2026, 12, 10, 10, 0).atZone(PARIS).toInstant()))));
+
+        assertThat(lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer()).isEmpty();
+        assertThat(depot.ecritures).isEmpty();
+    }
+
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
         RattachementProjet rattachement = new RattachementProjet(() -> sessions, new SansDepotGit());
