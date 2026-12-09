@@ -49,6 +49,14 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0010 : pour une semaine demandée, l'emplacement rendu est celui du dépôt")
+    void emplacement_rendu_pour_une_semaine_demandee() {
+        Path emplacement = produireRapport.produire(PROJET, LocalDate.of(2026, 12, 13));
+
+        assertThat(emplacement).isEqualTo(depot.emplacement);
+    }
+
+    @Test
     @DisplayName("RG-0001 (Q7) : une date demandée qui n'est pas le jour du reset désigne la semaine qui la contient")
     void date_demandee_hors_jour_du_reset() {
         produireRapport.produire(PROJET, LocalDate.of(2026, 12, 9));
