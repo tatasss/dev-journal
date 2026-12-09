@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -132,6 +133,18 @@ class GitCliHistoriqueTest {
                         tuple("Merge pull request #60 from tatasss/docs/ojalgo-presolve-corrige", true),
                         tuple("Corrige la doc", false),
                         tuple("Premier commit", false)));
+    }
+
+    @Test
+    @DisplayName("RG-0008 : un commit est lu avec son hash court, sa date d'auteur et la première ligne de son message")
+    void champs_d_un_commit() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        String hash = commiter(depot, "Ajoute le calcul de semaine\nsuite de la même phrase\n\nCorps du message.",
+                "2026-12-03T10:00:00+01:00", "2026-12-08T09:00:00+01:00");
+        String hashCourt = lancerGit(depot, "rev-parse", "--short", hash);
+
+        assertThat(git.commits(depot)).hasValueSatisfying(commits -> assertThat(commits).containsExactly(
+                new Commit(hashCourt, Instant.parse("2026-12-03T09:00:00Z"), "Ajoute le calcul de semaine", false)));
     }
 
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
