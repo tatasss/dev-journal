@@ -62,6 +62,19 @@ class LancementProgrammeTest {
         assertThat(produits).hasSize(3);
     }
 
+    @Test
+    @DisplayName("RG-0012 : un rapport déjà existant n'est pas reproduit")
+    void rapport_existant_pas_reproduit() {
+        session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 10, 10, 0));
+        session("S2", EMPLOIE, LocalDateTime.of(2026, 12, 11, 10, 0));
+        depot.existe(DEV_JOURNAL, DIMANCHE_13);
+
+        List<RapportProduit> produits = lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer();
+
+        assertThat(depot.ecritures).containsExactly("emploie/2026-12-13");
+        assertThat(produits).hasSize(1);
+    }
+
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
         RattachementProjet rattachement = new RattachementProjet(() -> sessions, new SansDepotGit());

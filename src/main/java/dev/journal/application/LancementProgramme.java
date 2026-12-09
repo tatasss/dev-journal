@@ -8,6 +8,7 @@ import dev.journal.domaine.Semaine;
 import dev.journal.domaine.Session;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -40,9 +41,11 @@ public final class LancementProgramme {
         Map<Projet, List<Session>> sessionsParProjet = rattachement.sessionsParProjet();
         List<RapportProduit> produits = new ArrayList<>();
         for (Semaine semaine : semainesCandidates(sessionsParProjet)) {
+            LocalDate dateFin = semaine.fin().toLocalDate();
             sessionsParProjet.forEach((projet, sessions) -> {
-                if (sessions.stream().anyMatch(session -> session.faitPartieDe(semaine))) {
-                    produits.add(produireRapport.produire(projet, semaine.fin().toLocalDate()));
+                boolean actif = sessions.stream().anyMatch(session -> session.faitPartieDe(semaine));
+                if (actif && !depot.lister(projet).contains(dateFin)) {
+                    produits.add(produireRapport.produire(projet, dateFin));
                 }
             });
         }
