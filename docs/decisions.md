@@ -122,3 +122,29 @@ vrais adaptateurs sur des dossiers temporaires. Seuls l'horloge et les chemins
 d'entrée accepte ces paramètres. Un ou deux tests lancent en plus le jar
 livré dans un processus séparé pour vérifier qu'il démarre. Écarté : tests
 uniquement en processus séparé (impossible de fixer l'heure proprement).
+
+## D-0012 — Convention de commit : type, résumé, référence aux RG
+
+**Statut :** retenue
+
+Format : `<type>: <résumé à l'impératif, en français>`.
+Types : `feat` (comportement), `test` (tests seuls), `refactor` (sans
+changement de comportement), `fix`, `docs`, `build`, `chore`.
+Pied de message `Refs: <id RG>[, <id RG>]` obligatoire dès qu'une RG est
+concernée.
+Granularité : **un commit à chaque vert** (test + code ensemble) ; chaque
+refactor dans son propre commit ; jamais de commit avec un test unitaire ou
+ArchUnit rouge.
+Raison : dev-journal pourra rattacher chaque commit à une RG et à une étape,
+et mesurer le rythme du TDD et la part de refactor. Écarté : un commit par
+RG, plus lisible mais qui efface le cycle.
+
+## D-0013 — Une branche par fonctionnalité
+
+**Statut :** retenue
+
+L'implémentation d'une fonctionnalité se fait sur `feat/<nomFonctionnalite>`,
+partie de `main`. Le cadrage (étapes 1 à 3) reste sur `main`. La branche est
+mergée dans `main` après la revue fonctionnelle, par un commit de merge
+(`--no-ff`) pour que la livraison reste visible dans l'historique. Écarté :
+travailler sur `main`, plus simple mais sans diff clair à relire.

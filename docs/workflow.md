@@ -2,7 +2,7 @@
 
 Document vivant. Étapes : 1. cadrage fonctionnel → 2. cadrage technique →
 3. scénarios bout à bout → 4. implémentation TDD → 5. revue technique →
-6. revue fonctionnelle. Étapes 1 à 3 définies pour l'instant.
+6. revue fonctionnelle. Étapes 1 à 4 définies pour l'instant.
 
 ## 1. Cadrage fonctionnel
 
@@ -163,3 +163,81 @@ src/test/java/.../bout_a_bout/                           code des étapes (glue)
 
 Une RG passe à `testée` quand tous ses CA ont un scénario vert. C'est calculé
 (exécution des scénarios + étiquettes), pas déclaré.
+
+## 4. Implémentation TDD
+
+Ne démarre que sur une fiche, un cadrage technique et des scénarios
+`validés`. Se fait sur la branche `feat/<nomFonctionnalite>` (D-0013), jamais
+sur `main`.
+
+### Ordre
+
+1. **Squelette** : projet Maven, Cucumber branché (les scénarios tournent, tous
+   rouges), ArchUnit en place, build vert.
+2. **Premier scénario traversant** toute la pile, sous forme minimale.
+3. **RG par RG**, du domaine pur vers les adaptateurs et le lancement
+   programmé.
+
+### Liste de tests, validée par RG
+
+Avant de commencer une RG, Claude **s'arrête** et présente la liste des tests
+unitaires prévus : une ligne par test, en langage clair, décrivant le
+comportement vérifié (pas l'implémentation). Exemple pour RG-0001 : « une
+semaine contenant le changement d'heure dure 169 h ». L'utilisateur valide,
+retire ou ajoute. L'utilisateur contrôle **ce qui est testé** ; Claude
+garantit **comment**.
+
+Un test découvert en cours de route peut être ajouté sans nouvel arrêt, mais
+il est signalé dans le résumé de fin de RG.
+
+### Cycle (autonome, une fois la liste validée)
+
+1. Écrire **un** test de la liste.
+2. Le lancer et laisser l'échec visible dans la session, pour la bonne raison,
+   avant d'écrire le code. Un test jamais vu rouge ne compte pas.
+3. Écrire le minimum pour le faire passer ; lancer tous les tests.
+4. Commiter (test + code) — un commit par vert (D-0012).
+5. Refactorer tests verts ; commit `refactor:` séparé.
+
+En fin de RG, un résumé court : tests prévus / écrits / ajoutés en route,
+commits, statut passé à `implémentée`.
+
+La preuve du rouge repose sur la trace de session, pas sur un contrôle
+mécanique. dev-journal la vérifiera plus tard ; un hook ne sera ajouté que si
+les mesures montrent que la règle n'est pas tenue.
+
+Les tests unitaires portent sur les règles internes (calcul de semaine,
+dédoublonnage…), ils ne recopient pas les CA : les CA sont couverts par les
+scénarios.
+
+### Rouge autorisé, rouge interdit
+
+- **Jamais de commit avec un test unitaire ou ArchUnit rouge.**
+- Les scénarios bout à bout, eux, sont rouges par construction tant que la
+  fonctionnalité n'est pas finie : ils tournent dans une commande dédiée et ne
+  bloquent pas le build pendant l'étape 4. Leur nombre de verts est suivi.
+
+### Arrêts obligatoires
+
+Claude s'arrête, en plus de la validation de la liste de tests de chaque RG,
+et explique sans contourner, quand :
+- un scénario validé semble faux ;
+- une règle non écrite apparaît (elle est ajoutée à la fiche en `brouillon`) ;
+- une décision technique non prévue au cadrage est nécessaire (nouvelle
+  bibliothèque, nouveau port, nouveau pattern) : ajout dans `decisions.md` en
+  `proposée`, puis attente ;
+- un test existant devrait être modifié pour faire passer du code.
+
+### Statut et fin d'étape
+
+- Claude passe une RG à `implémentée` quand son code est livré et ses tests
+  unitaires verts.
+- L'étape est finie quand : 28/28 scénarios verts (ils rejoignent alors le
+  build), tests unitaires et ArchUnit verts, build vert, toutes les RG au moins
+  `implémentée`. On passe à la revue technique.
+
+### Sessions
+
+Une session Claude Code par lot cohérent de RG, ouverte par l'utilisateur.
+Chaque session repart de `CLAUDE.md`, de la fiche, du cadrage technique et de
+`git log`. Pas de sous-agent sans demande explicite.
