@@ -235,3 +235,35 @@ s'exécute », dont dépend le scénario validé RG-0012-CA-04, exige le code 0 
 d'entrée) : la règle « consigner chaque échec » resterait hors de
 l'application et ne serait pas testée par `LancementProgramme` ; ajouter une
 méthode à `DepotRapports` : le journal n'est pas un rapport.
+
+## D-0019 — Le package `adaptateur` est remplacé par `presentation`, `persistance` et `source`
+
+**Statut :** retenue
+
+Remplace, dans D-0001, le package `adaptateur` ; le module unique et ArchUnit
+restent.
+Contexte : à la relecture de rapportHebdo, l'utilisateur trouve que
+`adaptateur` est un fourre-tout. Il veut voir à part les entrées de
+l'application et ce qu'elle écrit.
+Choix :
+- `presentation` : les entrées. `presentation.cli` : `DevJournal`,
+  `CommandeRapport`, `CommandeProgramme`, `CommandePlanification`,
+  `Environnement`, et `Assemblage`, la racine de composition que les commandes
+  créent.
+- `persistance` : ce que l'application écrit, et la mise en forme de ce
+  qu'elle écrit. `persistance.fichiers` : `FichiersDepotRapports`,
+  `FichierJournalEchecs` ; `persistance.markdown` : `MarkdownMiseEnForme`.
+- `source` : ce que l'application lit sans le posséder.
+  `source.sessions` : `JsonlSourceSessions` ; `source.git` :
+  `GitCliHistorique` ; `source.config` : `ConfigurationProperties`.
+- ArchUnit (`HexagoneTest`) : l'application ne dépend ni de `presentation`, ni
+  de `persistance`, ni de `source` ; `persistance` et `source` ne dépendent pas
+  de `presentation`, ni l'un de l'autre.
+- Mise en œuvre : déplacement seul, sans changement de comportement ; les tests
+  suivent leurs classes ; un commit `refactor:` par package, build complet vert
+  à chaque commit ; sur `feat/rapportHebdo`, avant son merge dans `master`.
+Écarté : deux packages seulement (`presentation`, `persistance`) : la lecture
+des sessions, de git et de la configuration y serait rangée à tort dans
+`persistance`, qui redeviendrait un fourre-tout ; `MarkdownMiseEnForme` dans
+`presentation`, réservé aux entrées ; `Assemblage` dans un package à part,
+inutile tant qu'il n'est créé que par les commandes.
