@@ -4,11 +4,12 @@ import dev.journal.application.port.DepotRapports;
 import dev.journal.domaine.Projet;
 import java.io.IOException;
 import java.io.Reader;
+import java.io.StringWriter;
 import java.io.UncheckedIOException;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -41,7 +42,7 @@ public final class FichiersDepotRapports implements DepotRapports {
             Path dossierProjet = dossierCentral.resolve(nom(projet));
             fichier = dossierProjet.resolve(dateFin + ".md");
             Files.createDirectories(dossierProjet);
-            Files.writeString(fichier, contenu, StandardCharsets.UTF_8);
+            ecrireAtomiquement(fichier, contenu);
         } catch (IOException e) {
             throw new UncheckedIOException("Écriture du rapport impossible : " + fichier, e);
         }
@@ -132,8 +133,22 @@ public final class FichiersDepotRapports implements DepotRapports {
 
     private void ecrireRegistre(Properties registre) throws IOException {
         Files.createDirectories(dossierCentral);
-        try (Writer redacteur = Files.newBufferedWriter(dossierCentral.resolve(REGISTRE), StandardCharsets.UTF_8)) {
-            registre.store(redacteur, "Nom du sous-dossier de chaque projet (RG-0010) : ne pas modifier un nom attribué");
+        StringWriter redacteur = new StringWriter();
+        registre.store(redacteur, "Nom du sous-dossier de chaque projet (RG-0010) : ne pas modifier un nom attribué");
+        ecrireAtomiquement(dossierCentral.resolve(REGISTRE), redacteur.toString());
+    }
+
+    /**
+     * rapportHebdo-TECH-07 : écrit dans un fichier temporaire du même dossier, puis le met en place d'un coup.
+     * Une écriture interrompue ne laisse jamais de fichier tronqué, que RG-0012 ne referait pas.
+     */
+    private static void ecrireAtomiquement(Path fichier, String contenu) throws IOException {
+        Path temporaire = Files.createTempFile(fichier.getParent(), fichier.getFileName().toString(), ".tmp");
+        try {
+            Files.writeString(temporaire, contenu, StandardCharsets.UTF_8);
+            Files.move(temporaire, fichier, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temporaire);
         }
     }
 }
