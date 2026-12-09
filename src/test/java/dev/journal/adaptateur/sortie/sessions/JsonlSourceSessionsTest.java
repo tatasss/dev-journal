@@ -520,6 +520,14 @@ class JsonlSourceSessionsTest {
         }
     }
 
+    @Test
+    @DisplayName("RG-0009 : sans fichier illisible, la lecture compte zéro fichier illisible")
+    void aucun_fichier_illisible() throws IOException {
+        ecrireSession("D--dev-claude-dev-journal", ID, entree("attachment", CWD), "{ligne illisible");
+
+        assertThat(new JsonlSourceSessions(dossierSessions).sessions().fichiersIllisibles()).isZero();
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions().sessions();
     }
