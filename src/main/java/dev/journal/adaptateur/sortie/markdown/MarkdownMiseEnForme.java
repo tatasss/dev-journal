@@ -20,6 +20,9 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
                 .append("Semaine du ").append(MOMENT.format(rapport.semaine().debut()))
                 .append(" au ").append(MOMENT.format(rapport.semaine().fin())).append("\n\n")
                 .append("## Sessions (").append(rapport.sessions().size()).append(")\n\n");
+        if (rapport.sessions().isEmpty()) {
+            texte.append("Aucune session cette semaine.\n");
+        }
         for (SessionDeLaSemaine session : rapport.sessions()) {
             texte.append("- ").append(session.id(), 0, ID_COURT)
                     .append(" : ").append(session.prompts())

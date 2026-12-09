@@ -61,6 +61,16 @@ class MarkdownMiseEnFormeTest {
                 .contains("- 3f2b8c1e : 2 prompts humains, à cheval\n");
     }
 
+    @Test
+    @DisplayName("RG-0003 : une semaine sans session l'indique")
+    void aucune_session() {
+        assertThat(mettreEnForme()).contains("""
+                ## Sessions (0)
+
+                Aucune session cette semaine.
+                """);
+    }
+
     private String mettreEnForme(SessionDeLaSemaine... sessions) {
         return miseEnForme.mettreEnForme(new RapportHebdo(PROJET, SEMAINE, List.of(sessions)));
     }
