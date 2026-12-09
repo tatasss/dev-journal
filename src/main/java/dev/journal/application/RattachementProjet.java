@@ -1,6 +1,7 @@
 package dev.journal.application;
 
 import dev.journal.application.port.HistoriqueGit;
+import dev.journal.application.port.LectureSessions;
 import dev.journal.application.port.SourceSessions;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.Session;
@@ -28,9 +29,18 @@ public final class RattachementProjet {
 
     /** Sessions rattachées au projet. */
     public List<Session> sessionsDu(Projet projet) {
-        return sources.sessions().sessions().stream()
+        return lectureDu(projet).sessions();
+    }
+
+    /**
+     * Sessions rattachées au projet, avec le nombre de fichiers de session illisibles : on ne sait pas à quel projet
+     * ils appartiennent, ils sont donc comptés tous projets confondus (RG-0009).
+     */
+    public LectureSessions lectureDu(Projet projet) {
+        LectureSessions lecture = sources.sessions();
+        return new LectureSessions(lecture.sessions().stream()
                 .filter(session -> session.repertoireLancement().map(this::projetDe).filter(projet::equals).isPresent())
-                .toList();
+                .toList(), lecture.fichiersIllisibles());
     }
 
     /** RG-0012 : toutes les sessions, par projet ; une session sans répertoire de lancement n'en a aucun. */

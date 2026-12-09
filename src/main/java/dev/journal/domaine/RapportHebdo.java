@@ -5,14 +5,21 @@ import java.util.Optional;
 
 /**
  * Contenu calculé d'un rapport, indépendant de sa mise en forme.
- * {@code commits} est vide quand le projet n'est pas un dépôt git (RG-0008).
+ * {@code commits} est vide quand le projet n'est pas un dépôt git (RG-0008) ;
+ * {@code fichiersIllisibles} compte les fichiers de session qui n'ont pas pu être lus, tous projets confondus (RG-0009).
  */
 public record RapportHebdo(Projet projet, Semaine semaine, List<SessionDeLaSemaine> sessions,
-                           Optional<List<Commit>> commits) {
+                           Optional<List<Commit>> commits, int fichiersIllisibles) {
 
     public RapportHebdo {
         sessions = List.copyOf(sessions);
         commits = commits.map(List::copyOf);
+    }
+
+    /** Rapport dont tous les fichiers de session ont pu être lus. */
+    public RapportHebdo(Projet projet, Semaine semaine, List<SessionDeLaSemaine> sessions,
+                        Optional<List<Commit>> commits) {
+        this(projet, semaine, sessions, commits, 0);
     }
 
     /** Rapport d'un projet hors dépôt git. */

@@ -215,6 +215,17 @@ class ProduireRapportTest {
         assertThat(miseEnForme.recu.lignesIgnorees()).isEqualTo(2);
     }
 
+    @Test
+    @DisplayName("RG-0009 : le rapport transmet à la mise en forme le nombre de fichiers de session illisibles")
+    void fichiers_illisibles_transmis() {
+        RattachementProjet avecIllisibles = new RattachementProjet(() -> new LectureSessions(sessions, 2), git);
+
+        new ProduireRapport(mercrediNeufDecembre, ReglageReset.PAR_DEFAUT, avecIllisibles, git, miseEnForme, depot,
+                TROIS_MOIS).produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.fichiersIllisibles()).isEqualTo(2);
+    }
+
     private static Session avecLignesIgnorees(String id, Projet projet, PromptHumain prompt, int lignesIgnorees) {
         return new Session(id, Optional.of(projet.chemin()), List.of(prompt), List.of(), Optional.empty(),
                 Optional.empty(), Optional.empty(), lignesIgnorees);

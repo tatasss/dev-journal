@@ -2,6 +2,7 @@ package dev.journal.application;
 
 import dev.journal.application.port.DepotRapports;
 import dev.journal.application.port.HistoriqueGit;
+import dev.journal.application.port.LectureSessions;
 import dev.journal.application.port.MiseEnForme;
 import dev.journal.domaine.Commit;
 import dev.journal.domaine.Projet;
@@ -51,7 +52,8 @@ public final class ProduireRapport {
 
     private RapportProduit produire(Projet designe, Semaine semaine) {
         Projet projet = rattachement.projetDesigne(designe.chemin());
-        List<SessionDeLaSemaine> sessions = rattachement.sessionsDu(projet).stream()
+        LectureSessions lecture = rattachement.lectureDu(projet);
+        List<SessionDeLaSemaine> sessions = lecture.sessions().stream()
                 .filter(session -> session.faitPartieDe(semaine))
                 .sorted(Comparator.comparing(session -> session.promptsDans(semaine).getFirst().horodatage()))
                 .map(session -> SessionDeLaSemaine.de(session, semaine))
@@ -61,7 +63,8 @@ public final class ProduireRapport {
                 .filter(commit -> semaine.contient(commit.dateAuteur()))
                 .sorted(Comparator.comparing(Commit::dateAuteur))
                 .toList());
-        String contenu = miseEnForme.mettreEnForme(new RapportHebdo(projet, semaine, sessions, commits));
+        String contenu = miseEnForme.mettreEnForme(
+                new RapportHebdo(projet, semaine, sessions, commits, lecture.fichiersIllisibles()));
         LocalDate dateFin = semaine.fin().toLocalDate();
         Path fichier = depot.ecrire(projet, dateFin, contenu);
         return new RapportProduit(fichier, supprimerAnciens(projet, dateFin));
