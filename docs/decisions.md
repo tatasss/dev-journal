@@ -167,3 +167,18 @@ analyseurs statiques lourds (bruyants pour cette taille de projet).
 
 `-Xlint:all -Werror` à la compilation : un avertissement casse le build.
 Coût nul, empêche l'accumulation silencieuse.
+
+## D-0016 — Emplacement du dossier central modifiable par variable d'environnement
+
+**Statut :** proposée
+
+Contexte : rapportHebdo-RG-0010 veut un dossier central « modifiable par
+paramètre ». Il ne peut pas l'être par `config.properties`, qui se trouve
+lui-même dans ce dossier (D-0005).
+Choix : variable d'environnement `DEV_JOURNAL_DOSSIER` ; absente ou vide, le
+défaut `~/.dev-journal/` s'applique. Elle déplace tout le dossier central :
+`config.properties` et `rapports/` suivent. Réglée une fois, elle vaut pour
+la tâche planifiée comme pour les lancements à la main.
+Écarté : option de ligne de commande `--dossier-central`, qu'il faudrait
+répéter à chaque lancement ; un oubli éparpillerait les rapports et le
+registre des noms de projets entre deux dossiers.
