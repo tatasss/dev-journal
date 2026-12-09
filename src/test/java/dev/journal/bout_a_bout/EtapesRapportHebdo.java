@@ -20,8 +20,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -43,6 +45,7 @@ public class EtapesRapportHebdo {
     private static final DateTimeFormatter MOMENT =
             DateTimeFormatter.ofPattern("EEEE d MMMM uuuu 'à' HH:mm[:ss]", Locale.FRENCH);
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.FRENCH);
+    private static final DateTimeFormatter JOUR = DateTimeFormatter.ofPattern("EEEE d MMMM uuuu", Locale.FRENCH);
     /** Heure de la machine quand un scénario ne la précise pas : sans effet sur ces scénarios-là. */
     private static final LocalDateTime MAINTENANT_PAR_DEFAUT = LocalDateTime.of(2026, 12, 31, 12, 0);
 
@@ -112,6 +115,48 @@ public class EtapesRapportHebdo {
         ajouter(nom, entreeAvecCwd(nom, "attachment", transposer(repertoire)));
     }
 
+    @Étantdonné("la session {string} contient un prompt humain le {moment}")
+    public void contient_un_prompt_humain(String nom, LocalDateTime quand) throws IOException {
+        ajouter(nom, promptHumain(nom, quand));
+    }
+
+    @Étantdonné("^la session \"([^\"]*)\" contient (\\d+) prompts? humains? le (\\S+ \\d{1,2} \\S+ \\d{4}) "
+            + "entre (\\d{2}:\\d{2}) et (\\d{2}:\\d{2})$")
+    public void contient_des_prompts_humains_entre(String nom, int nombre, String jour, String debut, String fin)
+            throws IOException {
+        for (LocalDateTime quand : repartis(nombre, jour, debut, fin)) {
+            ajouter(nom, promptHumain(nom, quand));
+        }
+    }
+
+    @Étantdonné("^la session \"([^\"]*)\" contient (\\d+) résultats d'outils le (\\S+ \\d{1,2} \\S+ \\d{4}) "
+            + "entre (\\d{2}:\\d{2}) et (\\d{2}:\\d{2})$")
+    public void contient_des_resultats_d_outils_entre(String nom, int nombre, String jour, String debut, String fin)
+            throws IOException {
+        for (LocalDateTime quand : repartis(nombre, jour, debut, fin)) {
+            ObjectNode resultat = entreeUser(nom, quand);
+            resultat.putObject("message").put("role", "user").putArray("content")
+                    .addObject().put("type", "tool_result").put("tool_use_id", "toolu_synthetique").put("content", "ok");
+            ajouter(nom, resultat);
+        }
+    }
+
+    @Étantdonné("la session {string} contient les prompts humains suivants :")
+    public void contient_les_prompts_humains_suivants(String nom, List<Map<String, String>> lignes) throws IOException {
+        for (Map<String, String> ligne : lignes) {
+            LocalDateTime quand = LocalDateTime.parse(ligne.get("quand").strip(), MOMENT);
+            int nombre = Integer.parseInt(ligne.get("nombre").strip());
+            for (int i = 0; i < nombre; i++) {
+                ajouter(nom, promptHumain(nom, quand.plusSeconds(i)));
+            }
+        }
+    }
+
+    @Étantdonné("la session {string} ne contient aucun prompt humain")
+    public void ne_contient_aucun_prompt_humain(String nom) {
+        assertThat(fichiersSessions).as("session " + nom + " déclarée").containsKey(nom);
+    }
+
     @Étantdonné("{string} est la racine d'un dépôt git")
     public void racine_d_un_depot_git(String repertoire) throws IOException, InterruptedException {
         Path depot = Files.createDirectories(transposer(repertoire));
@@ -165,6 +210,33 @@ public class EtapesRapportHebdo {
     private ObjectNode entreeAvecCwd(String nom, String type, Path cwd) {
         String id = fichiersSessions.get(nom).getFileName().toString().replace(".jsonl", "");
         return JSON.createObjectNode().put("type", type).put("cwd", cwd.toString()).put("sessionId", id);
+    }
+
+    /** Entrée {@code user} horodatée, au format observé : timestamp UTC avec millisecondes. */
+    private ObjectNode entreeUser(String nom, LocalDateTime quand) {
+        String id = fichiersSessions.get(nom).getFileName().toString().replace(".jsonl", "");
+        return JSON.createObjectNode().put("type", "user").put("sessionId", id)
+                .put("timestamp", DateTimeFormatter.ISO_INSTANT.format(quand.atZone(zone).toInstant()));
+    }
+
+    /** Prompt tapé dans l'application de bureau, forme la plus courante observée. */
+    private ObjectNode promptHumain(String nom, LocalDateTime quand) {
+        ObjectNode prompt = entreeUser(nom, quand).put("turnOrigin", "human").put("promptSource", "sdk");
+        prompt.putObject("origin").put("kind", "human");
+        prompt.putObject("message").put("role", "user").put("content", "prompt synthétique");
+        return prompt;
+    }
+
+    /** {@code nombre} moments répartis strictement à l'intérieur de l'intervalle. */
+    private static List<LocalDateTime> repartis(int nombre, String jour, String debut, String fin) {
+        LocalDate date = LocalDate.parse(jour, JOUR);
+        LocalDateTime depuis = date.atTime(LocalTime.parse(debut));
+        long secondes = Duration.between(depuis, date.atTime(LocalTime.parse(fin))).toSeconds();
+        List<LocalDateTime> moments = new ArrayList<>();
+        for (int i = 1; i <= nombre; i++) {
+            moments.add(depuis.plusSeconds(secondes * i / (nombre + 1)));
+        }
+        return moments;
     }
 
     private void ajouter(String nom, ObjectNode entree) throws IOException {
