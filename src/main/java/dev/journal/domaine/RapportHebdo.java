@@ -14,6 +14,11 @@ public record RapportHebdo(Projet projet, Semaine semaine, List<SessionDeLaSemai
         return sessions.stream().map(SessionDeLaSemaine::tokens).reduce(Tokens.AUCUN, Tokens::plus);
     }
 
+    /** RG-0006 : total indicatif de la semaine. */
+    public CoutDeLaSemaine cout() {
+        return CoutDeLaSemaine.de(sessions.stream().map(SessionDeLaSemaine::cout).toList());
+    }
+
     /** Rapport sans session. */
     public RapportHebdo(Projet projet, Semaine semaine) {
         this(projet, semaine, List.of());

@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.journal.application.port.DepotRapports;
 import dev.journal.application.port.MiseEnForme;
 import dev.journal.domaine.AppelModele;
+import dev.journal.domaine.Cout;
+import dev.journal.domaine.CoutDeLaSemaine;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.RapportHebdo;
@@ -13,6 +15,7 @@ import dev.journal.domaine.Semaine;
 import dev.journal.domaine.Session;
 import dev.journal.domaine.SessionDeLaSemaine;
 import dev.journal.domaine.Tokens;
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.DayOfWeek;
@@ -165,6 +168,22 @@ class ProduireRapportTest {
 
         assertThat(miseEnForme.recu.sessions()).extracting(SessionDeLaSemaine::tokens)
                 .containsExactly(new Tokens(1, 10_000, 2, 3));
+    }
+
+    @Test
+    @DisplayName("RG-0006 : chaque session du rapport porte son coût, et le rapport le total de la semaine")
+    void couts_de_la_semaine() {
+        PromptHumain jeudi = new PromptHumain(LocalDateTime.of(2026, 12, 3, 10, 0).atZone(PARIS).toInstant());
+        sessions.add(new Session("avec-cout", Optional.of(PROJET.chemin()), List.of(jeudi), List.of(),
+                Optional.of(new BigDecimal("1.63"))));
+        sessions.add(new Session("sans-cout", Optional.of(PROJET.chemin()), List.of(jeudi)));
+
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.sessions()).extracting(SessionDeLaSemaine::cout)
+                .containsExactly(new Cout.Connu(new BigDecimal("1.63")), new Cout.NonDisponible());
+        assertThat(miseEnForme.recu.cout())
+                .isEqualTo(new CoutDeLaSemaine(Optional.of(new BigDecimal("1.63")), 1, 2));
     }
 
     private static Session session(String id, Projet projet, LocalDateTime... prompts) {
