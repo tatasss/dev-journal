@@ -101,6 +101,21 @@ class DevJournalTest {
         assertThat(Files.readAllLines(rapport, StandardCharsets.UTF_8)).contains("## Sessions (1)");
     }
 
+    @Test
+    @DisplayName("rapportHebdo-TECH-11 : l'aide est écrite dans l'encodage de l'écran, comme les autres messages")
+    void aide_dans_l_encodage_de_l_ecran() {
+        ByteArrayOutputStream ecran = new ByteArrayOutputStream();
+        Environnement environnement = new Environnement(
+                Clock.fixed(LocalDateTime.of(2026, 12, 9, 15, 0).atZone(PARIS).toInstant(), PARIS),
+                racine.resolve("sessions"),
+                racine.resolve("central"),
+                new PrintStream(ecran, true, StandardCharsets.ISO_8859_1));
+
+        DevJournal.executer(new String[] {"rapport", "--help"}, environnement);
+
+        assertThat(ecran.toString(StandardCharsets.ISO_8859_1)).contains("Répertoire du projet.");
+    }
+
     /** Lignes affichées par {@code programme} le dimanche 13 décembre 2026 à 11:01. */
     private List<String> programme(Path dossierSessions, Path dossierCentral) {
         ByteArrayOutputStream ecran = new ByteArrayOutputStream();

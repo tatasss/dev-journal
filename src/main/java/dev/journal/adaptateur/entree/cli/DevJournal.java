@@ -1,7 +1,6 @@
 package dev.journal.adaptateur.entree.cli;
 
 import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 
@@ -16,7 +15,8 @@ public final class DevJournal {
 
     /** Exécute la commande dans l'environnement donné et renvoie le code de sortie. */
     public static int executer(String[] args, Environnement environnement) {
-        PrintWriter ecran = new PrintWriter(environnement.sortie(), true, StandardCharsets.UTF_8);
+        // Même encodage que les autres messages : celui de l'écran (stdout.encoding pour la console Windows).
+        PrintWriter ecran = new PrintWriter(environnement.sortie(), true, environnement.sortie().charset());
         return new CommandLine(new DevJournal())
                 .addSubcommand(new CommandeRapport(environnement))
                 .addSubcommand(new CommandeProgramme(environnement))
