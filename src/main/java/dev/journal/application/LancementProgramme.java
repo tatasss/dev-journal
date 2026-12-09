@@ -45,7 +45,11 @@ public final class LancementProgramme {
             sessionsParProjet.forEach((projet, sessions) -> {
                 boolean actif = sessions.stream().anyMatch(session -> session.faitPartieDe(semaine));
                 if (actif && !depot.lister(projet).contains(dateFin)) {
-                    produits.add(produireRapport.produire(projet, dateFin));
+                    try {
+                        produits.add(produireRapport.produire(projet, dateFin));
+                    } catch (RuntimeException echec) {
+                        // RG-0012 : un rapport en échec n'arrête pas les suivants (rapportHebdo-TECH-15, D-0018).
+                    }
                 }
             });
         }

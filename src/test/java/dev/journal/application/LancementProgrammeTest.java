@@ -10,6 +10,8 @@ import dev.journal.domaine.Projet;
 import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Session;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -19,9 +21,11 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import org.junit.jupiter.api.DisplayName;
@@ -107,6 +111,18 @@ class LancementProgrammeTest {
         assertThat(depot.ecritures).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0012 (rapportHebdo-TECH-15) : l'échec d'un projet n'empêche pas les rapports des autres projets")
+    void echec_d_un_projet_isole() {
+        session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 10, 10, 0));
+        session("S2", EMPLOIE, LocalDateTime.of(2026, 12, 11, 10, 0));
+        depot.echoueEnEcrivant(DEV_JOURNAL);
+
+        lancement(LocalDateTime.of(2026, 12, 13, 11, 1)).lancer();
+
+        assertThat(depot.projetsAyantUnRapportLe(DIMANCHE_13)).containsExactly(EMPLOIE);
+    }
+
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
         RattachementProjet rattachement = new RattachementProjet(() -> new LectureSessions(sessions, 0), new SansDepotGit());
@@ -141,6 +157,12 @@ class LancementProgrammeTest {
     private static final class DepotEnMemoire implements DepotRapports {
         final Map<Projet, SortedSet<LocalDate>> rapports = new HashMap<>();
         final List<String> ecritures = new ArrayList<>();
+        final Set<Projet> enEchec = new HashSet<>();
+
+        /** L'écriture des rapports de ce projet échoue, comme un disque plein ou un dossier inaccessible. */
+        void echoueEnEcrivant(Projet projet) {
+            enEchec.add(projet);
+        }
 
         void existe(Projet projet, LocalDate dateFin) {
             rapports.computeIfAbsent(projet, p -> new TreeSet<>()).add(dateFin);
@@ -155,6 +177,9 @@ class LancementProgrammeTest {
 
         @Override
         public Path ecrire(Projet projet, LocalDate dateFin, String contenu) {
+            if (enEchec.contains(projet)) {
+                throw new UncheckedIOException(new IOException("Écriture du rapport impossible : disque plein"));
+            }
             existe(projet, dateFin);
             ecritures.add(projet.chemin().getFileName() + "/" + dateFin);
             return projet.chemin().resolve(dateFin + ".md");
