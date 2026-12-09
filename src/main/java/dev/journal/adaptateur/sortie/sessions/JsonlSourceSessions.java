@@ -13,8 +13,11 @@ import dev.journal.domaine.Session;
 import dev.journal.domaine.Tokens;
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -118,7 +121,12 @@ public final class JsonlSourceSessions implements SourceSessions {
         Optional<String> titreDonne = Optional.empty();
         Optional<String> titreGenere = Optional.empty();
         int lignesIgnorees = 0;
-        try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
+        // RG-0009 : un octet qui n'est pas de l'UTF-8 valide est remplacé par U+FFFD, sans faire échouer la lecture.
+        CharsetDecoder utf8Tolerant = StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPLACE)
+                .onUnmappableCharacter(CodingErrorAction.REPLACE);
+        try (BufferedReader lecteur = new BufferedReader(
+                new InputStreamReader(Files.newInputStream(fichier), utf8Tolerant))) {
             for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
                 if (ligne.isBlank()) {
                     continue;

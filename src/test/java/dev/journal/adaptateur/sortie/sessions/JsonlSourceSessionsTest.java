@@ -9,6 +9,7 @@ import dev.journal.domaine.AppelModele;
 import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.Session;
 import dev.journal.domaine.Tokens;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -411,6 +412,25 @@ class JsonlSourceSessionsTest {
 
         assertThat(session.prompts()).hasSize(1);
         assertThat(session.lignesIgnorees()).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("RG-0009 : des octets qui ne sont pas de l'UTF-8 valide sont remplacés, la ligne est lue")
+    void octets_utf8_invalides() throws IOException {
+        Path dossier = Files.createDirectories(dossierSessions.resolve("D--dev-claude-dev-journal"));
+        ByteArrayOutputStream contenu = new ByteArrayOutputStream();
+        contenu.write((entree("attachment", CWD) + "\n" + promptHumain("2026-12-03T09:00:00.000Z") + "\n")
+                .getBytes(StandardCharsets.UTF_8));
+        contenu.write("{\"type\":\"custom-title\",\"customTitle\":\"Titre ".getBytes(StandardCharsets.UTF_8));
+        contenu.write(0xFF);
+        contenu.write("\",\"sessionId\":\"x\"}\n".getBytes(StandardCharsets.UTF_8));
+        Files.write(dossier.resolve(ID + ".jsonl"), contenu.toByteArray());
+
+        Session session = sessions().getFirst();
+
+        assertThat(session.prompts()).hasSize(1);
+        assertThat(session.titreDonne()).contains("Titre �");
+        assertThat(session.lignesIgnorees()).isZero();
     }
 
     private Session sessionDe(String... lignes) throws IOException {
