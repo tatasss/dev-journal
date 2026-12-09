@@ -62,6 +62,8 @@ public class EtapesRapportHebdo {
     private ZoneId zone;
     private Clock horloge;
     private String ecran = "";
+    /** Fichier de rapport que vérifient les étapes suivantes (« ce fichier », « il »). */
+    private Path fichierAttendu;
     /** Dépôt git créé par le scénario, où les étapes suivantes ajoutent leurs commits. */
     private Path depotGit;
 
@@ -307,6 +309,51 @@ public class EtapesRapportHebdo {
         lancer("rapport", "--projet", transposer(projet).toString(), "--semaine", dateFin.toString());
         rapportsParProjet.put(projet, fichierAffiche());
         rapportsParSemaine.put(dateFin, fichierAffiche());
+    }
+
+    @Étantdonné("^le fichier \"([^\"]*)\" existe déjà dans le dossier central avec le contenu « (.+) »$")
+    public void fichier_existant(String relatif, String contenu) throws IOException {
+        Path fichier = rapportCentral(relatif);
+        Files.createDirectories(fichier.getParent());
+        Files.writeString(fichier, contenu, StandardCharsets.UTF_8);
+    }
+
+    @Étantdonné("le projet {string} a déjà ses rapports dans le sous-dossier {string}")
+    public void projet_avec_rapports(String projet, String sousDossier) throws IOException {
+        Files.createDirectories(transposer(projet));
+        // Un vrai rapport, pour que le nom soit attribué par l'application elle-même.
+        je_lance_le_rapport_pour_la_semaine(projet, LocalDate.of(2026, 11, 29));
+        assertThat(rapportsParProjet.get(projet).getParent().getFileName()).hasToString(sousDossier);
+    }
+
+    @Alors("le fichier {string} existe dans le dossier central")
+    public void fichier_dans_le_dossier_central(String relatif) {
+        fichierAttendu = rapportCentral(relatif);
+        assertThat(fichierAttendu).isRegularFile();
+    }
+
+    @Alors("l'écran affiche le chemin de ce fichier")
+    public void ecran_affiche_le_chemin() {
+        assertThat(fichierAffiche().toAbsolutePath().normalize())
+                .isEqualTo(fichierAttendu.toAbsolutePath().normalize());
+    }
+
+    @Alors("^le fichier \"([^\"]*)\" ne contient plus « (.+) »$")
+    public void fichier_ne_contient_plus(String relatif, String contenu) throws IOException {
+        fichierAttendu = rapportCentral(relatif);
+        assertThat(Files.readString(fichierAttendu, StandardCharsets.UTF_8)).doesNotContain(contenu);
+    }
+
+    @Alors("il liste la session {string}")
+    public void il_liste_la_session(String nom) throws IOException {
+        assertThat(ligneDeSession(fichierAttendu, nom)).as("session " + nom + " dans " + fichierAttendu).isPresent();
+    }
+
+    @Alors("les rapports du projet {string} sont toujours dans le sous-dossier {string}")
+    public void rapports_toujours_dans(String projet, String sousDossier) {
+        Path rapport = rapportsParProjet.get(projet);
+        assertThat(rapport.getParent()).isEqualTo(dossierCentral().resolve("rapports").resolve(sousDossier));
+        assertThat(rapport).isRegularFile();
     }
 
     @Alors("^le rapport couvre du (.+) au (.+)$")
@@ -564,6 +611,11 @@ public class EtapesRapportHebdo {
      */
     private Path dossierCentral() {
         return racine.resolve("central");
+    }
+
+    /** Rapport désigné par les scénarios sous la forme {@code <projet>/<date>.md}. */
+    private Path rapportCentral(String relatif) {
+        return dossierCentral().resolve("rapports").resolve(relatif);
     }
 
     /** Dernière ligne affichée : le chemin du rapport produit. */
