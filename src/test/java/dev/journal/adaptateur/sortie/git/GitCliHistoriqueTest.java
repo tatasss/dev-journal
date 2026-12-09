@@ -157,6 +157,18 @@ class GitCliHistoriqueTest {
                 .extracting(Commit::sujet).containsExactly("Corrigé : la fenêtre d'été « à cheval »"));
     }
 
+    @Test
+    @DisplayName("RG-0008 : hors dépôt, répertoire disparu ou git introuvable, il n'y a pas de dépôt, sans erreur")
+    void pas_de_depot() throws Exception {
+        Path horsDepot = Files.createDirectories(racine.resolve("claude"));
+        Path depot = creerDepot(racine.resolve("depot"));
+        commiter(depot, "Premier commit", "2026-12-01T10:00:00+01:00");
+
+        assertThat(git.commits(horsDepot)).isEmpty();
+        assertThat(git.commits(racine.resolve("supprime"))).isEmpty();
+        assertThat(new GitCliHistorique("git-introuvable-dev-journal").commits(depot)).isEmpty();
+    }
+
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
     private static String commiter(Path depot, String message, String dateAuteur) throws Exception {
         return commiter(depot, message, dateAuteur, dateAuteur);
