@@ -6,13 +6,19 @@ import dev.journal.domaine.Projet;
 import dev.journal.domaine.RapportHebdo;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
+import dev.journal.domaine.SessionDeLaSemaine;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class MarkdownMiseEnFormeTest {
+
+    private static final Semaine SEMAINE =
+            Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT, ZoneId.of("Europe/Paris"));
+    private static final Projet PROJET = new Projet(Path.of("dev-journal"));
 
     private final MarkdownMiseEnForme miseEnForme = new MarkdownMiseEnForme();
 
@@ -24,5 +30,24 @@ class MarkdownMiseEnFormeTest {
         String texte = miseEnForme.mettreEnForme(new RapportHebdo(new Projet(Path.of("dev-journal")), semaine));
 
         assertThat(texte).contains("du dimanche 29 novembre 2026 à 11:00 au dimanche 6 décembre 2026 à 11:00");
+    }
+
+    @Test
+    @DisplayName("RG-0003 : une ligne par session, identifiant court et nombre de prompts, sous le nombre de sessions")
+    void une_ligne_par_session() {
+        String texte = mettreEnForme(
+                new SessionDeLaSemaine("3f2b8c1e-0000-4000-8000-000000000001", 3, false),
+                new SessionDeLaSemaine("9a0c44d2-0000-4000-8000-000000000002", 2, false));
+
+        assertThat(texte).contains("""
+                ## Sessions (2)
+
+                - 3f2b8c1e : 3 prompts humains
+                - 9a0c44d2 : 2 prompts humains
+                """);
+    }
+
+    private String mettreEnForme(SessionDeLaSemaine... sessions) {
+        return miseEnForme.mettreEnForme(new RapportHebdo(PROJET, SEMAINE, List.of(sessions)));
     }
 }

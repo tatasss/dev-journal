@@ -2,18 +2,28 @@ package dev.journal.adaptateur.sortie.markdown;
 
 import dev.journal.application.port.MiseEnForme;
 import dev.journal.domaine.RapportHebdo;
+import dev.journal.domaine.SessionDeLaSemaine;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** Rapport hebdomadaire au format markdown. */
+/** Rapport hebdomadaire au format markdown (format : docs/tech/rapportHebdo.md). */
 public final class MarkdownMiseEnForme implements MiseEnForme {
 
     private static final DateTimeFormatter MOMENT =
             DateTimeFormatter.ofPattern("EEEE d MMMM uuuu 'à' HH:mm", Locale.FRENCH);
+    /** Titre de secours de RG-0007, en attendant les titres de session. */
+    private static final int ID_COURT = 8;
 
     @Override
     public String mettreEnForme(RapportHebdo rapport) {
-        return "Semaine du " + MOMENT.format(rapport.semaine().debut())
-                + " au " + MOMENT.format(rapport.semaine().fin()) + "\n";
+        StringBuilder texte = new StringBuilder()
+                .append("Semaine du ").append(MOMENT.format(rapport.semaine().debut()))
+                .append(" au ").append(MOMENT.format(rapport.semaine().fin())).append("\n\n")
+                .append("## Sessions (").append(rapport.sessions().size()).append(")\n\n");
+        for (SessionDeLaSemaine session : rapport.sessions()) {
+            texte.append("- ").append(session.id(), 0, Math.min(ID_COURT, session.id().length()))
+                    .append(" : ").append(session.prompts()).append(" prompts humains\n");
+        }
+        return texte.toString();
     }
 }
