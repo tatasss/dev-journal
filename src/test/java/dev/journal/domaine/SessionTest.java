@@ -2,10 +2,12 @@ package dev.journal.domaine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -64,6 +66,26 @@ class SessionTest {
     void prompt_a_11h_pile() {
         assertThat(sessionAvecPrompts(LocalDateTime.of(2026, 11, 29, 11, 0)).faitPartieDe(SEMAINE)).isTrue();
         assertThat(sessionAvecPrompts(LocalDateTime.of(2026, 12, 6, 11, 0)).faitPartieDe(SEMAINE)).isFalse();
+    }
+
+    @Test
+    @DisplayName("RG-0005 : une session ne compte que les tokens des appels au modèle horodatés dans la semaine")
+    void tokens_limites_a_la_semaine() {
+        Session session = sessionAvecAppels(
+                new AppelModele(instant(LocalDateTime.of(2026, 11, 29, 10, 0)), new Tokens(1, 1, 1, 1)),
+                new AppelModele(instant(LocalDateTime.of(2026, 12, 3, 10, 0)), new Tokens(10, 200, 3_000, 40_000)),
+                new AppelModele(instant(LocalDateTime.of(2026, 12, 6, 10, 30)), new Tokens(5, 10_000, 0, 7)),
+                new AppelModele(instant(LocalDateTime.of(2026, 12, 6, 14, 30)), new Tokens(2, 4_000, 2, 2)));
+
+        assertThat(session.tokensDans(SEMAINE)).isEqualTo(new Tokens(15, 10_200, 3_000, 40_007));
+    }
+
+    private static Session sessionAvecAppels(AppelModele... appels) {
+        return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), List.of(), List.of(appels));
+    }
+
+    private static Instant instant(LocalDateTime moment) {
+        return moment.atZone(PARIS).toInstant();
     }
 
     private static Session sessionAvecPrompts(LocalDateTime... moments) {

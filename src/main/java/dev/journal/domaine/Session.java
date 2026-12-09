@@ -6,12 +6,19 @@ import java.util.Optional;
 
 /**
  * Session principale Claude Code. Le répertoire de lancement peut manquer si le format change.
- * Les prompts humains sont dans l'ordre du fichier.
+ * Les prompts humains et les appels au modèle sont dans l'ordre du fichier.
  */
-public record Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts) {
+public record Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts,
+                      List<AppelModele> appels) {
 
     public Session {
         prompts = List.copyOf(prompts);
+        appels = List.copyOf(appels);
+    }
+
+    /** Session dont les appels au modèle ne sont pas connus ou pas utiles. */
+    public Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts) {
+        this(id, repertoireLancement, prompts, List.of());
     }
 
     /** Session dont les prompts ne sont pas connus ou pas utiles. */
@@ -32,5 +39,13 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
     /** RG-0003 : les chiffres d'une session sont limités à ce qui s'est passé pendant la semaine. */
     public List<PromptHumain> promptsDans(Semaine semaine) {
         return prompts.stream().filter(prompt -> semaine.contient(prompt.horodatage())).toList();
+    }
+
+    /** RG-0005 : seuls les appels au modèle horodatés dans la semaine comptent. */
+    public Tokens tokensDans(Semaine semaine) {
+        return appels.stream()
+                .filter(appel -> semaine.contient(appel.horodatage()))
+                .map(AppelModele::tokens)
+                .reduce(Tokens.AUCUN, Tokens::plus);
     }
 }
