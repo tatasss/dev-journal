@@ -36,7 +36,7 @@ final class CommandePlanification implements Callable<Integer> {
         // rapportHebdo-TECH-10 : avertissements en commentaires, que PowerShell ignore à l'exécution.
         StringBuilder avertissements = new StringBuilder();
         configuration.avertissements().forEach(avertissement ->
-                avertissements.append("# ").append(avertissement).append('\n'));
+                avertissements.append("# ").append(avertissement.replaceAll("\\R", " ")).append('\n'));
         // D-0006 : une minute après le reset du forfait.
         LocalTime heure = reglage.heure().plusMinutes(1);
         DayOfWeek jourDuLancement = heure.isBefore(reglage.heure()) ? reglage.jour().plus(1) : reglage.jour();

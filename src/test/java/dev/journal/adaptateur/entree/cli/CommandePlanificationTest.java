@@ -85,6 +85,19 @@ class CommandePlanificationTest {
                 "# Installe (ou remplace) la tâche planifiée de dev-journal. À relire, puis à exécuter dans PowerShell.");
     }
 
+    @Test
+    @DisplayName("rapportHebdo-TECH-10 : un saut de ligne dans la valeur illisible reste dans le commentaire")
+    void saut_de_ligne_reste_en_commentaire() throws IOException {
+        // Properties traduit « \n » en vrai saut de ligne : sans précaution, la suite deviendrait du PowerShell exécuté.
+        configuration("semaine.reset.jour=lundy\\nRemove-Item fichier");
+
+        List<String> lignes = planification(Path.of("dev-journal.cmd")).lines().toList();
+
+        assertThat(lignes.getFirst()).isEqualTo(
+                "# Paramètre semaine.reset.jour illisible (« lundy Remove-Item fichier ») : valeur par défaut dimanche utilisée.");
+        assertThat(lignes).noneMatch(ligne -> ligne.startsWith("Remove-Item"));
+    }
+
     private void configuration(String... lignes) throws IOException {
         Path dossierCentral = Files.createDirectories(racine.resolve("central"));
         Files.write(dossierCentral.resolve("config.properties"), List.of(lignes), StandardCharsets.UTF_8);
