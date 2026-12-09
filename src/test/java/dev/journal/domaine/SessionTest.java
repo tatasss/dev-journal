@@ -22,6 +22,14 @@ class SessionTest {
         assertThat(sessionAvecPrompts(LocalDateTime.of(2026, 12, 3, 10, 0)).faitPartieDe(SEMAINE)).isTrue();
     }
 
+    @Test
+    @DisplayName("RG-0003 : une session dont tous les prompts sont avant ou après la semaine n'en fait pas partie")
+    void prompts_hors_de_la_semaine() {
+        Session session = sessionAvecPrompts(LocalDateTime.of(2026, 11, 28, 9, 0), LocalDateTime.of(2026, 12, 7, 9, 0));
+
+        assertThat(session.faitPartieDe(SEMAINE)).isFalse();
+    }
+
     private static Session sessionAvecPrompts(LocalDateTime... moments) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), Arrays.stream(moments)
                 .map(moment -> new PromptHumain(moment.atZone(PARIS).toInstant()))
