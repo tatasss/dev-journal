@@ -97,6 +97,22 @@ class GitCliHistoriqueTest {
                 .extracting(Commit::sujet).containsExactly("Ajoute le calcul de semaine"));
     }
 
+    @Test
+    @DisplayName("RG-0008 : deux commits distincts au même message (cherry-pick) sont lus tous les deux")
+    void cherry_pick() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        commiter(depot, "Premier commit", "2026-12-01T10:00:00+01:00");
+        lancerGit(depot, "checkout", "--quiet", "-b", "feature/x");
+        String original = commiter(depot, "Corrige le calcul", "2026-12-02T10:00:00+01:00");
+        lancerGit(depot, "checkout", "--quiet", "-");
+        lancerGit(depot, Map.of("GIT_COMMITTER_DATE", "2026-12-03T10:00:00+01:00"),
+                "cherry-pick", "--allow-empty", "--keep-redundant-commits", original);
+
+        assertThat(git.commits(depot)).hasValueSatisfying(commits -> assertThat(commits)
+                .filteredOn(commit -> commit.sujet().equals("Corrige le calcul"))
+                .extracting(Commit::hashCourt).doesNotHaveDuplicates().hasSize(2));
+    }
+
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
     private static String commiter(Path depot, String message, String dateAuteur) throws Exception {
         return commiter(depot, message, dateAuteur, dateAuteur);
