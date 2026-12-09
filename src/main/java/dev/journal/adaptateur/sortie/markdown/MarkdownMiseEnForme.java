@@ -55,7 +55,20 @@ public final class MarkdownMiseEnForme implements MiseEnForme {
                 .append(cout.montant().isPresent() ? " (équivalent tarif API, pas une dépense réelle)" : "")
                 .append("\n");
         commits(rapport, texte);
+        lignesIgnorees(rapport.lignesIgnorees(), texte);
         return texte.toString();
+    }
+
+    /** RG-0009 : lignes ignorées dans les sessions du rapport. */
+    private static void lignesIgnorees(int lignesIgnorees, StringBuilder texte) {
+        texte.append("\n## Lecture des sessions\n\n");
+        if (lignesIgnorees == 0) {
+            texte.append("aucune ligne ignorée\n");
+        } else if (lignesIgnorees == 1) {
+            texte.append("1 ligne ignorée (illisible ou d'un format inconnu)\n");
+        } else {
+            texte.append(lignesIgnorees).append(" lignes ignorées (illisibles ou d'un format inconnu)\n");
+        }
     }
 
     /** RG-0008 : {@code - <hash> · <date d'auteur> · <première ligne>[ (merge)]}. */

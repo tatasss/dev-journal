@@ -8,6 +8,7 @@ import dev.journal.domaine.Projet;
 import dev.journal.domaine.RapportHebdo;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
+import dev.journal.domaine.Session;
 import dev.journal.domaine.SessionDeLaSemaine;
 import dev.journal.domaine.Tokens;
 import java.math.BigDecimal;
@@ -143,6 +144,26 @@ class MarkdownMiseEnFormeTest {
                 new Cout.NonDisponible(), "Format des sessions")))
                 .contains("- Format des sessions : 3 prompts humains" + SANS_TOKENS + "\n")
                 .doesNotContain("3f2b8c1e");
+    }
+
+    @Test
+    @DisplayName("RG-0009 : le rapport indique les lignes ignorées, au pluriel, au singulier ou « aucune »")
+    void lignes_ignorees() {
+        assertThat(rapportAvecLignesIgnorees(2)).endsWith("""
+                ## Lecture des sessions
+
+                2 lignes ignorées (illisibles ou d'un format inconnu)
+                """);
+        assertThat(rapportAvecLignesIgnorees(1))
+                .contains("\n1 ligne ignorée (illisible ou d'un format inconnu)\n");
+        assertThat(rapportAvecLignesIgnorees(0)).contains("\naucune ligne ignorée\n");
+    }
+
+    private String rapportAvecLignesIgnorees(int lignesIgnorees) {
+        String id = "3f2b8c1e-0000-4000-8000-000000000001";
+        return miseEnForme.mettreEnForme(new RapportHebdo(PROJET, SEMAINE, List.of(new SessionDeLaSemaine(id, 1,
+                false, Tokens.AUCUN, new Cout.NonDisponible(), Session.idCourt(id), lignesIgnorees)),
+                Optional.of(List.of())));
     }
 
     @Test
