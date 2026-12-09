@@ -68,6 +68,22 @@ class GitCliHistoriqueTest {
                 .extracting(Commit::sujet).containsExactlyInAnyOrder("Premier commit", "Commit de la branche"));
     }
 
+    @Test
+    @DisplayName("RG-0008 : un commit présent seulement sur une branche distante est lu")
+    void branche_distante() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        commiter(depot, "Premier commit", "2026-12-01T10:00:00+01:00");
+        lancerGit(depot, "checkout", "--quiet", "-b", "temporaire");
+        String distant = commiter(depot, "Commit poussé par un collègue", "2026-12-03T10:00:00+01:00");
+        lancerGit(depot, "checkout", "--quiet", "-");
+        // Le commit ne reste joignable que par une branche de suivi distante, comme après un fetch.
+        lancerGit(depot, "update-ref", "refs/remotes/origin/collegue", distant);
+        lancerGit(depot, "branch", "--quiet", "-D", "temporaire");
+
+        assertThat(git.commits(depot)).hasValueSatisfying(commits -> assertThat(commits)
+                .extracting(Commit::sujet).contains("Commit poussé par un collègue"));
+    }
+
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
     private static String commiter(Path depot, String message, String dateAuteur) throws Exception {
         return commiter(depot, message, dateAuteur, dateAuteur);
