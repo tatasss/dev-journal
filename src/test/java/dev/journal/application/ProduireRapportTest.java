@@ -84,6 +84,17 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0003 : le rapport ne contient pas les sessions d'un autre projet")
+    void sessions_d_un_autre_projet() {
+        sessions.add(session("ici", PROJET, LocalDateTime.of(2026, 12, 3, 10, 0)));
+        sessions.add(session("ailleurs", new Projet(Path.of("projets", "autre")), LocalDateTime.of(2026, 12, 3, 11, 0)));
+
+        produireRapport.produire(PROJET, LocalDate.of(2026, 12, 6));
+
+        assertThat(miseEnForme.recu.sessions()).extracting(SessionDeLaSemaine::id).containsExactly("ici");
+    }
+
+    @Test
     @DisplayName("RG-0003 : les sessions sont triées par leur premier prompt de la semaine")
     void sessions_triees_par_premier_prompt() {
         sessions.add(session("jeudi", PROJET, LocalDateTime.of(2026, 12, 3, 10, 0)));
