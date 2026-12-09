@@ -2,9 +2,7 @@ package dev.journal.adaptateur.sortie.git;
 
 import dev.journal.application.port.HistoriqueGit;
 import dev.journal.domaine.Commit;
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
@@ -28,27 +26,9 @@ public final class GitCliHistorique implements HistoriqueGit {
 
     @Override
     public Optional<Path> racineDepot(Path repertoire) {
-        ProcessBuilder commande = new ProcessBuilder(
-                commandeGit, "-C", repertoire.toString(), "rev-parse", "--show-toplevel")
-                .redirectError(ProcessBuilder.Redirect.DISCARD);
-        try {
-            Process processus = commande.start();
-            String premiereLigne;
-            try (BufferedReader sortie = new BufferedReader(
-                    new InputStreamReader(processus.getInputStream(), StandardCharsets.UTF_8))) {
-                premiereLigne = sortie.readLine();
-            }
-            if (processus.waitFor() != 0 || premiereLigne == null) {
-                return Optional.empty();
-            }
-            return Optional.of(Path.of(premiereLigne.strip()));
-        } catch (IOException e) {
-            // git absent ou impossible à lancer : le projet est traité comme hors dépôt (RG-0008).
-            return Optional.empty();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return Optional.empty();
-        }
+        return lancer(repertoire, "rev-parse", "--show-toplevel")
+                .flatMap(sortie -> sortie.lines().findFirst())
+                .map(premiereLigne -> Path.of(premiereLigne.strip()));
     }
 
     /**
@@ -57,26 +37,37 @@ public final class GitCliHistorique implements HistoriqueGit {
      */
     @Override
     public Optional<List<Commit>> commits(Path depot) {
-        ProcessBuilder commande = new ProcessBuilder(commandeGit, "-C", depot.toString(),
-                "-c", "i18n.logOutputEncoding=UTF-8",
+        return lancer(depot, "-c", "i18n.logOutputEncoding=UTF-8",
                 "log", "--all", "-z", "--format=%h%x1f%aI%x1f%P%x1f%B")
-                .redirectError(ProcessBuilder.Redirect.DISCARD);
+                .map(GitCliHistorique::lireCommits);
+    }
+
+    private static List<Commit> lireCommits(String sortie) {
+        List<Commit> commits = new ArrayList<>();
+        for (String enregistrement : sortie.split("\0")) {
+            if (enregistrement.isBlank()) {
+                continue;
+            }
+            String[] champs = enregistrement.split("\u001f", 4);
+            String hashCourt = champs[0].strip();
+            boolean merge = champs[2].strip().split(" ").length > 1;
+            String premiereLigne = champs[3].strip().lines().findFirst().orElse("");
+            commits.add(new Commit(hashCourt, OffsetDateTime.parse(champs[1]).toInstant(), premiereLigne, merge));
+        }
+        return commits;
+    }
+
+    /**
+     * Sortie de {@code git -C <repertoire> <arguments>}, si la commande réussit. git absent, répertoire
+     * disparu ou hors dépôt : vide, sans erreur (RG-0002, RG-0008).
+     */
+    private Optional<String> lancer(Path repertoire, String... arguments) {
+        List<String> commande = new ArrayList<>(List.of(commandeGit, "-C", repertoire.toString()));
+        commande.addAll(List.of(arguments));
         try {
-            Process processus = commande.start();
+            Process processus = new ProcessBuilder(commande).redirectError(ProcessBuilder.Redirect.DISCARD).start();
             String sortie = new String(processus.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            if (processus.waitFor() != 0) {
-                return Optional.empty();
-            }
-            List<Commit> commits = new ArrayList<>();
-            for (String enregistrement : sortie.split("\0")) {
-                if (enregistrement.isBlank()) {
-                    continue;
-                }
-                String[] champs = enregistrement.split("\u001f", 4);
-                commits.add(new Commit(champs[0].strip(), OffsetDateTime.parse(champs[1]).toInstant(),
-                        champs[3].strip().lines().findFirst().orElse(""), champs[2].strip().split(" ").length > 1));
-            }
-            return Optional.of(commits);
+            return processus.waitFor() == 0 ? Optional.of(sortie) : Optional.empty();
         } catch (IOException e) {
             return Optional.empty();
         } catch (InterruptedException e) {
