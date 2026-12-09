@@ -185,7 +185,7 @@ registre des noms de projets entre deux dossiers.
 
 ## D-0017 — Commande `planification` : script PowerShell affiché, lanceur à côté du jar
 
-**Statut :** proposée
+**Statut :** retenue
 
 Contexte : D-0006 veut une tâche à deux déclencheurs (hebdomadaire et à
 l'ouverture de session) avec rattrapage des exécutions manquées ;
