@@ -5,5 +5,20 @@
     "java-backend-skills@synced": false,
     "spring-standards@synced": false,
     "firecrawl@synced": false
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger-features.js\"",
+            "timeout": 10,
+            "statusMessage": "Vérification des scénarios gelés"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -99,3 +99,26 @@ JUnit 5 + AssertJ pour les tests unitaires (TDD). ArchUnit pour l'hexagone
 JSONL sont **synthétiques**, jamais copiés de vraies sessions (elles
 contiennent des données personnelles). Les tests bout à bout seront traités à
 part (étape « tests bout à bout »).
+
+## D-0010 — Tests bout à bout : Cucumber-JVM, Gherkin français
+
+**Statut :** retenue
+
+Contexte : les scénarios doivent être lisibles par quelqu'un qui ne connaît
+pas le code, et les CA sont déjà rédigés en « Étant donné / Quand / Alors ».
+Options : Cucumber-JVM ; Serenity BDD (rapports riches, mais lourd) ; Robot
+Framework (Python, hors stack) ; JUnit avec noms d'affichage (illisible hors
+développeurs).
+Choix : **Cucumber-JVM avec `# language: fr`**, rapport HTML intégré. Le
+format des CA se traduit presque directement.
+
+## D-0011 — Frontière des tests bout à bout : CLI réelle, horloge et chemins injectés
+
+**Statut :** retenue
+
+Les scénarios entrent par le vrai point d'entrée de la CLI et utilisent les
+vrais adaptateurs sur des dossiers temporaires. Seuls l'horloge et les chemins
+(sessions, dossier central) sont injectables, ce qui impose que le point
+d'entrée accepte ces paramètres. Un ou deux tests lancent en plus le jar
+livré dans un processus séparé pour vérifier qu'il démarre. Écarté : tests
+uniquement en processus séparé (impossible de fixer l'heure proprement).
