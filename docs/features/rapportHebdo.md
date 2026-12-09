@@ -217,10 +217,12 @@ titre donné vide dans une vraie session).
 
 ### rapportHebdo-RG-0008 — Commits de la semaine
 
-**Statut :** validée
+**Statut :** brouillon
 
-Le rapport liste les commits du projet dont la date est dans la semaine, du
-plus ancien au plus récent, avec : hash court, date, première ligne du message.
+Le rapport liste les commits du projet dont la date d'auteur est dans la
+semaine, du plus ancien au plus récent, avec : hash court, date d'auteur,
+première ligne du message. La date d'auteur ne change pas lors d'un rebase ou
+d'un cherry-pick : un commit ancien réécrit pendant la semaine n'y figure pas.
 La référence est la vue « Git Log » d'IntelliJ sur toutes les branches : tout
 l'historique connu du dépôt est pris en compte (branches locales et distantes,
 quelle que soit la branche active). Un commit présent sur plusieurs branches
