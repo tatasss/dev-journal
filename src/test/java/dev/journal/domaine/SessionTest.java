@@ -155,6 +155,13 @@ class SessionTest {
                 .isEqualTo("Analyse des sessions");
     }
 
+    @Test
+    @DisplayName("RG-0007 : chaque saut de ligne du titre devient une espace, même consécutifs")
+    void sauts_de_ligne_consecutifs() {
+        assertThat(sessionAvecTitres(Optional.of("Format\n\ndes sessions"), Optional.empty()).titreAffiche())
+                .isEqualTo("Format  des sessions");
+    }
+
     private static Session sessionAvecTitres(Optional<String> titreDonne, Optional<String> titreGenere) {
         return new Session("3f2b8c1e-0000-4000-8000-000000000001", Optional.empty(), List.of(), List.of(),
                 Optional.empty(), titreDonne, titreGenere);
