@@ -195,6 +195,15 @@ public class EtapesRapportHebdo {
         }
     }
 
+    @Étantdonné("^la session \"([^\"]*)\" reçoit (?:ensuite )?le titre (généré|donné par l'utilisateur) « (.+) »$")
+    public void recoit_le_titre(String nom, String origine, String titre) throws IOException {
+        // Forme observée (docs/session-format.md) : ai-title / custom-title, sans horodatage.
+        boolean genere = origine.equals("généré");
+        String id = fichiersSessions.get(nom).getFileName().toString().replace(".jsonl", "");
+        ajouter(nom, JSON.createObjectNode().put("type", genere ? "ai-title" : "custom-title")
+                .put(genere ? "aiTitle" : "customTitle", titre).put("sessionId", id));
+    }
+
     @Étantdonné("la session {string} contient les prompts humains suivants :")
     public void contient_les_prompts_humains_suivants(String nom, List<Map<String, String>> lignes) throws IOException {
         for (Map<String, String> ligne : lignes) {
@@ -286,6 +295,13 @@ public class EtapesRapportHebdo {
         // Format (docs/tech/rapportHebdo.md) : « — tokens : N en entrée, N en sortie, … ».
         assertThat(ligneDeSession(fichierAffiche(), nom)).as("session " + nom + " dans le rapport")
                 .hasValueSatisfying(ligne -> assertThat(ligne).contains(" en entrée, " + sortie + " en sortie, "));
+    }
+
+    @Alors("^la session \"([^\"]*)\" est affichée sous le titre « (.+) »$")
+    public void affichee_sous_le_titre(String nom, String titre) throws IOException {
+        // Format (docs/tech/rapportHebdo.md) : « - <titre> : <détail> ».
+        assertThat(lignesDeSessions(fichierAffiche())).as("session " + nom + " dans le rapport")
+                .singleElement().asString().startsWith(titre + " : ");
     }
 
     @Alors("^le coût affiché pour la session \"([^\"]*)\" est « (.+) »$")
