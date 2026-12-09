@@ -35,6 +35,12 @@ class GitCliHistoriqueTest {
         assertThat(git.racineDepot(horsDepot)).isEmpty();
     }
 
+    @Test
+    @DisplayName("RG-0002 : un répertoire qui n'existe plus n'a pas de racine, sans erreur")
+    void repertoire_disparu() {
+        assertThat(git.racineDepot(racine.resolve("supprime"))).isEmpty();
+    }
+
     private static Path creerDepot(Path dossier) throws IOException, InterruptedException {
         Files.createDirectories(dossier);
         Process init = new ProcessBuilder("git", "init", "--quiet", dossier.toString())
