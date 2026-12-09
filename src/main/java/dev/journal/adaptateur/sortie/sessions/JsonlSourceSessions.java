@@ -46,8 +46,13 @@ public final class JsonlSourceSessions implements SourceSessions {
 
     private static Optional<Path> repertoireLancement(Path fichier) {
         try (BufferedReader lecteur = Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
-            JsonNode cwd = JSON.readTree(lecteur.readLine()).path("cwd");
-            return cwd.isTextual() ? Optional.of(Path.of(cwd.asText())) : Optional.empty();
+            for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
+                JsonNode cwd = JSON.readTree(ligne).path("cwd");
+                if (cwd.isTextual()) {
+                    return Optional.of(Path.of(cwd.asText()));
+                }
+            }
+            return Optional.empty();
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture de la session impossible : " + fichier, e);
         }

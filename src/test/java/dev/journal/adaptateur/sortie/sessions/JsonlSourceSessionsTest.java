@@ -44,6 +44,18 @@ class JsonlSourceSessionsTest {
                 .containsExactly(Optional.of(Path.of("D:\\dev\\claude\\dev-journal")));
     }
 
+    @Test
+    @DisplayName("RG-0002 : les entrées sans cwd qui précèdent ne servent pas à déterminer le répertoire de lancement")
+    void entrees_techniques_avant_le_premier_cwd() throws IOException {
+        ecrireSession("D--dev-claude-dev-journal", ID,
+                entree("queue-operation", null),
+                entree("permission-mode", null),
+                entree("attachment", "D:\\dev\\claude\\dev-journal"));
+
+        assertThat(sessions()).extracting(Session::repertoireLancement)
+                .containsExactly(Optional.of(Path.of("D:\\dev\\claude\\dev-journal")));
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions();
     }
