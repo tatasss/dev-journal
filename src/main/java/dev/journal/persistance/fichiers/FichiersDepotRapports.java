@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.sortie.fichiers;
+package dev.journal.persistance.fichiers;
 
 import dev.journal.application.port.DepotRapports;
 import dev.journal.domaine.Projet;

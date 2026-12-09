@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.sortie.markdown;
+package dev.journal.persistance.markdown;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

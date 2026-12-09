@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.sortie.fichiers;
+package dev.journal.persistance.fichiers;
 
 import dev.journal.application.EchecProduction;
 import dev.journal.application.port.JournalEchecs;

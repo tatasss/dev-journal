@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.sortie.fichiers;
+package dev.journal.persistance.fichiers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;

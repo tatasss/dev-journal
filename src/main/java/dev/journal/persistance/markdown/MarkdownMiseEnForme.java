@@ -1,4 +1,4 @@
-package dev.journal.adaptateur.sortie.markdown;
+package dev.journal.persistance.markdown;
 
 import dev.journal.application.port.MiseEnForme;
 import dev.journal.domaine.Commit;
