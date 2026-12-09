@@ -30,6 +30,11 @@ public record RapportHebdo(Projet projet, Semaine semaine, List<SessionDeLaSemai
         return CoutDeLaSemaine.de(sessions.stream().map(SessionDeLaSemaine::cout).toList());
     }
 
+    /** RG-0009 : lignes ignorées dans les sessions du rapport. */
+    public int lignesIgnorees() {
+        return sessions.stream().mapToInt(SessionDeLaSemaine::lignesIgnorees).sum();
+    }
+
     /** Rapport sans session. */
     public RapportHebdo(Projet projet, Semaine semaine) {
         this(projet, semaine, List.of());
