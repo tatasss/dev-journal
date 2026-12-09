@@ -98,6 +98,15 @@ class CommandePlanificationTest {
         assertThat(lignes).noneMatch(ligne -> ligne.startsWith("Remove-Item"));
     }
 
+    @Test
+    @DisplayName("rapportHebdo-TECH-10 : sans paramètre illisible, le script commence par son commentaire d'en-tête")
+    void sans_avertissement() throws IOException {
+        configuration("semaine.reset.jour=lundi");
+
+        assertThat(planification(Path.of("dev-journal.cmd")).lines().findFirst()).contains(
+                "# Installe (ou remplace) la tâche planifiée de dev-journal. À relire, puis à exécuter dans PowerShell.");
+    }
+
     private void configuration(String... lignes) throws IOException {
         Path dossierCentral = Files.createDirectories(racine.resolve("central"));
         Files.write(dossierCentral.resolve("config.properties"), List.of(lignes), StandardCharsets.UTF_8);
