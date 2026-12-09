@@ -243,6 +243,26 @@ class ProduireRapportTest {
     }
 
     @Test
+    @DisplayName("RG-0011 : seuls les anciens rapports du projet produit (racine du dépôt) sont supprimés")
+    void seuls_les_rapports_du_projet() {
+        Path satisfactory = Path.of("D:\\dev\\claude\\satisfactory-copilot");
+        Projet racine = new Projet(satisfactory);
+        Projet sousDossier = new Projet(satisfactory.resolve("copilot-web"));
+        depotsGit.add(satisfactory);
+        LocalDate ancien = LocalDate.of(2026, 7, 26);
+        depot.existe(racine, ancien);
+        depot.existe(sousDossier, ancien);
+        depot.existe(PROJET, ancien);
+
+        RapportProduit produit = produireRapport.produire(sousDossier, LocalDate.of(2026, 12, 6));
+
+        assertThat(produit.anciensSupprimes()).isEqualTo(1);
+        assertThat(depot.lister(racine)).doesNotContain(ancien);
+        assertThat(depot.lister(sousDossier)).containsExactly(ancien);
+        assertThat(depot.lister(PROJET)).containsExactly(ancien);
+    }
+
+    @Test
     @DisplayName("RG-0007 : chaque session du rapport porte son titre affiché")
     void titres_des_sessions() {
         PromptHumain jeudi = new PromptHumain(LocalDateTime.of(2026, 12, 3, 10, 0).atZone(PARIS).toInstant());
