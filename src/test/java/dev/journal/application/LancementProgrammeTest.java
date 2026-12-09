@@ -75,6 +75,17 @@ class LancementProgrammeTest {
         assertThat(produits).hasSize(1);
     }
 
+    @Test
+    @DisplayName("RG-0012 : la semaine en cours, incomplète, n'est jamais produite")
+    void semaine_en_cours_pas_produite() {
+        session("S1", DEV_JOURNAL, LocalDateTime.of(2026, 12, 10, 10, 0));
+
+        List<RapportProduit> produits = lancement(LocalDateTime.of(2026, 12, 13, 10, 59)).lancer();
+
+        assertThat(produits).isEmpty();
+        assertThat(depot.ecritures).isEmpty();
+    }
+
     private LancementProgramme lancement(LocalDateTime maintenant) {
         Clock horloge = Clock.fixed(maintenant.atZone(PARIS).toInstant(), PARIS);
         RattachementProjet rattachement = new RattachementProjet(() -> sessions, new SansDepotGit());
