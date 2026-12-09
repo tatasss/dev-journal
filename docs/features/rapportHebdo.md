@@ -292,7 +292,7 @@ illisible » ou « N fichiers de session illisibles » ; rien si aucun.
 
 ### rapportHebdo-RG-0010 — Fichier de rapport
 
-**Statut :** vérifiée
+**Statut :** brouillon
 
 Chaque rapport est écrit dans un fichier markdown, un par projet et par
 semaine, nommé d'après la date de fin de la semaine (`AAAA-MM-JJ.md`). Tous les rapports sont
@@ -315,6 +315,12 @@ Si tous les noms préfixés jusqu'à la lettre du lecteur sont déjà attribués
 dernier reçoit en dernier recours un suffixe numérique, le plus petit libre à
 partir de 2 (`d-api-2`) : deux projets ne partagent jamais un sous-dossier.
 (Ajout issu de la revue technique, rapportHebdo-TECH-14.)
+
+Les noms de sous-dossiers commençant par `_` sont réservés à dev-journal
+(ex. `_recadrages`) : aucun projet n'en reçoit. Un nom qui commence par `_`
+est traité comme un nom déjà attribué : le projet reçoit le nom préfixé par
+son répertoire parent, selon les mêmes règles. (Ajout issu de
+recadrages-RG-0011, Q11.)
 
 #### rapportHebdo-RG-0010-CA-01
 
@@ -347,6 +353,12 @@ partir de 2 (`d-api-2`) : deux projets ne partagent jamais un sous-dossier.
 - **Étant donné** les sous-dossiers `api` et `d-api` déjà attribués à d'autres projets
 - **Quand** un rapport est produit pour la première fois pour le projet `D:\api`
 - **Alors** ses rapports sont rangés dans le sous-dossier `d-api-2`
+
+#### rapportHebdo-RG-0010-CA-06
+
+- **Étant donné** le projet `D:\dev\_outils`, dont aucun rapport n'a encore été produit
+- **Quand** son premier rapport est produit
+- **Alors** ses rapports sont rangés dans le sous-dossier `dev-_outils`
 
 ### rapportHebdo-RG-0011 — Durée de conservation
 
@@ -527,3 +539,6 @@ rapportHebdo-TECH-15.)
 - 2026-12-09 : RG-0003 et RG-0004 revalidées par l'utilisateur, puis
   implémentées. La limitation des tokens à la semaine (RG-0003) sera
   vérifiée avec RG-0005.
+- 2026-12-09 : RG-0010 complétée (noms de sous-dossiers commençant par `_`
+  réservés à dev-journal, demandé par recadrages-RG-0011, Q11) ; ajout de
+  CA-06 ; repassée de vérifiée en brouillon avec l'accord de l'utilisateur.

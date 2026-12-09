@@ -68,6 +68,35 @@ Bruit à ignorer en v0 : `api-request*`, `data-flow-*`, `attachment`,
 « pas ça », « annule »…), pas par des refus d'outils. À traiter en v1 par
 heuristiques lexicales ; les reverts viennent de `git log`.
 
+## Sessions liées et entrées recopiées (observé le 2026-12-09, 67 sessions)
+
+- Une entrée `derived-from` (`sessions[]` : `id` de la session source, `via`)
+  relie une session à celle dont elle vient. `via` observés : `launch` (14),
+  `compact` (13), `clear` (11), `resume` (7), `fork` (6). Avec `compact`,
+  `id` est la session elle-même.
+- Les sessions issues de `fork`, `clear` et `launch` peuvent **recopier** des
+  entrées de leur source : même `uuid`, même `timestamp`. 1 462 `uuid` sur
+  34 200 apparaissent dans plusieurs fichiers.
+- Un même texte de prompt humain avec des `uuid` différents correspond à de
+  vrais renvois par l'utilisateur, à des moments différents.
+- → Dédoublonner par `uuid` toute analyse qui traverse plusieurs sessions
+  (recadrages-RG-0007).
+
+## Erreurs d'outils (observé le 2026-12-09)
+
+- Un résultat d'outil en erreur est un bloc `tool_result` avec
+  `is_error: true` ; 206 sur les sessions présentes.
+- 130 commencent par `Exit code <n>` : commande shell exécutée, terminée en
+  échec (tests rouges compris).
+- Les messages `<tool_use_error>…` (texte à remplacer introuvable, fichier
+  non lu avant écriture, fichier modifié depuis la lecture) ont un texte fixe.
+- Les refus apparaissent **aussi** comme des résultats en erreur :
+  `PreToolUse:<outil> hook error: [<commande du hook>]: BLOCKED: "<commande>" …`
+  pour un hook, `… denied by the Claude Code auto mode classifier. Reason:
+  [<catégorie>] …` pour le classifieur, `… denied by a built-in Claude Code
+  safety check …` pour la vérification de sécurité. Le message contient la
+  commande refusée : il ne sert pas tel quel de clé de regroupement.
+
 ## Prochaine étape (v0)
 
 Lister les sessions principales de la semaine (par `timestamp`), avec : projet
