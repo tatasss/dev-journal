@@ -45,4 +45,40 @@ class MarkdownReleveTest {
 
         assertThat(texte).contains("Détection heuristique : faux positifs possibles, à écarter à la lecture.\n");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : les sept catégories sont présentes dans l'ordre de la fiche, avec « aucun » si elles sont vides")
+    void sept_categories_vides() {
+        String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 0, 0, Optional.empty()));
+
+        assertThat(texte).endsWith("""
+                ## Recadrages par le texte
+
+                aucun
+
+                ## Interruptions
+
+                aucun
+
+                ## Refus
+
+                aucun
+
+                ## Erreurs d'outils
+
+                aucun
+
+                ## Commandes en échec
+
+                aucun
+
+                ## Instructions répétées
+
+                aucun
+
+                ## Reverts
+
+                aucun
+                """);
+    }
 }
