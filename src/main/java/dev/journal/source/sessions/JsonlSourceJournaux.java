@@ -155,11 +155,21 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                 return new Resultat.Refus(Resultat.Origine.CLASSIFIEUR, Optional.empty(), Optional.empty(),
                         categorie.find() ? Optional.of(categorie.group(1)) : Optional.empty());
             }
+            if (decision.path("reasonType").asText().equals("safetyCheck")) {
+                return refusSansRaison(Resultat.Origine.VERIFICATION_SECURITE);
+            }
             Matcher hook = MESSAGE_HOOK.matcher(message);
             return new Resultat.Refus(Resultat.Origine.HOOK, nomDuHook(message),
                     hook.find() ? Optional.of(hook.group(2)) : Optional.empty(), Optional.empty());
         }
+        if (entree.path("toolDenialKind").asText().equals("user-rejected")) {
+            return refusSansRaison(Resultat.Origine.UTILISATEUR);
+        }
         return new Resultat.Reussi();
+    }
+
+    private static Resultat.Refus refusSansRaison(Resultat.Origine origine) {
+        return new Resultat.Refus(origine, Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     /** Le texte du bloc tool_result : une chaîne, ou les blocs de texte d'un tableau. */

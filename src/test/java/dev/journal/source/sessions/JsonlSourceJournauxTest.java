@@ -262,6 +262,25 @@ class JsonlSourceJournauxTest {
                 .containsExactly(Resultat.Origine.CLASSIFIEUR, Optional.of("Exfiltration"));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0004 : reasonType safetyCheck donne un refus d'origine « vérification de sécurité »")
+    void refus_par_verification_de_securite() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "rm -rf /"),
+                rejet("2026-12-10T09:01:01Z", "toolu_1", "safetyCheck",
+                        "Permission denied by a built-in Claude Code safety check."));
+
+        assertThat(refus().origine()).isEqualTo(Resultat.Origine.VERIFICATION_SECURITE);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0004 : toolDenialKind user-rejected sans permissionDecision donne un refus d'origine « utilisateur »")
+    void refus_par_l_utilisateur() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "rm -rf docs"),
+                refus("2026-12-10T09:01:30Z", "toolu_1"));
+
+        assertThat(refus().origine()).isEqualTo(Resultat.Origine.UTILISATEUR);
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }
