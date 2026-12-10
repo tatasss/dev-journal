@@ -35,6 +35,18 @@ class EntreesReprisesTest {
                 .containsExactly(tuple("A", 1), tuple("B", 0));
     }
 
+    @Test
+    @DisplayName("RG-0013 : un appel présent dans une session et dans une session issue d'elle ne reste que dans la première")
+    void appel_repris() {
+        AppelModele repris = appel("req_1", "2026-12-03T09:01:00Z", 500);
+        Session a = session("A", Set.of(), List.of(), List.of(repris));
+        Session b = session("B", Set.of("A"), List.of(), List.of(repris));
+
+        assertThat(EntreesReprises.attribuer(List.of(a, b)))
+                .extracting(Session::id, session -> session.appels().size())
+                .containsExactly(tuple("A", 1), tuple("B", 0));
+    }
+
     private static Session session(String id, Set<String> issueDe, List<PromptHumain> prompts, List<AppelModele> appels) {
         return new Session(id, CWD, prompts, appels, Optional.empty(), Optional.empty(), Optional.empty(), 0, issueDe);
     }
