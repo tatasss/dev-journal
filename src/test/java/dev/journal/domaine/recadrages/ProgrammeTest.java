@@ -37,4 +37,13 @@ class ProgrammeTest {
     void premier_mot_entre_guillemets() {
         assertThat(Programme.de("\"C:\\Program Files\\x\\y.exe\" --version")).isEqualTo("y");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : cd, cd /d, Set-Location, pushd suivis de &&, || ou ; sont sautés, même plusieurs à la suite")
+    void changements_de_repertoire() {
+        assertThat(Programme.de("cd src && git status")).isEqualTo("git");
+        assertThat(Programme.de("cd /d D:\\dev || mvnw test")).isEqualTo("mvnw");
+        assertThat(Programme.de("Set-Location D:\\dev; .\\mvnw.cmd verify")).isEqualTo("mvnw");
+        assertThat(Programme.de("pushd src && cd .. ; cd x && npm test")).isEqualTo("npm");
+    }
 }

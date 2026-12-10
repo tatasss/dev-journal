@@ -9,12 +9,44 @@ public final class Programme {
 
     /** Extensions d'exécutables retirées ; une autre extension est gardée. */
     private static final List<String> EXTENSIONS = List.of(".cmd", ".exe", ".bat", ".ps1", ".sh");
+    /** Commandes qui changent de répertoire, sautées (en minuscules). */
+    private static final List<String> CHANGEMENTS_DE_REPERTOIRE = List.of("cd", "set-location", "pushd");
 
     private Programme() {
     }
 
     public static String de(String commande) {
+        for (String segment : segments(commande)) {
+            List<String> mots = mots(segment);
+            if (!mots.isEmpty() && !CHANGEMENTS_DE_REPERTOIRE.contains(mots.getFirst().toLowerCase(Locale.ROOT))) {
+                return nomDeFichier(mots.getFirst());
+            }
+        }
         return nomDeFichier(mots(commande).getFirst());
+    }
+
+    /** Les commandes enchaînées par {@code &&}, {@code ||} ou {@code ;}, hors guillemets. */
+    private static List<String> segments(String commande) {
+        List<String> segments = new ArrayList<>();
+        StringBuilder segment = new StringBuilder();
+        char guillemet = 0;
+        for (int i = 0; i < commande.length(); i++) {
+            char c = commande.charAt(i);
+            if (guillemet != 0) {
+                guillemet = c == guillemet ? 0 : guillemet;
+            } else if (c == '"' || c == '\'') {
+                guillemet = c;
+            } else if (c == ';' || ((c == '&' || c == '|') && i + 1 < commande.length()
+                    && commande.charAt(i + 1) == c)) {
+                segments.add(segment.toString());
+                segment.setLength(0);
+                i += c == ';' ? 0 : 1;
+                continue;
+            }
+            segment.append(c);
+        }
+        segments.add(segment.toString());
+        return segments;
     }
 
     /** Les mots séparés par des blancs ; un passage entre guillemets fait partie du mot, sans ses guillemets. */
