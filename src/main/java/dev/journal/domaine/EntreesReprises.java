@@ -49,7 +49,8 @@ public final class EntreesReprises {
 
     /**
      * La session d'origine parmi celles qui contiennent une même entrée : celle qui n'est issue d'aucune autre ;
-     * à défaut d'une seule (aucun lien, liens circulaires), celle dont l'entrée la plus ancienne est la plus ancienne.
+     * à défaut d'une seule (aucun lien, liens circulaires), celle dont l'entrée la plus ancienne est la plus ancienne,
+     * puis celle dont l'identifiant est le plus petit, pour ne pas dépendre de l'ordre de lecture des fichiers.
      */
     private static Optional<Session> origine(List<Session> candidates) {
         List<Session> origines = candidates.stream()
@@ -59,7 +60,7 @@ public final class EntreesReprises {
             return Optional.of(origines.getFirst());
         }
         return (origines.isEmpty() ? candidates : origines).stream()
-                .min(Comparator.comparing(EntreesReprises::entreeLaPlusAncienne));
+                .min(Comparator.comparing(EntreesReprises::entreeLaPlusAncienne).thenComparing(Session::id));
     }
 
     private static Instant entreeLaPlusAncienne(Session session) {

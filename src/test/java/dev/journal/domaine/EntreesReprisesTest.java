@@ -100,6 +100,18 @@ class EntreesReprisesTest {
                 .containsExactly(tuple("X", 0), tuple("Y", 2));
     }
 
+    @Test
+    @DisplayName("RG-0013 : sans lien et à égalité d'ancienneté, l'entrée reste dans la session dont l'identifiant est le plus petit")
+    void sans_lien_a_egalite() {
+        PromptHumain partage = prompt("u-1", "2026-12-03T09:00:00Z");
+        Session z = session("Z", Set.of(), List.of(partage), List.of());
+        Session m = session("M", Set.of(), List.of(partage), List.of());
+
+        assertThat(EntreesReprises.attribuer(List.of(z, m)))
+                .extracting(Session::id, session -> session.prompts().size())
+                .containsExactly(tuple("Z", 0), tuple("M", 1));
+    }
+
     private static Session session(String id, Set<String> issueDe, List<PromptHumain> prompts, List<AppelModele> appels) {
         return new Session(id, CWD, prompts, appels, Optional.empty(), Optional.empty(), Optional.empty(), 0, issueDe);
     }
