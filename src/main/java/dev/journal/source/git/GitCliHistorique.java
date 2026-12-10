@@ -2,6 +2,7 @@ package dev.journal.source.git;
 
 import dev.journal.application.port.HistoriqueGit;
 import dev.journal.domaine.Commit;
+import dev.journal.domaine.CommitDetaille;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -40,6 +41,29 @@ public final class GitCliHistorique implements HistoriqueGit {
         return lancer(depot, "-c", "i18n.logOutputEncoding=UTF-8",
                 "log", "--all", "-z", "--format=%h%x1f%aI%x1f%P%x1f%B")
                 .map(GitCliHistorique::lireCommits);
+    }
+
+    /** recadrages-RG-0008 (D-0025) : même lecture, avec le hash complet ({@code %H}) et le message complet. */
+    @Override
+    public Optional<List<CommitDetaille>> commitsDetailles(Path depot) {
+        return lancer(depot, "-c", "i18n.logOutputEncoding=UTF-8",
+                "log", "--all", "-z", "--format=%h%x1f%aI%x1f%P%x1f%H%x1f%B")
+                .map(GitCliHistorique::lireCommitsDetailles);
+    }
+
+    private static List<CommitDetaille> lireCommitsDetailles(String sortie) {
+        List<CommitDetaille> commits = new ArrayList<>();
+        for (String enregistrement : sortie.split("\0")) {
+            if (enregistrement.isBlank()) {
+                continue;
+            }
+            String[] champs = enregistrement.split("\u001f", 5);
+            String message = champs[4].strip();
+            Commit commit = new Commit(champs[0].strip(), OffsetDateTime.parse(champs[1]).toInstant(),
+                    message.lines().findFirst().orElse(""), champs[2].strip().split(" ").length > 1);
+            commits.add(new CommitDetaille(commit, champs[3].strip(), message));
+        }
+        return commits;
     }
 
     private static List<Commit> lireCommits(String sortie) {
