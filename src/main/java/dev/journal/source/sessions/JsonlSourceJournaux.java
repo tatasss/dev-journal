@@ -41,7 +41,7 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             final Set<String> issueDe = new LinkedHashSet<>();
         };
         try {
-            LectureJsonl.parcourir(fichier, lue -> {
+            int lignesIgnorees = LectureJsonl.parcourir(fichier, lue -> {
                 JsonNode entree = lue.json();
                 if (lecture.repertoireLancement.isEmpty()) {
                     lecture.repertoireLancement = lue.repertoire();
@@ -53,7 +53,8 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                 }
                 LectureJsonl.issueDe(entree, id, lecture.issueDe);
             });
-            return Optional.of(new JournalSession(id, lecture.repertoireLancement, lecture.echanges, lecture.issueDe));
+            return Optional.of(new JournalSession(id, lecture.repertoireLancement, lecture.echanges, lecture.issueDe,
+                    lignesIgnorees));
         } catch (IOException e) {
             // RG-0012 : fichier verrouillé ou interdit, sauté sans faire échouer la lecture des autres.
             return Optional.empty();

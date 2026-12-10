@@ -42,6 +42,19 @@ class JsonlSourceJournauxTest {
                 Optional.of("u-1"), new Position(fichier, 2), "non, pas ça"));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0012 : une ligne qui n'est pas du JSON, ou du JSON qui n'est pas un objet, est ignorée et comptée, et la lecture continue")
+    void lignes_ignorees() throws IOException {
+        ecrireSession(entree("attachment"), "{ pas du json", "[1, 2]", "",
+                promptHumain("2026-12-10T09:00:00Z", "continue"));
+
+        JournalSession journal = journaux().getFirst();
+
+        assertThat(journal.lignesIgnorees()).isEqualTo(2);
+        assertThat(journal.prompts()).hasSize(1);
+        assertThat(journal.prompts().getFirst().position().ligne()).isEqualTo(5);
+    }
+
     private List<JournalSession> journaux() {
         return new JsonlSourceJournaux(dossierSessions).journaux().journaux();
     }

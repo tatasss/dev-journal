@@ -60,7 +60,7 @@ class ProduireReleveTest {
     }
 
     private static JournalSession journal(String id, String repertoire, Echange... echanges) {
-        return new JournalSession(id, Optional.of(Path.of(repertoire)), List.of(echanges), Set.of());
+        return new JournalSession(id, Optional.of(Path.of(repertoire)), List.of(echanges), Set.of(), 0);
     }
 
     @Test
@@ -104,7 +104,7 @@ class ProduireReleveTest {
     void session_sans_repertoire() {
         journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le relevé")));
         journaux.add(new JournalSession("S2", Optional.empty(), List.of(prompt(paris(12, 10, 11, 0), "corrige")),
-                Set.of()));
+                Set.of(), 0));
 
         produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
 

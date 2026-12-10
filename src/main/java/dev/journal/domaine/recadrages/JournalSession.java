@@ -7,10 +7,11 @@ import java.util.Set;
 
 /**
  * Une session principale vue comme la suite de ses échanges. Le répertoire de lancement peut manquer si le format
- * change ; {@code issueDe} donne les sessions dont elle a été tirée (RG-0007).
+ * change ; {@code issueDe} donne les sessions dont elle a été tirée (RG-0007) ; {@code lignesIgnorees} compte les
+ * lignes illisibles de son fichier (RG-0012).
  */
 public record JournalSession(String id, Optional<Path> repertoireLancement, List<Echange> echanges,
-                             Set<String> issueDe) {
+                             Set<String> issueDe, int lignesIgnorees) {
 
     public JournalSession {
         echanges = List.copyOf(echanges);
