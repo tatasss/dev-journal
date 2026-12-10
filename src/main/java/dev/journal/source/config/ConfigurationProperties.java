@@ -52,10 +52,7 @@ public final class ConfigurationProperties {
     }
 
     public ReglageReset reglageReset() {
-        if (!Files.exists(fichier)) {
-            return ReglageReset.PAR_DEFAUT;
-        }
-        Properties proprietes = lire();
+        Properties proprietes = proprietes();
         String jour = proprietes.getProperty(CLE_JOUR);
         String heure = proprietes.getProperty(CLE_HEURE);
         return new ReglageReset(
@@ -65,10 +62,7 @@ public final class ConfigurationProperties {
 
     /** RG-0011 : durée de conservation des rapports. */
     public Period conservation() {
-        if (!Files.exists(fichier)) {
-            return CONSERVATION_PAR_DEFAUT;
-        }
-        String mois = lire().getProperty(CLE_CONSERVATION);
+        String mois = proprietes().getProperty(CLE_CONSERVATION);
         return mois == null ? CONSERVATION_PAR_DEFAUT : conservation(mois.strip());
     }
 
@@ -88,10 +82,7 @@ public final class ConfigurationProperties {
 
     /** recadrages-RG-0002 : marqueurs de recadrage ; une liste en configuration remplace la liste par défaut. */
     public List<String> marqueurs() {
-        if (!Files.exists(fichier)) {
-            return Marqueurs.PAR_DEFAUT;
-        }
-        String valeur = lire().getProperty(CLE_MARQUEURS);
+        String valeur = proprietes().getProperty(CLE_MARQUEURS);
         if (valeur == null) {
             return Marqueurs.PAR_DEFAUT;
         }
@@ -106,7 +97,7 @@ public final class ConfigurationProperties {
 
     /** recadrages-RG-0006 : mots vides, normalisés ; une liste en configuration remplace la liste par défaut. */
     public Set<String> motsVides() {
-        String valeur = Files.exists(fichier) ? lire().getProperty(CLE_MOTS_VIDES) : null;
+        String valeur = proprietes().getProperty(CLE_MOTS_VIDES);
         if (valeur == null) {
             return InstructionsRepetees.MOTS_VIDES_PAR_DEFAUT;
         }
@@ -122,7 +113,7 @@ public final class ConfigurationProperties {
     /** recadrages-RG-0006 : seuils des instructions répétées ; chacun illisible donne son défaut et un avertissement. */
     public InstructionsRepetees.Seuils seuilsRepetition() {
         InstructionsRepetees.Seuils defaut = InstructionsRepetees.Seuils.PAR_DEFAUT;
-        Properties proprietes = Files.exists(fichier) ? lire() : new Properties();
+        Properties proprietes = proprietes();
         return new InstructionsRepetees.Seuils(
                 entier(proprietes, CLE_REPETITION + "mots-min", defaut.motsMin(), Integer.MAX_VALUE),
                 entier(proprietes, CLE_REPETITION + "part-min", defaut.partMin(), 100),
@@ -133,7 +124,7 @@ public final class ConfigurationProperties {
     /** recadrages-RG-0010 : limites des extraits ; chacune illisible, nulle ou négative donne son défaut et un avertissement. */
     public LimitesExtrait limitesExtrait() {
         LimitesExtrait defaut = LimitesExtrait.PAR_DEFAUT;
-        Properties proprietes = Files.exists(fichier) ? lire() : new Properties();
+        Properties proprietes = proprietes();
         return new LimitesExtrait(
                 entier(proprietes, "recadrages.extrait.caracteres", defaut.caracteres(), Integer.MAX_VALUE),
                 entier(proprietes, "recadrages.extrait.outils", defaut.outils(), Integer.MAX_VALUE));
@@ -184,6 +175,11 @@ public final class ConfigurationProperties {
 
     private static String avertissement(String cle, String valeur, String retenue) {
         return "Paramètre " + cle + " illisible (« " + valeur + " ») : valeur par défaut " + retenue + " utilisée.";
+    }
+
+    /** Les paramètres du fichier ; aucun s'il n'existe pas (chaque paramètre prend alors sa valeur par défaut). */
+    private Properties proprietes() {
+        return Files.exists(fichier) ? lire() : new Properties();
     }
 
     private Properties lire() {
