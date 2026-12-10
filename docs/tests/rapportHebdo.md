@@ -61,3 +61,4 @@ Nommage des sous-dossiers (`FichiersDepotRapports`) :
 - un nom préfixé qui commence encore par `_` est pris aussi : on remonte d'un parent de plus (`D:\_a\_outils` → `d-_a-_outils`)
 - un projet en `_` à la racine d'un lecteur reçoit le nom préfixé par la lettre du lecteur (`D:\_outils` → `d-_outils`)
 - deux projets en `_` de même nom reçoivent chacun leur nom préfixé (`D:\a\_outils` → `a-_outils`, `D:\b\_outils` → `b-_outils`)
+- un nom en `_` déjà attribué au registre avant la réservation est gardé (ajouté en route, décision de l'utilisateur le 2026-12-10)

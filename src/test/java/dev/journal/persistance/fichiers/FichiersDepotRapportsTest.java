@@ -5,11 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 import dev.journal.domaine.Projet;
 import java.io.IOException;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Properties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -235,6 +237,21 @@ class FichiersDepotRapportsTest {
 
         assertThat(premier).isEqualTo(dossierCentral.resolve("a-_outils").resolve("2026-12-06.md"));
         assertThat(second).isEqualTo(dossierCentral.resolve("b-_outils").resolve("2026-12-06.md"));
+    }
+
+    @Test
+    @DisplayName("RG-0010 : un nom en _ attribué avant la réservation est gardé, un nom attribué ne change plus")
+    void nom_reserve_deja_attribue_garde() throws IOException {
+        Properties registre = new Properties();
+        registre.setProperty(Path.of("D:\\dev\\_outils").toString(), "_outils");
+        try (Writer redacteur = Files.newBufferedWriter(dossierCentral.resolve("projets.properties"), StandardCharsets.UTF_8)) {
+            registre.store(redacteur, null);
+        }
+
+        Path emplacement = new FichiersDepotRapports(dossierCentral)
+                .ecrire(new Projet(Path.of("D:\\dev\\_outils")), LocalDate.of(2026, 12, 6), "projet");
+
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("_outils").resolve("2026-12-06.md"));
     }
 
     @Test
