@@ -13,4 +13,11 @@ class NormalisationTest {
         assertThat(Normalisation.mots("NON Stop")).containsExactly("non", "stop");
         assertThat(Normalisation.mots("ÉCOUTE")).containsExactly("ecoute");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0002 : les accents sont retirés")
+    void sans_accents() {
+        assertThat(Normalisation.mots("arrêté")).containsExactly("arrete");
+        assertThat(Normalisation.mots("ça")).containsExactly("ca");
+    }
 }
