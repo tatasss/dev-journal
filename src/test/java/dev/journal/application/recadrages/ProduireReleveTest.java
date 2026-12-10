@@ -123,6 +123,14 @@ class ProduireReleveTest {
         assertThat(miseEnForme.recu.plusAncienPrompt()).hasValue(paris(11, 2, 9, 30));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0001 : sans session analysée, le plus ancien prompt humain est absent")
+    void sans_session_pas_de_plus_ancien_prompt() {
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.plusAncienPrompt()).isEmpty();
+    }
+
     private static final class GitEnMemoire implements HistoriqueGit {
         private final List<Path> depots = new ArrayList<>();
 
