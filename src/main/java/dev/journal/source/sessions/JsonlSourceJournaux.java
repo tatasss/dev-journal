@@ -170,10 +170,11 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             if (decision.path("reasonType").asText().equals("safetyCheck")) {
                 return refusSansRaison(Resultat.Origine.VERIFICATION_SECURITE);
             }
+            // Sans commande entre crochets, le message entier (docs/tech/recadrages.md, « Lecture »).
             Matcher hook = MESSAGE_HOOK.matcher(message);
+            String raison = hook.find() ? hook.group(2) : message;
             return new Resultat.Refus(Resultat.Origine.HOOK, nomDuHook(message),
-                    hook.find() && !hook.group(2).isBlank() ? Optional.of(hook.group(2)) : Optional.empty(),
-                    Optional.empty());
+                    raison.isBlank() ? Optional.empty() : Optional.of(raison), Optional.empty());
         }
         if (entree.path("toolDenialKind").asText().equals("user-rejected")) {
             return refusSansRaison(Resultat.Origine.UTILISATEUR);

@@ -256,6 +256,16 @@ class JsonlSourceJournauxTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0012 : un refus par hook sans commande entre crochets a le hook « inconnu » et le message entier (recadrages-TECH-01)")
+    void hook_sans_commande_entre_crochets() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "git push"),
+                rejet("2026-12-10T09:01:01Z", "toolu_1", "hook", "PreToolUse:Bash hook error: push interdit ici"));
+
+        assertThat(refus().hook()).isEmpty();
+        assertThat(refus().message()).contains("PreToolUse:Bash hook error: push interdit ici");
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0004 : un chemin de hook avec des barres obliques inverses donne le même nom")
     void nom_du_hook_chemin_windows() throws IOException {
         ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "git reset --hard"),
