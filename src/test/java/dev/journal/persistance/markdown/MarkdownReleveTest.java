@@ -106,6 +106,23 @@ class MarkdownReleveTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0015 : les identifiants de session et les chemins de fichiers de session ne sont pas masqués ; le titre de session l'est")
+    void metadonnees_non_masquees() {
+        String id = "0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d6e7f";
+        Occurrence erreur = new Occurrence(Categorie.ERREUR_OUTIL, id, Instant.parse("2026-12-10T09:00:00Z"),
+                new Position(Path.of("C:/sessions/" + id + ".jsonl"), 7), new Signal.ErreurOutil(
+                Optional.of(new Signal.Outil("Edit", "src/A.java")), "introuvable"));
+        Extrait extrait = new Extrait(erreur, Optional.of(DEV_JOURNAL), id, "clé ghp_abcdef0123456789",
+                LocalDateTime.of(2026, 12, 10, 10, 0), Optional.empty());
+
+        String texte = markdown.mettreEnForme(avecMotifs(
+                List.of(mesure(Categorie.ERREUR_OUTIL, "Edit · introuvable", 1, erreur)), extrait));
+
+        assertThat(texte).contains(" · clé [secret masqué] (`" + id + "`) · `"
+                + Path.of("C:/sessions/" + id + ".jsonl") + "`, ligne 7 · ");
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0011 : le mode d'emploi avertit que la détection est heuristique et contient des faux positifs")
     void avertissement_heuristique() {
         String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty(), 0, 0, List.of()));
