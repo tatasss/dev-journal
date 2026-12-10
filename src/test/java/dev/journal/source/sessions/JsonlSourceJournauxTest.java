@@ -281,6 +281,33 @@ class JsonlSourceJournauxTest {
         assertThat(refus().origine()).isEqualTo(Resultat.Origine.UTILISATEUR);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0004 : un accord (decision accept, quelle que soit la source) n'est pas un refus")
+    void accord_pas_un_refus() throws IOException {
+        ObjectNode accord = (ObjectNode) JSON.readTree(resultat("2026-12-10T09:01:30Z", "toolu_1", false, "fait"));
+        accord.putObject("permissionDecision").put("decision", "accept").put("source", "user_temporary")
+                .put("grantScope", "once");
+        ObjectNode parRegle = (ObjectNode) JSON.readTree(resultat("2026-12-10T09:02:30Z", "toolu_2", false, "fait"));
+        parRegle.putObject("permissionDecision").put("decision", "accept").put("source", "hook")
+                .put("reasonType", "hook");
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test"), accord.toString(),
+                appelBash("2026-12-10T09:02:00Z", "toolu_2", "mvnw verify"), parRegle.toString());
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat)
+                .containsExactly(new Resultat.Reussi(), new Resultat.Reussi());
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0004 : un refus n'est ni une erreur d'outil ni une commande en échec, même avec is_error et un message Exit code")
+    void refus_avec_exit_code() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw deploy"),
+                rejet("2026-12-10T09:01:01Z", "toolu_1", "hook", "Exit code 2\nPreToolUse:Bash hook error: "
+                        + "[node \"D:/x/.claude/hooks/bloquer-deploy.js\"]: déploiement interdit"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat).singleElement()
+                .isInstanceOf(Resultat.Refus.class);
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }
