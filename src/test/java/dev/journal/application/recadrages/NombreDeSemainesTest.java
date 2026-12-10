@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class NombreDeSemainesTest {
 
@@ -23,5 +25,16 @@ class NombreDeSemainesTest {
 
         assertThat(lu.valeur()).isEqualTo(4);
         assertThat(lu.avertissement()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"quatre", "0", "-2", "", " "})
+    @DisplayName("recadrages-RG-0001 : un nombre de semaines illisible, nul ou négatif donne 4 semaines et un avertissement")
+    void nombre_illisible(String valeur) {
+        NombreDeSemaines lu = NombreDeSemaines.lire(valeur);
+
+        assertThat(lu.valeur()).isEqualTo(4);
+        assertThat(lu.avertissement()).hasValueSatisfying(texte -> assertThat(texte)
+                .contains("« " + valeur + " »").contains("4 semaines"));
     }
 }
