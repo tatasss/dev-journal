@@ -311,3 +311,32 @@ il ne la merge pas et n'active pas le merge automatique sans demande
 explicite de l'utilisateur.
 Écarté : le merge local `--no-ff` puis `push`, qui contourne la relecture et
 le build de la pull request.
+
+## D-0022 — recadrages : sous-packages, trois nouveaux ports, code partagé avec rapportHebdo
+
+**Statut :** proposée
+
+Contexte : recadrages (cadrage technique `docs/tech/recadrages.md`) ajoute une
+quinzaine de classes, lit les sessions autrement que rapportHebdo (suite
+d'échanges, et non chiffres par session) et écrit un autre fichier.
+Choix :
+- Sous-packages `domaine.recadrages` et `application.recadrages` (et
+  `application.recadrages.port`) ; les adaptateurs restent rangés par
+  technique (`source.sessions`, `persistance.fichiers`,
+  `persistance.markdown`). ArchUnit applique aux sous-packages les règles de
+  leur parent.
+- Trois nouveaux ports : `SourceJournaux` (sessions en journaux d'échanges),
+  `DepotReleves`, `MiseEnFormeReleve`. `HistoriqueGit` est réutilisé.
+- Code partagé, modifié par refactor sans changement de comportement, les
+  tests de rapportHebdo restant inchangés et verts : `EntreesReprises` donne
+  l'origine de tout identifiant d'entrée ; `Commit` gagne le hash complet et
+  le message complet ; une classe `LectureJsonl` porte ce que
+  `JsonlSourceSessions` et `JsonlSourceJournaux` reconnaissent en commun
+  (prompt humain, `cwd`, titres, `derived-from`, lignes ignorées) ;
+  `ConfigurationProperties` lit les réglages de recadrages.
+Écarté : enrichir `Session` des textes et des outils (rapportHebdo
+porterait en mémoire ce dont il ne se sert pas, et chaque changement de
+recadrages toucherait son modèle) ; dupliquer la lecture JSONL et la règle
+des entrées reprises (deux reconnaissances du prompt humain finiraient par
+diverger) ; tout mettre à plat dans `domaine` et `application`, où les
+classes des deux fonctionnalités se mêleraient.
