@@ -314,7 +314,7 @@ le build de la pull request.
 
 ## D-0022 — recadrages : sous-packages, trois nouveaux ports, code partagé avec rapportHebdo
 
-**Statut :** proposée
+**Statut :** retenue
 
 Contexte : recadrages (cadrage technique `docs/tech/recadrages.md`) ajoute une
 quinzaine de classes, lit les sessions autrement que rapportHebdo (suite

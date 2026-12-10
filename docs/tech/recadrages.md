@@ -1,9 +1,8 @@
 # recadrages — Cadrage technique
 
-**Statut :** brouillon
+**Statut :** validée
 **Fiche fonctionnelle :** [features/recadrages.md](../features/recadrages.md) (validée)
-**Décisions appliquées :** D-0001 à D-0020 ([decisions.md](../decisions.md)) ;
-D-0022 proposée (nouveaux ports, sous-packages, code partagé).
+**Décisions appliquées :** D-0001 à D-0020 et D-0022 ([decisions.md](../decisions.md)).
 
 ## Architecture
 
@@ -363,7 +362,7 @@ Une question non résolue bloque les RG qu'elle cite.
 - [x] **Q-T2** (RG-0007, RG-0008, RG-0012 ; règle 13) : tranchée le
   2026-12-10 → refactor du code partagé, sans changement de comportement,
   tests de rapportHebdo inchangés et verts (choix de l'utilisateur ; D-0022
-  reste `proposée` jusqu'à sa décision). Détail : recadrages a besoin de
+  retenue). Détail : recadrages a besoin de
   code écrit pour rapportHebdo : `EntreesReprises` (origine d'une entrée),
   `Commit` et `GitCliHistorique` (hash et message complets), la
   reconnaissance du prompt humain et la tolérance de `JsonlSourceSessions`,

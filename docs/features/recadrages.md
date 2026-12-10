@@ -527,7 +527,7 @@ ne sont pas rattrapées (Q13).
 
 ### recadrages-RG-0014 — Commande en échec
 
-**Statut :** brouillon
+**Statut :** validée
 
 Une commande en échec est une commande shell lancée par Claude qui s'exécute
 et se termine avec un code de sortie non nul (test rouge, build cassé,
@@ -683,3 +683,4 @@ Une question non résolue bloque les RG qu'elle cite.
 - 2026-12-10 : RG-0014 complétée pour les affectations PowerShell, avec
   RG-0014-CA-04, à l'issue du cadrage technique (recadrages Q-T3, accord de
   l'utilisateur) ; repassée en brouillon.
+- 2026-12-10 : RG-0014 revalidée par l'utilisateur.
