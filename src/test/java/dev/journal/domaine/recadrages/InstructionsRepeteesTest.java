@@ -85,6 +85,39 @@ class InstructionsRepeteesTest {
                 .containsExactly(s2, s3, tardif);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0006 : un prompt libre ouvre un groupe ; les prompts suivants libres et proches de lui s'y ajoutent")
+    void ouverture_d_un_groupe() {
+        Candidat a = candidat("S1", 0, TESTS);
+        Candidat autre = candidat("S2", 30, "corrige la faute dans le titre du rapport");
+        Candidat b = candidat("S2", 60, TESTS);
+
+        assertThat(parDefaut.groupes(List.of(a, autre, b))).extracting(InstructionsRepetees.Groupe::prompts)
+                .containsExactly(List.of(a, b));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : un prompt proche d'un membre du groupe mais pas de celui qui l'a ouvert n'y entre pas")
+    void jamais_de_proche_en_proche() {
+        Candidat a = candidat("A", 0, "alpha bravo charlie delta echo");
+        Candidat b = candidat("B", 60, "alpha bravo charlie delta foxtrot");
+        Candidat c = candidat("C", 120, "alpha bravo charlie foxtrot golf");
+
+        assertThat(parDefaut.groupes(List.of(a, b, c))).extracting(InstructionsRepetees.Groupe::prompts)
+                .containsExactly(List.of(a, b));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : un prompt déjà dans un groupe n'en ouvre pas et n'entre dans aucun autre")
+    void un_seul_groupe_par_prompt() {
+        Candidat a = candidat("A", 0, "alpha bravo charlie delta echo");
+        Candidat b = candidat("B", 60, "alpha bravo charlie delta foxtrot");
+        Candidat c = candidat("C", 120, "alpha bravo charlie delta foxtrot");
+
+        assertThat(parDefaut.groupes(List.of(a, b, c))).extracting(InstructionsRepetees.Groupe::prompts)
+                .containsExactly(List.of(a, b, c));
+    }
+
     private static Candidat candidat(String session, int secondes, String texte) {
         Instant quand = Instant.parse("2026-12-10T09:00:00Z").plusSeconds(secondes);
         return new Candidat(session, new Echange.Prompt(quand, Optional.of(session + "-" + secondes),
