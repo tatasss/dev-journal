@@ -91,6 +91,19 @@ class RattachementProjetTest {
                 .containsExactly(tuple("B", 1));
     }
 
+    @Test
+    @DisplayName("RG-0013 : un projet dont la seule session ne contient que des prompts repris n'a pas de session dans la semaine (RG-0012)")
+    void projet_actif_seulement_par_des_prompts_repris() {
+        PromptHumain repris = prompt("u-1", "2026-12-03T09:00:00Z");
+        Path emploie = Path.of("D:\\dev\\emploie");
+        session("A", emploie, Set.of(), List.of(repris), List.of());
+        session("B", DEV_JOURNAL, Set.of("A"), List.of(repris), List.of());
+        Semaine semaine = Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT, ZoneId.of("Europe/Paris"));
+
+        assertThat(rattachement.sessionsParProjet().get(new Projet(DEV_JOURNAL)))
+                .noneMatch(session -> session.faitPartieDe(semaine));
+    }
+
     private Session sessionLanceeDepuis(String id, Path repertoire) {
         Session session = new Session(id, Optional.of(repertoire));
         sessions.add(session);

@@ -48,7 +48,8 @@ public final class RattachementProjet {
     /** RG-0012 : toutes les sessions, par projet ; une session sans répertoire de lancement n'en a aucun. */
     public Map<Projet, List<Session>> sessionsParProjet() {
         Map<Projet, List<Session>> parProjet = new LinkedHashMap<>();
-        for (Session session : sources.sessions().sessions()) {
+        // RG-0013 : un projet dont les seuls prompts sont repris d'une autre session n'est pas actif.
+        for (Session session : EntreesReprises.attribuer(sources.sessions().sessions())) {
             session.repertoireLancement().map(this::projetDe)
                     .ifPresent(projet -> parProjet.computeIfAbsent(projet, p -> new ArrayList<>()).add(session));
         }
