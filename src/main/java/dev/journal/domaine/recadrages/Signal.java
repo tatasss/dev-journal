@@ -22,6 +22,10 @@ public sealed interface Signal {
     record Refus(Resultat.Refus refus, Optional<Outil> outil) implements Signal {
     }
 
+    /** RG-0005 : l'outil et la cible de l'appel que l'outil n'a pas pu exécuter, et le message d'erreur. */
+    record ErreurOutil(Optional<Outil> outil, String message) implements Signal {
+    }
+
     /** Un outil et sa cible (commande, fichier…), vide si elle est inconnue. */
     record Outil(String nom, Optional<String> cible) {
 

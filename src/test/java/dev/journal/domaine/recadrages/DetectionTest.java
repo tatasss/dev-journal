@@ -163,6 +163,19 @@ class DetectionTest {
                 new Signal.Refus(parLeHook, Optional.of(new Signal.Outil("Bash", "git reset --hard")))));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0005 : une erreur d'outil est relevée avec l'outil, sa cible et le message")
+    void erreur_d_outil() {
+        Echange.AppelOutil modification = new Echange.AppelOutil(DIX_DECEMBRE.plusSeconds(60), Optional.of("a-1"),
+                new Position(Path.of("s.jsonl"), 61), "toolu_1", "Edit", "src/A.java");
+        Echange.ResultatOutil echec = resultat("r-1", 61, "toolu_1", new Resultat.Erreur("texte introuvable"));
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "corrige A"), modification, echec);
+
+        assertThat(detection.occurrences(a, Reprises.de(List.of(a)))).containsExactly(new Occurrence(
+                Categorie.ERREUR_OUTIL, "A", echec.horodatage(), echec.position(),
+                new Signal.ErreurOutil(Optional.of(new Signal.Outil("Edit", "src/A.java")), "texte introuvable")));
+    }
+
     private List<Occurrence> interruptions(JournalSession journal) {
         return detection.occurrences(journal, Reprises.de(List.of(journal))).stream()
                 .filter(occurrence -> occurrence.categorie() == Categorie.INTERRUPTION).toList();

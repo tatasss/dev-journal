@@ -39,21 +39,29 @@ public final class Detection {
             }
         }
         occurrences.addAll(interruptions);
-        occurrences.addAll(refus(journal, reprises));
+        occurrences.addAll(resultatsOutils(journal, reprises));
         return occurrences;
     }
 
-    /** RG-0004 : les refus, avec l'outil et la cible de l'appel refusé. */
-    private static List<Occurrence> refus(JournalSession journal, Reprises reprises) {
+    /** RG-0004, RG-0005 : refus et erreurs d'outils, avec l'outil et la cible de l'appel. */
+    private static List<Occurrence> resultatsOutils(JournalSession journal, Reprises reprises) {
         List<Occurrence> occurrences = new ArrayList<>();
         Map<String, Echange.AppelOutil> appels = new HashMap<>();
         for (Echange echange : journal.echanges()) {
             if (echange instanceof Echange.AppelOutil appel) {
                 appels.put(appel.id(), appel);
-            } else if (echange instanceof Echange.ResultatOutil resultat
-                    && resultat.resultat() instanceof Resultat.Refus refus && reprises.propre(journal, resultat)) {
-                occurrences.add(new Occurrence(Categorie.REFUS, journal.id(), resultat.horodatage(),
-                        resultat.position(), new Signal.Refus(refus, outil(appels.get(resultat.idAppel())))));
+            } else if (echange instanceof Echange.ResultatOutil resultat && reprises.propre(journal, resultat)) {
+                Optional<Signal.Outil> outil = outil(appels.get(resultat.idAppel()));
+                switch (resultat.resultat()) {
+                    case Resultat.Refus refus -> occurrences.add(new Occurrence(Categorie.REFUS, journal.id(),
+                            resultat.horodatage(), resultat.position(), new Signal.Refus(refus, outil)));
+                    case Resultat.Erreur erreur -> occurrences.add(new Occurrence(Categorie.ERREUR_OUTIL,
+                            journal.id(), resultat.horodatage(), resultat.position(),
+                            new Signal.ErreurOutil(outil, erreur.message())));
+                    default -> {
+                        // Réussi : rien à relever ; interrompu : relevé avec les interruptions.
+                    }
+                }
             }
         }
         return occurrences;
