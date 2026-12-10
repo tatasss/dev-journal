@@ -38,9 +38,8 @@ public final class RattachementProjet {
      * ils appartiennent, ils sont donc comptés tous projets confondus (RG-0009).
      */
     public LectureSessions lectureDu(Projet projet) {
-        LectureSessions lecture = sources.sessions();
-        // RG-0013 : sur toutes les sessions lues, avant le rattachement, car l'origine peut être dans un autre projet.
-        return new LectureSessions(EntreesReprises.attribuer(lecture.sessions()).stream()
+        LectureSessions lecture = lecture();
+        return new LectureSessions(lecture.sessions().stream()
                 .filter(session -> session.repertoireLancement().map(this::projetDe).filter(projet::equals).isPresent())
                 .toList(), lecture.fichiersIllisibles());
     }
@@ -48,12 +47,20 @@ public final class RattachementProjet {
     /** RG-0012 : toutes les sessions, par projet ; une session sans répertoire de lancement n'en a aucun. */
     public Map<Projet, List<Session>> sessionsParProjet() {
         Map<Projet, List<Session>> parProjet = new LinkedHashMap<>();
-        // RG-0013 : un projet dont les seuls prompts sont repris d'une autre session n'est pas actif.
-        for (Session session : EntreesReprises.attribuer(sources.sessions().sessions())) {
+        for (Session session : lecture().sessions()) {
             session.repertoireLancement().map(this::projetDe)
                     .ifPresent(projet -> parProjet.computeIfAbsent(projet, p -> new ArrayList<>()).add(session));
         }
         return parProjet;
+    }
+
+    /**
+     * Toutes les sessions lues, chaque entrée reprise ne restant que dans sa session d'origine (RG-0013). La règle
+     * s'applique avant le rattachement, car la session d'origine peut appartenir à un autre projet.
+     */
+    private LectureSessions lecture() {
+        LectureSessions lecture = sources.sessions();
+        return new LectureSessions(EntreesReprises.attribuer(lecture.sessions()), lecture.fichiersIllisibles());
     }
 
     private Projet projetDe(Path repertoireLancement) {
