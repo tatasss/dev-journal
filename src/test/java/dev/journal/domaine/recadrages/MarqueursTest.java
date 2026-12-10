@@ -46,6 +46,17 @@ class MarqueursTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0002 : la liste par défaut est celle de la fiche ; une liste en configuration la remplace entièrement")
+    void liste_par_defaut() {
+        assertThat(Marqueurs.PAR_DEFAUT).containsExactly("non", "pas ça", "annule", "annules", "annuler", "arrête",
+                "arrêtes", "arrêter", "stop", "stoppe", "stopper", "je t'ai dit", "j'ai dit", "pourquoi as-tu",
+                "tu n'as pas", "reviens", "remets", "faux", "erreur");
+        assertThat(new Marqueurs(Marqueurs.PAR_DEFAUT).trouves("pourquoi as-tu supprimé ça ? reviens"))
+                .containsExactly("pourquoi as-tu", "reviens");
+        assertThat(new Marqueurs(List.of("bof")).trouves("non, bof")).containsExactly("bof");
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0002 : un prompt sans marqueur n'a aucun marqueur trouvé")
     void sans_marqueur() {
         assertThat(marqueurs.trouves("ajoute le relevé")).isEmpty();

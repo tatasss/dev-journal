@@ -9,6 +9,11 @@ import java.util.List;
  */
 public final class Marqueurs {
 
+    /** Liste par défaut de la fiche (Q2). */
+    public static final List<String> PAR_DEFAUT = List.of("non", "pas ça", "annule", "annules", "annuler", "arrête",
+            "arrêtes", "arrêter", "stop", "stoppe", "stopper", "je t'ai dit", "j'ai dit", "pourquoi as-tu",
+            "tu n'as pas", "reviens", "remets", "faux", "erreur");
+
     private final List<String> liste;
 
     public Marqueurs(List<String> liste) {
