@@ -16,7 +16,9 @@ public final class Detection {
     public List<Occurrence> occurrences(JournalSession journal, Reprises reprises) {
         List<Occurrence> occurrences = new ArrayList<>();
         List<Echange.Prompt> prompts = journal.prompts();
-        for (Echange.Prompt prompt : prompts.subList(Math.min(1, prompts.size()), prompts.size())) {
+        // RG-0002 : une session qui recopie continue la conversation d'origine ; son premier prompt n'est pas exclu.
+        int premierExamine = reprises.recopie(journal) ? 0 : Math.min(1, prompts.size());
+        for (Echange.Prompt prompt : prompts.subList(premierExamine, prompts.size())) {
             List<String> trouves = marqueurs.trouves(prompt.texte());
             if (!trouves.isEmpty()) {
                 occurrences.add(new Occurrence(Categorie.TEXTE, journal.id(), prompt.horodatage(), prompt.position(),

@@ -29,6 +29,22 @@ class DetectionTest {
                 second.position(), new Signal.Recadrage(second.texte(), List.of("non", "pas ça"))));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0002 : le premier prompt propre à une session qui recopie une autre session peut être un recadrage")
+    void session_qui_recopie() {
+        Echange.Reponse reponse = new Echange.Reponse(DIX_DECEMBRE, Optional.of("r-1"), new Position(Path.of("a.jsonl"), 3),
+                "Le cache est en place.");
+        Echange.Reponse copie = new Echange.Reponse(DIX_DECEMBRE, Optional.of("r-1"), new Position(Path.of("b.jsonl"), 1),
+                "Le cache est en place.");
+        Echange.Prompt premierDeB = prompt("u-9", 600, "non, pas ça");
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "ajoute un cache"), reponse);
+        JournalSession b = journal("B", Set.of("A"), copie, premierDeB);
+
+        List<Occurrence> occurrences = detection.occurrences(b, Reprises.de(List.of(a, b)));
+
+        assertThat(occurrences).extracting(Occurrence::position).containsExactly(premierDeB.position());
+    }
+
     private static Echange.Prompt prompt(String uuid, int secondes, String texte) {
         return new Echange.Prompt(DIX_DECEMBRE.plusSeconds(secondes), Optional.of(uuid),
                 new Position(Path.of("s.jsonl"), secondes + 1), texte);
