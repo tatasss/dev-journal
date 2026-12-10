@@ -2,6 +2,8 @@ package dev.journal.presentation.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -70,6 +72,34 @@ class CommandeRecadragesTest {
         lancer(dossierCentral, "programme");
 
         assertThat(dossierCentral.resolve("rapports").resolve("_recadrages")).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : le registre des noms de rapportHebdo n'est ni lu ni écrit")
+    void registre_des_noms_intact() throws IOException {
+        Path projet = Files.createDirectories(racine.resolve("depots").resolve("dev-journal"));
+        Path dossierSessions = Files.createDirectories(racine.resolve("sessions").resolve("projet-synthetique"));
+        Files.writeString(dossierSessions.resolve("S1.jsonl"), promptHumain(projet, "2026-12-10T09:00:00Z") + "\n");
+        Path rapports = Files.createDirectories(racine.resolve("central").resolve("rapports"));
+        Path registre = rapports.resolve("projets.properties");
+        Files.writeString(registre, "# registre synthétique\nautre=dev-journal-2\n");
+
+        lancer(racine.resolve("central"), "recadrages");
+
+        assertThat(registre).hasContent("# registre synthétique\nautre=dev-journal-2\n");
+        try (var dossiers = Files.list(rapports)) {
+            assertThat(dossiers.map(chemin -> chemin.getFileName().toString()))
+                    .containsExactlyInAnyOrder("projets.properties", "_recadrages");
+        }
+    }
+
+    /** Prompt humain synthétique minimal, lancé depuis {@code repertoire}. */
+    private static String promptHumain(Path repertoire, String horodatage) {
+        ObjectNode entree = new ObjectMapper().createObjectNode()
+                .put("type", "user").put("cwd", repertoire.toString()).put("timestamp", horodatage);
+        entree.putObject("origin").put("kind", "human");
+        entree.putObject("message").put("role", "user").put("content", "message synthétique");
+        return entree.toString();
     }
 
     private List<String> lancer(Path dossierCentral, String... args) {
