@@ -2,6 +2,8 @@ package dev.journal.domaine.recadrages;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.domaine.Commit;
+import dev.journal.domaine.CommitDetaille;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import java.nio.file.Path;
@@ -56,6 +58,22 @@ class RecurrenceTest {
                 Instant.parse("2026-12-10T09:00:00Z"));
 
         assertThat(recurrence.portee(NOMS)).isEqualTo("plusieurs projets (dev-journal, emploie)");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : un revert compte 0 session et son projet")
+    void revert() {
+        String hash = "1111111111111111111111111111111111111111";
+        CommitDetaille commit = new CommitDetaille(new Commit("1111111", Instant.parse("2026-12-10T09:00:00Z"),
+                "Revert", false), hash, "Revert\n\nThis reverts commit 3f2a9c4.");
+        RevertDuProjet revert = new RevertDuProjet(EMPLOIE,
+                new Revert(commit, List.of(new Revert.Annule("3f2a9c4", Optional.empty()))));
+
+        Recurrence recurrence = Recurrence.de(new Motif(Categorie.REVERT, hash, List.of(revert)), Map.of(),
+                QUATRE_SEMAINES);
+
+        assertThat(recurrence.sessions()).isZero();
+        assertThat(recurrence.projets()).containsExactly(EMPLOIE);
     }
 
     private static final Map<Projet, String> NOMS = Map.of(DEV_JOURNAL, "dev-journal", EMPLOIE, "emploie");
