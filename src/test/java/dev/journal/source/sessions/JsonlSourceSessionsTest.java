@@ -1,6 +1,7 @@
 package dev.journal.source.sessions;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -239,7 +240,8 @@ class JsonlSourceSessionsTest {
     @DisplayName("RG-0005 : les quatre totaux d'un appel au modèle sont lus dans son usage")
     void quatre_totaux_d_un_appel() throws IOException {
         assertThat(appelsDe(assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 20_000, 1_200)))
-                .containsExactly(new AppelModele(Instant.parse("2026-12-03T09:01:00Z"), new Tokens(3, 500, 20_000, 1_200)));
+                .extracting(AppelModele::horodatage, AppelModele::tokens)
+                .containsExactly(tuple(Instant.parse("2026-12-03T09:01:00Z"), new Tokens(3, 500, 20_000, 1_200)));
     }
 
     @Test
@@ -526,6 +528,85 @@ class JsonlSourceSessionsTest {
         ecrireSession("D--dev-claude-dev-journal", ID, entree("attachment", CWD), "{ligne illisible");
 
         assertThat(new JsonlSourceSessions(dossierSessions).sessions().fichiersIllisibles()).isZero();
+    }
+
+    @Test
+    @DisplayName("RG-0013 : un prompt humain porte l'identifiant de son entrée")
+    void identifiant_d_un_prompt() throws IOException {
+        assertThat(promptsDe(avecUuid(promptHumain("2026-12-03T09:00:00.000Z"), "u-0001")))
+                .extracting(PromptHumain::idEntree).containsExactly(Optional.of("u-0001"));
+    }
+
+    @Test
+    @DisplayName("RG-0013 : un prompt humain sans uuid n'a pas d'identifiant")
+    void prompt_sans_identifiant() throws IOException {
+        assertThat(promptsDe(promptHumain("2026-12-03T09:00:00.000Z")))
+                .extracting(PromptHumain::idEntree).containsExactly(Optional.empty());
+    }
+
+    @Test
+    @DisplayName("RG-0013 : un appel au modèle est identifié par son requestId")
+    void identifiant_d_un_appel() throws IOException {
+        assertThat(appelsDe(
+                avecUuid(assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 0, 0), "u-0001"),
+                avecUuid(assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 0, 0), "u-0002")))
+                .extracting(AppelModele::idEntree).containsExactly(Optional.of("req_1"));
+    }
+
+    @Test
+    @DisplayName("RG-0013 : un appel au modèle sans requestId est identifié par l'uuid de son premier morceau")
+    void identifiant_d_un_appel_sans_request_id() throws IOException {
+        assertThat(appelsDe(
+                avecUuid(assistant("2026-12-03T09:01:00.000Z", null, "claude-opus-5-5", 3, 500, 0, 0), "u-0001")))
+                .extracting(AppelModele::idEntree).containsExactly(Optional.of("u-0001"));
+    }
+
+    @Test
+    @DisplayName("RG-0013 (rapportHebdo-TECH-18) : un prompt humain dont l'uuid est vide n'a pas d'identifiant")
+    void prompt_a_uuid_vide() throws IOException {
+        assertThat(promptsDe(avecUuid(promptHumain("2026-12-03T09:00:00.000Z"), "")))
+                .extracting(PromptHumain::idEntree).containsExactly(Optional.empty());
+    }
+
+    @Test
+    @DisplayName("RG-0013 (rapportHebdo-TECH-18) : un appel au modèle dont le requestId est vide est identifié par l'uuid de son premier morceau")
+    void appel_a_request_id_vide() throws IOException {
+        assertThat(appelsDe(
+                avecUuid(assistant("2026-12-03T09:01:00.000Z", "", "claude-opus-5-5", 3, 500, 0, 0), "u-0001")))
+                .extracting(AppelModele::idEntree).containsExactly(Optional.of("u-0001"));
+    }
+
+    @Test
+    @DisplayName("RG-0013 : une entrée derived-from donne les sessions dont la session est issue, quel que soit via")
+    void sessions_d_origine() throws IOException {
+        assertThat(sessionDe(issueDe("autre-1", "fork", "autre-2", "launch")).issueDe())
+                .containsExactlyInAnyOrder("autre-1", "autre-2");
+    }
+
+    @Test
+    @DisplayName("RG-0013 : une entrée derived-from qui désigne la session elle-même (compact) n'en fait pas une origine")
+    void compact_n_est_pas_une_origine() throws IOException {
+        assertThat(sessionDe(issueDe(ID, "compact")).issueDe()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("RG-0013 : une session sans entrée derived-from n'est issue d'aucune session")
+    void session_issue_d_aucune() throws IOException {
+        assertThat(sessionDe(promptHumain("2026-12-03T09:00:00.000Z")).issueDe()).isEmpty();
+    }
+
+    /** Entrée derived-from, sans horodatage, telle que Claude Code l'enregistre (docs/session-format.md). */
+    private static String issueDe(String... idsEtVias) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "derived-from").put("sessionId", ID);
+        ArrayNode sessions = entree.putArray("sessions");
+        for (int i = 0; i < idsEtVias.length; i += 2) {
+            sessions.addObject().put("id", idsEtVias[i]).put("via", idsEtVias[i + 1]);
+        }
+        return entree.toString();
+    }
+
+    private static String avecUuid(String entree, String uuid) throws IOException {
+        return ((ObjectNode) JSON.readTree(entree)).put("uuid", uuid).toString();
     }
 
     private List<Session> sessions() {

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Session principale Claude Code. Le répertoire de lancement peut manquer si le format change.
@@ -11,7 +12,8 @@ import java.util.Optional;
  */
 public record Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts,
                       List<AppelModele> appels, Optional<BigDecimal> dernierCout,
-                      Optional<String> titreDonne, Optional<String> titreGenere, int lignesIgnorees) {
+                      Optional<String> titreDonne, Optional<String> titreGenere, int lignesIgnorees,
+                      Set<String> issueDe) {
 
     /** RG-0007 : à défaut de titre, l'identifiant raccourci. */
     private static final int ID_COURT = 8;
@@ -19,6 +21,14 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
     public Session {
         prompts = List.copyOf(prompts);
         appels = List.copyOf(appels);
+        issueDe = Set.copyOf(issueDe);
+    }
+
+    /** Session issue d'aucune autre (RG-0013). */
+    public Session(String id, Optional<Path> repertoireLancement, List<PromptHumain> prompts,
+                   List<AppelModele> appels, Optional<BigDecimal> dernierCout,
+                   Optional<String> titreDonne, Optional<String> titreGenere, int lignesIgnorees) {
+        this(id, repertoireLancement, prompts, appels, dernierCout, titreDonne, titreGenere, lignesIgnorees, Set.of());
     }
 
     /** Session lue sans ligne ignorée (RG-0009). */
@@ -48,6 +58,12 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
     /** Session dont les prompts ne sont pas connus ou pas utiles. */
     public Session(String id, Optional<Path> repertoireLancement) {
         this(id, repertoireLancement, List.of());
+    }
+
+    /** La même session avec d'autres prompts et appels, tous ses autres champs gardés (RG-0013). */
+    public Session avecEntrees(List<PromptHumain> autresPrompts, List<AppelModele> autresAppels) {
+        return new Session(id, repertoireLancement, autresPrompts, autresAppels, dernierCout, titreDonne, titreGenere,
+                lignesIgnorees, issueDe);
     }
 
     /** RG-0003 : la session fait partie de la semaine si un de ses prompts humains y est horodaté. */

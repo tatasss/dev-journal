@@ -465,6 +465,57 @@ rapportHebdo-TECH-15.)
 - **Alors** `emploie/2026-12-13.md` est produit
 - **Et** le journal du dossier central contient l'échec du rapport de `dev-journal` pour la semaine se terminant le 13 décembre 2026
 
+### rapportHebdo-RG-0013 — Entrée reprise d'une autre session
+
+**Statut :** vérifiée
+
+Une session dupliquée, vidée ou lancée depuis une autre peut reprendre des
+entrées de sa session d'origine ; la copie garde le même identifiant d'entrée
+et le même horodatage (`docs/session-format.md`). Une entrée présente dans
+plusieurs sessions ne compte que dans celle où elle est apparue en premier :
+la session d'origine, dont les autres sont issues. Cela vaut pour les prompts
+humains (RG-0004), donc pour l'appartenance à la semaine et le statut
+« à cheval » (RG-0003), et pour les appels au modèle (RG-0005). Le coût
+(RG-0006) n'est pas concerné : chaque session enregistre son propre cumul,
+sans celui de sa session d'origine (observé le 2026-12-09).
+
+Seules les sessions encore disponibles comptent : si la session d'origine a
+été purgée par Claude Code, l'entrée reprise compte dans la session issue
+d'elle. Si plusieurs sessions disponibles contiennent l'entrée sans qu'aucune
+soit issue d'une autre, elle compte dans la session dont la première entrée
+est la plus ancienne. (Ajout issu de la revue fonctionnelle,
+rapportHebdo-FONC-02.)
+
+#### rapportHebdo-RG-0013-CA-01
+
+- **Étant donné** une session « A » avec 2 prompts humains le jeudi 3 décembre 2026
+- **Et** une session « B » dupliquée depuis A, qui reprend ces 2 prompts et en ajoute 1 le même jour
+- **Quand** le rapport de la semaine se terminant le 6 décembre est produit
+- **Alors** A apparaît avec 2 prompts humains et B avec 1
+
+#### rapportHebdo-RG-0013-CA-02
+
+- **Étant donné** une session « A » avec un appel au modèle de 500 tokens en sortie le jeudi 3 décembre 2026
+- **Et** une session « B » dupliquée depuis A, qui reprend cet appel et en ajoute un de 40 tokens en sortie
+- **Quand** le rapport de la semaine se terminant le 6 décembre est produit
+- **Alors** A compte 500 tokens en sortie, B 40
+- **Et** le total de la semaine est de 540 tokens en sortie
+
+#### rapportHebdo-RG-0013-CA-03
+
+- **Étant donné** une session « A » avec 2 prompts humains le jeudi 3 décembre 2026
+- **Et** une session « B » vidée depuis A le jeudi 10 décembre, qui reprend ces 2 prompts et en ajoute 1 le 10 décembre
+- **Quand** les rapports des semaines se terminant le 6 et le 13 décembre sont produits
+- **Alors** B n'apparaît pas dans la semaine se terminant le 6 décembre
+- **Et** elle apparaît dans la semaine se terminant le 13 décembre avec 1 prompt humain, sans être signalée « à cheval »
+
+#### rapportHebdo-RG-0013-CA-04
+
+- **Étant donné** une session « B » dupliquée depuis une session « A » qui n'est plus disponible
+- **Et** B reprend 2 prompts humains de A du jeudi 3 décembre 2026 et en ajoute 1 le même jour
+- **Quand** le rapport de la semaine se terminant le 6 décembre est produit
+- **Alors** B apparaît avec 3 prompts humains
+
 ## Questions ouvertes
 
 - [x] **Q1** (RG-0001) : semaine par défaut → la dernière semaine complète.
@@ -542,3 +593,10 @@ rapportHebdo-TECH-15.)
 - 2026-12-09 : RG-0010 complétée (noms de sous-dossiers commençant par `_`
   réservés à dev-journal, demandé par recadrages-RG-0011, Q11) ; ajout de
   CA-06 ; repassée de vérifiée en brouillon avec l'accord de l'utilisateur.
+- 2026-12-09 : ajout de RG-0013 (entrée reprise d'une autre session), en
+  brouillon, suite à rapportHebdo-FONC-02 : une entrée recopiée comptait dans
+  chaque session qui la contient. L'utilisateur a choisi de la compter dans la
+  session où elle est apparue en premier. Le texte de RG-0003, RG-0004 et
+  RG-0005 n'est pas modifié.
+- 2026-12-10 : RG-0013 validée par l'utilisateur, puis implémentée sur
+  `feat/recadrages` (scénarios CA-01 à CA-04 verts, 36/36).

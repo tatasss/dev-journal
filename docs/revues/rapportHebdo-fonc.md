@@ -9,7 +9,7 @@
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 0 | 0 | 0 | 0 |
+| majeur | 1 | 0 | 0 | 0 |
 | mineur | 0 | 1 | 0 | 0 |
 
 ## Constats
@@ -34,6 +34,70 @@
   de Claude Code effacerait) ; la matière utile aux skills et aux agents fera
   l'objet d'une fonctionnalité suivante, à cadrer à l'étape 1.
 - **Décision importante requise :** oui, fonctionnelle ; tranchée.
+
+### rapportHebdo-FONC-02 — Prompts et appels recopiés d'une session à l'autre comptés deux fois
+
+- **Gravité :** majeur
+- **Catégorie :** regle-mal-interpretee
+- **Localisation :** `JsonlSourceSessions.lire` (chaque fichier lu seul, aucun
+  dédoublonnage entre fichiers) ; RG-0003, RG-0004, RG-0005.
+- **Constat :** ajouté le 2026-12-09 sur master @ c222f53, après le merge.
+  Les sessions issues de `fork`, `clear` et `launch` recopient des entrées de
+  leur source, avec le même `uuid`, le même `timestamp` et, pour un appel, le
+  même `requestId` (`docs/session-format.md`, « Sessions liées et entrées
+  recopiées »). Chaque fichier étant lu seul, une entrée recopiée compte dans
+  chaque session qui la contient :
+  - un prompt humain tapé une fois compte comme deux prompts (RG-0004 : un
+    prompt est un message *tapé* par l'utilisateur) ;
+  - un appel au modèle compte deux fois dans le total de la semaine (RG-0005 :
+    « chaque appel est compté une seule fois »).
+
+  Conséquences sur RG-0003 et RG-0006, déduites de la lecture du code, non
+  démontrées par un test : une session dérivée dont les seuls prompts de la
+  semaine sont recopiés apparaît dans la semaine ; une session dérivée d'une
+  source plus ancienne a des prompts recopiés hors de la semaine, est donc
+  signalée « à cheval » et son coût devient « non répartissable », exclu du
+  total.
+
+  Exposition sur les vraies sessions (comptes seulement, 2026-12-09) :
+  1 462 `uuid` dans plusieurs fichiers sur 34 631, dont 51 prompts humains et
+  722 morceaux d'appels ; 319 `requestId` dans plusieurs fichiers sur 7 299.
+- **Preuve :** deux tests rouges dans `JsonlSourceSessionsTest` (session
+  source + session dérivée par `fork`, synthétiques) :
+  `prompt_recopie_dans_une_session_derivee` (somme des prompts des sessions de
+  la semaine : 3 au lieu de 2) et `appel_recopie_dans_une_session_derivee`
+  (tokens en sortie de la semaine : 1 040 au lieu de 540). Non commités :
+  aucun commit avec un test unitaire rouge (D-0012). Le 2026-12-10, la
+  correction étant placée dans `RattachementProjet` (cadrage technique,
+  RG-0013), ces deux preuves y sont reprises dans la liste des tests
+  (`docs/tests/rapportHebdo.md`), et les scénarios RG-0013-CA-01 et CA-02,
+  rouges, montrent le double compte de bout en bout.
+- **Décision :** corrigé le 2026-12-10 sur `feat/recadrages` (commits
+  `fd8b33f` et `206e128`, règle du domaine de `456e891` à `32d7bfc`),
+  par rapportHebdo-RG-0013 ; build vert, scénarios 36/36. Historique :
+  à discuter, puis option 1 choisie par l'utilisateur le
+  2026-12-09 ; rédigée en rapportHebdo-RG-0013 (`brouillon`, 4 CA), à valider
+  avant toute implémentation. Le coût n'est pas concerné : une session
+  dérivée n'hérite pas du cumul de sa source (vérifié sur les vraies sessions).
+  Sur les vraies sessions, les 3 groupes de fichiers qui partagent des entrées
+  ont chacun une seule session d'origine désignée par `derived-from`, et leurs
+  premiers horodatages sont égaux : l'horodatage seul ne départage pas.
+- **Décision importante requise :** oui, fonctionnelle. Corriger demande de
+  dire **à quelle session** appartient une entrée recopiée, ce que les RG
+  validées ne disent pas ; les options changent ce que montre chaque session :
+  1. à la session où elle apparaît en premier (horodatage du fichier, ou lien
+     `derived-from`) ; la session dérivée ne montre que ses propres prompts et
+     appels ;
+  2. à toutes, mais le total de la semaine ne compte chaque `uuid` qu'une
+     fois (les chiffres par session ne s'additionnent plus) ;
+  3. ignorer les entrées recopiées seulement pour l'appartenance à la semaine
+     et le statut « à cheval » (RG-0003).
+
+  RG-0003, RG-0004 et RG-0005 sont `vérifiées` ; préciser l'une d'elles la
+  fait repasser en `brouillon`. La fonctionnalité étant mergée, la correction
+  se ferait sur la branche de la fonctionnalité qui la porte (workflow,
+  « Une fonctionnalité qui en touche une autre ») ; recadrages-RG-0007 pose
+  déjà le dédoublonnage par `uuid`.
 
 ## Fidélité des scénarios (revue fonctionnelle)
 
@@ -118,3 +182,100 @@ durée croît avec le volume des sessions, que Claude Code purge au bout de
 **Observations de l'utilisateur**
 
 Justes et lisibles pour un humain ; peu exploitables pour créer des skills et des agents (rapportHebdo-FONC-01, accepté : fonctionnalité suivante à cadrer).
+
+### Recette de rapportHebdo-RG-0013 (FONC-02), 2026-12-10
+
+Lancée sur les vraies sessions (`~/.claude/projects`), avec deux dossiers
+centraux temporaires (`DEV_JOURNAL_DOSSIER`, D-0016), pour ne pas toucher à
+`~/.dev-journal`. « Avant » : jar de `master` @ c222f53 ; « après » : jar de
+`feat/recadrages` @ f58c5d9. Commandes : `programme`, puis
+`rapport --semaine 2026-12-13` pour dev-journal, satisfactory-copilot et
+emploie. Les deux versions produisent les mêmes 13 rapports, en 45 s et 46 s.
+
+**Écarts (3 rapports sur 13 ; les 10 autres sont identiques)**
+
+| rapport | session concernée | prompts avant → après | effet |
+|---|---|---|---|
+| dev-journal, 13 déc. | session issue d'un fork | 13 → 1 | tokens de la semaine : 1 230 120 → 1 155 596 en sortie |
+| satisfactory-copilot, 22 nov. | session issue d'un `clear`, coût 0,00 $ | 16 → 0 | la session disparaît (3 → 2 sessions) ; coût total inchangé (78,25 $), porté par 2 sessions sur 2 |
+| satisfactory-copilot, 29 nov. | session issue d'une autre, à cheval | 30 → 7 | reste à cheval (ses propres prompts) ; tokens : 1 850 780 → 1 798 825 en sortie |
+
+**Contrôles faits par Claude**
+
+- 12 + 16 + 23 = **51 prompts** retirés : exactement les 51 prompts humains
+  recopiés comptés sur les mêmes sessions le 2026-12-09 (FONC-02).
+- Les coûts des sessions ne changent pas (RG-0006 non concernée) ; seul le
+  nombre de sessions du total change quand une session disparaît.
+- Les rapports produits restent dans le dossier temporaire de la session,
+  hors du dépôt.
+
+**Observations de l'utilisateur**
+
+Rapports corrigés jugés justes (2026-12-10).
+
+---
+
+# Revue fonctionnelle de RG-0013 (entrées reprises)
+
+**Date :** 2026-12-10
+**Branche / commit relu :** feat/recadrages @ db1b05d (après la revue technique)
+**Outils :** build ✓ · tests ✓ (236) · scénarios 37/37 (après l'ajout de FONC-03) · ArchUnit ✓ · `LivraisonIT` ✓
+
+## Synthèse
+
+| gravité | corrigé | accepté | rejeté | à discuter |
+|---|---|---|---|---|
+| bloquant | 0 | 0 | 0 | 0 |
+| majeur | 0 | 0 | 0 | 0 |
+| mineur | 1 | 0 | 0 | 0 |
+
+Un scénario ajouté (ajout pur, étiqueté `@rapportHebdo-RG-0013-CA-03`) ;
+aucun scénario existant modifié.
+
+## Fidélité des scénarios
+
+| CA | scénario | écart |
+|---|---|---|
+| CA-01 | « Les prompts repris par une session dupliquée restent à la session d'origine » | aucun |
+| CA-02 | « Un appel repris par une session dupliquée ne compte qu'une fois dans la semaine » | le scénario ajoute un prompt humain à A et à B, absent du CA : sans prompt dans la semaine, une session n'est pas listée (RG-0003). Donnée de mise en place, sans effet sur le sens |
+| CA-03 | « Une session vidée n'apparaît que dans la semaine de ses propres prompts » | « sans être signalée « à cheval » » n'était pas vérifié : FONC-03 |
+| CA-04 | « Si la session d'origine n'est plus disponible, les entrées reprises comptent dans la session dupliquée » | aucun (A est supprimée après la copie, comme une session purgée) |
+
+Les autres cas de la règle (chaîne de sessions, origine dans un autre projet,
+aucun lien, départage) ne sont pas des CA : ils sont couverts par les tests
+unitaires (`docs/tests/rapportHebdo.md`).
+
+## Constats
+
+### rapportHebdo-FONC-03 — CA-03 : « pas à cheval » non vérifié par son scénario
+
+- **Gravité :** mineur
+- **Catégorie :** scenario-infidele
+- **Localisation :** `rapportHebdo.feature` (RG-0013-CA-03) ; étape
+  « le rapport de la semaine se terminant le … liste la session … avec N
+  prompts humains » (`EtapesRapportHebdo`)
+- **Constat :** sans le suffixe « , signalée « à cheval » », l'étape vérifie
+  que le détail de la session *contient* « 1 prompt humain » : elle passe
+  aussi si la session est signalée à cheval. La seconde moitié du `Alors` de
+  CA-03 n'était donc pas vérifiée.
+- **Preuve :** lecture de l'étape (`contains`, pas d'égalité).
+- **Décision :** corrigé par ajout d'un scénario « Une session vidée n'est
+  pas signalée « à cheval » à cause des prompts repris » et d'une étape
+  « … ne signale pas la session … « à cheval » ». Vert d'emblée : le code
+  était juste. Le scénario CA-03 existant et son étape ne sont pas modifiés.
+- **Décision importante requise :** non
+
+## Recette réelle
+
+Faite le 2026-12-10 sur `feat/recadrages` @ f58c5d9 et jugée juste par
+l'utilisateur (section précédente). Depuis, la revue technique a changé
+le code sans changer le résultat sur les vraies sessions : TECH-17 et TECH-19
+sont des refactors ; TECH-18 ne joue que sur un `uuid` ou un `requestId`
+vide, et aucun fichier de `~/.claude/projects` n'en contient (vérifié le
+2026-12-10). La recette n'est pas refaite.
+
+## Hors périmètre
+
+Respecté : le coût (RG-0006) n'est pas dédoublonné, comme le prévoit
+RG-0013 ; aucune autre RG n'est touchée ; pas de sous-agent, pas de
+nouvelle bibliothèque.

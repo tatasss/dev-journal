@@ -341,3 +341,140 @@ unitaire, exception consignée au cadrage technique.
 - **Hors périmètre** : sous-agents exclus (profondeur 2), pas de recalcul du
   coût, `hasUnknownModelCost` inexploité, aucun appel de modèle.
 - **Étapes `Alors`** : toutes vérifient quelque chose, hors TECH-12.
+
+---
+
+# Revue technique de RG-0013 (entrées reprises)
+
+**Date :** 2026-12-10
+**Branche / commit relu :** feat/recadrages @ 4b7af14 (`git diff master...feat/recadrages`, de 246e8eb à 4b7af14 ; corrections jusqu'à 37c7666)
+**Outils :** au départ : build ✓ · tests ✓ (232) · scénarios 36/36 · ArchUnit ✓ · `LivraisonIT` ✓ · PIT 95 % (95/100, 5 survivants, tous dans `EntreesReprises.origine` ; lignes 208/208). Après corrections : build ✓ · tests ✓ (236) · scénarios 36/36 · ArchUnit ✓ · `LivraisonIT` ✓ · PIT 100 % (102/102, lignes 213/213)
+
+Livrables relus : le diff, `docs/tech/rapportHebdo.md` (section « Entrées
+reprises » et matrice), `docs/tests/rapportHebdo.md`, `docs/decisions.md`,
+`CLAUDE.md`.
+
+## Synthèse
+
+| gravité | corrigé | accepté | rejeté | à discuter |
+|---|---|---|---|---|
+| bloquant | 0 | 0 | 0 | 0 |
+| majeur | 1 | 0 | 0 | 0 |
+| mineur | 3 | 0 | 0 | 0 |
+
+Quatre tests unitaires ajoutés en revue (ajout pur, consignés dans
+`docs/tests/rapportHebdo.md`) ; aucun scénario ni test existant modifié.
+Point tranché, hors constat : le départage par identifiant de session le
+plus petit, à égalité d'ancienneté, n'est pas écrit dans RG-0013 ;
+l'utilisateur l'a confirmé le 2026-12-10, et le cadrage le note.
+
+## Constats
+
+### rapportHebdo-TECH-16 — Le choix de l'origine par lien n'est vérifié par aucun test
+
+- **Gravité :** majeur
+- **Catégorie :** test-faible
+- **Localisation :** `EntreesReprises.java` (`origine`) ; `EntreesReprisesTest`
+- **Constat :** dans tous les tests, la session d'origine a aussi
+  l'identifiant le plus petit et une entrée la plus ancienne égale ou
+  antérieure : le départage par ancienneté puis identifiant donne le même
+  résultat que le lien. On peut supprimer le filtre par lien, ou ignorer le
+  repli quand les liens sont circulaires, sans qu'aucun test échoue. Le cœur
+  de la règle (« la session d'origine, dont les autres sont issues ») n'était
+  donc vérifié que par hasard.
+- **Preuve :** PIT, 5 mutants survivants : lignes 57 (les deux lambdas du
+  filtre rendues `true` ou `false`) et 62 (condition `origines.isEmpty()`
+  inversée : avec des liens circulaires, l'entrée restait dans les deux
+  sessions).
+- **Décision :** corrigé (commit 140a15f) : tests « le lien l'emporte sur
+  l'ancienneté et sur l'identifiant de session » (origine `Z`, session issue
+  `A`) et « avec des liens circulaires, l'entrée ne reste que dans une
+  session », verts d'emblée ; PIT 100 % ensuite.
+- **Décision importante requise :** non
+
+### rapportHebdo-TECH-17 — Origine recalculée pour chaque entrée : coût quadratique
+
+- **Gravité :** mineur
+- **Catégorie :** autre (performance ; pas de catégorie dédiée)
+- **Localisation :** `EntreesReprises.java` (`garde`, `origine`, `entreeLaPlusAncienne`)
+- **Constat :** `garde` appelait `origine` pour chaque entrée de chaque
+  session, et le comparateur recalculait l'entrée la plus ancienne de chaque
+  candidate (en parcourant toutes ses entrées) à chaque comparaison. Quand
+  aucune session n'est issue d'une autre (par exemple deux sessions issues
+  d'une même session purgée), le coût est quadratique dans le nombre
+  d'entrées partagées.
+- **Preuve :** mesure hors build (`jshell`, deux sessions partageant N
+  prompts) : sans lien, 68 ms pour 1 000, 144 ms pour 2 000, 433 ms pour
+  4 000 ; extrapolé à 35 000 entrées, de l'ordre de 30 s. Avec lien : 4 ms.
+  Pas de test rouge (un test de durée serait instable).
+- **Décision :** corrigé (commit 7713b04, `refactor:`, comportement
+  inchangé, tests verts) : origine calculée une fois par identifiant et
+  entrée la plus ancienne une fois par session. Après : 7 ms pour 4 000
+  sans lien.
+- **Décision importante requise :** non
+
+### rapportHebdo-TECH-18 — Identifiant vide pris pour un identifiant
+
+- **Gravité :** mineur
+- **Catégorie :** exception-non-geree
+- **Localisation :** `JsonlSourceSessions.java` (`idEntree`, identifiant d'un appel)
+- **Constat :** un `uuid` ou un `requestId` présent mais vide (`""`) est
+  gardé comme identifiant. Toutes les entrées à identifiant vide de sessions
+  différentes seraient alors prises pour une même entrée reprise et ne
+  resteraient que dans une session. Le cadrage dit qu'une entrée sans
+  identifiant n'est jamais reprise, sans dire si un identifiant vide en est
+  un. Ce cas n'a pas été observé dans les sessions réelles.
+- **Preuve :** lecture du code.
+- **Décision :** corrigé (commit 1308445), option choisie par l'utilisateur
+  le 2026-12-10 : un identifiant vide est traité comme absent. Preuves rouges :
+  `JsonlSourceSessionsTest.prompt_a_uuid_vide` et `appel_a_request_id_vide`
+  (un appel au `requestId` vide est identifié par l'`uuid` de son premier
+  morceau). La clé de regroupement des morceaux d'un appel (RG-0005) n'est
+  pas changée.
+- **Décision importante requise :** oui, mineure (précise le cadrage ; tranchée)
+
+### rapportHebdo-TECH-19 — Session reconstruite champ par champ dans `EntreesReprises`
+
+- **Gravité :** mineur
+- **Catégorie :** lisibilite
+- **Localisation :** `EntreesReprises.java` (`sansEntreesDesAutres`), `Session.java`
+- **Constat :** `sansEntreesDesAutres` recopie les neuf champs de `Session`
+  pour n'en changer que deux. `Session` garde un constructeur sans `issueDe`
+  pour les appels existants : si un champ est ajouté de la même façon,
+  cette recopie compilera encore en appelant l'ancien constructeur et
+  perdra le nouveau champ sans le signaler.
+- **Preuve :** lecture du code.
+- **Décision :** corrigé (commit 37c7666, `refactor:`), option choisie par
+  l'utilisateur le 2026-12-10 : `Session.avecEntrees(prompts, appels)`,
+  seul endroit qui recopie les autres champs ; comportement inchangé, tests
+  verts.
+- **Décision importante requise :** non (choix de conception mineur)
+
+## Points de la checklist vérifiés sans constat
+
+- **`derived-from` mal formée** : `sessions` absent, chaîne ou nombre → rien ;
+  objet → ses valeurs sont parcourues, et seules celles qui sont des objets
+  avec un `id` textuel compteraient (format non observé, sans effet néfaste) ;
+  `id` absent ou non textuel → ignoré ; la session elle-même (`compact`) →
+  ignorée.
+- **Liens circulaires** : repli sur l'ancienneté puis l'identifiant ; testé
+  depuis TECH-16.
+- **Même identifiant deux fois dans une session** : la session figure deux
+  fois parmi les candidates ; le résultat reste juste (elle n'est pas issue
+  d'elle-même).
+- **Espace de noms commun aux `uuid` et aux `requestId`** : formats distincts
+  (`req_…` et UUID) ; une collision supposerait un `requestId` égal à l'`uuid`
+  d'une autre entrée. Pas de constat.
+- **Appel sans `requestId`** : chaque morceau sans `requestId` est un appel à
+  lui seul (RG-0005), son « premier morceau » est donc lui-même ; la copie
+  garde son `uuid`. Conforme au cadrage.
+- **Deux fichiers de même identifiant de session** : les deux gardent
+  l'entrée (comparaison par identifiant). Cas non observé, sans constat.
+- **Hexagone** : la règle est dans le domaine, pure ; l'application l'appelle
+  avant le rattachement ; l'adaptateur ne fait que traduire le format
+  (`compact` désignant la session elle-même compris). ArchUnit vert.
+- **Tests existants** : `quatre_totaux_d_un_appel` a été adapté (l'appel
+  porte un identifiant), avec l'accord de l'utilisateur consigné dans le
+  commit f881ab3.
+- **Décisions et hors périmètre** : aucune bibliothèque ni aucun port ajouté,
+  aucune décision nouvelle ; le coût (RG-0006) n'est pas touché, comme prévu.

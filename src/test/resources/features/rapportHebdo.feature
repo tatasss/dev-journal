@@ -344,3 +344,59 @@ Fonctionnalité: Rapport hebdomadaire
       Quand le lancement programmé s'exécute le dimanche 13 décembre 2026 à 11:01
       Alors le fichier "emploie/2026-12-13.md" existe dans le dossier central
       Et le journal du dossier central signale l'échec du rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 13 décembre 2026
+
+  @rapportHebdo-RG-0013
+  Règle: Une entrée reprise d'une autre session ne compte que dans sa session d'origine
+
+    @rapportHebdo-RG-0013-CA-01
+    Scénario: Les prompts repris par une session dupliquée restent à la session d'origine
+      Étant donné une session "A" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "A" contient 2 prompts humains le jeudi 3 décembre 2026 entre 10:00 et 11:00
+      Et une session "B" dupliquée depuis la session "A", dont elle reprend les entrées
+      Et la session "B" contient un prompt humain le jeudi 3 décembre 2026 à 14:00
+      Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 6 décembre 2026
+      Alors le rapport liste la session "A" avec 2 prompts humains
+      Et le rapport liste la session "B" avec 1 prompt humain
+
+    @rapportHebdo-RG-0013-CA-02
+    Scénario: Un appel repris par une session dupliquée ne compte qu'une fois dans la semaine
+      Étant donné une session "A" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "A" contient un prompt humain le jeudi 3 décembre 2026 à 10:00
+      Et la session "A" contient un appel au modèle le jeudi 3 décembre 2026 à 10:01 avec 500 tokens en sortie
+      Et une session "B" dupliquée depuis la session "A", dont elle reprend les entrées
+      Et la session "B" contient un prompt humain le jeudi 3 décembre 2026 à 14:00
+      Et la session "B" contient un appel au modèle le jeudi 3 décembre 2026 à 14:01 avec 40 tokens en sortie
+      Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 6 décembre 2026
+      Alors la session "A" compte 500 tokens en sortie
+      Et la session "B" compte 40 tokens en sortie
+      Et le total de la semaine est de 540 tokens en sortie
+
+    @rapportHebdo-RG-0013-CA-03
+    Scénario: Une session vidée n'apparaît que dans la semaine de ses propres prompts
+      Étant donné une session "A" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "A" contient 2 prompts humains le jeudi 3 décembre 2026 entre 10:00 et 11:00
+      Et une session "B" vidée depuis la session "A", dont elle reprend les entrées
+      Et la session "B" contient un prompt humain le jeudi 10 décembre 2026 à 10:00
+      Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 6 décembre 2026
+      Et je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 13 décembre 2026
+      Alors le rapport de la semaine se terminant le 6 décembre 2026 ne liste pas la session "B"
+      Et le rapport de la semaine se terminant le 13 décembre 2026 liste la session "B" avec 1 prompt humain
+
+    @rapportHebdo-RG-0013-CA-03
+    Scénario: Une session vidée n'est pas signalée « à cheval » à cause des prompts repris
+      Étant donné une session "A" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "A" contient 2 prompts humains le jeudi 3 décembre 2026 entre 10:00 et 11:00
+      Et une session "B" vidée depuis la session "A", dont elle reprend les entrées
+      Et la session "B" contient un prompt humain le jeudi 10 décembre 2026 à 10:00
+      Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 13 décembre 2026
+      Alors le rapport de la semaine se terminant le 13 décembre 2026 ne signale pas la session "B" « à cheval »
+
+    @rapportHebdo-RG-0013-CA-04
+    Scénario: Si la session d'origine n'est plus disponible, les entrées reprises comptent dans la session dupliquée
+      Étant donné une session "A" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "A" contient 2 prompts humains le jeudi 3 décembre 2026 entre 10:00 et 11:00
+      Et une session "B" dupliquée depuis la session "A", dont elle reprend les entrées
+      Et la session "B" contient un prompt humain le jeudi 3 décembre 2026 à 14:00
+      Mais la session "A" n'est plus disponible
+      Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 6 décembre 2026
+      Alors le rapport liste la session "B" avec 3 prompts humains
