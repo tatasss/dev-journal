@@ -30,4 +30,9 @@ public final class Reprises {
     public boolean propre(JournalSession journal, Echange echange) {
         return echange.idEntree().map(origines::get).map(journal.id()::equals).orElse(true);
     }
+
+    /** Le journal « recopie » si au moins une de ses entrées a pour origine une autre session (RG-0002-CA-05). */
+    public boolean recopie(JournalSession journal) {
+        return journal.echanges().stream().anyMatch(echange -> !propre(journal, echange));
+    }
 }

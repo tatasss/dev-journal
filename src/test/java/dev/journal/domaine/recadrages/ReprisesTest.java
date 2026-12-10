@@ -57,6 +57,20 @@ class ReprisesTest {
         assertThat(reprises.propre(b, dansB)).isTrue();
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0007 : une session recopie si au moins une de ses entrées a pour origine une autre session ; sinon, elle ne recopie rien")
+    void recopie() {
+        JournalSession a = journal("A", Set.of(), prompt("u-1", DIX_DECEMBRE, "a.jsonl"));
+        JournalSession b = journal("B", Set.of("A"), prompt("u-1", DIX_DECEMBRE, "b.jsonl"),
+                prompt("u-2", DIX_DECEMBRE.plusSeconds(60), "b.jsonl"));
+        JournalSession c = journal("C", Set.of(), prompt("u-3", DIX_DECEMBRE, "c.jsonl"));
+        Reprises reprises = Reprises.de(List.of(a, b, c));
+
+        assertThat(reprises.recopie(b)).isTrue();
+        assertThat(reprises.recopie(a)).isFalse();
+        assertThat(reprises.recopie(c)).isFalse();
+    }
+
     private static Echange.Prompt prompt(String uuid, Instant horodatage, String fichier) {
         return new Echange.Prompt(horodatage, Optional.of(uuid), new Position(Path.of(fichier), 1), "texte");
     }
