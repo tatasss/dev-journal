@@ -317,6 +317,11 @@ virgules, remplacent la liste par défaut), `recadrages.repetition.mots-min`
 **Performance.** Une seule lecture des sessions par relevé (~400 Mo, environ
 3 s mesurés pour rapportHebdo). Un `git log` par dépôt analysé.
 
+**Choix de la liste des tests (validés par l'utilisateur le 2026-12-10).**
+Une session sans répertoire de lancement est analysée et comptée, sans
+projet. Un résultat en erreur `Exit code 0` (non observé) est une erreur
+d'outil. Le motif d'un revert compte 0 session.
+
 ## Stratégie de test
 
 - TDD sur le domaine (`domaine/recadrages`) et `ProduireReleve`, ports simulés

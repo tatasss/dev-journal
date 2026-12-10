@@ -1,6 +1,6 @@
 # recadrages — tests unitaires
 
-**Statut :** brouillon
+**Statut :** validée
 
 Fiche : [features/recadrages.md](../features/recadrages.md) ·
 cadrage technique : [tech/recadrages.md](../tech/recadrages.md)
