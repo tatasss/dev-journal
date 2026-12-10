@@ -68,4 +68,17 @@ class ProgrammeTest {
         assertThat(Programme.de("$p = Start-Process notepad -PassThru")).isEqualTo("Start-Process");
         assertThat(Programme.de("$r=.\\mvnw.cmd test")).isEqualTo("mvnw");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : un && ou un ; entre guillemets ne découpe pas la commande")
+    void separateur_entre_guillemets() {
+        assertThat(Programme.de("cd \"a && b\" && git log")).isEqualTo("git");
+        assertThat(Programme.de("$m = 'x; y'; npm test")).isEqualTo("npm");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : une commande faite seulement de segments sautés a pour programme son premier mot")
+    void seulement_des_segments_sautes() {
+        assertThat(Programme.de("cd src && pushd docs")).isEqualTo("cd");
+    }
 }
