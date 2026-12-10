@@ -2,14 +2,28 @@ package dev.journal.persistance.markdown;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.Categorie;
+import dev.journal.domaine.recadrages.Motif;
+import dev.journal.domaine.recadrages.MotifMesure;
+import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
+import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.Recurrence;
 import dev.journal.domaine.recadrages.Releve;
+import dev.journal.domaine.recadrages.Resultat;
+import dev.journal.domaine.recadrages.Signal;
+import java.nio.file.Path;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -106,5 +120,49 @@ class MarkdownReleveTest {
 
                 aucun
                 """);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : le tableau de synthèse donne, par catégorie, motifs, occurrences, sessions et projets distincts ; une session de deux motifs compte une fois")
+    void tableau_de_synthese() {
+        MotifMesure hook = mesure(Categorie.REFUS, "hook bloquer-git", 1, refus("S1", 1), refus("S2", 2));
+        MotifMesure autre = mesure(Categorie.REFUS, "hook bloquer-rm", 1, refus("S2", 3), refus("S3", 4));
+
+        String texte = markdown.mettreEnForme(avecMotifs(hook, autre));
+
+        assertThat(texte).contains("""
+                ## Synthèse
+
+                | Catégorie | Motifs | Occurrences | Sessions | Projets |
+                | --- | ---: | ---: | ---: | ---: |
+                | Recadrages par le texte | 0 | 0 | 0 | 0 |
+                | Interruptions | 0 | 0 | 0 | 0 |
+                | Refus | 2 | 4 | 3 | 1 |
+                | Erreurs d'outils | 0 | 0 | 0 | 0 |
+                | Commandes en échec | 0 | 0 | 0 | 0 |
+                | Instructions répétées | 0 | 0 | 0 | 0 |
+                | Reverts | 0 | 0 | 0 | 0 |
+                """);
+    }
+
+    private static final Projet DEV_JOURNAL = new Projet(Path.of("D:/dev/claude/dev-journal"));
+
+    private static Releve avecMotifs(MotifMesure... motifs) {
+        return new Releve(QUATRE_SEMAINES, 3, 1, Optional.empty(), 0, 0, List.of(), List.of(), List.of(),
+                Map.of(DEV_JOURNAL, "dev-journal"), List.of(motifs), List.of());
+    }
+
+    private static MotifMesure mesure(Categorie categorie, String cle, int semaines, Occurrence... traces) {
+        long sessions = Arrays.stream(traces).map(Occurrence::session).distinct().count();
+        Instant derniere = Arrays.stream(traces).map(Occurrence::horodatage).max(Instant::compareTo).orElseThrow();
+        return new MotifMesure(new Motif(categorie, cle, List.of(traces)),
+                new Recurrence(traces.length, (int) sessions, Set.of(DEV_JOURNAL), semaines, derniere));
+    }
+
+    private static Occurrence refus(String session, int ligne) {
+        return new Occurrence(Categorie.REFUS, session, Instant.parse("2026-12-10T09:00:00Z").plusSeconds(ligne),
+                new Position(Path.of("C:/sessions/" + session + ".jsonl"), ligne),
+                new Signal.Refus(new Resultat.Refus(Resultat.Origine.HOOK, Optional.of("bloquer-rm"),
+                        Optional.of("interdit"), Optional.empty()), Optional.of(new Signal.Outil("Bash", "rm -rf docs"))));
     }
 }

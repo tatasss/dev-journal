@@ -2,12 +2,14 @@ package dev.journal.persistance.markdown;
 
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.domaine.recadrages.Categorie;
+import dev.journal.domaine.recadrages.MotifMesure;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Releve;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Locale;
 
 /** Relevé des recadrages au format markdown (format : docs/tech/recadrages.md). */
@@ -38,10 +40,29 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                         "fichiers illisibles"))
                 .append(".\n")
                 .append("Détection heuristique : faux positifs possibles, à écarter à la lecture.\n");
+        synthese(texte, releve);
         for (Categorie categorie : Categorie.values()) {
             texte.append("\n## ").append(categorie.titre()).append("\n\naucun\n");
         }
         return texte.toString();
+    }
+
+    /** RG-0011 : par catégorie, motifs, occurrences, sessions et projets distincts (une session comptée une fois). */
+    private static void synthese(StringBuilder texte, Releve releve) {
+        texte.append("\n## Synthèse\n\n")
+                .append("| Catégorie | Motifs | Occurrences | Sessions | Projets |\n")
+                .append("| --- | ---: | ---: | ---: | ---: |\n");
+        for (Categorie categorie : Categorie.values()) {
+            List<MotifMesure> motifs = releve.motifs().stream()
+                    .filter(mesure -> mesure.motif().categorie() == categorie).toList();
+            long occurrences = motifs.stream().mapToLong(mesure -> mesure.recurrence().occurrences()).sum();
+            long sessions = motifs.stream().flatMap(mesure -> mesure.motif().traces().stream())
+                    .flatMap(trace -> trace.idSession().stream()).distinct().count();
+            long projets = motifs.stream().flatMap(mesure -> mesure.recurrence().projets().stream()).distinct().count();
+            texte.append("| ").append(categorie.titre()).append(" | ").append(nombre(motifs.size()))
+                    .append(" | ").append(nombre(occurrences)).append(" | ").append(nombre(sessions))
+                    .append(" | ").append(nombre(projets)).append(" |\n");
+        }
     }
 
     /** {@code 1 session}, {@code 1 200 sessions} : chiffres groupés par trois, nom accordé. */
