@@ -187,6 +187,12 @@ Détection (`Detection`, domaine) :
 - le premier prompt d'une session est le premier de son fichier, même s'il est hors de la période
 - un prompt rattaché à une interruption n'est pas un recadrage, même s'il contient un marqueur
 
+Lecture (`JsonlSourceJournaux`, reconnaissance partagée de rapportHebdo-RG-0004) :
+
+- un résumé de compaction (`isCompactSummary`, `turnOrigin: human`) n'est pas un prompt humain (ajouté en revue fonctionnelle, recadrages-FONC-04, désactivé en attente de décision)
+- la sortie d'une commande shell tapée par l'utilisateur (`<bash-stdout>`, `turnOrigin: human`) n'est pas un prompt humain (ajouté en revue fonctionnelle, recadrages-FONC-04, désactivé en attente de décision)
+- une commande de Claude Code (`<command-message>`, origine humaine) n'est pas un prompt humain (ajouté en revue fonctionnelle, recadrages-FONC-04, désactivé en attente de décision)
+
 ## recadrages-RG-0003 — Interruption
 
 Lecture (`JsonlSourceJournaux`) :

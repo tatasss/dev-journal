@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,6 +49,46 @@ class JsonlSourceJournauxTest {
         assertThat(journal.repertoireLancement()).hasValue(Path.of(CWD));
         assertThat(journal.echanges()).containsExactly(new Echange.Prompt(Instant.parse("2026-12-10T09:00:00Z"),
                 Optional.of("u-1"), new Position(fichier, 2), "non, pas ça"));
+    }
+
+    @Test
+    @Disabled("recadrages-FONC-04 : en attente de la décision de l'utilisateur")
+    @DisplayName("recadrages-RG-0002 : un résumé de compaction n'est pas un prompt humain (rapportHebdo-RG-0004, ajouté en revue fonctionnelle, recadrages-FONC-04)")
+    void resume_de_compaction() throws IOException {
+        ObjectNode resume = JSON.createObjectNode().put("type", "user").put("cwd", CWD)
+                .put("timestamp", "2026-12-10T09:05:00Z").put("isCompactSummary", true)
+                .put("isVisibleInTranscriptOnly", true).put("turnOrigin", "human");
+        resume.putObject("message").put("role", "user")
+                .put("content", "This session is being continued from a previous conversation. Summary: non, pas ça.");
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "continue"), resume.toString());
+
+        assertThat(journaux().getFirst().prompts()).extracting(Echange.Prompt::texte).containsExactly("continue");
+    }
+
+    @Test
+    @Disabled("recadrages-FONC-04 : en attente de la décision de l'utilisateur")
+    @DisplayName("recadrages-RG-0002 : la sortie d'une commande shell tapée par l'utilisateur (!…) n'est pas un prompt humain (rapportHebdo-RG-0004, ajouté en revue fonctionnelle, recadrages-FONC-04)")
+    void sortie_de_commande_shell() throws IOException {
+        ObjectNode sortie = JSON.createObjectNode().put("type", "user").put("cwd", CWD)
+                .put("timestamp", "2026-12-10T09:05:00Z").put("turnOrigin", "human");
+        sortie.putObject("message").put("role", "user")
+                .put("content", "<bash-stdout>erreur de compilation</bash-stdout><bash-stderr></bash-stderr>");
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "continue"), sortie.toString());
+
+        assertThat(journaux().getFirst().prompts()).extracting(Echange.Prompt::texte).containsExactly("continue");
+    }
+
+    @Test
+    @Disabled("recadrages-FONC-04 : en attente de la décision de l'utilisateur")
+    @DisplayName("recadrages-RG-0002 : une commande de Claude Code (/…) d'origine humaine n'est pas un prompt humain (rapportHebdo-RG-0004, ajouté en revue fonctionnelle, recadrages-FONC-04)")
+    void commande_claude_code() throws IOException {
+        ObjectNode commande = (ObjectNode) JSON.readTree(promptHumain("2026-12-10T09:05:00Z",
+                "<command-message>revue</command-message>\n<command-name>/revue</command-name>\n"
+                        + "<command-args>non, relis tout</command-args>"));
+        commande.put("turnOrigin", "human");
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "continue"), commande.toString());
+
+        assertThat(journaux().getFirst().prompts()).extracting(Echange.Prompt::texte).containsExactly("continue");
     }
 
     @Test
