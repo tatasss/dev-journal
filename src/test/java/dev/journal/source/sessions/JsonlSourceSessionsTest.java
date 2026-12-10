@@ -553,6 +553,14 @@ class JsonlSourceSessionsTest {
                 .extracting(AppelModele::idEntree).containsExactly(Optional.of("req_1"));
     }
 
+    @Test
+    @DisplayName("RG-0013 : un appel au modèle sans requestId est identifié par l'uuid de son premier morceau")
+    void identifiant_d_un_appel_sans_request_id() throws IOException {
+        assertThat(appelsDe(
+                avecUuid(assistant("2026-12-03T09:01:00.000Z", null, "claude-opus-5-5", 3, 500, 0, 0), "u-0001")))
+                .extracting(AppelModele::idEntree).containsExactly(Optional.of("u-0001"));
+    }
+
     private static String avecUuid(String entree, String uuid) throws IOException {
         return ((ObjectNode) JSON.readTree(entree)).put("uuid", uuid).toString();
     }

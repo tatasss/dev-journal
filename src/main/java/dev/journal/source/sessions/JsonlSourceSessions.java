@@ -175,7 +175,8 @@ public final class JsonlSourceSessions implements SourceSessions {
                     JsonNode requestId = entree.path("requestId");
                     // Sans requestId, rien ne relie l'entrée à d'autres morceaux : c'est un appel à elle seule.
                     Object cle = requestId.isTextual() ? requestId.asText() : new Object();
-                    Optional<String> idAppel = requestId.isTextual() ? Optional.of(requestId.asText()) : Optional.empty();
+                    // RG-0013 : la copie d'un appel garde son requestId et l'uuid de chaque morceau.
+                    Optional<String> idAppel = requestId.isTextual() ? Optional.of(requestId.asText()) : idEntree(entree);
                     appels.putIfAbsent(cle, new AppelModele(horodatage.get(), tokens(usage), idAppel));
                 }
                 // RG-0006 : coût cumulé, sans horodatage ; le dernier du fichier l'emporte.
