@@ -88,6 +88,31 @@ class RegroupementTest {
                 .containsExactly(List.of(a, b));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0009 : deux erreurs de même message sur deux outils différents forment deux motifs")
+    void erreurs_outils_differents() {
+        Occurrence edit = erreur("S1", 1, "Edit", "src/A.java", "File does not exist.");
+        Occurrence read = erreur("S2", 2, "Read", "src/A.java", "File does not exist.");
+
+        assertThat(Regroupement.motifs(List.of(edit, read), List.of(), List.of())).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : deux commandes en échec de même programme forment un motif, quels que soient leurs codes de sortie")
+    void commandes_meme_programme() {
+        Occurrence test = echec("S1", 1, "mvnw test", 1);
+        Occurrence verify = echec("S2", 2, ".\\mvnw.cmd verify", 2);
+
+        assertThat(Regroupement.motifs(List.of(test, verify), List.of(), List.of())).extracting(Motif::traces)
+                .containsExactly(List.of(test, verify));
+    }
+
+    private static Occurrence echec(String session, int ligne, String commande, int code) {
+        return new Occurrence(Categorie.COMMANDE_EN_ECHEC, session, DIX_DECEMBRE.plusSeconds(ligne),
+                new Position(Path.of(session + ".jsonl"), ligne),
+                new Signal.CommandeEnEchec(Optional.of(commande), Programme.de(commande), code, Optional.empty()));
+    }
+
     private static Occurrence erreur(String session, int ligne, String outil, String cible, String message) {
         return new Occurrence(Categorie.ERREUR_OUTIL, session, DIX_DECEMBRE.plusSeconds(ligne),
                 new Position(Path.of(session + ".jsonl"), ligne),
