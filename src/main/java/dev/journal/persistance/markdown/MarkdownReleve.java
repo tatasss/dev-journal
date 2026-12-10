@@ -7,6 +7,7 @@ import dev.journal.domaine.recadrages.Citation;
 import dev.journal.domaine.recadrages.Contexte;
 import dev.journal.domaine.recadrages.Extrait;
 import dev.journal.domaine.recadrages.InstructionsRepetees;
+import dev.journal.domaine.recadrages.Masquage;
 import dev.journal.domaine.recadrages.MotifMesure;
 import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
@@ -72,12 +73,24 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                             "fichiers illisibles"))
                     .append(".\n")
                     .append("Détection heuristique : faux positifs possibles, à écarter à la lecture.\n");
+            int masquages = texte.length();
             synthese();
             premiersMotifs();
             for (Categorie categorie : Categorie.values()) {
                 categorie(categorie);
             }
+            texte.insert(masquages, "Masquage : " + aucunOuCompte(compterMasquages(), "aucun secret masqué",
+                    "secret masqué", "secrets masqués") + ".\n");
             return texte.toString();
+        }
+
+        /** RG-0015 : les « [secret masqué] » écrits dans le fichier. */
+        private long compterMasquages() {
+            long nombre = 0;
+            for (int i = texte.indexOf(Masquage.MASQUE); i >= 0; i = texte.indexOf(Masquage.MASQUE, i + 1)) {
+                nombre++;
+            }
+            return nombre;
         }
 
         /** Une catégorie : chacun de ses motifs, avec sa récurrence puis ses occurrences ; « aucun » sans motif. */

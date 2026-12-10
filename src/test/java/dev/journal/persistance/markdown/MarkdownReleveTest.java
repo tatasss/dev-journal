@@ -90,6 +90,22 @@ class MarkdownReleveTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0015 : le nombre de masquages du mode d'emploi compte les « [secret masqué] » écrits dans le fichier")
+    void nombre_de_masquages() {
+        Occurrence erreur = new Occurrence(Categorie.ERREUR_OUTIL, "S1", Instant.parse("2026-12-10T09:00:00Z"),
+                new Position(Path.of("C:/sessions/S1.jsonl"), 7), new Signal.ErreurOutil(
+                Optional.of(new Signal.Outil("Bash", "psql password=azerty123")), "token: abc refusé"));
+
+        String texte = markdown.mettreEnForme(avecMotifs(
+                List.of(mesure(Categorie.ERREUR_OUTIL, "Bash · token: abc refusé", 1, erreur)), extrait(erreur)));
+
+        assertThat(texte).contains("Détection heuristique : faux positifs possibles, à écarter à la lecture.\n"
+                + "Masquage : 4 secrets masqués.\n");
+        assertThat(markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty(), 0, 0, List.of())))
+                .contains("Masquage : aucun secret masqué.\n");
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0011 : le mode d'emploi avertit que la détection est heuristique et contient des faux positifs")
     void avertissement_heuristique() {
         String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty(), 0, 0, List.of()));
