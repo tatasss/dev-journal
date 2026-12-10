@@ -3,6 +3,7 @@ package dev.journal.source.config;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.domaine.recadrages.InstructionsRepetees;
+import dev.journal.domaine.recadrages.LimitesExtrait;
 import dev.journal.domaine.recadrages.Marqueurs;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -70,6 +71,25 @@ class ConfigurationRecadragesTest {
         assertThat(illisible.seuilsRepetition()).isEqualTo(InstructionsRepetees.Seuils.PAR_DEFAUT);
         assertThat(illisible.avertissements()).hasSize(2).anySatisfy(avertissement -> assertThat(avertissement)
                 .contains("recadrages.repetition.part-min", "beaucoup", "60"));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0010 : les limites (caractères, outils) sont lues de la configuration ; une valeur illisible, nulle ou négative donne le défaut et un avertissement")
+    void limites_des_extraits() throws IOException {
+        ConfigurationProperties lus = configuration("recadrages.extrait.caracteres=500",
+                "recadrages.extrait.outils=5");
+        assertThat(lus.limitesExtrait()).isEqualTo(new LimitesExtrait(500, 5));
+        assertThat(lus.avertissements()).isEmpty();
+
+        ConfigurationProperties illisible = configuration("recadrages.extrait.caracteres=beaucoup",
+                "recadrages.extrait.outils=-1");
+        assertThat(illisible.limitesExtrait()).isEqualTo(LimitesExtrait.PAR_DEFAUT);
+        assertThat(illisible.avertissements()).hasSize(2).anySatisfy(avertissement -> assertThat(avertissement)
+                .contains("recadrages.extrait.caracteres", "beaucoup", "1000"));
+
+        ConfigurationProperties nulle = configuration("recadrages.extrait.outils=0");
+        assertThat(nulle.limitesExtrait()).isEqualTo(LimitesExtrait.PAR_DEFAUT);
+        assertThat(nulle.avertissements()).hasSize(1);
     }
 
     private ConfigurationProperties configuration(String... lignes) throws IOException {

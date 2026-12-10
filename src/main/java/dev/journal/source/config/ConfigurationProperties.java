@@ -2,6 +2,7 @@ package dev.journal.source.config;
 
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.InstructionsRepetees;
+import dev.journal.domaine.recadrages.LimitesExtrait;
 import dev.journal.domaine.recadrages.Marqueurs;
 import dev.journal.domaine.recadrages.Normalisation;
 import java.io.BufferedReader;
@@ -127,6 +128,15 @@ public final class ConfigurationProperties {
                 entier(proprietes, CLE_REPETITION + "part-min", defaut.partMin(), 100),
                 entier(proprietes, CLE_REPETITION + "mots-max", defaut.motsMax(), Integer.MAX_VALUE),
                 entier(proprietes, CLE_REPETITION + "sessions-min", defaut.sessionsMin(), Integer.MAX_VALUE));
+    }
+
+    /** recadrages-RG-0010 : limites des extraits ; chacune illisible, nulle ou négative donne son défaut et un avertissement. */
+    public LimitesExtrait limitesExtrait() {
+        LimitesExtrait defaut = LimitesExtrait.PAR_DEFAUT;
+        Properties proprietes = Files.exists(fichier) ? lire() : new Properties();
+        return new LimitesExtrait(
+                entier(proprietes, "recadrages.extrait.caracteres", defaut.caracteres(), Integer.MAX_VALUE),
+                entier(proprietes, "recadrages.extrait.outils", defaut.outils(), Integer.MAX_VALUE));
     }
 
     /** Un entier de 1 à {@code max} ; sinon la valeur par défaut et un avertissement (Q8). */
