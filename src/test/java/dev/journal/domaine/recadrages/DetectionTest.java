@@ -45,6 +45,21 @@ class DetectionTest {
         assertThat(occurrences).extracting(Occurrence::position).containsExactly(premierDeB.position());
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0007 : une occurrence dont l'entrée est recopiée n'est relevée que dans la session d'origine, avec sa position")
+    void recadrage_recopie() {
+        Echange.Prompt recadrage = prompt("u-2", 60, "non, pas ça");
+        Echange.Prompt copie = new Echange.Prompt(recadrage.horodatage(), recadrage.idEntree(),
+                new Position(Path.of("b.jsonl"), 2), recadrage.texte());
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "ajoute un cache"), recadrage);
+        JournalSession b = journal("B", Set.of("A"), prompt("u-1", 0, "ajoute un cache"), copie);
+        Reprises reprises = Reprises.de(List.of(a, b));
+
+        assertThat(detection.occurrences(a, reprises)).extracting(Occurrence::position)
+                .containsExactly(recadrage.position());
+        assertThat(detection.occurrences(b, reprises)).isEmpty();
+    }
+
     private static Echange.Prompt prompt(String uuid, int secondes, String texte) {
         return new Echange.Prompt(DIX_DECEMBRE.plusSeconds(secondes), Optional.of(uuid),
                 new Position(Path.of("s.jsonl"), secondes + 1), texte);

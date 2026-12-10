@@ -19,6 +19,9 @@ public final class Detection {
         // RG-0002 : une session qui recopie continue la conversation d'origine ; son premier prompt n'est pas exclu.
         int premierExamine = reprises.recopie(journal) ? 0 : Math.min(1, prompts.size());
         for (Echange.Prompt prompt : prompts.subList(premierExamine, prompts.size())) {
+            if (!reprises.propre(journal, prompt)) {
+                continue; // RG-0007 : relevé dans sa session d'origine seulement.
+            }
             List<String> trouves = marqueurs.trouves(prompt.texte());
             if (!trouves.isEmpty()) {
                 occurrences.add(new Occurrence(Categorie.TEXTE, journal.id(), prompt.horodatage(), prompt.position(),
