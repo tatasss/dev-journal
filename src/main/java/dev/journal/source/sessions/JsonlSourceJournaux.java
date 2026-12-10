@@ -20,6 +20,9 @@ import java.util.Set;
  */
 public final class JsonlSourceJournaux implements SourceJournaux {
 
+    /** RG-0003 : marqueur d'interruption, variante « for tool use » comprise (docs/session-format.md). */
+    private static final String INTERRUPTION = "[Request interrupted by user";
+
     private final Path dossierSessions;
 
     public JsonlSourceJournaux(Path dossierSessions) {
@@ -50,6 +53,15 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                 if (LectureJsonl.estPromptHumain(entree) && lue.horodatage().isPresent()) {
                     lecture.echanges.add(new Echange.Prompt(lue.horodatage().get(), LectureJsonl.idEntree(entree),
                             position, entree.path("message").path("content").asText()));
+                }
+                if (lue.type().equals("user") && lue.horodatage().isPresent()) {
+                    for (JsonNode bloc : entree.path("message").path("content")) {
+                        if (bloc.path("type").asText().equals("text")
+                                && bloc.path("text").asText().startsWith(INTERRUPTION)) {
+                            lecture.echanges.add(new Echange.Interruption(lue.horodatage().get(),
+                                    LectureJsonl.idEntree(entree), position));
+                        }
+                    }
                 }
                 if (lue.type().equals("assistant") && lue.horodatage().isPresent()) {
                     for (JsonNode bloc : entree.path("message").path("content")) {

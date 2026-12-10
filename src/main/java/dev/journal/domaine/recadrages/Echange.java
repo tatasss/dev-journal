@@ -23,6 +23,10 @@ public sealed interface Echange {
     record Reponse(Instant horodatage, Optional<String> idEntree, Position position, String texte) implements Echange {
     }
 
+    /** RG-0003 : l'utilisateur arrête Claude pendant qu'il répond ou qu'il exécute un outil. */
+    record Interruption(Instant horodatage, Optional<String> idEntree, Position position) implements Echange {
+    }
+
     /** Appel d'outil par Claude : son identifiant, le nom de l'outil et sa cible (commande, fichier…). */
     record AppelOutil(Instant horodatage, Optional<String> idEntree, Position position, String id, String nom,
                       String cible) implements Echange {

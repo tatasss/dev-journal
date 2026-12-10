@@ -143,6 +143,16 @@ class JsonlSourceJournauxTest {
                         new Position(fichier, 2), "toolu_1", "Bash", "mvnw test"));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : un texte [Request interrupted by user] dans une entrée user est une interruption")
+    void interruption() throws IOException {
+        Path fichier = ecrireSession(entree("attachment"),
+                avecUuid(userTexte("2026-12-10T09:02:00Z", "[Request interrupted by user]"), "i-1"));
+
+        assertThat(journaux().getFirst().echanges()).containsExactly(new Echange.Interruption(
+                Instant.parse("2026-12-10T09:02:00Z"), Optional.of("i-1"), new Position(fichier, 2)));
+    }
+
     private List<JournalSession> journaux() {
         return new JsonlSourceJournaux(dossierSessions).journaux().journaux();
     }
@@ -160,6 +170,14 @@ class JsonlSourceJournauxTest {
         ObjectNode entree = JSON.createObjectNode().put("type", "user").put("cwd", CWD).put("timestamp", horodatage);
         entree.putObject("origin").put("kind", "human");
         entree.putObject("message").put("role", "user").put("content", texte);
+        return entree.toString();
+    }
+
+    /** Entrée user sans origine humaine, dont le contenu est un bloc de texte (forme des marqueurs d'interruption). */
+    private static String userTexte(String horodatage, String texte) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "user").put("cwd", CWD).put("timestamp", horodatage);
+        entree.putObject("message").put("role", "user").putArray("content").addObject().put("type", "text")
+                .put("text", texte);
         return entree.toString();
     }
 
