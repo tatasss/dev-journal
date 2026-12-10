@@ -1,6 +1,6 @@
 # recadrages — Cadrage technique
 
-**Statut :** validée
+**Statut :** brouillon (format du relevé complété le 2026-12-10, recadrages-TECH-07 ; à revalider)
 **Fiche fonctionnelle :** [features/recadrages.md](../features/recadrages.md) (validée)
 **Décisions appliquées :** D-0001 à D-0020 et D-0022 ([decisions.md](../decisions.md)).
 
@@ -359,6 +359,12 @@ Règles :
 Une information manquante est écrite « inconnue » ou « inconnu » (RG-0012) :
 raison d'un refus, cible d'un outil, première ligne de sortie, commit annulé
 absent du dépôt. Un texte tronqué finit par « … (tronqué, sur N caractères) ».
+
+Texte de plusieurs lignes (recadrages-TECH-07, choix de l'utilisateur du
+2026-12-10) : dans une citation (`> **Prompt :**`…), les lignes restent dans
+la citation ; partout ailleurs (titre de motif, ligne d'occurrence, liste des
+10 motifs), chaque saut de ligne est remplacé par « ⏎ », pour que le titre ou
+la ligne reste sur une seule ligne : `### « non⏎garde le nom Semaine » — …`.
 
 Une catégorie sans motif : son titre puis « aucun ». Nombres groupés à la
 française, comme rapportHebdo.

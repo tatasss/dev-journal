@@ -77,6 +77,7 @@ Conservation (`ProduireReleve`) :
 Relevé (`Releve`, domaine) et mise en forme (`MarkdownReleve`) :
 
 - le fichier commence par le titre puis le mode d'emploi, avant la synthèse
+- un prompt de plusieurs lignes ne coupe pas le titre de son motif ; hors citation, chaque saut de ligne est remplacé par « ⏎ », y compris dans la ligne d'une occurrence (ajouté en revue technique, recadrages-TECH-07)
 - le mode d'emploi donne la période, le nombre de sessions et de projets, le plus ancien prompt, les lignes ignorées, les fichiers illisibles et le nombre de masquages
 - le mode d'emploi donne une ligne de règle par signal, avec les marqueurs et les seuils en vigueur (ceux de la configuration, pas les défauts)
 - le mode d'emploi avertit que la détection est heuristique et contient des faux positifs

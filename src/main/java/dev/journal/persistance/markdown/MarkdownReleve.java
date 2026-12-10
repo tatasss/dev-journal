@@ -221,8 +221,16 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
             return texte.map(connu -> "« " + masque(connu) + " »").orElse("raison « inconnue »");
         }
 
-        /** RG-0015, RG-0010 : un texte copié, masqué puis tronqué à la limite ; la troncature est signalée. */
+        /**
+         * Un texte copié hors citation (titre de motif, ligne d'occurrence) : masqué, tronqué, et sur une seule ligne,
+         * chaque saut de ligne remplacé par « ⏎ » (recadrages-TECH-07).
+         */
         private String masque(String texte) {
+            return cite(texte).replaceAll("\\R", "⏎");
+        }
+
+        /** RG-0015, RG-0010 : un texte copié, masqué puis tronqué à la limite ; la troncature est signalée. */
+        private String cite(String texte) {
             Citation citation = Citation.de(texte, releve.regles().limites().caracteres());
             return citation.tronque()
                     ? citation.extrait() + " … (tronqué, sur " + compte(citation.longueurOrigine(), "caractère") + ")"
@@ -308,7 +316,7 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
         /** Une ligne de citation, masquée ; un texte de plusieurs lignes reste dans la citation. */
         private void citation(String titre, String contenu) {
             texte.append("  > **").append(titre).append(" :** ")
-                    .append(masque(contenu).replaceAll("\\R", "\n  > ")).append("\n");
+                    .append(cite(contenu).replaceAll("\\R", "\n  > ")).append("\n");
         }
 
         /** {@code 3 sessions, 3 occurrences, plusieurs projets (dev-journal, emploie)}. */

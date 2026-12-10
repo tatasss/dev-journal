@@ -35,7 +35,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -319,7 +318,6 @@ class MarkdownReleveTest {
     }
 
     @Test
-    @Disabled("recadrages-TECH-07 : à discuter, la forme d'un prompt de plusieurs lignes dans un titre de motif est à décider")
     @DisplayName("recadrages-RG-0011 : un prompt de plusieurs lignes ne coupe pas le titre de son motif (recadrages-TECH-07)")
     void titre_de_motif_sur_une_ligne() {
         Occurrence recadrage = new Occurrence(Categorie.TEXTE, "S1", Instant.parse("2026-12-10T09:05:00Z"),
@@ -331,6 +329,36 @@ class MarkdownReleveTest {
 
         assertThat(texte.lines().filter(ligne -> ligne.startsWith("### « ")))
                 .singleElement().asString().contains("garde le nom Semaine").contains(" — 1 occurrence");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : hors citation, chaque saut de ligne d'un texte est remplacé par « ⏎ » (recadrages-TECH-07)")
+    void saut_de_ligne_hors_citation() {
+        Occurrence recadrage = new Occurrence(Categorie.TEXTE, "S1", Instant.parse("2026-12-10T09:05:00Z"),
+                new Position(Path.of("C:/sessions/S1.jsonl"), 9),
+                new Signal.Recadrage("non\r\ngarde le nom Semaine", List.of("non")));
+        Extrait extrait = new Extrait(recadrage, Optional.of(DEV_JOURNAL), "S1", "Titre",
+                LocalDateTime.of(2026, 12, 10, 10, 5), Optional.of(new Contexte(Optional.empty(), List.of(), 0)));
+
+        String texte = markdown.mettreEnForme(avecMotifs(List.of(mesure(Categorie.TEXTE, "x", 1, recadrage)),
+                extrait));
+
+        assertThat(texte).contains("### « non⏎garde le nom Semaine » — 1 occurrence",
+                "1. Recadrage par le texte · « non⏎garde le nom Semaine » — ",
+                "  > **Prompt :** non\n  > garde le nom Semaine\n");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : le message d'erreur de plusieurs lignes reste sur la ligne de son occurrence, avec « ⏎ » (recadrages-TECH-07)")
+    void message_d_erreur_sur_une_ligne() {
+        Occurrence erreur = new Occurrence(Categorie.ERREUR_OUTIL, "S1", Instant.parse("2026-12-10T09:00:00Z"),
+                new Position(Path.of("C:/sessions/S1.jsonl"), 7), new Signal.ErreurOutil(
+                Optional.of(new Signal.Outil("Bash", "cat <<EOF\nx\nEOF")), "première ligne\n\nseconde ligne"));
+
+        String texte = markdown.mettreEnForme(avecMotifs(
+                List.of(mesure(Categorie.ERREUR_OUTIL, "Bash · première ligne", 1, erreur)), extrait(erreur)));
+
+        assertThat(texte).contains(", ligne 7 · Bash `cat <<EOF⏎x⏎EOF` · « première ligne⏎⏎seconde ligne »\n");
     }
 
     @Test
