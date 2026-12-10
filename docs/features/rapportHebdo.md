@@ -467,7 +467,7 @@ rapportHebdo-TECH-15.)
 
 ### rapportHebdo-RG-0013 — Entrée reprise d'une autre session
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Une session dupliquée, vidée ou lancée depuis une autre peut reprendre des
 entrées de sa session d'origine ; la copie garde le même identifiant d'entrée
