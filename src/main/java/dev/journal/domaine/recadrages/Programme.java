@@ -19,12 +19,24 @@ public final class Programme {
 
     public static String de(String commande) {
         for (String segment : segments(commande)) {
+            if (segment.strip().startsWith("$") && segment.contains("=")) {
+                // Affectation PowerShell : sautée si sa valeur est une constante (Q-T3).
+                String valeur = segment.substring(segment.indexOf('=') + 1).strip();
+                if (valeur.isEmpty() || !debutDeCommande(valeur.charAt(0))) {
+                    continue;
+                }
+            }
             List<String> mots = mots(segment).stream().dropWhile(Programme::estAffectation).toList();
             if (!mots.isEmpty() && !CHANGEMENTS_DE_REPERTOIRE.contains(mots.getFirst().toLowerCase(Locale.ROOT))) {
                 return nomDeFichier(mots.getFirst());
             }
         }
         return nomDeFichier(mots(commande).getFirst());
+    }
+
+    /** Une valeur qui commence par une lettre ou par un chemin est une commande, pas une constante. */
+    private static boolean debutDeCommande(char c) {
+        return Character.isLetter(c) || c == '.' || c == '\\' || c == '/';
     }
 
     /** Un mot {@code NOM=valeur} placé devant la commande. */

@@ -53,4 +53,12 @@ class ProgrammeTest {
         assertThat(Programme.de("JAVA_HOME=/opt/jdk MAVEN_OPTS=\"-Xmx1g\" ./mvnw verify")).isEqualTo("mvnw");
         assertThat(Programme.de("cd src && LANG=C git status")).isEqualTo("git");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : un segment PowerShell $nom = valeur ou $env:NOM = valeur dont la valeur est une constante est sauté")
+    void affectations_powershell_constantes() {
+        assertThat(Programme.de("$env:PYTHONIOENCODING=\"utf-8\"; python verifier.py")).isEqualTo("python");
+        assertThat(Programme.de("$ErrorActionPreference = 'Stop'; git status")).isEqualTo("git");
+        assertThat(Programme.de("$n = 3; $m = $n; $t = (Get-Date); npm test")).isEqualTo("npm");
+    }
 }
