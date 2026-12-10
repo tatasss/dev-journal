@@ -37,6 +37,22 @@ class GitCliCommitsDetaillesTest {
                         "feat: cache des sessions", false), hash, message)));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0008 : un git revert réel donne un message qui contient la mention d'annulation du commit annulé")
+    void git_revert_reel() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        Files.writeString(depot.resolve("cache.txt"), "cache\n");
+        lancerGit(depot, "add", "cache.txt");
+        String annule = commiter(depot, "feat: cache des sessions", "2026-12-03T10:00:00+01:00");
+        lancerGit(depot, Map.of("GIT_AUTHOR_DATE", "2026-12-08T10:00:00+01:00",
+                "GIT_COMMITTER_DATE", "2026-12-08T10:00:00+01:00"), "revert", "--no-edit", annule);
+
+        assertThat(git.commitsDetailles(depot)).hasValueSatisfying(commits -> assertThat(commits)
+                .filteredOn(commit -> commit.commit().sujet().startsWith("Revert"))
+                .singleElement().extracting(CommitDetaille::message).asString()
+                .contains("This reverts commit " + annule + "."));
+    }
+
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
     private static String commiter(Path depot, String message, String dateAuteur) throws Exception {
         lancerGit(depot, Map.of("GIT_AUTHOR_DATE", dateAuteur, "GIT_COMMITTER_DATE", dateAuteur),
