@@ -9,9 +9,16 @@ import dev.journal.domaine.AppelModele;
 import dev.journal.domaine.Commit;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.PromptHumain;
+import dev.journal.domaine.RapportHebdo;
+import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.Semaine;
 import dev.journal.domaine.Session;
+import dev.journal.domaine.SessionDeLaSemaine;
+import dev.journal.domaine.Tokens;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +59,36 @@ class RattachementProjetTest {
         assertThat(rattachement.sessionsDu(rattachement.projetDesigne(DEV_JOURNAL)))
                 .extracting(Session::id, session -> session.prompts().size())
                 .containsExactly(tuple("A", 1), tuple("B", 1));
+    }
+
+    @Test
+    @DisplayName("RG-0013 (rapportHebdo-FONC-02) : le total des tokens d'une semaine compte une fois un appel repris")
+    void appel_repris_dans_le_total() {
+        AppelModele repris = new AppelModele(Instant.parse("2026-12-03T09:01:00Z"), new Tokens(0, 500, 0, 0),
+                Optional.of("req_1"));
+        AppelModele propre = new AppelModele(Instant.parse("2026-12-03T14:01:00Z"), new Tokens(0, 40, 0, 0),
+                Optional.of("req_2"));
+        session("A", DEV_JOURNAL, Set.of(), List.of(prompt("u-1", "2026-12-03T09:00:00Z")), List.of(repris));
+        session("B", DEV_JOURNAL, Set.of("A"), List.of(prompt("u-2", "2026-12-03T14:00:00Z")), List.of(repris, propre));
+        Semaine semaine = Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT, ZoneId.of("Europe/Paris"));
+        Projet projet = rattachement.projetDesigne(DEV_JOURNAL);
+
+        RapportHebdo rapport = new RapportHebdo(projet, semaine, rattachement.sessionsDu(projet).stream()
+                .map(session -> SessionDeLaSemaine.de(session, semaine)).toList());
+
+        assertThat(rapport.tokens().sortie()).isEqualTo(540);
+    }
+
+    @Test
+    @DisplayName("RG-0013 : une session issue d'une session d'un autre projet perd aussi ses entrées reprises")
+    void origine_dans_un_autre_projet() {
+        PromptHumain repris = prompt("u-1", "2026-12-03T09:00:00Z");
+        session("A", Path.of("D:\\dev\\emploie"), Set.of(), List.of(repris), List.of());
+        session("B", DEV_JOURNAL, Set.of("A"), List.of(repris, prompt("u-2", "2026-12-03T14:00:00Z")), List.of());
+
+        assertThat(rattachement.sessionsDu(rattachement.projetDesigne(DEV_JOURNAL)))
+                .extracting(Session::id, session -> session.prompts().size())
+                .containsExactly(tuple("B", 1));
     }
 
     private Session sessionLanceeDepuis(String id, Path repertoire) {
