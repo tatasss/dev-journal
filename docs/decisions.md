@@ -377,7 +377,7 @@ verte passerait inaperçue).
 
 ## D-0024 — Scénarios : état partagé entre les classes d'étapes de deux fonctionnalités
 
-**Statut :** proposée
+**Statut :** retenue (par l'utilisateur, le 2026-12-10)
 
 Contexte : les scénarios de recadrages réutilisent des étapes de rapportHebdo
 (« une session "S1" lancée depuis… », « nous sommes le… », « la durée de
