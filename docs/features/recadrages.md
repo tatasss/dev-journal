@@ -577,14 +577,18 @@ commande, ramené au nom du fichier sans chemin ni extension (`.cmd`, `.exe`,
 
 ### recadrages-RG-0015 — Masquage des secrets
 
-**Statut :** validée
+**Statut :** brouillon (fin d'une valeur précisée le 2026-12-10, recadrages-TECH-08 ; à revalider)
 
 Les extraits recopient des textes écrits par l'utilisateur ou par les outils,
 qui peuvent contenir un secret collé par erreur. Avant d'écrire le relevé,
 tout ce qui ressemble à un secret est remplacé par « [secret masqué] » (Q14) :
 - la valeur qui suit un nom évocateur (`password`, `mot de passe`, `token`,
   `secret`, `api_key`, `apikey`, `authorization`), après `=`, `:` ou une
-  espace ;
+  espace. Une valeur qui commence par `"` ou `'` est masquée en entier,
+  guillemets compris, jusqu'au guillemet fermant sur la même ligne (sans
+  guillemet fermant, jusqu'à la fin de la ligne) ; sinon elle s'arrête au
+  premier blanc (précisé avec l'utilisateur le 2026-12-10 :
+  un secret n'est jamais utile dans un relevé, même en partie) ;
 - les jetons de forme connue : préfixes `sk-`, `ghp_`, `gho_`, `github_pat_`,
   `xox`, `AKIA`, jetons JWT (trois blocs base64 séparés par des points, le
   premier commençant par `eyJ`, début de tout en-tête JWT : sans ce préfixe,
@@ -609,6 +613,12 @@ nombre de masquages.
 - **Quand** le relevé est produit
 - **Alors** l'extrait montre « password=[secret masqué] »
 - **Et** le mode d'emploi indique 1 masquage
+
+#### recadrages-RG-0015-CA-03
+
+- **Étant donné** un recadrage « non, prends password="ma phrase secrète" à la place »
+- **Quand** le relevé est produit
+- **Alors** l'extrait montre « non, prends password=[secret masqué] à la place »
 
 ## Questions ouvertes
 
