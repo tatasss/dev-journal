@@ -145,11 +145,24 @@ class ProduireReleveTest {
     @Test
     @DisplayName("recadrages-RG-0001 : une date désignée qui n'est pas une fin de semaine est ramenée à la fin de sa semaine")
     void date_ramenee_a_la_fin_de_sa_semaine() {
-        Path fichier = produireReleve.produire(QUATRE, LocalDate.of(2026, 12, 10));
+        Path fichier = produireReleve.produire(QUATRE, LocalDate.of(2026, 12, 10)).fichier();
 
         assertThat(miseEnForme.recu.periode())
                 .isEqualTo(Periode.seTerminantLe(TREIZE_DECEMBRE, 4, ReglageReset.PAR_DEFAUT, PARIS));
         assertThat(fichier).isEqualTo(Path.of("2026-12-13-4s.md"));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : un relevé dont la fin est antérieure à aujourd'hui moins la durée de conservation est supprimé")
+    void conservation() {
+        depot.releves.add(new ReleveExistant(LocalDate.of(2026, 8, 30), 4));
+        depot.releves.add(new ReleveExistant(LocalDate.of(2026, 11, 29), 4));
+
+        ReleveProduit produit = produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(depot.releves).containsExactly(new ReleveExistant(LocalDate.of(2026, 11, 29), 4),
+                new ReleveExistant(TREIZE_DECEMBRE, 4));
+        assertThat(produit.supprimes()).isEqualTo(1);
     }
 
     private static final class GitEnMemoire implements HistoriqueGit {
@@ -177,18 +190,29 @@ class ProduireReleveTest {
     }
 
     private static final class DepotEnMemoire implements DepotReleves {
+        private final List<ReleveExistant> releves = new ArrayList<>();
+        private final List<ReleveExistant> verrouilles = new ArrayList<>();
+
         @Override
         public Path ecrire(LocalDate dateFin, int semaines, String contenu) {
+            ReleveExistant ecrit = new ReleveExistant(dateFin, semaines);
+            if (!releves.contains(ecrit)) {
+                releves.add(ecrit);
+            }
             return Path.of(dateFin + "-" + semaines + "s.md");
         }
 
         @Override
         public List<ReleveExistant> lister() {
-            return List.of();
+            return List.copyOf(releves);
         }
 
         @Override
         public boolean supprimer(ReleveExistant releve) {
+            if (verrouilles.contains(releve)) {
+                return false;
+            }
+            releves.remove(releve);
             return true;
         }
     }

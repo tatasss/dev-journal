@@ -3,6 +3,7 @@ package dev.journal.application.recadrages;
 import dev.journal.application.RattachementProjet;
 import dev.journal.application.recadrages.port.DepotReleves;
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
+import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.application.recadrages.port.SourceJournaux;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
@@ -45,7 +46,7 @@ public final class ProduireReleve {
     }
 
     /** Produit le relevé dont la dernière semaine est la dernière semaine complète selon l'horloge. */
-    public Path produire(NombreDeSemaines semaines) {
+    public ReleveProduit produire(NombreDeSemaines semaines) {
         return produire(semaines,
                 Semaine.derniereComplete(horloge.instant(), reglage, horloge.getZone()).fin().toLocalDate());
     }
@@ -54,14 +55,23 @@ public final class ProduireReleve {
      * Produit le relevé dont la dernière semaine est celle désignée par {@code date}, comme dans rapportHebdo (une
      * date quelconque est ramenée à la fin de sa semaine), et renvoie l'emplacement du fichier.
      */
-    public Path produire(NombreDeSemaines semaines, LocalDate date) {
+    public ReleveProduit produire(NombreDeSemaines semaines, LocalDate date) {
         LocalDate dateFin = Semaine.designeePar(date, reglage, horloge.getZone()).fin().toLocalDate();
         Periode periode = Periode.seTerminantLe(dateFin, semaines.valeur(), reglage, horloge.getZone());
         List<JournalSession> analysees = source.journaux().journaux().stream()
                 .filter(journal -> journal.prompts().stream().anyMatch(prompt -> periode.contient(prompt.horodatage())))
                 .toList();
-        return depot.ecrire(dateFin, semaines.valeur(),
+        Path fichier = depot.ecrire(dateFin, semaines.valeur(),
                 miseEnForme.mettreEnForme(new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees))));
+        ReleveExistant produit = new ReleveExistant(dateFin, semaines.valeur());
+        LocalDate limite = LocalDate.now(horloge).minus(conservation);
+        int supprimes = 0;
+        for (ReleveExistant ancien : depot.lister()) {
+            if (!ancien.equals(produit) && ancien.dateFin().isBefore(limite) && depot.supprimer(ancien)) {
+                supprimes++;
+            }
+        }
+        return new ReleveProduit(fichier, supprimes, 0);
     }
 
     /** RG-0001 : le plus ancien prompt humain des sessions analysées, pour voir si la période est couverte. */
