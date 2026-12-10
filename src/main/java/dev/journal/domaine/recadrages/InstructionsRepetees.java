@@ -1,5 +1,6 @@
 package dev.journal.domaine.recadrages;
 
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -36,7 +37,17 @@ public final class InstructionsRepetees {
 
     /** Deux prompts proches (Q6 : un contenu collé de plus de {@code motsMax} mots n'est pas comparé). */
     public boolean proches(String a, String b) {
-        return nombreDeMots(a) <= seuils.motsMax() && nombreDeMots(b) <= seuils.motsMax();
+        if (nombreDeMots(a) > seuils.motsMax() || nombreDeMots(b) > seuils.motsMax()) {
+            return false;
+        }
+        Set<String> motsA = significatifs(a);
+        Set<String> motsB = significatifs(b);
+        Set<String> communs = new HashSet<>(motsA);
+        communs.retainAll(motsB);
+        Set<String> tous = new HashSet<>(motsA);
+        tous.addAll(motsB);
+        // |A ∩ B| / |A ∪ B| ≥ part, en entiers pour que 60 % pile compte.
+        return communs.size() * 100 >= seuils.partMin() * tous.size();
     }
 
     /** Tous les mots du texte, mots vides compris (seuil des contenus collés). */

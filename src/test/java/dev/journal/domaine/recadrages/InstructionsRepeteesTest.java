@@ -41,4 +41,13 @@ class InstructionsRepeteesTest {
         assertThat(parDefaut.proches(deuxCents, deuxCents)).isTrue();
         assertThat(parDefaut.proches(deuxCentUn, deuxCentUn)).isFalse();
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : deux prompts sont proches quand les mots communs font au moins 60 % des mots distincts des deux (60 % pile compte)")
+    void soixante_pour_cent() {
+        // Communs : lance, tests, build (3) ; distincts des deux : 5.
+        assertThat(parDefaut.proches("lance les tests, le build et commit", "lance les tests, le build et deploie"))
+                .isTrue();
+        assertThat(parDefaut.proches("lance les tests du module", "corrige le build du site")).isFalse();
+    }
 }
