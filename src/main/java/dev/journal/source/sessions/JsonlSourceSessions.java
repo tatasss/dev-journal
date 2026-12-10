@@ -27,9 +27,11 @@ import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -131,6 +133,7 @@ public final class JsonlSourceSessions implements SourceSessions {
         Optional<String> titreDonne = Optional.empty();
         Optional<String> titreGenere = Optional.empty();
         int lignesIgnorees = 0;
+        Set<String> issueDe = new LinkedHashSet<>();
         // RG-0009 : un octet qui n'est pas de l'UTF-8 valide est remplacé par U+FFFD, sans faire échouer la lecture.
         CharsetDecoder utf8Tolerant = StandardCharsets.UTF_8.newDecoder()
                 .onMalformedInput(CodingErrorAction.REPLACE)
@@ -184,6 +187,14 @@ public final class JsonlSourceSessions implements SourceSessions {
                 if (entree.path("type").asText().equals("cost-state") && totalCostUSD.isNumber()) {
                     dernierCout = Optional.of(totalCostUSD.decimalValue());
                 }
+                // RG-0013 : sessions dont celle-ci est issue, sans horodatage.
+                if (entree.path("type").asText().equals("derived-from")) {
+                    for (JsonNode origine : entree.path("sessions")) {
+                        if (origine.path("id").isTextual()) {
+                            issueDe.add(origine.path("id").asText());
+                        }
+                    }
+                }
                 // RG-0007 : titres répétés, sans horodatage ; le dernier du fichier l'emporte.
                 Optional<String> donne = titre(entree, "custom-title", "customTitle");
                 if (donne.isPresent()) {
@@ -195,7 +206,7 @@ public final class JsonlSourceSessions implements SourceSessions {
                 }
             }
             return Optional.of(new Session(id, repertoireLancement, prompts, List.copyOf(appels.values()), dernierCout,
-                    titreDonne, titreGenere, lignesIgnorees));
+                    titreDonne, titreGenere, lignesIgnorees, issueDe));
         } catch (IOException e) {
             // RG-0009 : fichier verrouillé ou interdit, sauté sans faire échouer la lecture des autres.
             return Optional.empty();

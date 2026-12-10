@@ -561,6 +561,23 @@ class JsonlSourceSessionsTest {
                 .extracting(AppelModele::idEntree).containsExactly(Optional.of("u-0001"));
     }
 
+    @Test
+    @DisplayName("RG-0013 : une entrée derived-from donne les sessions dont la session est issue, quel que soit via")
+    void sessions_d_origine() throws IOException {
+        assertThat(sessionDe(issueDe("autre-1", "fork", "autre-2", "launch")).issueDe())
+                .containsExactlyInAnyOrder("autre-1", "autre-2");
+    }
+
+    /** Entrée derived-from, sans horodatage, telle que Claude Code l'enregistre (docs/session-format.md). */
+    private static String issueDe(String... idsEtVias) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "derived-from").put("sessionId", ID);
+        ArrayNode sessions = entree.putArray("sessions");
+        for (int i = 0; i < idsEtVias.length; i += 2) {
+            sessions.addObject().put("id", idsEtVias[i]).put("via", idsEtVias[i + 1]);
+        }
+        return entree.toString();
+    }
+
     private static String avecUuid(String entree, String uuid) throws IOException {
         return ((ObjectNode) JSON.readTree(entree)).put("uuid", uuid).toString();
     }
