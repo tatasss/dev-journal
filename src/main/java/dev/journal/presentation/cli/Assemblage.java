@@ -55,7 +55,7 @@ final class Assemblage {
     /** recadrages-RG-0011 : relevés dans {@code rapports/_recadrages}, conservés aussi longtemps que les rapports. */
     ProduireReleve produireReleve() {
         return new ProduireReleve(environnement.horloge(), reglage,
-                new JsonlSourceJournaux(environnement.dossierSessions()), rattachement, new MarkdownReleve(),
+                new JsonlSourceJournaux(environnement.dossierSessions()), rattachement, git, new MarkdownReleve(),
                 new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports")), conservation,
                 reglagesReleve);
     }

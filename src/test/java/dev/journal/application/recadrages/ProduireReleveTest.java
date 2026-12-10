@@ -10,6 +10,7 @@ import dev.journal.application.recadrages.port.LectureJournaux;
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.domaine.Commit;
+import dev.journal.domaine.CommitDetaille;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
@@ -26,7 +27,9 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
@@ -48,7 +51,8 @@ class ProduireReleveTest {
     private final RattachementProjet rattachement =
             new RattachementProjet(() -> new LectureSessions(List.of(), 0), git);
     private final ProduireReleve produireReleve = new ProduireReleve(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
-            () -> new LectureJournaux(journaux, fichiersIllisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+            () -> new LectureJournaux(journaux, fichiersIllisibles), rattachement, git, miseEnForme, depot,
+            Period.ofMonths(3),
             new ReglagesReleve(new Marqueurs(Marqueurs.PAR_DEFAUT)));
 
     private static Instant paris(int mois, int jour, int heure, int minute) {
@@ -141,6 +145,31 @@ class ProduireReleveTest {
         assertThat(miseEnForme.recu.instructionsRepetees()).singleElement()
                 .extracting(groupe -> groupe.prompts().stream().map(candidat -> candidat.prompt()).toList())
                 .isEqualTo(List.of(dansS1, dansS2));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0008 : un revert dont la date d'auteur est hors de la période n'est pas relevé")
+    void revert_hors_periode() {
+        Path depotProjet = Path.of("D:/dev/claude/dev-journal");
+        git.depots.add(depotProjet);
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le cache")));
+        CommitDetaille annule = commitDetaille("3f2a9c41d07b8e65a1c2d3e4f5a6b7c8d9e0f1a2", paris(11, 2, 10, 0),
+                "feat: cache des sessions");
+        CommitDetaille revertAncien = commitDetaille("1111111111111111111111111111111111111111", paris(11, 3, 10, 0),
+                "Revert\n\nThis reverts commit 3f2a9c4.");
+        CommitDetaille revertRecent = commitDetaille("2222222222222222222222222222222222222222", paris(12, 9, 10, 0),
+                "Revert\n\nThis reverts commit 3f2a9c4.");
+        git.commitsDetailles.put(depotProjet, List.of(annule, revertAncien, revertRecent));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.reverts()).extracting(revert -> revert.revert().commit())
+                .containsExactly(revertRecent);
+    }
+
+    private static CommitDetaille commitDetaille(String hash, Instant dateAuteur, String message) {
+        return new CommitDetaille(new Commit(hash.substring(0, 7), dateAuteur, message.lines().findFirst().orElse(""),
+                false), hash, message);
     }
 
     @Test
@@ -303,6 +332,14 @@ class ProduireReleveTest {
 
     private static final class GitEnMemoire implements HistoriqueGit {
         private final List<Path> depots = new ArrayList<>();
+        private final Map<Path, List<CommitDetaille>> commitsDetailles = new HashMap<>();
+        private final List<Path> lus = new ArrayList<>();
+
+        @Override
+        public Optional<List<CommitDetaille>> commitsDetailles(Path depot) {
+            lus.add(depot);
+            return Optional.ofNullable(commitsDetailles.get(depot));
+        }
 
         @Override
         public Optional<Path> racineDepot(Path repertoire) {

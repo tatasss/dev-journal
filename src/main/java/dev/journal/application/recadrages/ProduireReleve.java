@@ -1,11 +1,13 @@
 package dev.journal.application.recadrages;
 
 import dev.journal.application.RattachementProjet;
+import dev.journal.application.port.HistoriqueGit;
 import dev.journal.application.recadrages.port.DepotReleves;
 import dev.journal.application.recadrages.port.LectureJournaux;
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.application.recadrages.port.SourceJournaux;
+import dev.journal.domaine.CommitDetaille;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
@@ -17,11 +19,14 @@ import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Reprises;
+import dev.journal.domaine.recadrages.Revert;
+import dev.journal.domaine.recadrages.RevertDuProjet;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +40,7 @@ public final class ProduireReleve {
     private final ReglageReset reglage;
     private final SourceJournaux source;
     private final RattachementProjet rattachement;
+    private final HistoriqueGit git;
     private final MiseEnFormeReleve miseEnForme;
     private final DepotReleves depot;
     private final Period conservation;
@@ -42,12 +48,13 @@ public final class ProduireReleve {
     private final InstructionsRepetees instructionsRepetees;
 
     public ProduireReleve(Clock horloge, ReglageReset reglage, SourceJournaux source, RattachementProjet rattachement,
-                          MiseEnFormeReleve miseEnForme, DepotReleves depot, Period conservation,
+                          HistoriqueGit git, MiseEnFormeReleve miseEnForme, DepotReleves depot, Period conservation,
                           ReglagesReleve reglages) {
         this.horloge = horloge;
         this.reglage = reglage;
         this.source = source;
         this.rattachement = rattachement;
+        this.git = git;
         this.miseEnForme = miseEnForme;
         this.depot = depot;
         this.conservation = conservation;
@@ -79,7 +86,8 @@ public final class ProduireReleve {
         int lignesIgnorees = analysees.stream().mapToInt(JournalSession::lignesIgnorees).sum();
         Releve releve = new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees),
                 lignesIgnorees, lecture.fichiersIllisibles(), occurrences(analysees, reprises, periode),
-                instructionsRepetees.groupes(promptsDeLaPeriode(analysees, reprises, periode)));
+                instructionsRepetees.groupes(promptsDeLaPeriode(analysees, reprises, periode)),
+                reverts(projets(analysees), periode));
         Path fichier = depot.ecrire(dateFin, semaines.valeur(), miseEnForme.mettreEnForme(releve));
         return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
     }
@@ -110,6 +118,20 @@ public final class ProduireReleve {
                 .flatMap(journal -> detection.occurrences(journal, reprises).stream())
                 .filter(occurrence -> periode.contient(occurrence.horodatage()))
                 .toList();
+    }
+
+    /** RG-0008 : les reverts de la période, dans le dépôt git de chaque projet analysé. */
+    private List<RevertDuProjet> reverts(Set<Projet> projets, Periode periode) {
+        List<RevertDuProjet> reverts = new ArrayList<>();
+        for (Projet projet : projets) {
+            List<CommitDetaille> commits = git.commitsDetailles(projet.chemin()).orElse(List.of());
+            for (CommitDetaille commit : commits) {
+                if (periode.contient(commit.commit().dateAuteur())) {
+                    Revert.de(commit, commits).ifPresent(revert -> reverts.add(new RevertDuProjet(projet, revert)));
+                }
+            }
+        }
+        return reverts;
     }
 
     /** RG-0006 : les prompts propres de la période, seuls comparés. */
