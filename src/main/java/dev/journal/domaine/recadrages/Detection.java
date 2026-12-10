@@ -39,7 +39,28 @@ public final class Detection {
             }
         }
         occurrences.addAll(interruptions);
+        occurrences.addAll(refus(journal, reprises));
         return occurrences;
+    }
+
+    /** RG-0004 : les refus, avec l'outil et la cible de l'appel refusé. */
+    private static List<Occurrence> refus(JournalSession journal, Reprises reprises) {
+        List<Occurrence> occurrences = new ArrayList<>();
+        Map<String, Echange.AppelOutil> appels = new HashMap<>();
+        for (Echange echange : journal.echanges()) {
+            if (echange instanceof Echange.AppelOutil appel) {
+                appels.put(appel.id(), appel);
+            } else if (echange instanceof Echange.ResultatOutil resultat
+                    && resultat.resultat() instanceof Resultat.Refus refus && reprises.propre(journal, resultat)) {
+                occurrences.add(new Occurrence(Categorie.REFUS, journal.id(), resultat.horodatage(),
+                        resultat.position(), new Signal.Refus(refus, outil(appels.get(resultat.idAppel())))));
+            }
+        }
+        return occurrences;
+    }
+
+    private static Optional<Signal.Outil> outil(Echange.AppelOutil appel) {
+        return Optional.ofNullable(appel).map(connu -> new Signal.Outil(connu.nom(), connu.cible()));
     }
 
     /** RG-0003 : les interruptions, avec l'outil en cours ; une commande interrompue n'est relevée qu'une fois. */
@@ -95,7 +116,6 @@ public final class Detection {
 
     private static Occurrence interruption(JournalSession journal, Echange echange, Optional<Echange.AppelOutil> outil) {
         return new Occurrence(Categorie.INTERRUPTION, journal.id(), echange.horodatage(), echange.position(),
-                new Signal.Interruption(outil.map(appel -> new Signal.Outil(appel.nom(), appel.cible())),
-                        Optional.empty()));
+                new Signal.Interruption(outil.flatMap(Detection::outil), Optional.empty()));
     }
 }

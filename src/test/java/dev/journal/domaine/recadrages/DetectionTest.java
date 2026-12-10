@@ -149,6 +149,20 @@ class DetectionTest {
                 .containsExactly(Categorie.INTERRUPTION);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0004 : la cible du refus est celle de l'appel d'outil refusé")
+    void cible_du_refus() {
+        Resultat.Refus parLeHook = new Resultat.Refus(Resultat.Origine.HOOK, Optional.of("bloquer-git"),
+                Optional.of("reset interdit"), Optional.empty());
+        Echange.ResultatOutil refuse = resultat("r-1", 61, "toolu_1", parLeHook);
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "nettoie"),
+                appel("a-1", 60, "toolu_1", "git reset --hard"), refuse);
+
+        assertThat(detection.occurrences(a, Reprises.de(List.of(a)))).containsExactly(new Occurrence(Categorie.REFUS,
+                "A", refuse.horodatage(), refuse.position(),
+                new Signal.Refus(parLeHook, Optional.of(new Signal.Outil("Bash", "git reset --hard")))));
+    }
+
     private List<Occurrence> interruptions(JournalSession journal) {
         return detection.occurrences(journal, Reprises.de(List.of(journal))).stream()
                 .filter(occurrence -> occurrence.categorie() == Categorie.INTERRUPTION).toList();

@@ -18,6 +18,10 @@ public sealed interface Signal {
     record Interruption(Optional<Outil> outil, Optional<String> prompt) implements Signal {
     }
 
+    /** RG-0004 : l'action bloquée (outil et cible de l'appel refusé) et le refus (origine, hook, message, catégorie). */
+    record Refus(Resultat.Refus refus, Optional<Outil> outil) implements Signal {
+    }
+
     /** Un outil et sa cible (commande, fichier…). */
     record Outil(String nom, String cible) {
     }
