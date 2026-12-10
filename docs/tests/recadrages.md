@@ -251,6 +251,10 @@ Programme lancé (`Programme`, domaine) :
 - une commande faite seulement de segments sautés a pour programme son premier mot
 - une commande vide a pour programme « inconnu »
 
+Détection (`Detection`, domaine) — ajouté en route le 2026-12-10 :
+
+- une commande en échec est relevée avec la commande, son programme, le code de sortie et la première ligne de sortie
+
 ## recadrages-RG-0006 — Instruction répétée
 
 Mots (`Normalisation`, `InstructionsRepetees`, domaine) :
