@@ -2,7 +2,7 @@
 
 **Date :** 2026-12-10
 **Branche / commit relu :** feat/recadrages @ b866d21
-**Outils :** build ✓ · tests ✓ (479) · scénarios 82/82 · ArchUnit ✓
+**Outils :** build ✓ · tests ✓ (479) · scénarios 84/84 · ArchUnit ✓
 
 Livrables relus : `docs/features/recadrages.md` (chaque CA),
 `src/test/resources/features/recadrages.feature`,
@@ -16,7 +16,7 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 1 | 0 | 0 | 0 |
-| mineur | 1 | 0 | 0 | 4 |
+| mineur | 2 | 2 | 0 | 1 |
 
 ## Constats
 
@@ -59,7 +59,9 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
   comportement testé est le bon ; seule la forme simulée ne correspond pas au
   mot « reprise » du CA.
 - **Preuve :** non démontré.
-- **Décision :** à discuter.
+- **Décision :** accepté par l'utilisateur le 2026-12-10 (RG-0002 et RG-0007
+  traitent ensemble les sessions reprises, dupliquées, vidées ou lancées ; le
+  code ne lit pas `via`).
 - **Décision importante requise :** non
 
 ### recadrages-FONC-03 — Interruption pendant une commande simulée sous une forme non observée
@@ -77,7 +79,12 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
   un test unitaire (`JsonlSourceJournauxTest`, RG-0003), par aucun scénario.
   Le sens du CA est respecté ; la donnée simulée n'est pas celle du terrain.
 - **Preuve :** non démontré.
-- **Décision :** à discuter.
+- **Décision :** corrigé (commit 518042f), option b choisie par l'utilisateur
+  le 2026-12-10 : ajout pur de deux scénarios étiquetés
+  `@recadrages-RG-0003-CA-01` et `@recadrages-RG-0005-CA-02`, avec la forme
+  observée (`Exit code 137` et notification `killed`), et de l'étape
+  « l'utilisateur arrête cette commande depuis la liste des tâches de
+  l'application ». Les scénarios existants ne sont pas modifiés.
 - **Décision importante requise :** non
 
 ### recadrages-FONC-04 — Résumés de compaction, sorties de `!…` et commandes `/…` lus comme prompts humains
@@ -131,9 +138,8 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
   PowerShell affichées (`"…" + …`). RG-0014 ne prévoit pas ces formes : le
   code l'applique à la lettre. Environ 12 occurrences sur 115.
 - **Preuve :** non démontré (RG-0014 respectée).
-- **Décision :** à discuter : accepter, ou compléter RG-0014 (elle repasse en
-  `brouillon`).
-- **Décision importante requise :** oui si RG-0014 est complétée.
+- **Décision :** accepté par l'utilisateur le 2026-12-10 ; RG-0014 inchangée.
+- **Décision importante requise :** non (RG-0014 non complétée).
 
 ### recadrages-FONC-06 — Titres de motifs et masquages peu lisibles
 
@@ -169,9 +175,9 @@ liste pas les sessions analysées, le compte exclut bien la session du
 
 | CA | écart constaté | jugement utilisateur |
 |---|---|---|
-| RG-0007-CA-01 | assertion « aucune instruction répétée » sans portée (FONC-01) ; scénario ajouté | |
-| RG-0002-CA-05, RG-0007-CA-01 | « reprise » simulée par `via: "fork"` (FONC-02) | |
-| RG-0003-CA-01, RG-0005-CA-02 | arrêt d'une commande simulé sous une forme non observée (FONC-03) | |
+| RG-0007-CA-01 | assertion « aucune instruction répétée » sans portée (FONC-01) ; scénario ajouté | corrigé, signalé à l'utilisateur |
+| RG-0002-CA-05, RG-0007-CA-01 | « reprise » simulée par `via: "fork"` (FONC-02) | accepté |
+| RG-0003-CA-01, RG-0005-CA-02 | arrêt d'une commande simulé sous une forme non observée (FONC-03) | option b : scénarios ajoutés avec la forme observée |
 
 ## Hors périmètre
 
