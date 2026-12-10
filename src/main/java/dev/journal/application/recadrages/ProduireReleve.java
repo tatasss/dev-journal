@@ -9,8 +9,10 @@ import dev.journal.application.recadrages.port.SourceJournaux;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
+import dev.journal.domaine.recadrages.Detection;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Reprises;
@@ -35,9 +37,11 @@ public final class ProduireReleve {
     private final MiseEnFormeReleve miseEnForme;
     private final DepotReleves depot;
     private final Period conservation;
+    private final Detection detection;
 
     public ProduireReleve(Clock horloge, ReglageReset reglage, SourceJournaux source, RattachementProjet rattachement,
-                          MiseEnFormeReleve miseEnForme, DepotReleves depot, Period conservation) {
+                          MiseEnFormeReleve miseEnForme, DepotReleves depot, Period conservation,
+                          ReglagesReleve reglages) {
         this.horloge = horloge;
         this.reglage = reglage;
         this.source = source;
@@ -45,6 +49,7 @@ public final class ProduireReleve {
         this.miseEnForme = miseEnForme;
         this.depot = depot;
         this.conservation = conservation;
+        this.detection = new Detection(reglages.marqueurs());
     }
 
     /** Produit le relevé dont la dernière semaine est la dernière semaine complète selon l'horloge. */
@@ -70,7 +75,7 @@ public final class ProduireReleve {
         // RG-0012 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
         int lignesIgnorees = analysees.stream().mapToInt(JournalSession::lignesIgnorees).sum();
         Releve releve = new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees),
-                lignesIgnorees, lecture.fichiersIllisibles());
+                lignesIgnorees, lecture.fichiersIllisibles(), occurrences(analysees, reprises, periode));
         Path fichier = depot.ecrire(dateFin, semaines.valeur(), miseEnForme.mettreEnForme(releve));
         return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
     }
@@ -93,6 +98,14 @@ public final class ProduireReleve {
             }
         }
         return new ReleveProduit(fichier, supprimes, nonSupprimes);
+    }
+
+    /** RG-0001 : seules les occurrences datées dans la période sont relevées, dans les sessions analysées. */
+    private List<Occurrence> occurrences(List<JournalSession> analysees, Reprises reprises, Periode periode) {
+        return analysees.stream()
+                .flatMap(journal -> detection.occurrences(journal, reprises).stream())
+                .filter(occurrence -> periode.contient(occurrence.horodatage()))
+                .toList();
     }
 
     /** RG-0001 : le plus ancien prompt humain des sessions analysées, pour voir si la période est couverte. */

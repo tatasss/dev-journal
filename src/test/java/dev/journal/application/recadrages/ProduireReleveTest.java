@@ -13,6 +13,8 @@ import dev.journal.domaine.Commit;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.Occurrence;
+import dev.journal.domaine.recadrages.Marqueurs;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.recadrages.Releve;
@@ -46,7 +48,8 @@ class ProduireReleveTest {
     private final RattachementProjet rattachement =
             new RattachementProjet(() -> new LectureSessions(List.of(), 0), git);
     private final ProduireReleve produireReleve = new ProduireReleve(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
-            () -> new LectureJournaux(journaux, fichiersIllisibles), rattachement, miseEnForme, depot, Period.ofMonths(3));
+            () -> new LectureJournaux(journaux, fichiersIllisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+            new ReglagesReleve(new Marqueurs(Marqueurs.PAR_DEFAUT)));
 
     private static Instant paris(int mois, int jour, int heure, int minute) {
         return LocalDateTime.of(2026, mois, jour, heure, minute).atZone(PARIS).toInstant();
@@ -115,6 +118,22 @@ class ProduireReleveTest {
 
         assertThat(miseEnForme.recu.sessionsAnalysees()).isEqualTo(1);
         assertThat(miseEnForme.recu.projetsAnalyses()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : une occurrence horodatée hors de la période n'est pas relevée, même dans une session analysée")
+    void occurrence_hors_periode() {
+        Echange.Prompt horsPeriode = new Echange.Prompt(paris(11, 2, 10, 0), Optional.of("u-2"),
+                new Position(Path.of("s1.jsonl"), 3), "non, pas ça");
+        Echange.Prompt dansLaPeriode = new Echange.Prompt(paris(12, 10, 10, 0), Optional.of("u-3"),
+                new Position(Path.of("s1.jsonl"), 4), "non, reprends");
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(11, 1, 10, 0), "ajoute le relevé"),
+                horsPeriode, dansLaPeriode));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occurrences()).extracting(Occurrence::position)
+                .containsExactly(dansLaPeriode.position());
     }
 
     @Test

@@ -10,7 +10,9 @@ import dev.journal.source.sessions.JsonlSourceSessions;
 import dev.journal.persistance.fichiers.FichiersDepotReleves;
 import dev.journal.persistance.markdown.MarkdownReleve;
 import dev.journal.application.recadrages.ProduireReleve;
+import dev.journal.application.recadrages.ReglagesReleve;
 import dev.journal.application.recadrages.ReleveProduit;
+import dev.journal.domaine.recadrages.Marqueurs;
 import dev.journal.application.LancementProgramme;
 import dev.journal.application.ProduireRapport;
 import dev.journal.application.RapportProduit;
@@ -27,6 +29,7 @@ final class Assemblage {
     private final Environnement environnement;
     private final ReglageReset reglage;
     private final Period conservation;
+    private final Marqueurs marqueurs;
     private final GitCliHistorique git = new GitCliHistorique();
     private final RattachementProjet rattachement;
     private final FichiersDepotRapports depot;
@@ -37,6 +40,7 @@ final class Assemblage {
                 new ConfigurationProperties(environnement.dossierCentral().resolve("config.properties"));
         this.reglage = configuration.reglageReset();
         this.conservation = configuration.conservation();
+        this.marqueurs = new Marqueurs(configuration.marqueurs());
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));
@@ -51,7 +55,8 @@ final class Assemblage {
     ProduireReleve produireReleve() {
         return new ProduireReleve(environnement.horloge(), reglage,
                 new JsonlSourceJournaux(environnement.dossierSessions()), rattachement, new MarkdownReleve(),
-                new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports")), conservation);
+                new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports")), conservation,
+                new ReglagesReleve(marqueurs));
     }
 
     LancementProgramme lancementProgramme() {
