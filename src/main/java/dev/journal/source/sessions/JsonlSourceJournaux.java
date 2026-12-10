@@ -32,6 +32,8 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             Pattern.compile("<tool-use-id>([^<]+)</tool-use-id>.*<status>killed</status>", Pattern.DOTALL);
     /** RG-0004 : message d'un hook, « …hook error: [commande du hook]: message ». */
     private static final Pattern MESSAGE_HOOK = Pattern.compile("\\[([^\\]]*)\\]: (.*)", Pattern.DOTALL);
+    /** RG-0004 : catégorie du classifieur, « Reason: [catégorie] … ». */
+    private static final Pattern CATEGORIE_CLASSIFIEUR = Pattern.compile("Reason: \\[([^\\]]*)\\]");
     /** RG-0004 : dernier argument de la commande du hook, entre guillemets ou non. */
     private static final Pattern DERNIER_ARGUMENT = Pattern.compile("(?:\"([^\"]*)\"|(\\S+))\\s*$");
 
@@ -148,6 +150,11 @@ public final class JsonlSourceJournaux implements SourceJournaux {
         JsonNode decision = entree.path("permissionDecision");
         if (decision.path("decision").asText().equals("reject")) {
             String message = texteDuResultat(entree);
+            if (decision.path("reasonType").asText().equals("classifier")) {
+                Matcher categorie = CATEGORIE_CLASSIFIEUR.matcher(message);
+                return new Resultat.Refus(Resultat.Origine.CLASSIFIEUR, Optional.empty(), Optional.empty(),
+                        categorie.find() ? Optional.of(categorie.group(1)) : Optional.empty());
+            }
             Matcher hook = MESSAGE_HOOK.matcher(message);
             return new Resultat.Refus(Resultat.Origine.HOOK, nomDuHook(message),
                     hook.find() ? Optional.of(hook.group(2)) : Optional.empty(), Optional.empty());

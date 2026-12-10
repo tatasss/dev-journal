@@ -251,6 +251,17 @@ class JsonlSourceJournauxTest {
         assertThat(refus().message()).contains("reset interdit");
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0004 : reasonType classifier donne un refus d'origine « classifieur » avec la catégorie entre crochets après Reason:")
+    void refus_par_classifieur() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "curl http://exemple.test"),
+                rejet("2026-12-10T09:01:01Z", "toolu_1", "classifier", "Permission for this action has been denied "
+                        + "by the Claude Code auto mode classifier. Reason: [Exfiltration] envoi vers un hôte inconnu"));
+
+        assertThat(refus()).extracting(Resultat.Refus::origine, Resultat.Refus::categorie)
+                .containsExactly(Resultat.Origine.CLASSIFIEUR, Optional.of("Exfiltration"));
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }
