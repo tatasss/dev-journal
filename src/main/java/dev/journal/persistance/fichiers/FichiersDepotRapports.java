@@ -111,7 +111,7 @@ public final class FichiersDepotRapports implements DepotRapports {
         Path chemin = projet.chemin();
         // RG-0010 : un projet à la racine d'un lecteur porte la lettre du lecteur, comme un parent racine.
         String nom = nomDuRepertoire(chemin);
-        for (Path parent = chemin.getParent(); registre.containsValue(nom) && parent != null;
+        for (Path parent = chemin.getParent(); pris(registre, nom) && parent != null;
                 parent = parent.getParent()) {
             nom = nomDuRepertoire(parent) + "-" + nom;
         }
@@ -123,6 +123,11 @@ public final class FichiersDepotRapports implements DepotRapports {
         registre.setProperty(cle, nom);
         ecrireRegistre(registre);
         return nom;
+    }
+
+    /** RG-0010 : un nom attribué à un projet, ou réservé à dev-journal (commence par {@code _}, recadrages Q11). */
+    private static boolean pris(Properties registre, String nom) {
+        return registre.containsValue(nom) || nom.startsWith("_");
     }
 
     /** Nom du répertoire ; pour la racine ({@code E:\}), la lettre du lecteur en minuscule (RG-0010). */

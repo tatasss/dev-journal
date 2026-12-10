@@ -37,8 +37,10 @@ déterministe : aucun appel à un modèle dans le produit.
    de RG. Retirer un test prévu : s'arrêter.
 7. **Commits** (D-0012) : `<type>: <résumé>` + `Refs: <id RG>` ; un commit à
    chaque vert ; refactor à part ; jamais avec un test unitaire rouge.
-8. **Branches** (D-0013) : le code se fait sur `feat/<nomFonctionnalite>`,
-   jamais sur `main`.
+8. **Branches** (D-0013, D-0021) : le code se fait sur
+   `feat/<nomFonctionnalite>`, jamais sur `main`. **Jamais de merge local
+   dans `master`** : tout merge passe par une pull request sur GitHub, que
+   l'utilisateur merge.
 9. **Décision technique non prévue** (bibliothèque, port, pattern) : l'ajouter
    à `decisions.md` en `proposée` et attendre.
 10. **Pas de sous-agent** sans demande explicite de l'utilisateur.

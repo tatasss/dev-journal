@@ -348,7 +348,9 @@ Ne démarre qu'après la revue technique, sur le code stabilisé.
    résultat et juge s'il est juste, lisible et utile.
 3. **Hors périmètre** respecté.
 4. L'utilisateur passe les RG à `vérifiée`. La branche est ensuite mergée dans
-   `main` (`--no-ff`, D-0013).
+   `main` (`--no-ff`, D-0013), **toujours par une pull request**, jamais en
+   local (D-0021) : Claude pousse la branche et ouvre la pull request ;
+   l'utilisateur la merge.
 
 ## Constats de revue (étapes 6 et 7)
 

@@ -148,6 +148,7 @@ partie de `main`. Le cadrage (étapes 1 à 4) reste sur `main`. La branche est
 mergée dans `main` après la revue fonctionnelle, par un commit de merge
 (`--no-ff`) pour que la livraison reste visible dans l'historique. Écarté :
 travailler sur `main`, plus simple mais sans diff clair à relire.
+Complétée par D-0021 : ce merge passe par une pull request.
 
 ## D-0014 — Mutation testing avec PIT
 
@@ -293,3 +294,20 @@ Choix :
 Écarté : une machine Linux, moins chère et plus rapide, mais les tests
 écrits pour Windows y échoueraient ; `mvn package`, qui s'arrête avant les
 scénarios et `LivraisonIT` (phase `verify`).
+
+## D-0021 — Tout merge dans `master` passe par une pull request
+
+**Statut :** proposée
+
+Contexte : D-0013 dit seulement que la branche est mergée par un commit de
+merge (`--no-ff`). Le merge de `feat/recadrages` (RG-0013, `d46cf9d`) a été
+fait en local, puis poussé sur `master` sans relecture sur GitHub.
+L'utilisateur a demandé le 2026-12-10 que la règle soit explicite.
+Choix : aucun merge dans `master` ne se fait en local. La branche est poussée,
+une pull request est ouverte vers `master` sur GitHub (`tatasss/dev-journal`),
+l'intégration continue (D-0020) doit y être verte, et le merge se fait par
+la pull request, en commit de merge (D-0013). Claude ouvre la pull request ;
+il ne la merge pas et n'active pas le merge automatique sans demande
+explicite de l'utilisateur.
+Écarté : le merge local `--no-ff` puis `push`, qui contourne la relecture et
+le build de la pull request.

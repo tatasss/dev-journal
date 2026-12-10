@@ -279,3 +279,59 @@ vide, et aucun fichier de `~/.claude/projects` n'en contient (vérifié le
 Respecté : le coût (RG-0006) n'est pas dédoublonné, comme le prévoit
 RG-0013 ; aucune autre RG n'est touchée ; pas de sous-agent, pas de
 nouvelle bibliothèque.
+
+---
+
+# Revue fonctionnelle de RG-0010 (noms réservés en `_`)
+
+**Date :** 2026-12-10
+**Branche / commit relu :** feat/recadrages @ 730c066 (après la revue technique)
+**Outils :** build ✓ · tests ✓ (241) · scénarios 38/38 · ArchUnit ✓ · PIT : aucun mutant survivant sur `pris` (revue technique)
+
+## Synthèse
+
+| gravité | corrigé | accepté | rejeté | à discuter |
+|---|---|---|---|---|
+| bloquant | 0 | 0 | 0 | 0 |
+| majeur | 0 | 0 | 0 | 0 |
+| mineur | 0 | 0 | 0 | 0 |
+
+Aucun constat. Un scénario ajouté pendant l'implémentation (ajout pur,
+`@rapportHebdo-RG-0010-CA-06`) ; aucun scénario existant modifié.
+
+## Fidélité des scénarios
+
+| CA | scénario | écart |
+|---|---|---|
+| CA-06 | « Un projet dont le nom commence par « _ » ne reçoit pas un nom réservé » | aucun : même projet (`D:\dev\_outils`), même sous-dossier attendu (`dev-_outils`). « Dont aucun rapport n'a encore été produit » est assuré par le dossier central vide du scénario ; la session ajoutée est une donnée de mise en place (sans session, pas de rapport à ranger) |
+
+CA-01 à CA-05 n'ont pas changé ; leur fidélité a été jugée le 2026-12-09.
+Les autres cas de l'ajout (nom préfixé encore en `_`, racine de lecteur,
+collision, nom déjà au registre gardé) sont couverts par les tests unitaires
+(`docs/tests/rapportHebdo.md`).
+
+## Recette réelle
+
+Faite le 2026-12-10 avec `target/dev-journal.jar` de `feat/recadrages`, sur
+les vraies sessions (`~/.claude/projects`), dans un dossier central
+temporaire (`DEV_JOURNAL_DOSSIER`, D-0016) pour ne pas toucher à
+`~/.dev-journal`.
+
+- Aucune session réelle n'a été lancée depuis un répertoire commençant par
+  `_` (0 sur 128 répertoires de travail distincts), et le registre réel ne
+  contient aucun nom en `_` : la décision « un nom en `_` déjà attribué est
+  gardé » n'a pas de cas réel.
+- `programme` : sans échec, 42 s ; le registre produit attribue aux 5 projets
+  exactement les noms du registre réel (`claude`, `bibliotheque-api`,
+  `loldle`, `satisfactory-copilot`, `emploie`). dev-journal n'y figure pas :
+  ses sessions commencent le 9 décembre, après la dernière semaine
+  complète.
+- `rapport --projet D:\dev\_essai` (répertoire inexistant) : rapport écrit
+  dans `dev-_essai`, nom enregistré au registre.
+
+## Hors périmètre
+
+Respecté : seuls RG-0010 et ses livrables sont touchés (`FichiersDepotRapports`,
+ses tests, le `.feature`, la fiche, le cadrage technique, la liste des
+tests) ; rien de recadrages n'est implémenté (pas d'écriture dans
+`_recadrages`) ; aucun nom déjà attribué n'est changé.

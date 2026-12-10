@@ -5,11 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 import dev.journal.domaine.Projet;
 import java.io.IOException;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Properties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -196,6 +198,60 @@ class FichiersDepotRapportsTest {
         Path emplacement = depot.ecrire(new Projet(Path.of("D:\\api")), LocalDate.of(2026, 12, 6), "projet");
 
         assertThat(emplacement).isEqualTo(dossierCentral.resolve("d-api-3").resolve("2026-12-06.md"));
+    }
+
+    @Test
+    @DisplayName("RG-0010 (recadrages Q11) : un nom qui commence par _ est réservé, le projet reçoit le nom préfixé par son parent")
+    void nom_reserve_prefixe_par_le_parent() {
+        Path emplacement = new FichiersDepotRapports(dossierCentral)
+                .ecrire(new Projet(Path.of("D:\\dev\\_outils")), LocalDate.of(2026, 12, 6), "projet");
+
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("dev-_outils").resolve("2026-12-06.md"));
+    }
+
+    @Test
+    @DisplayName("RG-0010 (recadrages Q11) : un nom préfixé qui commence encore par _ est réservé aussi, on remonte d'un parent")
+    void nom_prefixe_reserve_aussi() {
+        Path emplacement = new FichiersDepotRapports(dossierCentral)
+                .ecrire(new Projet(Path.of("D:\\_a\\_outils")), LocalDate.of(2026, 12, 6), "projet");
+
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("d-_a-_outils").resolve("2026-12-06.md"));
+    }
+
+    @Test
+    @DisplayName("RG-0010 (recadrages Q11) : un projet en _ à la racine d'un lecteur est préfixé par la lettre du lecteur")
+    void nom_reserve_a_la_racine_d_un_lecteur() {
+        Path emplacement = new FichiersDepotRapports(dossierCentral)
+                .ecrire(new Projet(Path.of("D:\\_outils")), LocalDate.of(2026, 12, 6), "projet");
+
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("d-_outils").resolve("2026-12-06.md"));
+    }
+
+    @Test
+    @DisplayName("RG-0010 (recadrages Q11) : deux projets en _ de même nom reçoivent chacun leur nom préfixé")
+    void deux_noms_reserves_de_meme_nom() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+
+        Path premier = depot.ecrire(new Projet(Path.of("D:\\a\\_outils")), LocalDate.of(2026, 12, 6), "a");
+        Path second = depot.ecrire(new Projet(Path.of("D:\\b\\_outils")), LocalDate.of(2026, 12, 6), "b");
+
+        assertThat(premier).isEqualTo(dossierCentral.resolve("a-_outils").resolve("2026-12-06.md"));
+        assertThat(second).isEqualTo(dossierCentral.resolve("b-_outils").resolve("2026-12-06.md"));
+    }
+
+    @Test
+    @DisplayName("RG-0010 : un nom en _ attribué avant la réservation est gardé, un nom attribué ne change plus")
+    void nom_reserve_deja_attribue_garde() throws IOException {
+        Properties registre = new Properties();
+        registre.setProperty(Path.of("D:\\dev\\_outils").toString(), "_outils");
+        try (Writer redacteur = Files.newBufferedWriter(dossierCentral.resolve("projets.properties"), StandardCharsets.UTF_8)) {
+            registre.store(redacteur, null);
+        }
+
+        Path emplacement = new FichiersDepotRapports(dossierCentral)
+                .ecrire(new Projet(Path.of("D:\\dev\\_outils")), LocalDate.of(2026, 12, 6), "projet");
+
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("_outils").resolve("2026-12-06.md"));
     }
 
     @Test
