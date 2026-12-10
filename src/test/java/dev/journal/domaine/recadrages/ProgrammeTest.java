@@ -31,4 +31,10 @@ class ProgrammeTest {
         assertThat(Programme.de("Get-ChildItem -Recurse")).isEqualTo("Get-ChildItem");
         assertThat(Programme.de(".\\MVNW.CMD test")).isEqualTo("MVNW");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : un premier mot entre guillemets est lu sans ses guillemets")
+    void premier_mot_entre_guillemets() {
+        assertThat(Programme.de("\"C:\\Program Files\\x\\y.exe\" --version")).isEqualTo("y");
+    }
 }

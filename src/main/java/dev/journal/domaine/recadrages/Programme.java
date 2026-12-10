@@ -1,5 +1,6 @@
 package dev.journal.domaine.recadrages;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -13,7 +14,40 @@ public final class Programme {
     }
 
     public static String de(String commande) {
-        return nomDeFichier(commande.strip().split("\\s+")[0]);
+        return nomDeFichier(mots(commande).getFirst());
+    }
+
+    /** Les mots séparés par des blancs ; un passage entre guillemets fait partie du mot, sans ses guillemets. */
+    private static List<String> mots(String texte) {
+        List<String> mots = new ArrayList<>();
+        StringBuilder mot = new StringBuilder();
+        char guillemet = 0;
+        boolean commence = false;
+        for (char c : texte.toCharArray()) {
+            if (guillemet != 0) {
+                if (c == guillemet) {
+                    guillemet = 0;
+                } else {
+                    mot.append(c);
+                }
+            } else if (c == '"' || c == '\'') {
+                guillemet = c;
+                commence = true;
+            } else if (Character.isWhitespace(c)) {
+                if (commence) {
+                    mots.add(mot.toString());
+                    mot.setLength(0);
+                    commence = false;
+                }
+            } else {
+                mot.append(c);
+                commence = true;
+            }
+        }
+        if (commence) {
+            mots.add(mot.toString());
+        }
+        return mots;
     }
 
     /** Le nom du fichier, sans chemin ni extension d'exécutable, casse gardée. */
