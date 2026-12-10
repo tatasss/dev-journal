@@ -4,6 +4,7 @@ import dev.journal.application.RattachementProjet;
 import dev.journal.application.recadrages.port.DepotReleves;
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.application.recadrages.port.SourceJournaux;
+import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
@@ -13,6 +14,8 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Produit le relevé des recadrages, tous projets, sur plusieurs semaines. */
 public final class ProduireReleve {
@@ -43,6 +46,14 @@ public final class ProduireReleve {
                 .filter(journal -> journal.prompts().stream().anyMatch(prompt -> periode.contient(prompt.horodatage())))
                 .toList();
         return depot.ecrire(dateFin, semaines.valeur(),
-                miseEnForme.mettreEnForme(new Releve(periode, analysees.size())));
+                miseEnForme.mettreEnForme(new Releve(periode, analysees.size(), projets(analysees).size())));
+    }
+
+    /** rapportHebdo-RG-0002 : le projet d'une session est son répertoire de lancement, ramené à la racine git. */
+    private Set<Projet> projets(List<JournalSession> journaux) {
+        return journaux.stream()
+                .flatMap(journal -> journal.repertoireLancement().stream())
+                .map(rattachement::projetDesigne)
+                .collect(Collectors.toSet());
     }
 }

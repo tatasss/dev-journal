@@ -39,8 +39,9 @@ class ProduireReleveTest {
     private final List<JournalSession> journaux = new ArrayList<>();
     private final MiseEnFormeEnMemoire miseEnForme = new MiseEnFormeEnMemoire();
     private final DepotEnMemoire depot = new DepotEnMemoire();
+    private final GitEnMemoire git = new GitEnMemoire();
     private final RattachementProjet rattachement =
-            new RattachementProjet(() -> new LectureSessions(List.of(), 0), new SansGit());
+            new RattachementProjet(() -> new LectureSessions(List.of(), 0), git);
     private final ProduireReleve produireReleve = new ProduireReleve(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
             () -> new LectureJournaux(journaux, 0), rattachement, miseEnForme, depot, Period.ofMonths(3));
 
@@ -83,10 +84,25 @@ class ProduireReleveTest {
         assertThat(miseEnForme.recu.sessionsAnalysees()).isEqualTo(1);
     }
 
-    private static final class SansGit implements HistoriqueGit {
+    @Test
+    @DisplayName("recadrages-RG-0001 : le nombre de projets compte les projets distincts (racine git) des sessions analysées")
+    void projets_distincts() {
+        git.depots.add(Path.of("D:/dev/claude/dev-journal"));
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le relevé")));
+        journaux.add(journal("S2", "D:/dev/claude/dev-journal/src", prompt(paris(12, 10, 11, 0), "corrige le test")));
+        journaux.add(journal("S3", "D:/dev/emploie", prompt(paris(12, 11, 10, 0), "corrige le formulaire")));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.projetsAnalyses()).isEqualTo(2);
+    }
+
+    private static final class GitEnMemoire implements HistoriqueGit {
+        private final List<Path> depots = new ArrayList<>();
+
         @Override
         public Optional<Path> racineDepot(Path repertoire) {
-            return Optional.empty();
+            return depots.stream().filter(repertoire::startsWith).findFirst();
         }
 
         @Override
