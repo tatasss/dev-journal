@@ -35,8 +35,11 @@ public final class JsonlSourceJournaux implements SourceJournaux {
     /** RG-0005 : paramètres qui donnent la cible d'un outil, dans l'ordre. */
     private static final List<String> CIBLES =
             List.of("command", "file_path", "notebook_path", "path", "pattern", "url", "query");
-    /** RG-0014 : première ligne du résultat d'une commande shell terminée en échec. */
-    private static final Pattern EXIT_CODE = Pattern.compile("\\AExit code (\\d+)");
+    /**
+     * RG-0014 : première ligne du résultat d'une commande shell terminée en échec. Un code Windows peut dépasser un
+     * int (3221225477) ; au-delà de 18 chiffres, ce n'est plus un code de sortie (recadrages-TECH-02).
+     */
+    private static final Pattern EXIT_CODE = Pattern.compile("\\AExit code (\\d{1,18})(?!\\d)");
     /** RG-0004 : catégorie du classifieur, « Reason: [catégorie] … ». */
     private static final Pattern CATEGORIE_CLASSIFIEUR = Pattern.compile("Reason: \\[([^\\]]*)\\]");
     /** RG-0004 : dernier argument de la commande du hook, entre guillemets ou non. */
@@ -182,10 +185,10 @@ public final class JsonlSourceJournaux implements SourceJournaux {
         if (enErreur(entree)) {
             String texte = texteDuResultat(entree);
             Matcher sortie = EXIT_CODE.matcher(texte);
-            if (sortie.find() && Integer.parseInt(sortie.group(1)) != 0) {
+            if (sortie.find() && Long.parseLong(sortie.group(1)) != 0) {
                 Optional<String> premiereLigne = texte.substring(sortie.end()).lines().skip(1)
                         .filter(ligne -> !ligne.isBlank()).findFirst();
-                return new Resultat.EchecCommande(Integer.parseInt(sortie.group(1)), premiereLigne);
+                return new Resultat.EchecCommande(Long.parseLong(sortie.group(1)), premiereLigne);
             }
             return new Resultat.Erreur(texteDuResultat(entree).replace("<tool_use_error>", "")
                     .replace("</tool_use_error>", ""));

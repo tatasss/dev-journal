@@ -430,6 +430,19 @@ class JsonlSourceJournauxTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0014 : un code de sortie Windows au-delà d'un int (3221225477) donne une commande en échec, sans faire échouer la lecture (recadrages-TECH-02)")
+    void code_de_sortie_windows() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "outil.exe"),
+                resultat("2026-12-10T09:01:30Z", "toolu_1", true, "Exit code 3221225477\nAccès refusé"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat).singleElement()
+                .isInstanceOfSatisfying(Resultat.EchecCommande.class, echec -> {
+                    assertThat(String.valueOf(echec.code())).isEqualTo("3221225477");
+                    assertThat(echec.premiereLigne()).contains("Accès refusé");
+                });
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0014 : la première ligne de sortie est la première ligne non vide après la ligne Exit code")
     void premiere_ligne_de_sortie() throws IOException {
         ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test"),

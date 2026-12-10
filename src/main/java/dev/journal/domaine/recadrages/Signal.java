@@ -27,7 +27,7 @@ public sealed interface Signal {
     }
 
     /** RG-0014 : la commande, le programme lancé, le code de sortie et la première ligne non vide de la sortie. */
-    record CommandeEnEchec(Optional<String> commande, String programme, int code, Optional<String> premiereLigne)
+    record CommandeEnEchec(Optional<String> commande, String programme, long code, Optional<String> premiereLigne)
             implements Signal {
     }
 
