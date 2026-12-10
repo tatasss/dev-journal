@@ -60,6 +60,12 @@ public record Session(String id, Optional<Path> repertoireLancement, List<Prompt
         this(id, repertoireLancement, List.of());
     }
 
+    /** La même session avec d'autres prompts et appels, tous ses autres champs gardés (RG-0013). */
+    public Session avecEntrees(List<PromptHumain> autresPrompts, List<AppelModele> autresAppels) {
+        return new Session(id, repertoireLancement, autresPrompts, autresAppels, dernierCout, titreDonne, titreGenere,
+                lignesIgnorees, issueDe);
+    }
+
     /** RG-0003 : la session fait partie de la semaine si un de ses prompts humains y est horodaté. */
     public boolean faitPartieDe(Semaine semaine) {
         return !promptsDans(semaine).isEmpty();

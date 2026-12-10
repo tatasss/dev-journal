@@ -41,11 +41,9 @@ public final class EntreesReprises {
     }
 
     private Session sansEntreesDesAutres(Session session) {
-        return new Session(session.id(), session.repertoireLancement(),
+        return session.avecEntrees(
                 session.prompts().stream().filter(prompt -> garde(prompt.idEntree(), session)).toList(),
-                session.appels().stream().filter(appel -> garde(appel.idEntree(), session)).toList(),
-                session.dernierCout(), session.titreDonne(), session.titreGenere(), session.lignesIgnorees(),
-                session.issueDe());
+                session.appels().stream().filter(appel -> garde(appel.idEntree(), session)).toList());
     }
 
     /** Une entrée reste dans la session si elle n'a pas d'identifiant, ou si la session est son origine. */
