@@ -12,4 +12,7 @@ public interface DepotReleves {
 
     /** Les relevés déjà produits, du plus ancien au plus récent. */
     List<ReleveExistant> lister();
+
+    /** Supprime le relevé ; {@code false} si un autre programme l'en empêche (le relevé reste alors en place). */
+    boolean supprimer(ReleveExistant releve);
 }

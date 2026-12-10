@@ -186,5 +186,10 @@ class ProduireReleveTest {
         public List<ReleveExistant> lister() {
             return List.of();
         }
+
+        @Override
+        public boolean supprimer(ReleveExistant releve) {
+            return true;
+        }
     }
 }

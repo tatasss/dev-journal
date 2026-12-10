@@ -4,6 +4,7 @@ import dev.journal.application.recadrages.port.DepotReleves;
 import dev.journal.application.recadrages.port.ReleveExistant;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -53,6 +54,20 @@ public final class FichiersDepotReleves implements DepotReleves {
                     .toList();
         } catch (IOException e) {
             throw new UncheckedIOException("Lecture des relevés impossible : " + dossier, e);
+        }
+    }
+
+    @Override
+    public boolean supprimer(ReleveExistant releve) {
+        Path fichier = dossier.resolve(releve.dateFin() + "-" + releve.semaines() + "s.md");
+        try {
+            Files.deleteIfExists(fichier);
+            return true;
+        } catch (FileSystemException e) {
+            // Fichier ouvert ou verrouillé par un autre programme, laissé en place (comme rapportHebdo-TECH-06).
+            return false;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Suppression du relevé impossible : " + fichier, e);
         }
     }
 

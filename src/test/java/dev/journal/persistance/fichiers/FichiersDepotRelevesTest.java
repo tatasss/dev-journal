@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.journal.application.recadrages.port.ReleveExistant;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -74,5 +75,29 @@ class FichiersDepotRelevesTest {
         assertThat(depot.lister()).containsExactly(
                 new ReleveExistant(LocalDate.of(2026, 8, 30), 4),
                 new ReleveExistant(LocalDate.of(2026, 11, 29), 8));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : un relevé supprimé disparaît, et la suppression est signalée")
+    void suppression() {
+        FichiersDepotReleves depot = new FichiersDepotReleves(rapports);
+        Path ancien = depot.ecrire(LocalDate.of(2026, 8, 30), 4, "ancien");
+
+        assertThat(depot.supprimer(new ReleveExistant(LocalDate.of(2026, 8, 30), 4))).isTrue();
+        assertThat(ancien).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : la suppression rend false quand un autre programme l'empêche, et le relevé reste")
+    void suppression_empechee() throws IOException {
+        FichiersDepotReleves depot = new FichiersDepotReleves(rapports);
+        Path ancien = depot.ecrire(LocalDate.of(2026, 8, 30), 4, "ancien");
+
+        // FileInputStream ouvre sans partage de suppression sous Windows, comme un éditeur qui garde le fichier.
+        try (var ouvert = new FileInputStream(ancien.toFile())) {
+            assertThat(ouvert).isNotNull();
+            assertThat(depot.supprimer(new ReleveExistant(LocalDate.of(2026, 8, 30), 4))).isFalse();
+        }
+        assertThat(ancien).exists();
     }
 }
