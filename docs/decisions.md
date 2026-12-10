@@ -311,3 +311,144 @@ il ne la merge pas et n'active pas le merge automatique sans demande
 explicite de l'utilisateur.
 Écarté : le merge local `--no-ff` puis `push`, qui contourne la relecture et
 le build de la pull request.
+
+## D-0022 — recadrages : sous-packages, trois nouveaux ports, code partagé avec rapportHebdo
+
+**Statut :** retenue
+
+Contexte : recadrages (cadrage technique `docs/tech/recadrages.md`) ajoute une
+quinzaine de classes, lit les sessions autrement que rapportHebdo (suite
+d'échanges, et non chiffres par session) et écrit un autre fichier.
+Choix :
+- Sous-packages `domaine.recadrages` et `application.recadrages` (et
+  `application.recadrages.port`) ; les adaptateurs restent rangés par
+  technique (`source.sessions`, `persistance.fichiers`,
+  `persistance.markdown`). ArchUnit applique aux sous-packages les règles de
+  leur parent.
+- Trois nouveaux ports : `SourceJournaux` (sessions en journaux d'échanges),
+  `DepotReleves`, `MiseEnFormeReleve`. `HistoriqueGit` est réutilisé.
+- Code partagé, modifié par refactor sans changement de comportement, les
+  tests de rapportHebdo restant inchangés et verts : `EntreesReprises` donne
+  l'origine de tout identifiant d'entrée ; `Commit` gagne le hash complet et
+  le message complet ; une classe `LectureJsonl` porte ce que
+  `JsonlSourceSessions` et `JsonlSourceJournaux` reconnaissent en commun
+  (prompt humain, `cwd`, titres, `derived-from`, lignes ignorées) ;
+  `ConfigurationProperties` lit les réglages de recadrages.
+Écarté : enrichir `Session` des textes et des outils (rapportHebdo
+porterait en mémoire ce dont il ne se sert pas, et chaque changement de
+recadrages toucherait son modèle) ; dupliquer la lecture JSONL et la règle
+des entrées reprises (deux reconnaissances du prompt humain finiraient par
+diverger) ; tout mettre à plat dans `domaine` et `application`, où les
+classes des deux fonctionnalités se mêleraient.
+
+## D-0023 — Scénarios d'une fonctionnalité en cours : écartés du build RG par RG
+
+**Statut :** retenue
+
+Contexte : depuis que les scénarios sont dans `verify` (rapportHebdo, 28/28
+verts), un scénario rouge casse le build et l'intégration continue (D-0020).
+Or l'étape 3 écrit les scénarios **avant** l'implémentation : les 42 de
+recadrages sont rouges (étapes non définies) jusqu'à l'étape 5. Vérifié le
+2026-12-10 : un seul scénario de recadrages fait échouer `verify`
+(`UndefinedStepException`).
+Choix :
+- Un filtre d'étiquettes écarte les RG dont les scénarios ne sont pas encore
+  censés passer : `not (@recadrages-RG-0001 or …)`. Il est dans
+  `src/test/resources/junit-platform.properties` (clé
+  `cucumber.filter.tags`), jamais dans le `.feature`, qui reste gelé une fois
+  validé. Corrigé le 2026-12-10 avec l'accord de l'utilisateur, avant toute
+  application : d'abord prévu dans `ScenariosIT` (`@ConfigurationParameter`),
+  le filtre y passait avant l'option `-Dcucumber.filter.tags` et empêchait de
+  lancer un seul scénario ; une propriété système passe avant le fichier.
+- À l'étape 5, quand l'implémentation d'une RG est terminée, son étiquette
+  est retirée du filtre, dans le commit qui rend ses scénarios verts : la
+  RG entre alors dans le build et n'en ressort plus.
+- Les scénarios écartés restent lançables à la main
+  (`-Dcucumber.filter.tags=@recadrages-RG-0001`), ce qui garde la boucle
+  extérieure du TDD visible.
+- Une fonctionnalité dont toutes les RG sont dans le build n'a plus rien
+  dans le filtre.
+Écarté : laisser `verify` rouge sur la branche (l'intégration continue ne
+dirait plus rien pendant toute l'implémentation) ; une étiquette `@en-cours`
+dans le `.feature` (la retirer modifierait un fichier validé, ce que le hook
+`proteger-features.js` interdit sans accord) ; sortir tous les scénarios du
+build jusqu'à la fin de la fonctionnalité (une régression d'une RG déjà
+verte passerait inaperçue).
+
+## D-0024 — Scénarios : état partagé entre les classes d'étapes de deux fonctionnalités
+
+**Statut :** retenue (par l'utilisateur, le 2026-12-10, avec le complément de recadrages-TECH-11)
+
+Contexte : les scénarios de recadrages réutilisent des étapes de rapportHebdo
+(« une session "S1" lancée depuis… », « nous sommes le… », « la durée de
+conservation est de… », « le fichier … existe dans le dossier central ») et
+en ajoutent de nouvelles (prompt avec texte, réponse de Claude, lancement du
+relevé, assertions sur le relevé). Les nouvelles étapes doivent écrire dans
+les mêmes sessions et lire le même écran que les anciennes. Or Cucumber crée
+une instance par classe d'étapes et par scénario, sans partage, et interdit
+d'hériter d'une classe qui définit des étapes. Toutes les étapes sont
+aujourd'hui dans `EtapesRapportHebdo`, avec leur état.
+Choix proposé :
+- Ajouter `io.cucumber:cucumber-picocontainer` (module officiel
+  d'injection de Cucumber, version donnée par le `cucumber-bom` déjà
+  importé ; portée `test`).
+- Sortir de `EtapesRapportHebdo`, par un refactor sans changement de
+  comportement, l'état et les aides communes (racine temporaire, zone,
+  horloge, sessions, écran, `lancer`, `transposer`, `ajouter`…) dans une
+  classe `Monde`, injectée dans `EtapesRapportHebdo` et dans une nouvelle
+  `EtapesRecadrages`. Les 28 scénarios de rapportHebdo restent verts : c'est
+  la preuve que le refactor ne change rien.
+- Complément (recadrages-TECH-11, option b choisie par l'utilisateur le
+  2026-12-10) : une classe d'étapes peut aussi recevoir par injection la
+  classe d'étapes d'une autre fonctionnalité et appeler ses méthodes d'étapes,
+  pour réutiliser une préparation qui y est écrite (`EtapesRecadrages` reçoit
+  `EtapesRapportHebdo` pour `une_session_lancee_depuis`, `recoit_le_titre`,
+  `une_session_issue_de`). Conséquence acceptée : renommer ou changer ces
+  méthodes casse les scénarios de l'autre fonctionnalité ; le build le
+  signale.
+Écarté : écrire les étapes de recadrages dans `EtapesRapportHebdo` (fichier
+de l'autre fonctionnalité, qui grossirait de quelques centaines de lignes ;
+règle 13) ; un état `static` partagé (fuites entre scénarios, nettoyage à la
+main) ; déplacer ces trois préparations dans `Monde` (modifie
+`EtapesRapportHebdo`, fichier de rapportHebdo).
+
+## D-0025 — Reverts : hash et message complets sans changer `Commit`
+
+**Statut :** retenue (par l'utilisateur, le 2026-12-10)
+
+Contexte : D-0022 prévoit que `Commit` gagne le hash complet et le message
+complet (RG-0008 de recadrages), les tests de rapportHebdo restant inchangés
+et verts. Mais `GitCliHistoriqueTest.champs_d_un_commit` (rapportHebdo-RG-0008)
+compare un `Commit` entier par égalité de record : deux composants de plus le
+rendent rouge, sauf à modifier ce test (interdit) ou à redéfinir `equals` de
+`Commit` pour ignorer deux de ses composants (surprenant pour un record).
+Choix proposé :
+- `Commit` reste tel quel. Le port `HistoriqueGit` gagne une méthode
+  `commitsDetailles(Path depot)` qui rend des `CommitDetaille(Commit commit,
+  String hash, String message)` (record du domaine, à côté de `Commit`),
+  lus par le même `git log --all` avec `%H` en plus.
+- `commits(depot)` garde son comportement : rapportHebdo ne change pas, ses
+  tests restent inchangés et verts.
+Écarté : ajouter les deux champs à `Commit` avec un `equals` réduit ;
+adapter le test de rapportHebdo ; un second port propre à recadrages (même
+commande git, même adaptateur, deux interfaces pour une seule source).
+
+## D-0026 — Complexité du code mesurée par PMD dans le build
+
+**Statut :** retenue (par l'utilisateur, le 2026-12-10)
+
+Contexte : recadrages-FONC-07. Le code hors domaine avait des méthodes d'une
+centaine de lignes et des `if` imbriqués dans deux boucles, sans que le build
+le signale. Une mesure ponctuelle avec PMD 7 en a trouvé 30 ; corrigés par
+refactor, ils peuvent revenir.
+Choix proposé :
+- `maven-pmd-plugin` (3.28.0, compatible Java 25) branché sur `verify`
+  (`pmd:check`, échec du build au premier constat), sur `src/main/java`.
+- Règles limitées à la complexité, dans un fichier `pmd-regles.xml` à la
+  racine : `CognitiveComplexity` (seuil 10 par méthode),
+  `CyclomaticComplexity` (8 par méthode), `NcssCount` (20 par méthode),
+  `AvoidDeeplyNestedIfStmts` (2), `NPathComplexity` (50).
+- Pas d'exclusion par annotation : un dépassement se corrige ou se discute.
+Écarté : SonarQube (serveur à faire tourner, hors de portée d'un CLI
+local) ; Checkstyle (style plus que complexité) ; le jeu de règles complet
+de PMD (bruit, conventions contraires au projet).

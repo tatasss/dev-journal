@@ -69,7 +69,7 @@ Maven Wrapper (D-0008) : `.\mvnw.cmd` sous PowerShell, `./mvnw` sous bash.
 
 | But | Commande | Remarque |
 |---|---|---|
-| Build complet | `.\mvnw.cmd verify` | compile (`-Xlint:all -Werror`), tests unitaires + ArchUnit, jar `target/dev-journal.jar` + `dev-journal.cmd`, puis scénarios (`ScenariosIT`) et `LivraisonIT` ; doit rester vert |
+| Build complet | `.\mvnw.cmd verify` | compile (`-Xlint:all -Werror`), tests unitaires + ArchUnit, jar `target/dev-journal.jar` + `dev-journal.cmd`, puis scénarios (`ScenariosIT`) et `LivraisonIT`, puis complexité PMD (D-0026, `pmd-regles.xml`) ; doit rester vert |
 | Tests unitaires + ArchUnit | `.\mvnw.cmd test` | ArchUnit : `dev.journal.architecture.HexagoneTest` |
 | Un test | `.\mvnw.cmd test -Dtest=NomDuTest` | |
 | Scénarios bout à bout | `.\mvnw.cmd verify` | dans le build depuis 28/28 verts : un scénario rouge le casse ; résumé `N scenarios (…)` ; rapport HTML `target/cucumber/rapport.html` |

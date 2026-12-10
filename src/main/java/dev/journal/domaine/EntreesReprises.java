@@ -4,10 +4,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -16,41 +16,54 @@ import java.util.stream.Stream;
  */
 public final class EntreesReprises {
 
-    /** Session d'origine de chaque identifiant d'entrée, calculée une seule fois par identifiant. */
-    private final Map<String, Session> origineParEntree = new HashMap<>();
+    /** Ce que la règle regarde d'une session : son identifiant, les sessions dont elle est issue, ses entrées. */
+    public record Candidate(String id, Set<String> issueDe, List<Entree> entrees) {
 
-    /** Entrée la plus ancienne de chaque session, calculée une seule fois par session. */
-    private final Map<Session, Instant> entreeLaPlusAncienne = new IdentityHashMap<>();
-
-    private EntreesReprises(List<Session> sessions) {
-        Map<String, List<Session>> sessionsParEntree = new HashMap<>();
-        for (Session session : sessions) {
-            entreeLaPlusAncienne.put(session, entreeLaPlusAncienne(session));
-            Stream.concat(session.prompts().stream().map(PromptHumain::idEntree),
-                            session.appels().stream().map(AppelModele::idEntree))
-                    .flatMap(Optional::stream)
-                    .forEach(id -> sessionsParEntree.computeIfAbsent(id, cle -> new ArrayList<>()).add(session));
+        /** Horodatage de l'entrée la plus ancienne ; {@link Instant#MAX} sans entrée. */
+        public Instant entreeLaPlusAncienne() {
+            return entrees.stream().map(Entree::horodatage).min(Comparator.naturalOrder()).orElse(Instant.MAX);
         }
-        sessionsParEntree.forEach((id, candidates) -> origineParEntree.put(id, origine(candidates)));
+    }
+
+    /** Une entrée horodatée, avec son identifiant s'il est connu. */
+    public record Entree(Optional<String> id, Instant horodatage) {
+    }
+
+    private EntreesReprises() {
     }
 
     /** Les sessions, chaque entrée présente dans plusieurs d'entre elles ne restant que dans sa session d'origine. */
     public static List<Session> attribuer(List<Session> sessions) {
-        EntreesReprises reprises = new EntreesReprises(sessions);
-        return sessions.stream().map(reprises::sansEntreesDesAutres).toList();
+        Map<String, String> origines = origines(sessions.stream().map(EntreesReprises::candidate).toList());
+        return sessions.stream().map(session -> session.avecEntrees(
+                session.prompts().stream().filter(prompt -> garde(origines, prompt.idEntree(), session.id())).toList(),
+                session.appels().stream().filter(appel -> garde(origines, appel.idEntree(), session.id())).toList()))
+                .toList();
     }
 
-    private Session sansEntreesDesAutres(Session session) {
-        return session.avecEntrees(
-                session.prompts().stream().filter(prompt -> garde(prompt.idEntree(), session)).toList(),
-                session.appels().stream().filter(appel -> garde(appel.idEntree(), session)).toList());
+    /** Session d'origine (son identifiant) de chaque identifiant d'entrée présent dans les candidates. */
+    public static Map<String, String> origines(List<Candidate> candidates) {
+        Map<String, List<Candidate>> candidatesParEntree = new HashMap<>();
+        for (Candidate candidate : candidates) {
+            candidate.entrees().stream().map(Entree::id).flatMap(Optional::stream)
+                    .forEach(id -> candidatesParEntree.computeIfAbsent(id, cle -> new ArrayList<>()).add(candidate));
+        }
+        Map<Candidate, Instant> anciennetes = new HashMap<>();
+        Map<String, String> origines = new HashMap<>();
+        candidatesParEntree.forEach((id, avecEntree) -> origines.put(id, origine(avecEntree, anciennetes).id()));
+        return origines;
     }
 
     /** Une entrée reste dans la session si elle n'a pas d'identifiant, ou si la session est son origine. */
-    private boolean garde(Optional<String> idEntree, Session session) {
-        return idEntree.map(origineParEntree::get)
-                .map(origine -> origine.id().equals(session.id()))
-                .orElse(true);
+    private static boolean garde(Map<String, String> origines, Optional<String> idEntree, String idSession) {
+        return idEntree.map(origines::get).map(idSession::equals).orElse(true);
+    }
+
+    private static Candidate candidate(Session session) {
+        return new Candidate(session.id(), session.issueDe(), Stream.concat(
+                        session.prompts().stream().map(prompt -> new Entree(prompt.idEntree(), prompt.horodatage())),
+                        session.appels().stream().map(appel -> new Entree(appel.idEntree(), appel.horodatage())))
+                .toList());
     }
 
     /**
@@ -58,23 +71,17 @@ public final class EntreesReprises {
      * à défaut d'une seule (aucun lien, liens circulaires), celle dont l'entrée la plus ancienne est la plus ancienne,
      * puis celle dont l'identifiant est le plus petit, pour ne pas dépendre de l'ordre de lecture des fichiers.
      */
-    private Session origine(List<Session> candidates) {
-        List<Session> origines = candidates.stream()
+    private static Candidate origine(List<Candidate> candidates, Map<Candidate, Instant> anciennetes) {
+        List<Candidate> origines = candidates.stream()
                 .filter(session -> candidates.stream().noneMatch(autre -> session.issueDe().contains(autre.id())))
                 .toList();
         if (origines.size() == 1) {
             return origines.getFirst();
         }
         return (origines.isEmpty() ? candidates : origines).stream()
-                .min(Comparator.comparing((Session session) -> entreeLaPlusAncienne.get(session))
-                        .thenComparing(Session::id))
+                .min(Comparator.comparing((Candidate session) ->
+                                anciennetes.computeIfAbsent(session, Candidate::entreeLaPlusAncienne))
+                        .thenComparing(Candidate::id))
                 .orElseThrow();
-    }
-
-    private static Instant entreeLaPlusAncienne(Session session) {
-        return Stream.concat(session.prompts().stream().map(PromptHumain::horodatage),
-                        session.appels().stream().map(AppelModele::horodatage))
-                .min(Comparator.naturalOrder())
-                .orElse(Instant.MAX);
     }
 }

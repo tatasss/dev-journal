@@ -1,6 +1,10 @@
 package dev.journal.source.config;
 
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.InstructionsRepetees;
+import dev.journal.domaine.recadrages.LimitesExtrait;
+import dev.journal.domaine.recadrages.Marqueurs;
+import dev.journal.domaine.recadrages.Normalisation;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -18,9 +22,12 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Paramètres lus dans {@code config.properties} du dossier central (D-0005). */
 public final class ConfigurationProperties {
@@ -28,6 +35,9 @@ public final class ConfigurationProperties {
     private static final String CLE_JOUR = "semaine.reset.jour";
     private static final String CLE_HEURE = "semaine.reset.heure";
     private static final String CLE_CONSERVATION = "rapports.conservation.mois";
+    private static final String CLE_MARQUEURS = "recadrages.marqueurs";
+    private static final String CLE_MOTS_VIDES = "recadrages.mots-vides";
+    private static final String CLE_REPETITION = "recadrages.repetition.";
     private static final Period CONSERVATION_PAR_DEFAUT = Period.ofMonths(3);
     private static final DateTimeFormatter JOUR = new DateTimeFormatterBuilder()
             .parseCaseInsensitive()
@@ -42,10 +52,7 @@ public final class ConfigurationProperties {
     }
 
     public ReglageReset reglageReset() {
-        if (!Files.exists(fichier)) {
-            return ReglageReset.PAR_DEFAUT;
-        }
-        Properties proprietes = lire();
+        Properties proprietes = proprietes();
         String jour = proprietes.getProperty(CLE_JOUR);
         String heure = proprietes.getProperty(CLE_HEURE);
         return new ReglageReset(
@@ -55,10 +62,7 @@ public final class ConfigurationProperties {
 
     /** RG-0011 : durée de conservation des rapports. */
     public Period conservation() {
-        if (!Files.exists(fichier)) {
-            return CONSERVATION_PAR_DEFAUT;
-        }
-        String mois = lire().getProperty(CLE_CONSERVATION);
+        String mois = proprietes().getProperty(CLE_CONSERVATION);
         return mois == null ? CONSERVATION_PAR_DEFAUT : conservation(mois.strip());
     }
 
@@ -74,6 +78,74 @@ public final class ConfigurationProperties {
         }
         avertissements.add(avertissement(CLE_CONSERVATION, valeur, CONSERVATION_PAR_DEFAUT.getMonths() + " mois"));
         return CONSERVATION_PAR_DEFAUT;
+    }
+
+    /** recadrages-RG-0002 : marqueurs de recadrage ; une liste en configuration remplace la liste par défaut. */
+    public List<String> marqueurs() {
+        String valeur = proprietes().getProperty(CLE_MARQUEURS);
+        if (valeur == null) {
+            return Marqueurs.PAR_DEFAUT;
+        }
+        List<String> marqueurs =
+                Arrays.stream(valeur.split(",")).map(String::strip).filter(marqueur -> !marqueur.isEmpty()).toList();
+        if (marqueurs.isEmpty()) {
+            avertissements.add(avertissement(CLE_MARQUEURS, valeur, "(liste par défaut)"));
+            return Marqueurs.PAR_DEFAUT;
+        }
+        return marqueurs;
+    }
+
+    /** recadrages-RG-0006 : mots vides, normalisés ; une liste en configuration remplace la liste par défaut. */
+    public Set<String> motsVides() {
+        String valeur = proprietes().getProperty(CLE_MOTS_VIDES);
+        if (valeur == null) {
+            return InstructionsRepetees.MOTS_VIDES_PAR_DEFAUT;
+        }
+        Set<String> motsVides = Arrays.stream(valeur.split(","))
+                .flatMap(mot -> Normalisation.mots(mot).stream()).collect(Collectors.toUnmodifiableSet());
+        if (motsVides.isEmpty()) {
+            avertissements.add(avertissement(CLE_MOTS_VIDES, valeur, "(liste par défaut)"));
+            return InstructionsRepetees.MOTS_VIDES_PAR_DEFAUT;
+        }
+        return motsVides;
+    }
+
+    /** recadrages-RG-0006 : seuils des instructions répétées ; chacun illisible donne son défaut et un avertissement. */
+    public InstructionsRepetees.Seuils seuilsRepetition() {
+        InstructionsRepetees.Seuils defaut = InstructionsRepetees.Seuils.PAR_DEFAUT;
+        Properties proprietes = proprietes();
+        return new InstructionsRepetees.Seuils(
+                entier(proprietes, CLE_REPETITION + "mots-min", defaut.motsMin(), Integer.MAX_VALUE),
+                entier(proprietes, CLE_REPETITION + "part-min", defaut.partMin(), 100),
+                entier(proprietes, CLE_REPETITION + "mots-max", defaut.motsMax(), Integer.MAX_VALUE),
+                entier(proprietes, CLE_REPETITION + "sessions-min", defaut.sessionsMin(), Integer.MAX_VALUE));
+    }
+
+    /** recadrages-RG-0010 : limites des extraits ; chacune illisible, nulle ou négative donne son défaut et un avertissement. */
+    public LimitesExtrait limitesExtrait() {
+        LimitesExtrait defaut = LimitesExtrait.PAR_DEFAUT;
+        Properties proprietes = proprietes();
+        return new LimitesExtrait(
+                entier(proprietes, "recadrages.extrait.caracteres", defaut.caracteres(), Integer.MAX_VALUE),
+                entier(proprietes, "recadrages.extrait.outils", defaut.outils(), Integer.MAX_VALUE));
+    }
+
+    /** Un entier de 1 à {@code max} ; sinon la valeur par défaut et un avertissement (Q8). */
+    private int entier(Properties proprietes, String cle, int defaut, int max) {
+        String valeur = proprietes.getProperty(cle);
+        if (valeur == null) {
+            return defaut;
+        }
+        try {
+            int entier = Integer.parseInt(valeur.strip());
+            if (entier >= 1 && entier <= max) {
+                return entier;
+            }
+        } catch (NumberFormatException e) {
+            // Avertissement ci-dessous, comme pour une valeur hors bornes.
+        }
+        avertissements.add(avertissement(cle, valeur.strip(), String.valueOf(defaut)));
+        return defaut;
     }
 
     /** Avertissements sur les paramètres illisibles rencontrés lors des lectures (Q8). */
@@ -103,6 +175,11 @@ public final class ConfigurationProperties {
 
     private static String avertissement(String cle, String valeur, String retenue) {
         return "Paramètre " + cle + " illisible (« " + valeur + " ») : valeur par défaut " + retenue + " utilisée.";
+    }
+
+    /** Les paramètres du fichier ; aucun s'il n'existe pas (chaque paramètre prend alors sa valeur par défaut). */
+    private Properties proprietes() {
+        return Files.exists(fichier) ? lire() : new Properties();
     }
 
     private Properties lire() {
