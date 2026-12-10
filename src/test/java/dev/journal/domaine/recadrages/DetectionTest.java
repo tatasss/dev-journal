@@ -92,6 +92,22 @@ class DetectionTest {
                 .containsExactly(new Signal.Interruption(Optional.empty(), Optional.empty()));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : une commande interrompue est relevée comme interruption, une seule fois, même si une interruption textuelle la suit")
+    void commande_interrompue() {
+        Echange.ResultatOutil arretee = resultat("r-1", 90, "toolu_1", new Resultat.Interrompu());
+        JournalSession seule = journal("A", Set.of(), prompt("u-1", 0, "lance le build"),
+                appel("a-1", 60, "toolu_1", "mvnw verify"), arretee);
+        JournalSession suivie = journal("B", Set.of(), prompt("u-1", 0, "lance le build"),
+                appel("a-1", 60, "toolu_1", "mvnw verify"), arretee, interruption("i-1", 120));
+
+        Signal.Interruption pendantLeBuild =
+                new Signal.Interruption(Optional.of(new Signal.Outil("Bash", "mvnw verify")), Optional.empty());
+        assertThat(interruptions(seule)).containsExactly(new Occurrence(Categorie.INTERRUPTION, "A",
+                arretee.horodatage(), arretee.position(), pendantLeBuild));
+        assertThat(interruptions(suivie)).extracting(Occurrence::signal).containsExactly(pendantLeBuild);
+    }
+
     private List<Occurrence> interruptions(JournalSession journal) {
         return detection.occurrences(journal, Reprises.de(List.of(journal))).stream()
                 .filter(occurrence -> occurrence.categorie() == Categorie.INTERRUPTION).toList();

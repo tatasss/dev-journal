@@ -1,7 +1,9 @@
 package dev.journal.domaine.recadrages;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Une session → ses occurrences (RG-0002 à RG-0005, RG-0014). */
@@ -33,25 +35,46 @@ public final class Detection {
         return occurrences;
     }
 
-    /** RG-0003 : les interruptions, avec l'outil en cours. */
+    /** RG-0003 : les interruptions, avec l'outil en cours ; une commande interrompue n'est relevée qu'une fois. */
     private static List<Occurrence> interruptions(JournalSession journal, Reprises reprises) {
         List<Occurrence> occurrences = new ArrayList<>();
+        Map<String, Echange.AppelOutil> appels = new HashMap<>();
         Optional<Echange.AppelOutil> enCours = Optional.empty();
+        boolean commandeInterrompueJusteAvant = false;
         for (Echange echange : journal.echanges()) {
+            boolean commandeInterrompue = false;
             switch (echange) {
-                case Echange.AppelOutil appel -> enCours = Optional.of(appel);
-                case Echange.ResultatOutil resultat when !(resultat.resultat() instanceof Resultat.Interrompu) ->
-                        enCours = enCours.filter(appel -> !appel.id().equals(resultat.idAppel()));
-                case Echange.Interruption interruption when reprises.propre(journal, interruption) ->
-                        occurrences.add(new Occurrence(Categorie.INTERRUPTION, journal.id(),
-                                interruption.horodatage(), interruption.position(), new Signal.Interruption(
-                                        enCours.map(appel -> new Signal.Outil(appel.nom(), appel.cible())),
-                                        Optional.empty())));
+                case Echange.AppelOutil appel -> {
+                    appels.put(appel.id(), appel);
+                    enCours = Optional.of(appel);
+                }
+                case Echange.ResultatOutil resultat when resultat.resultat() instanceof Resultat.Interrompu -> {
+                    commandeInterrompue = true;
+                    if (reprises.propre(journal, resultat)) {
+                        occurrences.add(interruption(journal, resultat, Optional.ofNullable(appels.get(resultat.idAppel()))));
+                    }
+                }
+                case Echange.ResultatOutil resultat -> {
+                    String id = resultat.idAppel();
+                    enCours = enCours.filter(appel -> !appel.id().equals(id));
+                }
+                case Echange.Interruption interruption -> {
+                    if (!commandeInterrompueJusteAvant && reprises.propre(journal, interruption)) {
+                        occurrences.add(interruption(journal, interruption, enCours));
+                    }
+                }
                 default -> {
                     // Les autres échanges ne changent pas l'outil en cours.
                 }
             }
+            commandeInterrompueJusteAvant = commandeInterrompue;
         }
         return occurrences;
+    }
+
+    private static Occurrence interruption(JournalSession journal, Echange echange, Optional<Echange.AppelOutil> outil) {
+        return new Occurrence(Categorie.INTERRUPTION, journal.id(), echange.horodatage(), echange.position(),
+                new Signal.Interruption(outil.map(appel -> new Signal.Outil(appel.nom(), appel.cible())),
+                        Optional.empty()));
     }
 }
