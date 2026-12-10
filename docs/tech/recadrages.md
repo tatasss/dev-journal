@@ -1,6 +1,6 @@
 # recadrages — Cadrage technique
 
-**Statut :** brouillon
+**Statut :** validée
 **Fiche fonctionnelle :** [features/recadrages.md](../features/recadrages.md) (validée)
 **Décisions appliquées :** D-0001 à D-0020 et D-0022 ([decisions.md](../decisions.md)).
 
