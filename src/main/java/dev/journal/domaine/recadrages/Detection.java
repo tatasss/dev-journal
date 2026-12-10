@@ -41,7 +41,9 @@ public final class Detection {
         Map<String, Echange.AppelOutil> appels = new HashMap<>();
         Optional<Echange.AppelOutil> enCours = Optional.empty();
         boolean commandeInterrompueJusteAvant = false;
+        int sansPrompt = -1; // indice de la dernière interruption qui attend son prompt rattaché
         for (Echange echange : journal.echanges()) {
+            int avant = occurrences.size();
             boolean commandeInterrompue = false;
             switch (echange) {
                 case Echange.AppelOutil appel -> {
@@ -68,6 +70,16 @@ public final class Detection {
                 }
             }
             commandeInterrompueJusteAvant = commandeInterrompue;
+            if (occurrences.size() > avant) {
+                sansPrompt = occurrences.size() - 1; // une interruption plus récente prend le prompt suivant
+            } else if (echange instanceof Echange.Prompt prompt && sansPrompt >= 0) {
+                Occurrence occurrence = occurrences.get(sansPrompt);
+                Signal.Interruption signal = (Signal.Interruption) occurrence.signal();
+                occurrences.set(sansPrompt, new Occurrence(occurrence.categorie(), occurrence.session(),
+                        occurrence.horodatage(), occurrence.position(),
+                        new Signal.Interruption(signal.outil(), Optional.of(prompt.texte()))));
+                sansPrompt = -1;
+            }
         }
         return occurrences;
     }

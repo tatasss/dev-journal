@@ -108,6 +108,17 @@ class DetectionTest {
         assertThat(interruptions(suivie)).extracting(Occurrence::signal).containsExactly(pendantLeBuild);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : le prompt rattaché est le premier prompt humain qui suit l'interruption dans la session")
+    void prompt_rattache() {
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "lance le build"),
+                reponse("a-1", 60, "Je lance"), interruption("i-1", 120), prompt("u-2", 180, "attends, d'abord les tests"),
+                prompt("u-3", 240, "puis le build"));
+
+        assertThat(interruptions(a)).extracting(Occurrence::signal)
+                .containsExactly(new Signal.Interruption(Optional.empty(), Optional.of("attends, d'abord les tests")));
+    }
+
     private List<Occurrence> interruptions(JournalSession journal) {
         return detection.occurrences(journal, Reprises.de(List.of(journal))).stream()
                 .filter(occurrence -> occurrence.categorie() == Categorie.INTERRUPTION).toList();
