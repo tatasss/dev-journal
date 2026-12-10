@@ -6,14 +6,18 @@ import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.application.recadrages.port.SourceJournaux;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Releve;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -46,7 +50,15 @@ public final class ProduireReleve {
                 .filter(journal -> journal.prompts().stream().anyMatch(prompt -> periode.contient(prompt.horodatage())))
                 .toList();
         return depot.ecrire(dateFin, semaines.valeur(),
-                miseEnForme.mettreEnForme(new Releve(periode, analysees.size(), projets(analysees).size())));
+                miseEnForme.mettreEnForme(new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees))));
+    }
+
+    /** RG-0001 : le plus ancien prompt humain des sessions analysées, pour voir si la période est couverte. */
+    private static Optional<Instant> plusAncienPrompt(List<JournalSession> journaux) {
+        return journaux.stream()
+                .flatMap(journal -> journal.prompts().stream())
+                .map(Echange.Prompt::horodatage)
+                .min(Comparator.naturalOrder());
     }
 
     /** rapportHebdo-RG-0002 : le projet d'une session est son répertoire de lancement, ramené à la racine git. */

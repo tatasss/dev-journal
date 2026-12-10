@@ -97,6 +97,32 @@ class ProduireReleveTest {
         assertThat(miseEnForme.recu.projetsAnalyses()).isEqualTo(2);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0001 : une session sans répertoire de lancement est analysée et comptée sans projet")
+    void session_sans_repertoire() {
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le relevé")));
+        journaux.add(new JournalSession("S2", Optional.empty(), List.of(prompt(paris(12, 10, 11, 0), "corrige")),
+                Set.of()));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.sessionsAnalysees()).isEqualTo(2);
+        assertThat(miseEnForme.recu.projetsAnalyses()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : le plus ancien prompt humain est le plus ancien des sessions analysées, même avant la période")
+    void plus_ancien_prompt() {
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(11, 2, 9, 30), "reprends le cadrage"),
+                prompt(paris(12, 10, 10, 0), "ajoute le relevé")));
+        journaux.add(journal("S2", "D:/dev/emploie", prompt(paris(11, 19, 9, 30), "corrige le formulaire")));
+        journaux.add(journal("S3", "D:/dev/emploie", prompt(paris(10, 1, 9, 30), "hors période")));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.plusAncienPrompt()).hasValue(paris(11, 2, 9, 30));
+    }
+
     private static final class GitEnMemoire implements HistoriqueGit {
         private final List<Path> depots = new ArrayList<>();
 
