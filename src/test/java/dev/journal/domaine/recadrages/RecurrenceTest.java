@@ -61,6 +61,15 @@ class RecurrenceTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0012 : un motif dont aucune session n'a de projet a pour portée « inconnu » (recadrages-TECH-03)")
+    void portee_sans_projet() {
+        Recurrence recurrence = Recurrence.de(new Motif(Categorie.REFUS, "hook bloquer-git",
+                List.of(refus("S1", "2026-12-10T09:00:00Z"))), Map.of(), QUATRE_SEMAINES);
+
+        assertThat(recurrence.portee(NOMS)).isEqualTo("inconnu");
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0009 : un revert compte 0 session et son projet")
     void revert() {
         String hash = "1111111111111111111111111111111111111111";

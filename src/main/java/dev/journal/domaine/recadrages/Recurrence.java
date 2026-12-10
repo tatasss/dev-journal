@@ -20,6 +20,9 @@ public record Recurrence(int occurrences, int sessions, Set<Projet> projets, int
     /** Le nom du projet s'il n'en touche qu'un, sinon « plusieurs projets » et leurs noms, dans l'ordre alphabétique. */
     public String portee(Map<Projet, String> noms) {
         List<String> tries = projets.stream().map(noms::get).sorted().toList();
+        if (tries.isEmpty()) {
+            return "inconnu"; // RG-0012 : aucune session du motif n'a de répertoire de lancement.
+        }
         return tries.size() == 1 ? tries.getFirst() : "plusieurs projets (" + String.join(", ", tries) + ")";
     }
 

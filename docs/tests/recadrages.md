@@ -337,6 +337,7 @@ Récurrence :
 - un motif compte ses occurrences, ses sessions, ses projets et ses semaines distincts
 - un motif d'un seul projet a pour portée le nom de ce projet
 - un motif de plusieurs projets a pour portée « plusieurs projets » et la liste de leurs noms
+- un motif dont aucune session n'a de projet a pour portée « inconnu » (ajouté en revue technique, recadrages-TECH-03)
 - un revert compte 0 session et son projet
 
 Tri :
