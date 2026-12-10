@@ -347,8 +347,8 @@ unitaire, exception consignée au cadrage technique.
 # Revue technique de RG-0013 (entrées reprises)
 
 **Date :** 2026-12-10
-**Branche / commit relu :** feat/recadrages @ 4b7af14 (`git diff master...feat/recadrages`, de 246e8eb à 4b7af14 ; corrections jusqu'à 7713b04)
-**Outils :** au départ : build ✓ · tests ✓ (232) · scénarios 36/36 · ArchUnit ✓ · `LivraisonIT` ✓ · PIT 95 % (95/100, 5 survivants, tous dans `EntreesReprises.origine` ; lignes 208/208). Après corrections : build ✓ · tests ✓ (234) · scénarios 36/36 · ArchUnit ✓ · `LivraisonIT` ✓ · PIT 100 % (101/101, lignes 214/214)
+**Branche / commit relu :** feat/recadrages @ 4b7af14 (`git diff master...feat/recadrages`, de 246e8eb à 4b7af14 ; corrections jusqu'à 37c7666)
+**Outils :** au départ : build ✓ · tests ✓ (232) · scénarios 36/36 · ArchUnit ✓ · `LivraisonIT` ✓ · PIT 95 % (95/100, 5 survivants, tous dans `EntreesReprises.origine` ; lignes 208/208). Après corrections : build ✓ · tests ✓ (236) · scénarios 36/36 · ArchUnit ✓ · `LivraisonIT` ✓ · PIT 100 % (102/102, lignes 213/213)
 
 Livrables relus : le diff, `docs/tech/rapportHebdo.md` (section « Entrées
 reprises » et matrice), `docs/tests/rapportHebdo.md`, `docs/decisions.md`,
@@ -360,9 +360,9 @@ reprises » et matrice), `docs/tests/rapportHebdo.md`, `docs/decisions.md`,
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 1 | 0 | 0 | 0 |
-| mineur | 1 | 0 | 0 | 2 |
+| mineur | 3 | 0 | 0 | 0 |
 
-Deux tests unitaires ajoutés en revue (ajout pur, consignés dans
+Quatre tests unitaires ajoutés en revue (ajout pur, consignés dans
 `docs/tests/rapportHebdo.md`) ; aucun scénario ni test existant modifié.
 Point toujours ouvert, hors constat : le départage par identifiant de session
 le plus petit, à égalité d'ancienneté, n'est pas écrit dans RG-0013 ; le
@@ -425,10 +425,13 @@ cadrage le note « à confirmer ».
   identifiant n'est jamais reprise, sans dire si un identifiant vide en est
   un. Ce cas n'a pas été observé dans les sessions réelles.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter. Option : traiter un identifiant vide comme
-  absent (test rouge dans `JsonlSourceSessionsTest`, puis
-  `isTextual() && !asText().isEmpty()`). Ou accepter tel quel.
-- **Décision importante requise :** oui, mineure (précise le cadrage)
+- **Décision :** corrigé (commit 1308445), option choisie par l'utilisateur
+  le 2026-12-10 : un identifiant vide est traité comme absent. Preuves rouges :
+  `JsonlSourceSessionsTest.prompt_a_uuid_vide` et `appel_a_request_id_vide`
+  (un appel au `requestId` vide est identifié par l'`uuid` de son premier
+  morceau). La clé de regroupement des morceaux d'un appel (RG-0005) n'est
+  pas changée.
+- **Décision importante requise :** oui, mineure (précise le cadrage ; tranchée)
 
 ### rapportHebdo-TECH-19 — Session reconstruite champ par champ dans `EntreesReprises`
 
@@ -441,9 +444,10 @@ cadrage le note « à confirmer ».
   cette recopie compilera encore en appelant l'ancien constructeur et
   perdra le nouveau champ sans le signaler.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter. Option : une méthode
-  `Session.avecEntrees(prompts, appels)`, seul endroit qui recopie les
-  autres champs (refactor, comportement inchangé).
+- **Décision :** corrigé (commit 37c7666, `refactor:`), option choisie par
+  l'utilisateur le 2026-12-10 : `Session.avecEntrees(prompts, appels)`,
+  seul endroit qui recopie les autres champs ; comportement inchangé, tests
+  verts.
 - **Décision importante requise :** non (choix de conception mineur)
 
 ## Points de la checklist vérifiés sans constat

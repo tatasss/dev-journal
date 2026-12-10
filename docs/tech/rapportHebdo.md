@@ -238,7 +238,8 @@ sans commit : « Aucun commit cette semaine. » ; sans dépôt : `## Commits` pu
 - *Lecture* (`JsonlSourceSessions`) : un `PromptHumain` porte l'identifiant
   de son entrée (`uuid`) ; un `AppelModele` porte son `requestId`, ou à défaut
   l'`uuid` de son premier morceau (la copie garde les deux). Une entrée sans
-  identifiant n'est jamais considérée comme reprise. `Session.issueDe` reçoit
+  identifiant n'est jamais considérée comme reprise ; un identifiant vide
+  compte comme absent (rapportHebdo-TECH-18). `Session.issueDe` reçoit
   les `sessions[].id` des entrées `derived-from`, sauf la session elle-même
   (`compact`), quel que soit `via`.
 - *Règle* (`EntreesReprises.attribuer(List<Session>)`, domaine, pure) : pour
