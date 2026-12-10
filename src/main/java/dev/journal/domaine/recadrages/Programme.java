@@ -8,6 +8,8 @@ import java.util.regex.Pattern;
 /** RG-0014 : le programme lancé par une commande shell, qui sert à regrouper les commandes en échec. */
 public final class Programme {
 
+    /** Programme d'une commande vide. */
+    public static final String INCONNU = "inconnu";
     /** Extensions d'exécutables retirées ; une autre extension est gardée. */
     private static final List<String> EXTENSIONS = List.of(".cmd", ".exe", ".bat", ".ps1", ".sh");
     /** Commandes qui changent de répertoire, sautées (en minuscules). */
@@ -32,7 +34,8 @@ public final class Programme {
                 return nomDeFichier(mots.getFirst());
             }
         }
-        return nomDeFichier(mots(commande).getFirst());
+        List<String> mots = mots(commande);
+        return mots.isEmpty() ? INCONNU : nomDeFichier(mots.getFirst());
     }
 
     /** Une valeur qui commence par une lettre ou par un chemin est une commande, pas une constante. */

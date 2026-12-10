@@ -81,4 +81,10 @@ class ProgrammeTest {
     void seulement_des_segments_sautes() {
         assertThat(Programme.de("cd src && pushd docs")).isEqualTo("cd");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : une commande vide a pour programme « inconnu »")
+    void commande_vide() {
+        assertThat(Programme.de("   ")).isEqualTo("inconnu");
+    }
 }
