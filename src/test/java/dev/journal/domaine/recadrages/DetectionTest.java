@@ -60,6 +60,15 @@ class DetectionTest {
         assertThat(detection.occurrences(b, reprises)).isEmpty();
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0007 : deux prompts de même texte et d'identifiants différents sont deux occurrences (vrais renvois)")
+    void vrais_renvois() {
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "ajoute un cache"), prompt("u-2", 60, "non, pas ça"),
+                prompt("u-3", 120, "non, pas ça"));
+
+        assertThat(detection.occurrences(a, Reprises.de(List.of(a)))).hasSize(2);
+    }
+
     private static Echange.Prompt prompt(String uuid, int secondes, String texte) {
         return new Echange.Prompt(DIX_DECEMBRE.plusSeconds(secondes), Optional.of(uuid),
                 new Position(Path.of("s.jsonl"), secondes + 1), texte);
