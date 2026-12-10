@@ -402,3 +402,24 @@ Choix proposé :
 de l'autre fonctionnalité, qui grossirait de quelques centaines de lignes ;
 règle 13) ; un état `static` partagé (fuites entre scénarios, nettoyage à la
 main).
+
+## D-0025 — Reverts : hash et message complets sans changer `Commit`
+
+**Statut :** proposée
+
+Contexte : D-0022 prévoit que `Commit` gagne le hash complet et le message
+complet (RG-0008 de recadrages), les tests de rapportHebdo restant inchangés
+et verts. Mais `GitCliHistoriqueTest.champs_d_un_commit` (rapportHebdo-RG-0008)
+compare un `Commit` entier par égalité de record : deux composants de plus le
+rendent rouge, sauf à modifier ce test (interdit) ou à redéfinir `equals` de
+`Commit` pour ignorer deux de ses composants (surprenant pour un record).
+Choix proposé :
+- `Commit` reste tel quel. Le port `HistoriqueGit` gagne une méthode
+  `commitsDetailles(Path depot)` qui rend des `CommitDetaille(Commit commit,
+  String hash, String message)` (record du domaine, à côté de `Commit`),
+  lus par le même `git log --all` avec `%H` en plus.
+- `commits(depot)` garde son comportement : rapportHebdo ne change pas, ses
+  tests restent inchangés et verts.
+Écarté : ajouter les deux champs à `Commit` avec un `equals` réduit ;
+adapter le test de rapportHebdo ; un second port propre à recadrages (même
+commande git, même adaptateur, deux interfaces pour une seule source).
