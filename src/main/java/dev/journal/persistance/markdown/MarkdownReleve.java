@@ -198,7 +198,6 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                         .map(ligne -> "« " + masque(ligne) + " »").orElse("première ligne « inconnue »");
                 case Signal.Recadrage recadrage -> "marqueurs : " + String.join(", ", recadrage.marqueurs());
                 case Signal.Interruption interruption -> pendant(interruption);
-                default -> "";
             };
         }
 
