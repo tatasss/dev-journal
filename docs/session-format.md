@@ -64,6 +64,15 @@ Bruit à ignorer en v0 : `api-request*`, `data-flow-*`, `attachment`,
 | Accord ponctuel humain | `source: "user_temporary"` | 123 |
 | Refus humain explicite d'un outil | `decision: reject, source: user` | **0 observé** (mode auto quasi permanent) |
 
+Forme de `permissionDecision` (relevé des clés le 2026-12-10) : un objet
+`{decision, source, reasonType?, reasonCode?, ruleSource?, grantScope?,
+classifierCategory?}` porté par l'entrée `user` du `tool_result`. Les refus
+ont `decision: "reject"` et `reasonType` dans l'objet : `hook` (source
+`hook`), `classifier` (source `config`, avec `classifierCategory`),
+`safetyCheck` (source `config`). Les accords ont `decision: "accept"`, avec
+`reasonType` `classifier`, `mode`, `rule`, `other`, `hook` ou sans, ou
+`source: "user_temporary"`.
+
 → Le recadrage humain passe surtout par **le texte des prompts** (« non »,
 « pas ça », « annule »…), pas par des refus d'outils. À traiter en v1 par
 heuristiques lexicales ; les reverts viennent de `git log`.
