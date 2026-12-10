@@ -2,7 +2,7 @@
 
 **Date :** 2026-12-10
 **Branche / commit relu :** feat/recadrages @ b866d21
-**Outils :** build ✓ · tests ✓ (476) · scénarios 82/82 · ArchUnit ✓
+**Outils :** build ✓ · tests ✓ (479) · scénarios 82/82 · ArchUnit ✓
 
 Livrables relus : `docs/features/recadrages.md` (chaque CA),
 `src/test/resources/features/recadrages.feature`,
@@ -15,7 +15,7 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 0 | 0 | 0 | 1 |
+| majeur | 1 | 0 | 0 | 0 |
 | mineur | 1 | 0 | 0 | 4 |
 
 ## Constats
@@ -109,13 +109,14 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
 - **Preuve :** `JsonlSourceJournauxTest.resume_de_compaction`,
   `sortie_de_commande_shell`, `commande_claude_code` : rouges (vérifié en
   levant `@Disabled`), commités désactivés (commit 072d384).
-- **Décision :** à discuter : la correction change le comportement visible de
-  rapportHebdo, fonctionnalité déjà mergée (règle 13, « Une fonctionnalité
-  qui en touche une autre »).
-- **Décision importante requise :** oui : corriger ici, sur
-  `feat/recadrages`, la reconnaissance partagée (rapportHebdo-RG-0004 n'est
-  pas modifiée, seul son respect l'est), ou ouvrir une correction à part pour
-  rapportHebdo.
+- **Décision :** corrigé sur `feat/recadrages`, choix de l'utilisateur le
+  2026-12-10 (« Ici, sur la branche ») : commits 404b247 (résumé de
+  compaction), 11dafa4 (sortie de `!…`), 5888872 (commande `/…`), chacun
+  avec sa preuve réactivée comme premier rouge. rapportHebdo-RG-0004 n'est
+  pas modifiée : la reconnaissance partagée la respecte désormais, ce qui
+  change aussi les rapports de rapportHebdo (prompts comptés). Tests de
+  rapportHebdo inchangés et verts.
+- **Décision importante requise :** oui, tranchée.
 
 ### recadrages-FONC-05 — Programme d'une commande mal nommé pour certaines formes de shell
 
@@ -198,6 +199,10 @@ dans le dossier central de l'utilisateur ; rien n'en est recopié ici.
   (5 motifs), 46 erreurs d'outils (36 motifs), 115 commandes en échec
   (37 motifs), 2 instructions répétées, 1 revert co-écrit par Claude.
 - Constats : FONC-04, FONC-05, FONC-06.
+- Relancée après la correction de FONC-04 (build ✓, 479 tests, scénarios
+  82/82) : mêmes 58 sessions ; 14 recadrages par le texte au lieu de 19,
+  1 instruction répétée au lieu de 2, 47 masquages au lieu de 55 ; plus aucun
+  résumé de compaction, sortie de `!…` ni commande `/…` dans le relevé.
 - Faux positifs des marqueurs (Q2 : liste à ajuster après la première
   recette) : « arrêter » dans « on va s'arrêter là pour cette session »,
   « annule » dans une réponse à une question de Claude. Réglable par
