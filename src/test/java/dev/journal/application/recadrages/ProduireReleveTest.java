@@ -183,6 +183,17 @@ class ProduireReleveTest {
         assertThat(git.lus).containsExactly(depotProjet);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0008 : un projet sans dépôt git n'a pas de revert, sans échec du relevé")
+    void projet_sans_depot() {
+        journaux.add(journal("S1", "D:/dev/sans-git", prompt(paris(12, 10, 10, 0), "range les notes")));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.reverts()).isEmpty();
+        assertThat(depot.releves).hasSize(1);
+    }
+
     private static CommitDetaille commitDetaille(String hash, Instant dateAuteur, String message) {
         return new CommitDetaille(new Commit(hash.substring(0, 7), dateAuteur, message.lines().findFirst().orElse(""),
                 false), hash, message);
