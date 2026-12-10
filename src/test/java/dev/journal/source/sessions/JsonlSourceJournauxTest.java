@@ -3,6 +3,7 @@ package dev.journal.source.sessions;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.journal.application.recadrages.port.LectureJournaux;
 import dev.journal.domaine.recadrages.Echange;
@@ -125,6 +126,23 @@ class JsonlSourceJournauxTest {
         assertThat(journaux().getFirst().issueDe()).containsExactly(AUTRE);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : un bloc text d'une entrée assistant est une réponse, un bloc tool_use un appel d'outil avec son nom et sa cible")
+    void reponse_et_appel_d_outil() throws IOException {
+        ObjectNode assistant = assistant("2026-12-10T09:01:00Z");
+        ArrayNode contenu = (ArrayNode) assistant.get("message").get("content");
+        contenu.addObject().put("type", "text").put("text", "Je lance les tests.");
+        contenu.addObject().put("type", "tool_use").put("id", "toolu_1").put("name", "Bash")
+                .putObject("input").put("command", "mvnw test").put("description", "Lance les tests");
+        Path fichier = ecrireSession(entree("attachment"), avecUuid(assistant.toString(), "a-1"));
+
+        assertThat(journaux().getFirst().echanges()).containsExactly(
+                new Echange.Reponse(Instant.parse("2026-12-10T09:01:00Z"), Optional.of("a-1"), new Position(fichier, 2),
+                        "Je lance les tests."),
+                new Echange.AppelOutil(Instant.parse("2026-12-10T09:01:00Z"), Optional.of("a-1"),
+                        new Position(fichier, 2), "toolu_1", "Bash", "mvnw test"));
+    }
+
     private List<JournalSession> journaux() {
         return new JsonlSourceJournaux(dossierSessions).journaux().journaux();
     }
@@ -143,6 +161,12 @@ class JsonlSourceJournauxTest {
         entree.putObject("origin").put("kind", "human");
         entree.putObject("message").put("role", "user").put("content", texte);
         return entree.toString();
+    }
+
+    private static ObjectNode assistant(String horodatage) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "assistant").put("cwd", CWD).put("timestamp", horodatage);
+        entree.putObject("message").put("role", "assistant").put("model", "claude-opus-5-5").putArray("content");
+        return entree;
     }
 
     private static String entree(String type) {

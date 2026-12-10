@@ -51,6 +51,20 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                     lecture.echanges.add(new Echange.Prompt(lue.horodatage().get(), LectureJsonl.idEntree(entree),
                             position, entree.path("message").path("content").asText()));
                 }
+                if (lue.type().equals("assistant") && lue.horodatage().isPresent()) {
+                    for (JsonNode bloc : entree.path("message").path("content")) {
+                        switch (bloc.path("type").asText()) {
+                            case "text" -> lecture.echanges.add(new Echange.Reponse(lue.horodatage().get(),
+                                    LectureJsonl.idEntree(entree), position, bloc.path("text").asText()));
+                            case "tool_use" -> lecture.echanges.add(new Echange.AppelOutil(lue.horodatage().get(),
+                                    LectureJsonl.idEntree(entree), position, bloc.path("id").asText(),
+                                    bloc.path("name").asText(), bloc.path("input").path("command").asText()));
+                            default -> {
+                                // thinking et autres blocs : sans effet sur le relevé.
+                            }
+                        }
+                    }
+                }
                 LectureJsonl.issueDe(entree, id, lecture.issueDe);
             });
             return Optional.of(new JournalSession(id, lecture.repertoireLancement, lecture.echanges, lecture.issueDe,

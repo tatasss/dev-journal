@@ -22,4 +22,9 @@ public sealed interface Echange {
     /** Réponse en texte de Claude. */
     record Reponse(Instant horodatage, Optional<String> idEntree, Position position, String texte) implements Echange {
     }
+
+    /** Appel d'outil par Claude : son identifiant, le nom de l'outil et sa cible (commande, fichier…). */
+    record AppelOutil(Instant horodatage, Optional<String> idEntree, Position position, String id, String nom,
+                      String cible) implements Echange {
+    }
 }
