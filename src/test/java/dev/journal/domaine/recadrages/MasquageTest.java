@@ -38,6 +38,32 @@ class MasquageTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0015 : une suite de 32 caractères lettres, chiffres, -, _ mêlant lettres et chiffres est masquée")
+    void suite_de_32() {
+        String suite = "a1b2c3d4-e5f6_a7b8c9d0e1f2a3b4c5";
+
+        assertThat(suite).hasSize(32);
+        assertThat(Masquage.masquer("clé " + suite + " fin").texte()).isEqualTo("clé [secret masqué] fin");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : une suite de 31 caractères ne l'est pas")
+    void suite_de_31() {
+        String suite = "a1b2c3d4-e5f6_a7b8c9d0e1f2a3b4c";
+
+        assertThat(suite).hasSize(31);
+        assertThat(Masquage.masquer("clé " + suite + " fin").texte()).isEqualTo("clé " + suite + " fin");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : une suite de 40 lettres sans chiffre ne l'est pas")
+    void quarante_lettres() {
+        String suite = "abcdefghij".repeat(4);
+
+        assertThat(Masquage.masquer(suite).texte()).isEqualTo(suite);
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0015 : Authorization: Bearer <jeton> masque le jeton")
     void bearer() {
         assertThat(Masquage.masquer("-H \"Authorization: Bearer abc.def\" https://exemple.invalid").texte())

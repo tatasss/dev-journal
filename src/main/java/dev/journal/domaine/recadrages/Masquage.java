@@ -6,7 +6,8 @@ import java.util.regex.Pattern;
 
 /**
  * RG-0015 : remplace par « [secret masqué] » tout ce qui ressemble à un secret, et compte les remplacements. Les faux
- * positifs sont acceptés. Les règles s'appliquent dans l'ordre : nom évocateur, puis jetons de forme connue.
+ * positifs sont acceptés. Les règles s'appliquent dans l'ordre : nom évocateur, jetons de forme connue, puis suites de
+ * 32 caractères.
  */
 public record Masquage(String texte, int masquages) {
 
@@ -24,7 +25,10 @@ public record Masquage(String texte, int masquages) {
             Pattern.compile("(\\b(?:password|mot de passe|token|secret|api_key|apikey|authorization)"
                             + "(?:\\s*[=:]\\s*|\\s+)(?:Bearer\\s+)?)\\S+",
                     Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
-            Pattern.compile("()(?<!" + JETON + ")(?:sk-|ghp_|gho_|github_pat_|xox|AKIA)" + JETON + "+"));
+            Pattern.compile("()(?<!" + JETON + ")(?:sk-|ghp_|gho_|github_pat_|xox|AKIA)" + JETON + "+"),
+            // Suite d'au moins 32 caractères de jeton, entière, mêlant lettres et chiffres.
+            Pattern.compile("()(?<!" + JETON + ")(?=" + JETON + "*[A-Za-z])(?=" + JETON + "*[0-9])" + JETON
+                    + "{32,}(?!" + JETON + ")"));
 
     public static Masquage masquer(String texte) {
         String resultat = texte;
