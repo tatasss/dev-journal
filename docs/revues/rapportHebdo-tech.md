@@ -505,7 +505,7 @@ restauré.
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 0 | 0 | 0 | 0 |
-| mineur | 0 | 0 | 0 | 1 |
+| mineur | 0 | 1 | 0 | 0 |
 
 Aucun test ni scénario ajouté ou modifié en revue.
 
@@ -530,12 +530,12 @@ Aucun test ni scénario ajouté ou modifié en revue.
 - **Preuve :** non démontré par un test du build ; constaté hors build
   (`jshell` sur `target/classes`) : `ecrire(new Projet(Path.of("_outils")), …)`
   rend `<dossier central>/_outils/2026-12-06.md`.
-- **Décision :** à discuter. Options : (a) accepter, cas non observé ;
+- **Décision :** accepté (choix de l'utilisateur le 2026-12-10 : cas non
+  observé, Claude Code enregistre un `cwd` absolu). Options écartées :
   (b) traiter un `cwd` relatif comme illisible à la lecture des sessions
-  (RG-0009, touche la source et sa RG) ; (c) donner à un nom réservé sans
-  parent un préfixe de repli, à définir (touche RG-0010, qui repasserait en
-  `brouillon`).
-- **Décision importante requise :** oui → choix entre (a), (b) et (c)
+  (RG-0009) ; (c) donner à un nom réservé sans parent un préfixe de repli
+  (RG-0010 repassant en `brouillon`).
+- **Décision importante requise :** oui, tranchée (option a)
 
 ## Points de la checklist vérifiés sans constat
 
