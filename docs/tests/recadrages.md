@@ -389,6 +389,7 @@ Règles (`Masquage`, domaine) :
 - la valeur après `password=`, `password: ` ou `password ` est masquée
 - `mot de passe`, `token`, `secret`, `api_key`, `apikey`, `authorization` déclenchent le même masquage, sans tenir compte de la casse
 - `Authorization: Bearer <jeton>` masque le jeton
+- une valeur entre guillemets (`"` ou `'`) est masquée en entier, guillemets compris, jusqu'au guillemet fermant ; sans guillemet fermant, jusqu'à la fin de la ligne (ajouté en revue technique, recadrages-TECH-08, RG-0015 revalidée)
 - un jeton commençant par `sk-`, `ghp_`, `gho_`, `github_pat_`, `xox` ou `AKIA` est masqué entier
 - un JWT (trois blocs base64 séparés par des points, le premier commençant par `eyJ`) est masqué
 - un JWT encodé en base64 standard (`+`, `/`, `=`) est masqué entier (ajouté en route)

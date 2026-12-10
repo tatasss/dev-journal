@@ -16,6 +16,12 @@ public record Masquage(String texte, int masquages) {
     /** Caractères d'un jeton : lettres, chiffres, {@code -} et {@code _}. */
     private static final String JETON = "[A-Za-z0-9_-]";
 
+    /**
+     * La valeur après un nom évocateur : entre guillemets, guillemets compris, jusqu'au guillemet fermant de la même
+     * ligne (sans lui, jusqu'à la fin de la ligne) ; sinon jusqu'au premier blanc (recadrages-TECH-08).
+     */
+    private static final String VALEUR = "(?:\"[^\"\\r\\n]*\"?|'[^'\\r\\n]*'?|\\S+)";
+
     /** Caractères d'un bloc base64, standard ou adapté aux URL. */
     private static final String BASE64 = "[A-Za-z0-9+/=_-]";
 
@@ -26,7 +32,7 @@ public record Masquage(String texte, int masquages) {
      */
     private static final List<Pattern> REGLES = List.of(
             Pattern.compile("(\\b(?:password|mot de passe|token|secret|api_key|apikey|authorization)"
-                            + "(?:\\s*[=:]\\s*|\\s+)(?:Bearer\\s+)?)\\S+",
+                            + "(?:\\s*[=:]\\s*|\\s+)(?:Bearer\\s+)?)" + VALEUR,
                     Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
             Pattern.compile("()(?<!" + JETON + ")(?:sk-|ghp_|gho_|github_pat_|xox|AKIA)" + JETON + "+"),
             // JWT : trois blocs base64 séparés par des points, le premier commençant par eyJ (en-tête « {" »).

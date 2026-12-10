@@ -2,7 +2,6 @@ package dev.journal.domaine.recadrages;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -17,11 +16,25 @@ class MasquageTest {
     }
 
     @Test
-    @Disabled("recadrages-TECH-08 : à discuter, RG-0015 ne dit pas où s'arrête une valeur entre guillemets")
     @DisplayName("recadrages-RG-0015 : une valeur entre guillemets qui contient des espaces est masquée entière (recadrages-TECH-08)")
     void valeur_entre_guillemets() {
         assertThat(Masquage.masquer("password=\"ma phrase secrète\" ensuite").texte())
                 .doesNotContain("phrase").doesNotContain("secrète");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : une valeur entre guillemets est masquée guillemets compris, jusqu'au guillemet fermant (recadrages-TECH-08)")
+    void valeur_entre_guillemets_exacte() {
+        assertThat(Masquage.masquer("non, prends password=\"ma phrase secrète\" à la place").texte())
+                .isEqualTo("non, prends password=[secret masqué] à la place");
+        assertThat(Masquage.masquer("token: 'a b c', suite").texte()).isEqualTo("token: [secret masqué], suite");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : sans guillemet fermant, la valeur est masquée jusqu'à la fin de la ligne (recadrages-TECH-08)")
+    void valeur_sans_guillemet_fermant() {
+        assertThat(Masquage.masquer("secret=\"ma phrase\nligne suivante").texte())
+                .isEqualTo("secret=[secret masqué]\nligne suivante");
     }
 
     @Test
