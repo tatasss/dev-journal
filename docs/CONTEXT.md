@@ -17,6 +17,14 @@ Rédigé à la main. Un terme défini ici a ce sens partout.
   alignée sur le reset hebdomadaire du forfait Claude ; désignée par la date
   de son dimanche de fin (voir rapportHebdo-RG-0001).
 - **Projet ciblé** : le répertoire sur lequel porte un rapport.
+- **Signal** : un événement relevé dans une session ou un dépôt : recadrage
+  par le texte, interruption, refus d'outil, erreur d'outil, commande en
+  échec, instruction répétée, revert (voir recadrages).
+- **Occurrence** : une apparition d'un signal, datée, rattachée à une session
+  et à un projet.
+- **Motif** : un groupe d'occurrences jugées identiques ou proches par une
+  règle déterministe (voir recadrages-RG-0009).
+- **Relevé** : le fichier produit par la fonctionnalité recadrages.
 
 ## Index des règles de gestion
 
