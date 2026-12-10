@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -315,6 +316,21 @@ class MarkdownReleveTest {
                   > **Dernière réponse :** J'ai renommé la classe en SemaineForfait.
                   > **Outils depuis le prompt précédent (2) :** Edit `src/Semaine.java` ; Bash `mvnw test`
                 """.formatted(Path.of("C:/sessions/S1.jsonl")));
+    }
+
+    @Test
+    @Disabled("recadrages-TECH-07 : à discuter, la forme d'un prompt de plusieurs lignes dans un titre de motif est à décider")
+    @DisplayName("recadrages-RG-0011 : un prompt de plusieurs lignes ne coupe pas le titre de son motif (recadrages-TECH-07)")
+    void titre_de_motif_sur_une_ligne() {
+        Occurrence recadrage = new Occurrence(Categorie.TEXTE, "S1", Instant.parse("2026-12-10T09:05:00Z"),
+                new Position(Path.of("C:/sessions/S1.jsonl"), 9),
+                new Signal.Recadrage("non\ngarde le nom Semaine", List.of("non")));
+
+        String texte = markdown.mettreEnForme(avecMotifs(List.of(mesure(Categorie.TEXTE, "x", 1, recadrage)),
+                extrait(recadrage)));
+
+        assertThat(texte.lines().filter(ligne -> ligne.startsWith("### « ")))
+                .singleElement().asString().contains("garde le nom Semaine").contains(" — 1 occurrence");
     }
 
     @Test
