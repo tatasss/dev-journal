@@ -577,7 +577,7 @@ commande, ramené au nom du fichier sans chemin ni extension (`.cmd`, `.exe`,
 
 ### recadrages-RG-0015 — Masquage des secrets
 
-**Statut :** brouillon (fin d'une valeur précisée le 2026-12-10, recadrages-TECH-08 ; à revalider)
+**Statut :** validée
 
 Les extraits recopient des textes écrits par l'utilisateur ou par les outils,
 qui peuvent contenir un secret collé par erreur. Avant d'écrire le relevé,
