@@ -124,6 +124,17 @@ class InstructionsRepeteesTest {
         assertThat(parDefaut.groupes(List.of(candidat("S1", 0, TESTS), candidat("S1", 60, TESTS)))).isEmpty();
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0006 : un groupe de prompts venant de 2 sessions est une instruction répétée et donne tous ses prompts")
+    void deux_sessions() {
+        Candidat premier = candidat("S1", 0, TESTS);
+        Candidat second = candidat("S1", 60, TESTS);
+        Candidat autreSession = candidat("S2", 120, TESTS);
+
+        assertThat(parDefaut.groupes(List.of(premier, second, autreSession)))
+                .extracting(InstructionsRepetees.Groupe::prompts).containsExactly(List.of(premier, second, autreSession));
+    }
+
     private static Candidat candidat(String session, int secondes, String texte) {
         Instant quand = Instant.parse("2026-12-10T09:00:00Z").plusSeconds(secondes);
         return new Candidat(session, new Echange.Prompt(quand, Optional.of(session + "-" + secondes),
