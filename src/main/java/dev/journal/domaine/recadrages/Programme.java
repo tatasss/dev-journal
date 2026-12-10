@@ -25,6 +25,7 @@ public final class Programme {
                 if (valeur.isEmpty() || !debutDeCommande(valeur.charAt(0))) {
                     continue;
                 }
+                return nomDeFichier(mots(valeur).getFirst());
             }
             List<String> mots = mots(segment).stream().dropWhile(Programme::estAffectation).toList();
             if (!mots.isEmpty() && !CHANGEMENTS_DE_REPERTOIRE.contains(mots.getFirst().toLowerCase(Locale.ROOT))) {

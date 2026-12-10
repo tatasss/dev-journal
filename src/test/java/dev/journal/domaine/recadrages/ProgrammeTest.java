@@ -61,4 +61,11 @@ class ProgrammeTest {
         assertThat(Programme.de("$ErrorActionPreference = 'Stop'; git status")).isEqualTo("git");
         assertThat(Programme.de("$n = 3; $m = $n; $t = (Get-Date); npm test")).isEqualTo("npm");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : dans $nom = <commande>, le programme est le premier mot après =, avec ou sans espaces autour")
+    void affectation_powershell_d_une_commande() {
+        assertThat(Programme.de("$p = Start-Process notepad -PassThru")).isEqualTo("Start-Process");
+        assertThat(Programme.de("$r=.\\mvnw.cmd test")).isEqualTo("mvnw");
+    }
 }
