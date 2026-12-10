@@ -6,13 +6,17 @@ import dev.journal.application.recadrages.port.SourceJournaux;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.Resultat;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Sessions principales lues comme des suites d'échanges pour le relevé des recadrages (format :
@@ -22,6 +26,9 @@ public final class JsonlSourceJournaux implements SourceJournaux {
 
     /** RG-0003 : marqueur d'interruption, variante « for tool use » comprise (docs/session-format.md). */
     private static final String INTERRUPTION = "[Request interrupted by user";
+    /** RG-0003 : notification de tâche d'une commande arrêtée par l'utilisateur (docs/session-format.md). */
+    private static final Pattern TACHE_ARRETEE =
+            Pattern.compile("<tool-use-id>([^<]+)</tool-use-id>.*<status>killed</status>", Pattern.DOTALL);
 
     private final Path dossierSessions;
 
@@ -42,6 +49,8 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             Optional<Path> repertoireLancement = Optional.empty();
             final List<Echange> echanges = new ArrayList<>();
             final Set<String> issueDe = new LinkedHashSet<>();
+            /** RG-0003 : commandes arrêtées par l'utilisateur, d'après les notifications de tâche. */
+            final Set<String> arretees = new HashSet<>();
         };
         try {
             int lignesIgnorees = LectureJsonl.parcourir(fichier, lue -> {
@@ -61,6 +70,11 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                             lecture.echanges.add(new Echange.Interruption(lue.horodatage().get(),
                                     LectureJsonl.idEntree(entree), position));
                         }
+                        if (bloc.path("type").asText().equals("tool_result")) {
+                            lecture.echanges.add(new Echange.ResultatOutil(lue.horodatage().get(),
+                                    LectureJsonl.idEntree(entree), position, bloc.path("tool_use_id").asText(),
+                                    new Resultat.Reussi()));
+                        }
                     }
                 }
                 if (lue.type().equals("assistant") && lue.horodatage().isPresent()) {
@@ -77,9 +91,23 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                         }
                     }
                 }
+                if (lue.type().equals("queue-operation")) {
+                    Matcher notification = TACHE_ARRETEE.matcher(entree.path("content").asText());
+                    if (notification.find()) {
+                        lecture.arretees.add(notification.group(1));
+                    }
+                }
                 LectureJsonl.issueDe(entree, id, lecture.issueDe);
             });
-            return Optional.of(new JournalSession(id, lecture.repertoireLancement, lecture.echanges, lecture.issueDe,
+            // RG-0003 (Q-T1) : la notification arrive après le résultat, qu'elle change en « interrompu ».
+            List<Echange> echanges = lecture.echanges.stream()
+                    .map(echange -> echange instanceof Echange.ResultatOutil resultat
+                            && lecture.arretees.contains(resultat.idAppel())
+                            ? new Echange.ResultatOutil(resultat.horodatage(), resultat.idEntree(), resultat.position(),
+                                    resultat.idAppel(), new Resultat.Interrompu())
+                            : echange)
+                    .toList();
+            return Optional.of(new JournalSession(id, lecture.repertoireLancement, echanges, lecture.issueDe,
                     lignesIgnorees));
         } catch (IOException e) {
             // RG-0012 : fichier verrouillé ou interdit, sauté sans faire échouer la lecture des autres.

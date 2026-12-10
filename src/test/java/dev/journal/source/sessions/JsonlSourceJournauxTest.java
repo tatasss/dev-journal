@@ -9,6 +9,7 @@ import dev.journal.application.recadrages.port.LectureJournaux;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.Resultat;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
@@ -153,6 +154,22 @@ class JsonlSourceJournauxTest {
                 Instant.parse("2026-12-10T09:02:00Z"), Optional.of("i-1"), new Position(fichier, 2)));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : une commande dont une notification de tâche killed porte le même tool-use-id a un résultat « interrompu », même avec un Exit code")
+    void commande_arretee() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw verify"),
+                resultat("2026-12-10T09:03:00Z", "toolu_1", true, "Exit code 137\n[INFO] Building"),
+                notification("toolu_1", "killed"));
+
+        assertThat(resultats()).containsExactly(new Echange.ResultatOutil(Instant.parse("2026-12-10T09:03:00Z"),
+                Optional.empty(), resultats().getFirst().position(), "toolu_1", new Resultat.Interrompu()));
+    }
+
+    private List<Echange.ResultatOutil> resultats() {
+        return journaux().getFirst().echanges().stream()
+                .filter(Echange.ResultatOutil.class::isInstance).map(Echange.ResultatOutil.class::cast).toList();
+    }
+
     private List<JournalSession> journaux() {
         return new JsonlSourceJournaux(dossierSessions).journaux().journaux();
     }
@@ -179,6 +196,28 @@ class JsonlSourceJournauxTest {
         entree.putObject("message").put("role", "user").putArray("content").addObject().put("type", "text")
                 .put("text", texte);
         return entree.toString();
+    }
+
+    private static String appelBash(String horodatage, String id, String commande) {
+        ObjectNode entree = assistant(horodatage);
+        ((ArrayNode) entree.get("message").get("content")).addObject().put("type", "tool_use").put("id", id)
+                .put("name", "Bash").putObject("input").put("command", commande);
+        return entree.toString();
+    }
+
+    private static String resultat(String horodatage, String idAppel, boolean erreur, String texte) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "user").put("cwd", CWD).put("timestamp", horodatage);
+        entree.putObject("message").put("role", "user").putArray("content").addObject().put("type", "tool_result")
+                .put("tool_use_id", idAppel).put("is_error", erreur).put("content", texte);
+        return entree.toString();
+    }
+
+    /** Notification de fin de tâche, forme observée (docs/session-format.md). */
+    private static String notification(String idAppel, String statut) {
+        return JSON.createObjectNode().put("type", "queue-operation").put("operation", "enqueue")
+                .put("timestamp", "2026-12-10T09:03:01Z").put("content", "<task-notification>\n<task-id>b1</task-id>\n"
+                        + "<tool-use-id>" + idAppel + "</tool-use-id>\n<status>" + statut + "</status>\n"
+                        + "</task-notification>").toString();
     }
 
     private static ObjectNode assistant(String horodatage) {

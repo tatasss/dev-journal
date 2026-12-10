@@ -27,6 +27,11 @@ public sealed interface Echange {
     record Interruption(Instant horodatage, Optional<String> idEntree, Position position) implements Echange {
     }
 
+    /** Résultat d'un appel d'outil, relié à l'appel par son identifiant. */
+    record ResultatOutil(Instant horodatage, Optional<String> idEntree, Position position, String idAppel,
+                         Resultat resultat) implements Echange {
+    }
+
     /** Appel d'outil par Claude : son identifiant, le nom de l'outil et sa cible (commande, fichier…). */
     record AppelOutil(Instant horodatage, Optional<String> idEntree, Position position, String id, String nom,
                       String cible) implements Echange {
