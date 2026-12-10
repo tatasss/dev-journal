@@ -48,3 +48,16 @@ Application (`RattachementProjet`) :
 - le total des tokens d'une semaine compte une fois un appel repris (preuve de rapportHebdo-FONC-02 : tokens)
 - une session issue d'une session d'un autre projet perd aussi ses entrées reprises
 - un projet dont la seule session ne contient, dans la semaine, que des prompts repris n'a pas de session dans la semaine (`sessionsParProjet`, RG-0012)
+
+## rapportHebdo-RG-0010 — Fichier de rapport (noms réservés en `_`)
+
+Seul l'ajout de 2026-12-09 (recadrages-RG-0011, Q11) est listé : le reste de
+la RG est couvert par les tests existants de `FichiersDepotRapportsTest`.
+Scénario ajouté au `.feature` (ajout pur) : RG-0010-CA-06, rouge.
+
+Nommage des sous-dossiers (`FichiersDepotRapports`) :
+
+- un nom qui commence par `_` est traité comme pris, même si aucun projet ne l'a reçu : le projet reçoit le nom préfixé par son parent
+- un nom préfixé qui commence encore par `_` est pris aussi : on remonte d'un parent de plus (`D:\_a\_outils` → `d-_a-_outils`)
+- un projet en `_` à la racine d'un lecteur reçoit le nom préfixé par la lettre du lecteur (`D:\_outils` → `d-_outils`)
+- deux projets en `_` de même nom reçoivent chacun leur nom préfixé (`D:\a\_outils` → `a-_outils`, `D:\b\_outils` → `b-_outils`)
