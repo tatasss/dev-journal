@@ -1,6 +1,7 @@
 package dev.journal.source.sessions;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -192,6 +193,20 @@ class JsonlSourceJournauxTest {
                 userTexte("2026-12-10T09:01:30Z", "[Request interrupted by user for tool use]"));
 
         assertThat(journaux().getFirst().echanges()).noneMatch(Echange.Interruption.class::isInstance);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0003 : [Request interrupted by user for tool use] sans refus juste avant rend « interrompu » le dernier appel d'outil sans résultat")
+    void marqueur_sans_refus_interrompt_l_appel() throws IOException {
+        Path fichier = ecrireSession(entree("attachment"), appelBash("2026-12-10T09:00:00Z", "toolu_0", "git status"),
+                resultat("2026-12-10T09:00:10Z", "toolu_0", false, "clean"),
+                appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw verify"),
+                userTexte("2026-12-10T09:02:00Z", "[Request interrupted by user for tool use]"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::idAppel, Echange.ResultatOutil::resultat)
+                .containsExactly(tuple("toolu_0", new Resultat.Reussi()), tuple("toolu_1", new Resultat.Interrompu()));
+        assertThat(journaux().getFirst().echanges()).filteredOn(Echange.Interruption.class::isInstance)
+                .extracting(Echange::position).containsExactly(new Position(fichier, 5));
     }
 
     private List<Echange.ResultatOutil> resultats() {

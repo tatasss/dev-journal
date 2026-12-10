@@ -26,6 +26,7 @@ public final class JsonlSourceJournaux implements SourceJournaux {
 
     /** RG-0003 : marqueur d'interruption, variante « for tool use » comprise (docs/session-format.md). */
     private static final String INTERRUPTION = "[Request interrupted by user";
+    private static final String INTERRUPTION_OUTIL = "[Request interrupted by user for tool use]";
     /** RG-0003 : notification de tâche d'une commande arrêtée par l'utilisateur (docs/session-format.md). */
     private static final Pattern TACHE_ARRETEE =
             Pattern.compile("<tool-use-id>([^<]+)</tool-use-id>.*<status>killed</status>", Pattern.DOTALL);
@@ -69,6 +70,11 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                     for (JsonNode bloc : entree.path("message").path("content")) {
                         if (bloc.path("type").asText().equals("text")
                                 && bloc.path("text").asText().startsWith(INTERRUPTION) && !lecture.refusJusteAvant) {
+                            if (bloc.path("text").asText().startsWith(INTERRUPTION_OUTIL)) {
+                                appelSansResultat(lecture.echanges).ifPresent(appel -> lecture.echanges.add(
+                                        new Echange.ResultatOutil(lue.horodatage().get(), LectureJsonl.idEntree(entree),
+                                                position, appel.id(), new Resultat.Interrompu())));
+                            }
                             lecture.echanges.add(new Echange.Interruption(lue.horodatage().get(),
                                     LectureJsonl.idEntree(entree), position));
                         }
@@ -118,5 +124,18 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             // RG-0012 : fichier verrouillé ou interdit, sauté sans faire échouer la lecture des autres.
             return Optional.empty();
         }
+    }
+
+    /** RG-0003 : le dernier appel d'outil qui n'a pas encore de résultat. */
+    private static Optional<Echange.AppelOutil> appelSansResultat(List<Echange> echanges) {
+        Set<String> avecResultat = new HashSet<>();
+        for (Echange echange : echanges.reversed()) {
+            if (echange instanceof Echange.ResultatOutil resultat) {
+                avecResultat.add(resultat.idAppel());
+            } else if (echange instanceof Echange.AppelOutil appel && !avecResultat.contains(appel.id())) {
+                return Optional.of(appel);
+            }
+        }
+        return Optional.empty();
     }
 }
