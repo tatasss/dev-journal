@@ -197,6 +197,19 @@ class ProduireReleveTest {
         assertThat(produit.supprimes()).isEqualTo(2);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0011 : le résultat rend le nombre de relevés qu'on n'a pas pu supprimer")
+    void conservation_suppression_empechee() {
+        depot.releves.add(new ReleveExistant(LocalDate.of(2026, 8, 30), 4));
+        depot.releves.add(new ReleveExistant(LocalDate.of(2026, 8, 23), 4));
+        depot.verrouilles.add(new ReleveExistant(LocalDate.of(2026, 8, 30), 4));
+
+        ReleveProduit produit = produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(produit.supprimes()).isEqualTo(1);
+        assertThat(produit.nonSupprimes()).isEqualTo(1);
+    }
+
     private static final class GitEnMemoire implements HistoriqueGit {
         private final List<Path> depots = new ArrayList<>();
 

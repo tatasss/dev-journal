@@ -66,12 +66,17 @@ public final class ProduireReleve {
         ReleveExistant produit = new ReleveExistant(dateFin, semaines.valeur());
         LocalDate limite = LocalDate.now(horloge).minus(conservation);
         int supprimes = 0;
+        int nonSupprimes = 0;
         for (ReleveExistant ancien : depot.lister()) {
-            if (!ancien.equals(produit) && ancien.dateFin().isBefore(limite) && depot.supprimer(ancien)) {
-                supprimes++;
+            if (!ancien.equals(produit) && ancien.dateFin().isBefore(limite)) {
+                if (depot.supprimer(ancien)) {
+                    supprimes++;
+                } else {
+                    nonSupprimes++;
+                }
             }
         }
-        return new ReleveProduit(fichier, supprimes, 0);
+        return new ReleveProduit(fichier, supprimes, nonSupprimes);
     }
 
     /** RG-0001 : le plus ancien prompt humain des sessions analysées, pour voir si la période est couverte. */
