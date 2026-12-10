@@ -2,6 +2,9 @@ package dev.journal.domaine.recadrages;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.domaine.Commit;
+import dev.journal.domaine.CommitDetaille;
+import dev.journal.domaine.Projet;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
@@ -105,6 +108,39 @@ class RegroupementTest {
 
         assertThat(Regroupement.motifs(List.of(test, verify), List.of(), List.of())).extracting(Motif::traces)
                 .containsExactly(List.of(test, verify));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : chaque recadrage, interruption et revert est son propre motif")
+    void un_motif_par_recadrage_interruption_revert() {
+        Occurrence texte1 = recadrage("S1", 1);
+        Occurrence texte2 = recadrage("S1", 2);
+        Occurrence interruption1 = interruption("S1", 3);
+        Occurrence interruption2 = interruption("S2", 3);
+        RevertDuProjet revert1 = revert("1111111111111111111111111111111111111111");
+        RevertDuProjet revert2 = revert("2222222222222222222222222222222222222222");
+
+        assertThat(Regroupement.motifs(List.of(texte1, texte2, interruption1, interruption2), List.of(),
+                List.of(revert1, revert2))).extracting(Motif::traces).containsExactly(List.of(texte1),
+                List.of(texte2), List.of(interruption1), List.of(interruption2), List.of(revert1), List.of(revert2));
+    }
+
+    private static Occurrence recadrage(String session, int ligne) {
+        return new Occurrence(Categorie.TEXTE, session, DIX_DECEMBRE.plusSeconds(ligne),
+                new Position(Path.of(session + ".jsonl"), ligne), new Signal.Recadrage("non, pas ça", List.of("non")));
+    }
+
+    private static Occurrence interruption(String session, int ligne) {
+        return new Occurrence(Categorie.INTERRUPTION, session, DIX_DECEMBRE.plusSeconds(ligne),
+                new Position(Path.of(session + ".jsonl"), ligne),
+                new Signal.Interruption(Optional.empty(), Optional.empty()));
+    }
+
+    private static RevertDuProjet revert(String hash) {
+        CommitDetaille commit = new CommitDetaille(new Commit(hash.substring(0, 7), DIX_DECEMBRE, "Revert", false),
+                hash, "Revert\n\nThis reverts commit 3f2a9c4.");
+        return new RevertDuProjet(new Projet(Path.of("D:/dev/claude/dev-journal")),
+                new Revert(commit, List.of(new Revert.Annule("3f2a9c4", Optional.empty()))));
     }
 
     private static Occurrence echec(String session, int ligne, String commande, int code) {

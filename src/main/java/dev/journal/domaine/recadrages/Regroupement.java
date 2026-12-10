@@ -24,6 +24,10 @@ public final class Regroupement {
         }
         List<Motif> motifs = new ArrayList<>();
         parCle.forEach((cle, traces) -> motifs.add(new Motif(categories.get(cle), cle, traces)));
+        for (RevertDuProjet revert : reverts) {
+            motifs.add(new Motif(Categorie.REVERT, Categorie.REVERT + " · " + revert.revert().commit().hash(),
+                    List.of(revert)));
+        }
         return motifs;
     }
 
