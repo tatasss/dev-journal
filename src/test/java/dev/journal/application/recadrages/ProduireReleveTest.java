@@ -121,6 +121,29 @@ class ProduireReleveTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0006 : seuls les prompts de la période sont comparés")
+    void instructions_repetees_de_la_periode() {
+        String consigne = "lance les tests avant de commiter et montre le résultat";
+        Echange.Prompt horsPeriode = new Echange.Prompt(paris(11, 2, 10, 0), Optional.of("u-1"),
+                new Position(Path.of("s1.jsonl"), 1), consigne);
+        Echange.Prompt dansS1 = new Echange.Prompt(paris(12, 9, 10, 0), Optional.of("u-2"),
+                new Position(Path.of("s1.jsonl"), 2), consigne);
+        Echange.Prompt dansS2 = new Echange.Prompt(paris(12, 10, 10, 0), Optional.of("u-3"),
+                new Position(Path.of("s2.jsonl"), 1), consigne);
+        Echange.Prompt horsPeriodeS3 = new Echange.Prompt(paris(11, 3, 10, 0), Optional.of("u-4"),
+                new Position(Path.of("s3.jsonl"), 1), consigne);
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", horsPeriode, dansS1));
+        journaux.add(journal("S2", "D:/dev/claude/dev-journal", dansS2));
+        journaux.add(journal("S3", "D:/dev/claude/dev-journal", horsPeriodeS3));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.instructionsRepetees()).singleElement()
+                .extracting(groupe -> groupe.prompts().stream().map(candidat -> candidat.prompt()).toList())
+                .isEqualTo(List.of(dansS1, dansS2));
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0001 : une occurrence horodatée hors de la période n'est pas relevée, même dans une session analysée")
     void occurrence_hors_periode() {
         Echange.Prompt horsPeriode = new Echange.Prompt(paris(11, 2, 10, 0), Optional.of("u-2"),

@@ -29,7 +29,7 @@ final class Assemblage {
     private final Environnement environnement;
     private final ReglageReset reglage;
     private final Period conservation;
-    private final Marqueurs marqueurs;
+    private final ReglagesReleve reglagesReleve;
     private final GitCliHistorique git = new GitCliHistorique();
     private final RattachementProjet rattachement;
     private final FichiersDepotRapports depot;
@@ -40,7 +40,8 @@ final class Assemblage {
                 new ConfigurationProperties(environnement.dossierCentral().resolve("config.properties"));
         this.reglage = configuration.reglageReset();
         this.conservation = configuration.conservation();
-        this.marqueurs = new Marqueurs(configuration.marqueurs());
+        this.reglagesReleve = new ReglagesReleve(new Marqueurs(configuration.marqueurs()),
+                configuration.motsVides(), configuration.seuilsRepetition());
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));
@@ -56,7 +57,7 @@ final class Assemblage {
         return new ProduireReleve(environnement.horloge(), reglage,
                 new JsonlSourceJournaux(environnement.dossierSessions()), rattachement, new MarkdownReleve(),
                 new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports")), conservation,
-                new ReglagesReleve(marqueurs));
+                reglagesReleve);
     }
 
     LancementProgramme lancementProgramme() {
