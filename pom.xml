@@ -282,6 +282,31 @@
                     </outputFormats>
                 </configuration>
             </plugin>
+
+            <!-- Complexité par méthode (D-0026) : le build échoue au premier dépassement. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>3.28.0</version>
+                <configuration>
+                    <targetJdk>25</targetJdk>
+                    <linkXRef>false</linkXRef>
+                    <includeTests>false</includeTests>
+                    <printFailingErrors>true</printFailingErrors>
+                    <failurePriority>5</failurePriority>
+                    <rulesets>
+                        <ruleset>${project.basedir}/pmd-regles.xml</ruleset>
+                    </rulesets>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 
