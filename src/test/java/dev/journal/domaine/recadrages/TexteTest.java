@@ -25,4 +25,14 @@ class TexteTest {
         assertThat(texte.tronque()).isTrue();
         assertThat(texte.longueurOrigine()).isEqualTo(1001);
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0010 : un caractère hors du plan de base (émoji) n'est jamais coupé en deux")
+    void emoji() {
+        String emoji = new String(Character.toChars(0x1F600));
+        Texte texte = Texte.limite("a".repeat(999) + emoji + "b", 1000);
+
+        assertThat(texte.extrait()).isEqualTo("a".repeat(999) + emoji);
+        assertThat(texte.longueurOrigine()).isEqualTo(1001);
+    }
 }
