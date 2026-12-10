@@ -37,6 +37,10 @@ public sealed interface Resultat {
     record Erreur(String message) implements Resultat {
     }
 
+    /** RG-0014 : la commande s'est exécutée et s'est terminée avec un code non nul ; première ligne de sa sortie. */
+    record EchecCommande(int code, Optional<String> premiereLigne) implements Resultat {
+    }
+
     /** RG-0003 : l'utilisateur a arrêté l'outil ; ce n'est ni une erreur ni une commande en échec. */
     record Interrompu() implements Resultat {
     }

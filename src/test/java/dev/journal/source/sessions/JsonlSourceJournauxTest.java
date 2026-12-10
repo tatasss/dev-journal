@@ -385,6 +385,16 @@ class JsonlSourceJournauxTest {
                 .containsExactly(Optional.empty());
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0014 : Exit code 1 suivi de la sortie donne une commande en échec de code 1")
+    void commande_en_echec() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test"),
+                resultat("2026-12-10T09:01:30Z", "toolu_1", true, "Exit code 1\n[ERROR] Tests run: 3, Failures: 1"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat).singleElement()
+                .isInstanceOfSatisfying(Resultat.EchecCommande.class, echec -> assertThat(echec.code()).isEqualTo(1));
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }

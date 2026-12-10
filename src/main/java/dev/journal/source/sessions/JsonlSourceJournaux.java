@@ -35,6 +35,8 @@ public final class JsonlSourceJournaux implements SourceJournaux {
     /** RG-0005 : paramètres qui donnent la cible d'un outil, dans l'ordre. */
     private static final List<String> CIBLES =
             List.of("command", "file_path", "notebook_path", "path", "pattern", "url", "query");
+    /** RG-0014 : première ligne du résultat d'une commande shell terminée en échec. */
+    private static final Pattern EXIT_CODE = Pattern.compile("\\AExit code (\\d+)");
     /** RG-0004 : catégorie du classifieur, « Reason: [catégorie] … ». */
     private static final Pattern CATEGORIE_CLASSIFIEUR = Pattern.compile("Reason: \\[([^\\]]*)\\]");
     /** RG-0004 : dernier argument de la commande du hook, entre guillemets ou non. */
@@ -169,6 +171,10 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             return refusSansRaison(Resultat.Origine.UTILISATEUR);
         }
         if (enErreur(entree)) {
+            Matcher sortie = EXIT_CODE.matcher(texteDuResultat(entree));
+            if (sortie.find()) {
+                return new Resultat.EchecCommande(Integer.parseInt(sortie.group(1)), Optional.empty());
+            }
             return new Resultat.Erreur(texteDuResultat(entree).replace("<tool_use_error>", "")
                     .replace("</tool_use_error>", ""));
         }
