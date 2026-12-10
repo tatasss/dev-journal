@@ -356,7 +356,10 @@ Une question non résolue bloque les RG qu'elle cite.
   `[Request interrupted by user for tool use]` sans refus juste avant serait
   alors reconnu comme interruption pendant le dernier outil sans résultat,
   par analogie.
-- [ ] **Q-T2** (RG-0007, RG-0008, RG-0012 ; règle 13) : recadrages a besoin de
+- [x] **Q-T2** (RG-0007, RG-0008, RG-0012 ; règle 13) : tranchée le
+  2026-12-10 → refactor du code partagé, sans changement de comportement,
+  tests de rapportHebdo inchangés et verts (choix de l'utilisateur ; D-0022
+  reste `proposée` jusqu'à sa décision). Détail : recadrages a besoin de
   code écrit pour rapportHebdo : `EntreesReprises` (origine d'une entrée),
   `Commit` et `GitCliHistorique` (hash et message complets), la
   reconnaissance du prompt humain et la tolérance de `JsonlSourceSessions`,
