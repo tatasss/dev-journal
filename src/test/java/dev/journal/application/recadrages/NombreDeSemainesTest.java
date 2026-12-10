@@ -15,4 +15,13 @@ class NombreDeSemainesTest {
         assertThat(lu.valeur()).isEqualTo(8);
         assertThat(lu.avertissement()).isEmpty();
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : un nombre de semaines absent donne 4 semaines, sans avertissement")
+    void nombre_absent() {
+        NombreDeSemaines lu = NombreDeSemaines.lire(null);
+
+        assertThat(lu.valeur()).isEqualTo(4);
+        assertThat(lu.avertissement()).isEmpty();
+    }
 }
