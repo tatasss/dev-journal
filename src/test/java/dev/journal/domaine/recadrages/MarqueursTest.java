@@ -17,4 +17,37 @@ class MarqueursTest {
         assertThat(marqueurs.trouves("reprends, non")).containsExactly("non");
         assertThat(marqueurs.trouves("ce test, non, il passe")).containsExactly("non");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0002 : un marqueur n'est trouvé que comme mot entier")
+    void mot_entier() {
+        assertThat(marqueurs.trouves("nonobstant le reste")).isEmpty();
+        assertThat(marqueurs.trouves("il faut annuler")).isEmpty();
+        assertThat(marqueurs.trouves("tu as annulé")).containsExactly("annule");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0002 : un marqueur de plusieurs mots n'est trouvé que si ses mots se suivent")
+    void mots_consecutifs() {
+        assertThat(marqueurs.trouves("pas de ça")).isEmpty();
+        assertThat(marqueurs.trouves("non, pas ça !")).containsExactly("non", "pas ça");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0002 : « je t'ai dit » est trouvé dans « je t’ai dit » (apostrophe typographique)")
+    void apostrophe_typographique() {
+        assertThat(marqueurs.trouves("je t’ai dit de lancer les tests")).containsExactly("je t'ai dit");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0002 : les marqueurs trouvés sont rendus sous leur forme de la liste, dans son ordre, chacun une fois")
+    void forme_ordre_et_unicite() {
+        assertThat(marqueurs.trouves("JE T'AI DIT : annule, annule, et NON")).containsExactly("non", "annule", "je t'ai dit");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0002 : un prompt sans marqueur n'a aucun marqueur trouvé")
+    void sans_marqueur() {
+        assertThat(marqueurs.trouves("ajoute le relevé")).isEmpty();
+    }
 }
