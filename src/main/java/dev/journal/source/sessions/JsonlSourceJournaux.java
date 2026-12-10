@@ -30,6 +30,10 @@ public final class JsonlSourceJournaux implements SourceJournaux {
     /** RG-0003 : notification de tâche d'une commande arrêtée par l'utilisateur (docs/session-format.md). */
     private static final Pattern TACHE_ARRETEE =
             Pattern.compile("<tool-use-id>([^<]+)</tool-use-id>.*<status>killed</status>", Pattern.DOTALL);
+    /** RG-0004 : message d'un hook, « …hook error: [commande du hook]: message ». */
+    private static final Pattern MESSAGE_HOOK = Pattern.compile("\\[([^\\]]*)\\]: (.*)", Pattern.DOTALL);
+    /** RG-0004 : dernier argument de la commande du hook, entre guillemets ou non. */
+    private static final Pattern DERNIER_ARGUMENT = Pattern.compile("(?:\"([^\"]*)\"|(\\S+))\\s*$");
 
     private final Path dossierSessions;
 
@@ -143,8 +147,42 @@ public final class JsonlSourceJournaux implements SourceJournaux {
     private static Resultat resultat(JsonNode entree) {
         JsonNode decision = entree.path("permissionDecision");
         if (decision.path("decision").asText().equals("reject")) {
-            return new Resultat.Refus(Resultat.Origine.HOOK, Optional.empty(), Optional.empty(), Optional.empty());
+            return new Resultat.Refus(Resultat.Origine.HOOK, nomDuHook(texteDuResultat(entree)), Optional.empty(),
+                    Optional.empty());
         }
         return new Resultat.Reussi();
+    }
+
+    /** Le texte du bloc tool_result : une chaîne, ou les blocs de texte d'un tableau. */
+    private static String texteDuResultat(JsonNode entree) {
+        StringBuilder texte = new StringBuilder();
+        for (JsonNode bloc : entree.path("message").path("content")) {
+            if (bloc.path("type").asText().equals("tool_result")) {
+                JsonNode contenu = bloc.path("content");
+                if (contenu.isTextual()) {
+                    texte.append(contenu.asText());
+                }
+                for (JsonNode partie : contenu) {
+                    texte.append(partie.path("text").asText());
+                }
+            }
+        }
+        return texte.toString();
+    }
+
+    /** RG-0004 : le nom du fichier du dernier argument entre crochets, sans chemin ni extension. */
+    private static Optional<String> nomDuHook(String message) {
+        Matcher hook = MESSAGE_HOOK.matcher(message);
+        if (!hook.find()) {
+            return Optional.empty();
+        }
+        Matcher argument = DERNIER_ARGUMENT.matcher(hook.group(1));
+        if (!argument.find()) {
+            return Optional.empty();
+        }
+        String chemin = argument.group(1) != null ? argument.group(1) : argument.group(2);
+        String fichier = chemin.substring(Math.max(chemin.lastIndexOf('/'), chemin.lastIndexOf('\\')) + 1);
+        int point = fichier.lastIndexOf('.');
+        return Optional.of(point > 0 ? fichier.substring(0, point) : fichier);
     }
 }

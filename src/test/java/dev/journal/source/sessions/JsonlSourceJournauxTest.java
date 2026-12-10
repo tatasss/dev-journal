@@ -221,6 +221,20 @@ class JsonlSourceJournauxTest {
                         refus -> assertThat(refus.origine()).isEqualTo(Resultat.Origine.HOOK));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0004 : le nom du hook est le nom du fichier du dernier argument entre crochets, sans chemin ni extension")
+    void nom_du_hook() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "git reset --hard"),
+                rejet("2026-12-10T09:01:01Z", "toolu_1", "hook", "PreToolUse:Bash hook error: "
+                        + "[node \"D:/x/.claude/hooks/bloquer-git.js\"]: reset interdit"));
+
+        assertThat(refus().hook()).contains("bloquer-git");
+    }
+
+    private Resultat.Refus refus() {
+        return (Resultat.Refus) resultats().getFirst().resultat();
+    }
+
     private List<Echange.ResultatOutil> resultats() {
         return journaux().getFirst().echanges().stream()
                 .filter(Echange.ResultatOutil.class::isInstance).map(Echange.ResultatOutil.class::cast).toList();
