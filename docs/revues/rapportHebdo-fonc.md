@@ -9,7 +9,7 @@
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 0 | 0 | 0 | 1 |
+| majeur | 1 | 0 | 0 | 0 |
 | mineur | 0 | 1 | 0 | 0 |
 
 ## Constats
@@ -72,7 +72,10 @@
   RG-0013), ces deux preuves y sont reprises dans la liste des tests
   (`docs/tests/rapportHebdo.md`), et les scénarios RG-0013-CA-01 et CA-02,
   rouges, montrent le double compte de bout en bout.
-- **Décision :** à discuter. Option 1 choisie par l'utilisateur le
+- **Décision :** corrigé le 2026-12-10 sur `feat/recadrages` (commits
+  `fd8b33f` et `206e128`, règle du domaine de `456e891` à `32d7bfc`),
+  par rapportHebdo-RG-0013 ; build vert, scénarios 36/36. Historique :
+  à discuter, puis option 1 choisie par l'utilisateur le
   2026-12-09 ; rédigée en rapportHebdo-RG-0013 (`brouillon`, 4 CA), à valider
   avant toute implémentation. Le coût n'est pas concerné : une session
   dérivée n'hérite pas du cumul de sa source (vérifié sur les vraies sessions).

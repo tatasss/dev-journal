@@ -467,7 +467,7 @@ rapportHebdo-TECH-15.)
 
 ### rapportHebdo-RG-0013 — Entrée reprise d'une autre session
 
-**Statut :** validée
+**Statut :** implémentée
 
 Une session dupliquée, vidée ou lancée depuis une autre peut reprendre des
 entrées de sa session d'origine ; la copie garde le même identifiant d'entrée
@@ -598,3 +598,5 @@ rapportHebdo-FONC-02.)
   chaque session qui la contient. L'utilisateur a choisi de la compter dans la
   session où elle est apparue en premier. Le texte de RG-0003, RG-0004 et
   RG-0005 n'est pas modifié.
+- 2026-12-10 : RG-0013 validée par l'utilisateur, puis implémentée sur
+  `feat/recadrages` (scénarios CA-01 à CA-04 verts, 36/36).
