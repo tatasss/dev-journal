@@ -165,6 +165,25 @@ class JsonlSourceJournauxTest {
                 Optional.empty(), resultats().getFirst().position(), "toolu_1", new Resultat.Interrompu()));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : une notification de tâche completed ne change pas le résultat de la commande")
+    void commande_terminee() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw verify"),
+                resultat("2026-12-10T09:03:00Z", "toolu_1", false, "BUILD SUCCESS"), notification("toolu_1", "completed"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat).containsExactly(new Resultat.Reussi());
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0003 : [Tool call interrupted: the session ended…] n'est pas une interruption")
+    void fin_de_session_pas_une_interruption() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw verify"),
+                resultat("2026-12-10T09:03:00Z", "toolu_1", true,
+                        "[Tool call interrupted: the session ended before the tool finished]"));
+
+        assertThat(journaux().getFirst().echanges()).noneMatch(Echange.Interruption.class::isInstance);
+    }
+
     private List<Echange.ResultatOutil> resultats() {
         return journaux().getFirst().echanges().stream()
                 .filter(Echange.ResultatOutil.class::isInstance).map(Echange.ResultatOutil.class::cast).toList();
