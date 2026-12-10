@@ -66,6 +66,15 @@ class RevertTest {
                         .containsExactly(Optional.of(premier), Optional.of(second)));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0008 : le commit annulé est co-écrit par Claude quand une de ses lignes commence par Co-Authored-By: suivi de Claude, sans tenir compte de la casse")
+    void co_ecrit_par_claude() {
+        CommitDetaille annule = commit(HASH_ANNULE,
+                "feat: cache des sessions\n\nCorps.\n\nco-authored-by: claude Opus 5.5 <noreply@anthropic.com>");
+
+        assertThat(new Revert.Annule("3f2a9c4", Optional.of(annule)).coEcritParClaude()).isTrue();
+    }
+
     private static CommitDetaille commit(String hash, String message) {
         return new CommitDetaille(new Commit(hash.substring(0, 7), Instant.parse("2026-12-08T09:00:00Z"),
                 message.lines().findFirst().orElse(""), false), hash, message);

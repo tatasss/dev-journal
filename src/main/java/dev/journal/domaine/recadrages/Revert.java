@@ -18,7 +18,16 @@ public record Revert(CommitDetaille commit, List<Annule> annules) {
 
     /** Un commit cité par la mention d'annulation ; vide s'il est introuvable dans le dépôt (« inconnu »). */
     public record Annule(String hashCite, Optional<CommitDetaille> commit) {
+
+        /** Une ligne du message annulé commence par {@code Co-Authored-By:} suivi de {@code Claude}, casse ignorée. */
+        public boolean coEcritParClaude() {
+            return commit.map(annule -> annule.message().lines().anyMatch(ligne -> CO_AUTEUR_CLAUDE.matcher(ligne).find()))
+                    .orElse(false);
+        }
     }
+
+    private static final Pattern CO_AUTEUR_CLAUDE =
+            Pattern.compile("^Co-Authored-By:\\s*Claude\\b", Pattern.CASE_INSENSITIVE);
 
     /** Le revert que forme ce commit, s'il contient la mention d'annulation ; {@code depot} : tous ses commits. */
     public static Optional<Revert> de(CommitDetaille commit, List<CommitDetaille> depot) {
