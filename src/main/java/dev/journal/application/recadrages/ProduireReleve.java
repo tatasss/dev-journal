@@ -13,6 +13,7 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.recadrages.Detection;
 import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.Extrait;
 import dev.journal.domaine.recadrages.InstructionsRepetees;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.MotifMesure;
@@ -29,6 +30,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -101,7 +103,7 @@ public final class ProduireReleve {
                 .toList();
         Releve releve = new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees),
                 lignesIgnorees, lecture.fichiersIllisibles(), occurrences, groupes, reverts,
-                NomsDesProjets.de(projets(analysees)), motifs);
+                NomsDesProjets.de(projets(analysees)), motifs, extraits(analysees, reprises, periode));
         Path fichier = depot.ecrire(dateFin, semaines.valeur(), miseEnForme.mettreEnForme(releve));
         return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
     }
@@ -132,6 +134,21 @@ public final class ProduireReleve {
                 .flatMap(journal -> detection.occurrences(journal, reprises).stream())
                 .filter(occurrence -> periode.contient(occurrence.horodatage()))
                 .toList();
+    }
+
+    /** RG-0010 : chaque occurrence de la période, située dans son projet et sa session. */
+    private List<Extrait> extraits(List<JournalSession> analysees, Reprises reprises, Periode periode) {
+        List<Extrait> extraits = new ArrayList<>();
+        for (JournalSession journal : analysees) {
+            Optional<Projet> projet = journal.repertoireLancement().map(rattachement::projetDesigne);
+            for (Occurrence occurrence : detection.occurrences(journal, reprises)) {
+                if (periode.contient(occurrence.horodatage())) {
+                    extraits.add(new Extrait(occurrence, projet, journal.id(), journal.titreAffiche(),
+                            LocalDateTime.ofInstant(occurrence.horodatage(), horloge.getZone())));
+                }
+            }
+        }
+        return extraits;
     }
 
     /** RG-0008 : les reverts de la période, dans le dépôt git de chaque projet analysé. */

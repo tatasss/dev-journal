@@ -11,9 +11,10 @@ public record Releve(Periode periode, int sessionsAnalysees, int projetsAnalyses
                      int lignesIgnorees, int fichiersIllisibles,
                      List<Occurrence> occurrences, List<InstructionsRepetees.Groupe> instructionsRepetees,
                      List<RevertDuProjet> reverts, Map<Projet, String> nomsDesProjets,
-                     List<MotifMesure> motifs) {
+                     List<MotifMesure> motifs, List<Extrait> extraits) {
 
     public Releve {
+        extraits = List.copyOf(extraits);
         motifs = List.copyOf(motifs);
         nomsDesProjets = Map.copyOf(nomsDesProjets);
         occurrences = List.copyOf(occurrences);
@@ -25,6 +26,6 @@ public record Releve(Periode periode, int sessionsAnalysees, int projetsAnalyses
     public Releve(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
                   int lignesIgnorees, int fichiersIllisibles, List<Occurrence> occurrences) {
         this(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees, fichiersIllisibles,
-                occurrences, List.of(), List.of(), Map.of(), List.of());
+                occurrences, List.of(), List.of(), Map.of(), List.of(), List.of());
     }
 }

@@ -243,6 +243,27 @@ class ProduireReleveTest {
                 .containsExactly(tuple(2, 2, 2), tuple(2, 1, 1));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0010 : chaque occurrence cite le projet, l'identifiant et le titre affiché de la session, la date et l'heure locales, le chemin du fichier et le numéro de ligne")
+    void situation_d_une_occurrence() {
+        Echange.Prompt recadrage = new Echange.Prompt(paris(12, 8, 14, 2), Optional.empty(),
+                new Position(Path.of("C:/sessions/S1.jsonl"), 142), "non, garde le nom Semaine");
+        journaux.add(new JournalSession("S1", Optional.of(Path.of("D:/dev/claude/dev-journal")),
+                List.of(prompt(paris(12, 8, 14, 0), "renomme la classe Semaine"), recadrage), Set.of(), 0,
+                Optional.of("Renommage"), Optional.empty()));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.extraits()).singleElement().satisfies(extrait -> {
+            assertThat(extrait.projet()).contains(new Projet(Path.of("D:/dev/claude/dev-journal")));
+            assertThat(extrait.idSession()).isEqualTo("S1");
+            assertThat(extrait.titreSession()).isEqualTo("Renommage");
+            assertThat(extrait.moment()).isEqualTo(LocalDateTime.of(2026, 12, 8, 14, 2));
+            assertThat(extrait.occurrence().position())
+                    .isEqualTo(new Position(Path.of("C:/sessions/S1.jsonl"), 142));
+        });
+    }
+
     private static Echange erreur(Instant horodatage, String id, String message) {
         return new Echange.ResultatOutil(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 2), id,
                 new Resultat.Erreur(message));
