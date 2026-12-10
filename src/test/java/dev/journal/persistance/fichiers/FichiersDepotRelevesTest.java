@@ -78,6 +78,22 @@ class FichiersDepotRelevesTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0011 : un fichier qui n'est pas un relevé est ignoré et jamais supprimé")
+    void fichier_etranger_jamais_supprime() throws IOException {
+        FichiersDepotReleves depot = new FichiersDepotReleves(rapports);
+        depot.ecrire(LocalDate.of(2026, 8, 30), 4, "relevé");
+        Path notes = rapports.resolve("_recadrages").resolve("notes.md");
+        Files.writeString(notes, "à garder");
+
+        for (ReleveExistant releve : depot.lister()) {
+            depot.supprimer(releve);
+        }
+
+        assertThat(notes).exists();
+        assertThat(depot.lister()).isEmpty();
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0011 : un relevé supprimé disparaît, et la suppression est signalée")
     void suppression() {
         FichiersDepotReleves depot = new FichiersDepotReleves(rapports);

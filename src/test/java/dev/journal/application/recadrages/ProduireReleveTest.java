@@ -165,6 +165,38 @@ class ProduireReleveTest {
         assertThat(produit.supprimes()).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0011 : un relevé dont la fin est égale à la limite de conservation est gardé")
+    void conservation_limite_incluse() {
+        depot.releves.add(new ReleveExistant(LocalDate.of(2026, 9, 16), 4));
+
+        ReleveProduit produit = produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(depot.releves).contains(new ReleveExistant(LocalDate.of(2026, 9, 16), 4));
+        assertThat(produit.supprimes()).isZero();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : le relevé qui vient d'être produit n'est jamais supprimé, même plus ancien que la limite")
+    void conservation_epargne_le_produit() {
+        ReleveProduit produit = produireReleve.produire(QUATRE, LocalDate.of(2026, 8, 30));
+
+        assertThat(depot.releves).containsExactly(new ReleveExistant(LocalDate.of(2026, 8, 30), 4));
+        assertThat(produit.supprimes()).isZero();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : la conservation concerne les relevés de tous les nombres de semaines")
+    void conservation_tous_nombres_de_semaines() {
+        depot.releves.add(new ReleveExistant(LocalDate.of(2026, 8, 30), 1));
+        depot.releves.add(new ReleveExistant(LocalDate.of(2026, 8, 30), 12));
+
+        ReleveProduit produit = produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(depot.releves).containsExactly(new ReleveExistant(TREIZE_DECEMBRE, 4));
+        assertThat(produit.supprimes()).isEqualTo(2);
+    }
+
     private static final class GitEnMemoire implements HistoriqueGit {
         private final List<Path> depots = new ArrayList<>();
 
