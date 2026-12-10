@@ -2,6 +2,7 @@ package dev.journal.bout_a_bout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.journal.presentation.cli.DevJournal;
@@ -58,6 +59,9 @@ public class EtapesRapportHebdo {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final Map<String, Path> fichiersSessions = new HashMap<>();
+    private final Map<String, String> repertoiresLancement = new HashMap<>();
+    /** Nombre d'entrées horodatées écrites par session, pour leur donner un uuid propre et reproductible. */
+    private final Map<String, Integer> entreesHorodatees = new HashMap<>();
     private final Map<String, Path> rapportsParProjet = new HashMap<>();
     private final Map<LocalDate, Path> rapportsParSemaine = new HashMap<>();
     private Path racine;
@@ -124,9 +128,34 @@ public class EtapesRapportHebdo {
         Path dossier = Files.createDirectories(dossierSessions().resolve(encoder(cwd)));
         Path fichier = dossier.resolve(UUID.nameUUIDFromBytes(nom.getBytes(StandardCharsets.UTF_8)) + ".jsonl");
         fichiersSessions.put(nom, fichier);
+        repertoiresLancement.put(nom, repertoire);
         // Forme observée (docs/tech/rapportHebdo.md) : entrées techniques sans cwd, puis un attachment qui le porte.
         ajouter(nom, JSON.createObjectNode().put("type", "queue-operation"));
         ajouter(nom, entreeAvecCwd(nom, "attachment", cwd));
+    }
+
+    @Étantdonné("^une session \"([^\"]*)\" (dupliquée|vidée) depuis la session \"([^\"]*)\", dont elle reprend les entrées$")
+    public void une_session_issue_de(String nom, String comment, String origine) throws IOException {
+        List<String> lignesOrigine = Files.readAllLines(fichiersSessions.get(origine), StandardCharsets.UTF_8);
+        une_session_lancee_depuis(nom, repertoiresLancement.get(origine));
+        // Forme observée (docs/session-format.md, « Sessions liées et entrées recopiées ») : une entrée derived-from
+        // désigne la session d'origine ; les entrées reprises gardent leur uuid et leur timestamp.
+        ObjectNode derivee = JSON.createObjectNode().put("type", "derived-from").put("sessionId", idDe(nom));
+        derivee.putArray("sessions").addObject().put("id", idDe(origine))
+                .put("via", comment.equals("dupliquée") ? "fork" : "clear");
+        ajouter(nom, derivee);
+        for (String ligne : lignesOrigine) {
+            JsonNode entree = JSON.readTree(ligne);
+            if (entree.has("uuid") && entree.has("timestamp")) {
+                ajouterLigne(nom, ligne);
+            }
+        }
+    }
+
+    @Étantdonné("la session {string} n'est plus disponible")
+    public void session_plus_disponible(String nom) throws IOException {
+        // Purgée par Claude Code : son fichier n'existe plus.
+        Files.delete(fichiersSessions.get(nom));
     }
 
     @Étantdonné("la session {string} travaille ensuite dans {string}")
@@ -494,6 +523,12 @@ public class EtapesRapportHebdo {
                 .hasValueSatisfying(ligne -> assertThat(ligne).contains(" en entrée, " + sortie + " en sortie, "));
     }
 
+    @Alors("^le total de la semaine est de (\\d{1,3}(?: \\d{3})*) tokens en sortie$")
+    public void total_de_la_semaine_en_sortie(String sortie) throws IOException {
+        // Format (docs/tech/rapportHebdo.md) : section « Tokens de la semaine », une ligne « - N en sortie ».
+        assertThat(lignesDeLaSection(fichierAffiche(), "## Tokens de la semaine")).contains("- " + sortie + " en sortie");
+    }
+
     @Alors("le rapport signale {int} lignes ignorées")
     public void signale_des_lignes_ignorees(int nombre) throws IOException {
         List<String> section = lignesDeLaSection(fichierAffiche(), "## Lecture des sessions");
@@ -695,7 +730,16 @@ public class EtapesRapportHebdo {
     }
 
     private void ajouter(String nom, ObjectNode entree) throws IOException {
+        if (entree.has("timestamp") && !entree.has("uuid")) {
+            // Forme observée (docs/session-format.md) : chaque entrée horodatée porte son propre uuid.
+            int rang = entreesHorodatees.merge(nom, 1, Integer::sum);
+            entree.put("uuid", UUID.nameUUIDFromBytes((nom + "#" + rang).getBytes(StandardCharsets.UTF_8)).toString());
+        }
         ajouterLigne(nom, entree.toString());
+    }
+
+    private String idDe(String nom) {
+        return fichiersSessions.get(nom).getFileName().toString().replace(".jsonl", "");
     }
 
     private void ajouterLigne(String nom, String ligne) throws IOException {
