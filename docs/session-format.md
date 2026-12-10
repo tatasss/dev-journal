@@ -117,6 +117,10 @@ en mode de permission `default` :
   (et un `attachment` `queued_command`) contenant une `<task-notification>`
   avec le `tool-use-id` de la commande, `<status>killed</status>` et le
   résumé `stopped by the user or by the app connected to this session`.
+  Forme : `{"type":"queue-operation","operation":"enqueue"|"remove",
+  "content":"<task-notification>…<tool-use-id>toolu_…</tool-use-id>…
+  <status>killed</status>…</task-notification>"}` (une commande terminée
+  normalement donne `<status>completed</status>`).
 - Accord ponctuel : `permissionDecision` `{decision: accept, source:
   user_temporary, grantScope: once}`.
 - Une commande `Start-Sleep` seule est bloquée par Claude Code
