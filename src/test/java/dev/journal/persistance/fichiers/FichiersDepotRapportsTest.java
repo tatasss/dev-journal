@@ -199,6 +199,15 @@ class FichiersDepotRapportsTest {
     }
 
     @Test
+    @DisplayName("RG-0010 (recadrages Q11) : un nom qui commence par _ est réservé, le projet reçoit le nom préfixé par son parent")
+    void nom_reserve_prefixe_par_le_parent() {
+        Path emplacement = new FichiersDepotRapports(dossierCentral)
+                .ecrire(new Projet(Path.of("D:\\dev\\_outils")), LocalDate.of(2026, 12, 6), "projet");
+
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("dev-_outils").resolve("2026-12-06.md"));
+    }
+
+    @Test
     @DisplayName("RG-0011 (rapportHebdo-TECH-06) : un ancien rapport ouvert par un autre programme ne fait pas échouer la suppression")
     void ancien_rapport_ouvert_ailleurs() throws IOException {
         FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
