@@ -49,6 +49,8 @@ public class Monde {
     ZoneId zone;
     Clock horloge;
     String ecran = "";
+    /** Fichier que vérifient les étapes suivantes (« ce fichier », « il », « son chemin »). */
+    Path fichierAttendu;
 
     @Before
     public void preparer() throws IOException {

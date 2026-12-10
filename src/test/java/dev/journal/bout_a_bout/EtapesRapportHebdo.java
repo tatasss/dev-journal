@@ -50,8 +50,6 @@ public class EtapesRapportHebdo {
 
     private final Map<String, Path> rapportsParProjet = new HashMap<>();
     private final Map<LocalDate, Path> rapportsParSemaine = new HashMap<>();
-    /** Fichier de rapport que vérifient les étapes suivantes (« ce fichier », « il »). */
-    private Path fichierAttendu;
     /** Dépôt git créé par le scénario, où les étapes suivantes ajoutent leurs commits. */
     private Path depotGit;
     /** Dernier fichier placé dans le dossier central par le scénario (« ce fichier »). */
@@ -400,8 +398,8 @@ public class EtapesRapportHebdo {
 
     @Alors("le fichier {string} existe dans le dossier central")
     public void fichier_dans_le_dossier_central(String relatif) {
-        fichierAttendu = monde.rapportCentral(relatif);
-        assertThat(fichierAttendu).isRegularFile();
+        monde.fichierAttendu = monde.rapportCentral(relatif);
+        assertThat(monde.fichierAttendu).isRegularFile();
     }
 
     @Alors("le fichier {string} n'existe plus dans le dossier central")
@@ -432,18 +430,18 @@ public class EtapesRapportHebdo {
     @Alors("l'écran affiche le chemin de ce fichier")
     public void ecran_affiche_le_chemin() {
         assertThat(monde.fichierAffiche().toAbsolutePath().normalize())
-                .isEqualTo(fichierAttendu.toAbsolutePath().normalize());
+                .isEqualTo(monde.fichierAttendu.toAbsolutePath().normalize());
     }
 
     @Alors("^le fichier \"([^\"]*)\" ne contient plus « (.+) »$")
     public void fichier_ne_contient_plus(String relatif, String contenu) throws IOException {
-        fichierAttendu = monde.rapportCentral(relatif);
-        assertThat(Files.readString(fichierAttendu, StandardCharsets.UTF_8)).doesNotContain(contenu);
+        monde.fichierAttendu = monde.rapportCentral(relatif);
+        assertThat(Files.readString(monde.fichierAttendu, StandardCharsets.UTF_8)).doesNotContain(contenu);
     }
 
     @Alors("il liste la session {string}")
     public void il_liste_la_session(String nom) throws IOException {
-        assertThat(ligneDeSession(fichierAttendu, nom)).as("session " + nom + " dans " + fichierAttendu).isPresent();
+        assertThat(ligneDeSession(monde.fichierAttendu, nom)).as("session " + nom + " dans " + monde.fichierAttendu).isPresent();
     }
 
     @Alors("les rapports du projet {string} sont toujours dans le sous-dossier {string}")
