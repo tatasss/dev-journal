@@ -1,0 +1,39 @@
+package dev.journal.persistance.markdown;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.Periode;
+import dev.journal.domaine.recadrages.Releve;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class MarkdownReleveTest {
+
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+    private static final Periode QUATRE_SEMAINES =
+            Periode.seTerminantLe(LocalDate.of(2026, 12, 13), 4, ReglageReset.PAR_DEFAUT, PARIS);
+
+    private final MarkdownReleve markdown = new MarkdownReleve();
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : le fichier commence par le titre puis le mode d'emploi, avec la période, les sessions et les projets")
+    void titre_puis_mode_d_emploi() {
+        Releve releve = new Releve(QUATRE_SEMAINES, 12, 3,
+                Optional.of(LocalDateTime.of(2026, 11, 19, 9, 30).atZone(PARIS).toInstant()));
+
+        String texte = markdown.mettreEnForme(releve);
+
+        assertThat(texte).startsWith("""
+                # Relevé des recadrages — 4 semaines se terminant le 2026-12-13
+
+                ## Mode d'emploi
+
+                Période : du 2026-11-15 11:00 au 2026-12-13 11:00. 12 sessions, 3 projets.
+                """);
+    }
+}
