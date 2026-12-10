@@ -26,4 +26,22 @@ class PeriodeTest {
         assertThat(periode.debut()).isEqualTo(paris(2026, 11, 15, 11, 0));
         assertThat(periode.fin()).isEqualTo(paris(2026, 12, 13, 11, 0));
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : une période d'une semaine est la semaine elle-même")
+    void une_seule_semaine() {
+        Periode periode = Periode.seTerminantLe(LocalDate.of(2026, 12, 13), 1, ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(periode.debut()).isEqualTo(paris(2026, 12, 6, 11, 0));
+        assertThat(periode.fin()).isEqualTo(paris(2026, 12, 13, 11, 0));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : une période qui traverse le passage à l'heure d'hiver commence à 11:00 heure locale")
+    void changement_d_heure() {
+        // Passage à l'heure d'hiver le dimanche 25 octobre 2026 : la période dure 4 × 168 h + 1 h.
+        Periode periode = Periode.seTerminantLe(LocalDate.of(2026, 11, 8), 4, ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(periode.debut()).isEqualTo(paris(2026, 10, 11, 11, 0));
+    }
 }
