@@ -2,6 +2,7 @@ package dev.journal.persistance.markdown;
 
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.domaine.recadrages.Categorie;
+import dev.journal.domaine.recadrages.Contexte;
 import dev.journal.domaine.recadrages.Extrait;
 import dev.journal.domaine.recadrages.Masquage;
 import dev.journal.domaine.recadrages.MotifMesure;
@@ -80,8 +81,10 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                     .append(recurrence.portee(releve.nomsDesProjets())).append("\n\n");
             for (Trace trace : mesure.motif().traces()) {
                 if (trace instanceof Occurrence occurrence && extraits.containsKey(occurrence)) {
-                    texte.append("- ").append(situation(extraits.get(occurrence), releve)).append(" · ")
+                    Extrait extrait = extraits.get(occurrence);
+                    texte.append("- ").append(situation(extrait, releve)).append(" · ")
                             .append(detail(occurrence)).append("\n");
+                    extrait.contexte().ifPresent(contexte -> contexte(texte, occurrence, contexte));
                 }
             }
         }
@@ -105,6 +108,7 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
             case Signal.CommandeEnEchec echec -> "`" + echec.commande().map(MarkdownReleve::masque).orElse(INCONNUE)
                     + "` · code de sortie " + echec.code() + " · " + echec.premiereLigne()
                     .map(ligne -> "« " + masque(ligne) + " »").orElse("première ligne « inconnue »");
+            case Signal.Recadrage recadrage -> "marqueurs : " + String.join(", ", recadrage.marqueurs());
             default -> "";
         };
     }
@@ -167,7 +171,31 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
 
     /** Le libellé d'un motif, masqué (RG-0015). */
     private static String libelle(MotifMesure mesure) {
-        return Masquage.masquer(mesure.motif().cle()).texte();
+        if (mesure.motif().traces().getFirst() instanceof Occurrence occurrence
+                && occurrence.signal() instanceof Signal.Recadrage recadrage) {
+            return "« " + masque(recadrage.prompt()) + " »";
+        }
+        return masque(mesure.motif().cle());
+    }
+
+    /** RG-0010 : le prompt, la dernière réponse et les outils appelés depuis le prompt précédent. */
+    private static void contexte(StringBuilder texte, Occurrence occurrence, Contexte contexte) {
+        if (occurrence.signal() instanceof Signal.Recadrage recadrage) {
+            citation(texte, "Prompt", recadrage.prompt());
+        }
+        contexte.reponse().ifPresentOrElse(reponse -> citation(texte, "Dernière réponse", reponse),
+                () -> texte.append("  > **Dernière réponse :** aucune\n"));
+        texte.append("  > **Outils depuis le prompt précédent (").append(nombre(contexte.nombreOutils()))
+                .append(") :** ");
+        texte.append(contexte.outils().isEmpty() ? "aucun"
+                : String.join(" ; ", contexte.outils().stream().map(outil -> outil(Optional.of(outil))).toList()));
+        texte.append("\n");
+    }
+
+    /** Une ligne de citation, masquée ; un texte de plusieurs lignes reste dans la citation. */
+    private static void citation(StringBuilder texte, String titre, String contenu) {
+        texte.append("  > **").append(titre).append(" :** ")
+                .append(masque(contenu).replaceAll("\\R", "\n  > ")).append("\n");
     }
 
     /** {@code 3 sessions, 3 occurrences, plusieurs projets (dev-journal, emploie)}. */

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.Categorie;
+import dev.journal.domaine.recadrages.Contexte;
 import dev.journal.domaine.recadrages.Extrait;
 import dev.journal.domaine.recadrages.Motif;
 import dev.journal.domaine.recadrages.MotifMesure;
@@ -220,6 +221,32 @@ class MarkdownReleveTest {
 
         assertThat(texte).contains(", ligne 1 · `mvnw test` · code de sortie 1 · « BUILD FAILURE »\n",
                 ", ligne 2 · `mvnw test` · code de sortie 1 · première ligne « inconnue »\n");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0010 : un recadrage cite ses marqueurs, son prompt, la dernière réponse et les outils appelés depuis le prompt précédent (ajouté en route)")
+    void recadrage_et_son_contexte() {
+        Occurrence recadrage = new Occurrence(Categorie.TEXTE, "S1", Instant.parse("2026-12-10T09:05:00Z"),
+                new Position(Path.of("C:/sessions/S1.jsonl"), 9),
+                new Signal.Recadrage("non, garde le nom Semaine", List.of("non")));
+        Extrait extrait = new Extrait(recadrage, Optional.of(DEV_JOURNAL), "S1", "Renommage de Semaine",
+                LocalDateTime.of(2026, 12, 10, 10, 5), Optional.of(new Contexte(
+                Optional.of("J'ai renommé la classe en SemaineForfait."),
+                List.of(new Signal.Outil("Edit", "src/Semaine.java"), new Signal.Outil("Bash", "mvnw test")), 2)));
+
+        String texte = markdown.mettreEnForme(avecMotifs(
+                List.of(mesure(Categorie.TEXTE, "x", 1, recadrage)), extrait));
+
+        assertThat(texte).contains("""
+                ## Recadrages par le texte
+
+                ### « non, garde le nom Semaine » — 1 occurrence, 1 session, 1 semaine, dev-journal
+
+                - 2026-12-10 10:05 · dev-journal · Renommage de Semaine (`S1`) · `%s`, ligne 9 · marqueurs : non
+                  > **Prompt :** non, garde le nom Semaine
+                  > **Dernière réponse :** J'ai renommé la classe en SemaineForfait.
+                  > **Outils depuis le prompt précédent (2) :** Edit `src/Semaine.java` ; Bash `mvnw test`
+                """.formatted(Path.of("C:/sessions/S1.jsonl")));
     }
 
     private static Occurrence echec(String session, int ligne, Optional<String> premiereLigne) {

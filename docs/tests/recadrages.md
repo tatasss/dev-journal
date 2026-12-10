@@ -89,6 +89,7 @@ Relevé (`Releve`, domaine) et mise en forme (`MarkdownReleve`) :
 - chaque catégorie liste ses motifs, chacun avec sa récurrence puis ses occurrences situées (ajouté en route)
 - une erreur d'outil cite l'outil, sa cible et le message (ajouté en route)
 - une commande en échec cite la commande, le code de sortie et la première ligne de sortie, « inconnue » sans sortie (ajouté en route)
+- un recadrage cite ses marqueurs, son prompt, la dernière réponse et les outils appelés depuis le prompt précédent (ajouté en route)
 
 Commande (`CommandeRecadrages`, `Assemblage`) :
 
