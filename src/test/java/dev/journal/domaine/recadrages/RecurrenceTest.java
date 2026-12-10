@@ -61,6 +61,18 @@ class RecurrenceTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0009 : une instruction répétée compte les sessions de ses prompts (recadrages-TECH-04)")
+    void sessions_d_une_instruction_repetee() {
+        Motif motif = new Motif(Categorie.INSTRUCTION_REPETEE, "lance les tests", List.of(
+                candidat("S1", "2026-12-10T09:00:00Z"), candidat("S2", "2026-12-11T09:00:00Z")));
+
+        Recurrence recurrence = Recurrence.de(motif, Map.of("S1", DEV_JOURNAL, "S2", EMPLOIE), QUATRE_SEMAINES);
+
+        assertThat(recurrence.sessions()).isEqualTo(2);
+        assertThat(recurrence.projets()).containsExactlyInAnyOrder(DEV_JOURNAL, EMPLOIE);
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0012 : un motif dont aucune session n'a de projet a pour portée « inconnu » (recadrages-TECH-03)")
     void portee_sans_projet() {
         Recurrence recurrence = Recurrence.de(new Motif(Categorie.REFUS, "hook bloquer-git",
@@ -114,6 +126,11 @@ class RecurrenceTest {
     }
 
     private static final Map<Projet, String> NOMS = Map.of(DEV_JOURNAL, "dev-journal", EMPLOIE, "emploie");
+
+    private static InstructionsRepetees.Candidat candidat(String session, String horodatage) {
+        return new InstructionsRepetees.Candidat(session, new Echange.Prompt(Instant.parse(horodatage),
+                Optional.empty(), new Position(Path.of(session + ".jsonl"), 1), "lance les tests avant chaque commit"));
+    }
 
     private static Occurrence refus(String session, String horodatage) {
         return new Occurrence(Categorie.REFUS, session, Instant.parse(horodatage),

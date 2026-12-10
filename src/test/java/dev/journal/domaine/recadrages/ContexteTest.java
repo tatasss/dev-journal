@@ -38,6 +38,23 @@ class ContexteTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0010 : une réponse en tête du journal est citée (recadrages-TECH-04)")
+    void reponse_en_tete() {
+        JournalSession journal = journal(reponse(1, "Je reprends."), prompt(2, "non, pas ça"));
+
+        assertThat(Contexte.de(journal, new Position(FICHIER, 2), 10).reponse()).contains("Je reprends.");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0010 : un outil appelé en tête du journal est cité (recadrages-TECH-04)")
+    void outil_en_tete() {
+        JournalSession journal = journal(appel(1, "Read", "a"), prompt(2, "non, pas ça"));
+
+        assertThat(Contexte.de(journal, new Position(FICHIER, 2), 10).outils())
+                .containsExactly(new Signal.Outil("Read", "a"));
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0010 : un recadrage cite les outils appelés depuis le prompt humain précédent, dans l'ordre")
     void outils_depuis_le_prompt_precedent() {
         JournalSession journal = journal(

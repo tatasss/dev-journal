@@ -30,6 +30,24 @@ class CitationTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0015 : un « [secret masqué] » en tête du texte, coupé par la limite, n'est pas cité (recadrages-TECH-04)")
+    void masque_en_tete_coupe() {
+        Citation citation = Citation.de("sk-" + "b".repeat(30) + " fin", 5);
+
+        assertThat(citation.extrait()).isEmpty();
+        assertThat(citation.tronque()).isTrue();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : un « [secret masqué] » qui finit pile à la limite est gardé entier (recadrages-TECH-04)")
+    void masque_pile_a_la_limite() {
+        Citation citation = Citation.de("a sk-0000aaaa1111bbbb b", 17);
+
+        assertThat(citation.extrait()).isEqualTo("a [secret masqué]");
+        assertThat(citation.tronque()).isTrue();
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0015 : la longueur d'origine signalée est celle du texte de la session")
     void longueur_d_origine() {
         String texte = "a".repeat(1000) + " password=azerty";

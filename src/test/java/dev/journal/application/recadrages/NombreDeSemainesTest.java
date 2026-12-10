@@ -19,6 +19,15 @@ class NombreDeSemainesTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0001 : un nombre de semaines « 1 » donne 1 semaine, sans avertissement (recadrages-TECH-04)")
+    void une_semaine() {
+        NombreDeSemaines lu = NombreDeSemaines.lire("1");
+
+        assertThat(lu.valeur()).isEqualTo(1);
+        assertThat(lu.avertissement()).isEmpty();
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0001 : un nombre de semaines absent donne 4 semaines, sans avertissement")
     void nombre_absent() {
         NombreDeSemaines lu = NombreDeSemaines.lire(null);

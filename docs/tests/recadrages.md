@@ -36,6 +36,7 @@ Période (`Periode`, domaine) :
 Réglage (`ReglagesReleve`) :
 
 - un nombre de semaines « 8 » donne 8 semaines, sans avertissement
+- un nombre de semaines « 1 » donne 1 semaine, sans avertissement (ajouté en revue technique, recadrages-TECH-04)
 - un nombre de semaines absent donne 4 semaines, sans avertissement
 - un nombre de semaines illisible, nul ou négatif donne 4 semaines et un avertissement qui cite la valeur lue
 
@@ -258,6 +259,8 @@ Programme lancé (`Programme`, domaine) :
 - un segment PowerShell `$nom = valeur` ou `$env:NOM = valeur` dont la valeur est une constante (guillemets, nombre, `$autre`, parenthèse) est sauté
 - dans `$nom = <commande>`, le programme est le premier mot après `=`, avec ou sans espaces autour
 - un `&&` ou un `;` entre guillemets ne découpe pas la commande
+- un `&&` collé à la commande suivante (`cd src &&mvnw test`) sépare quand même les segments (ajouté en revue technique, recadrages-TECH-04)
+- un `&` isolé en fin de commande ne sépare rien (ajouté en revue technique, recadrages-TECH-04)
 - une commande faite seulement de segments sautés a pour programme son premier mot
 - une commande vide a pour programme « inconnu »
 
@@ -335,6 +338,7 @@ Clés (`Regroupement`, domaine) :
 Récurrence :
 
 - un motif compte ses occurrences, ses sessions, ses projets et ses semaines distincts
+- une instruction répétée compte les sessions et les projets de ses prompts (ajouté en revue technique, recadrages-TECH-04)
 - un motif d'un seul projet a pour portée le nom de ce projet
 - un motif de plusieurs projets a pour portée « plusieurs projets » et la liste de leurs noms
 - un motif dont aucune session n'a de projet a pour portée « inconnu » (ajouté en revue technique, recadrages-TECH-03)
@@ -358,6 +362,8 @@ Contexte (`Contexte`, domaine) :
 
 - un recadrage cite la dernière réponse de Claude qui le précède dans la session, même avant le prompt précédent
 - sans réponse avant lui, un recadrage n'en cite pas
+- une réponse ou un outil en tête du journal est cité (ajouté en revue technique, recadrages-TECH-04)
+- sans titre donné, le titre affiché est le titre généré (`JournalSession`, ajouté en revue technique, recadrages-TECH-04)
 - un recadrage cite les outils appelés depuis le prompt humain précédent, dans l'ordre
 - au-delà de la limite (10), seuls les derniers outils sont cités, avec le nombre total
 - une interruption cite la réponse et les outils qui la précèdent, et le prompt rattaché
@@ -395,6 +401,7 @@ Application (`Releve`) :
 
 - le masquage s'applique avant la troncature : un secret coupé par la limite n'apparaît pas à moitié
 - la troncature ne coupe jamais l'intérieur d'un « [secret masqué] »
+- un « [secret masqué] » en tête du texte, coupé par la limite, n'est pas cité ; un « [secret masqué] » qui finit pile à la limite est gardé entier (ajouté en revue technique, recadrages-TECH-04)
 - la longueur d'origine signalée est celle du texte de la session
 - le nombre de masquages du mode d'emploi compte les « [secret masqué] » écrits dans le fichier
 - les identifiants de session, les chemins de fichiers de session et les hashes cités par le relevé ne sont pas masqués

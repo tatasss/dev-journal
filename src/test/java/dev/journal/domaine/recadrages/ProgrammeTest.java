@@ -26,6 +26,18 @@ class ProgrammeTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0014 : un && collé à la commande suivante sépare quand même les segments (recadrages-TECH-04)")
+    void separateur_colle() {
+        assertThat(Programme.de("cd src &&mvnw test")).isEqualTo("mvnw");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : un & isolé en fin de commande ne sépare rien (recadrages-TECH-04)")
+    void esperluette_finale() {
+        assertThat(Programme.de("mvnw test &")).isEqualTo("mvnw");
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0014 : la casse est gardée")
     void casse_gardee() {
         assertThat(Programme.de("Get-ChildItem -Recurse")).isEqualTo("Get-ChildItem");
