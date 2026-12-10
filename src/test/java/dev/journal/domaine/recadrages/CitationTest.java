@@ -17,4 +17,23 @@ class CitationTest {
         assertThat(citation.extrait()).isEqualTo("a".repeat(980) + " [secret masqué]");
         assertThat(citation.tronque()).isFalse();
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : la troncature ne coupe jamais l'intérieur d'un « [secret masqué] »")
+    void masque_jamais_coupe() {
+        String texte = "a".repeat(985) + " password=azerty fin";
+
+        Citation citation = Citation.de(texte, 1000);
+
+        assertThat(citation.extrait()).isEqualTo("a".repeat(985) + " password=");
+        assertThat(citation.tronque()).isTrue();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : la longueur d'origine signalée est celle du texte de la session")
+    void longueur_d_origine() {
+        String texte = "a".repeat(1000) + " password=azerty";
+
+        assertThat(Citation.de(texte, 1000).longueurOrigine()).isEqualTo(1016);
+    }
 }

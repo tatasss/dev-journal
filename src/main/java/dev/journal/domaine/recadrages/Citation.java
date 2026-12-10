@@ -7,7 +7,15 @@ package dev.journal.domaine.recadrages;
 public record Citation(String extrait, boolean tronque, int longueurOrigine) {
 
     public static Citation de(String texte, int limite) {
-        Texte tronque = Texte.limite(Masquage.masquer(texte).texte(), limite);
-        return new Citation(tronque.extrait(), tronque.tronque(), texte.codePointCount(0, texte.length()));
+        String masque = Masquage.masquer(texte).texte();
+        Texte tronque = Texte.limite(masque, limite);
+        String extrait = tronque.extrait();
+        // La limite tombe dans un « [secret masqué] » : la coupe se fait avant lui.
+        int debut = extrait.lastIndexOf('[');
+        if (tronque.tronque() && debut >= 0 && masque.startsWith(Masquage.MASQUE, debut)
+                && debut + Masquage.MASQUE.length() > extrait.length()) {
+            extrait = extrait.substring(0, debut);
+        }
+        return new Citation(extrait, tronque.tronque(), texte.codePointCount(0, texte.length()));
     }
 }
