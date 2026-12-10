@@ -1,6 +1,6 @@
 # recadrages — Cadrage technique
 
-**Statut :** validée
+**Statut :** brouillon
 **Fiche fonctionnelle :** [features/recadrages.md](../features/recadrages.md) (validée)
 **Décisions appliquées :** D-0001 à D-0020 et D-0022 ([decisions.md](../decisions.md)).
 
@@ -267,40 +267,98 @@ strictement antérieure à la date du jour moins la durée, sauf celui qui vient
 d'être produit ; un fichier qu'un autre programme empêche de supprimer reste
 et est compté à part (rapportHebdo-TECH-06).
 
-**Format du relevé (RG-0011).** Proposition, à valider avec ce cadrage :
+**Format du relevé (RG-0011).** Format implémenté, reporté ici le 2026-12-10
+à la demande de l'utilisateur. Écarts avec la proposition d'origine : les
+recadrages par le texte ont la même forme que les autres catégories (un
+titre de motif, puis une ligne d'occurrence et ses citations), au lieu d'un
+bloc `R1` et d'une ligne `Session :` ; le nombre de masquages est sur une
+ligne `Masquage :` à part, après l'avertissement, et non en fin de la ligne
+`Lecture :`. Chaque ligne d'occurrence situe l'occurrence : date et heure
+locales, projet, titre de la session (`<id>`), `<chemin du fichier>`, ligne.
 
 ```markdown
 # Relevé des recadrages — 4 semaines se terminant le 2026-12-13
 
 ## Mode d'emploi
+
 Période : du 2026-11-15 11:00 au 2026-12-13 11:00. 12 sessions, 3 projets.
 Plus ancien prompt humain trouvé : 2026-11-19 09:30.
-Lecture : 2 lignes ignorées, aucun fichier illisible. 1 secret masqué.
+Lecture : 2 lignes ignorées, aucun fichier illisible.
 Détection heuristique : faux positifs possibles, à écarter à la lecture.
-Règles : <une ligne par signal, avec les marqueurs et seuils en vigueur>
+Masquage : 1 secret masqué.
+Règles :
+- Recadrage par le texte : prompt humain, hors premier de sa session, contenant un marqueur (non, pas ça, …).
+- Interruption : arrêt de Claude par l'utilisateur pendant une réponse ou un outil.
+- Refus : action bloquée avant exécution, par un hook, le classifieur, une vérification de sécurité ou l'utilisateur.
+- Erreur d'outil : appel qu'un outil n'a pas pu exécuter.
+- Commande en échec : commande shell terminée avec un code de sortie non nul.
+- Instruction répétée : prompts proches (au moins 4 mots significatifs, 60 % de mots communs, 200 mots au plus) dans au moins 2 sessions.
+- Revert : commit dont le message contient « This reverts commit ».
+- Extraits : 1 000 caractères par texte, 10 outils au plus.
 
 ## Synthèse
+
 | Catégorie | Motifs | Occurrences | Sessions | Projets |
+| --- | ---: | ---: | ---: | ---: |
+| Recadrages par le texte | 1 | 1 | 1 | 1 |
 …
+
 ### Les 10 motifs qui touchent le plus de sessions
+
 1. Refus · hook bloquer-git — 3 sessions, 3 occurrences, plusieurs projets (dev-journal, emploie)
 
 ## Recadrages par le texte
-### R1 — dev-journal · 2026-12-08 14:02 · marqueurs : non, pas ça
-Session : <titre> (`<id>`), `<chemin du fichier>`, ligne 142
-> **Prompt :** …
-> **Dernière réponse :** …
-> **Outils depuis le prompt précédent (2) :** Edit `src/Semaine.java` ; Bash `mvnw test`
+
+### « non, garde le nom Semaine » — 1 occurrence, 1 session, 1 semaine, dev-journal
+
+- 2026-12-08 14:02 · dev-journal · <titre> (`<id>`) · `<chemin du fichier>`, ligne 142 · marqueurs : non
+  > **Prompt :** non, garde le nom Semaine
+  > **Dernière réponse :** J'ai renommé la classe en SemaineForfait.
+  > **Outils depuis le prompt précédent (2) :** Edit `src/Semaine.java` ; Bash `mvnw test`
 
 ## Interruptions
-…
+
+### pendant Bash `mvnw verify` — 1 occurrence, 1 session, 1 semaine, dev-journal
+
+- 2026-12-10 10:01 · dev-journal · <titre> (`<id>`) · `<chemin du fichier>`, ligne 8 · pendant Bash `mvnw verify`
+  > **Prompt rattaché :** pas le build complet, juste les tests
+  > **Dernière réponse :** aucune
+  > **Outils depuis le prompt précédent (1) :** Bash `mvnw verify`
+
 ## Refus
-### Hook bloquer-git — 3 occurrences, 3 sessions, 2 semaines, plusieurs projets (dev-journal, emploie)
-- 2026-12-08 14:02 · dev-journal · <session> · Bash `git push --force` · « push forcé interdit »
-…
-## Erreurs d'outils / Commandes en échec / Instructions répétées / Reverts
-…
+
+### hook bloquer-git — 3 occurrences, 3 sessions, 2 semaines, plusieurs projets (dev-journal, emploie)
+
+- 2026-12-08 14:02 · dev-journal · <titre> (`<id>`) · `<chemin du fichier>`, ligne 12 · Bash `git push --force` · hook bloquer-git · « push forcé interdit »
+
+## Erreurs d'outils
+
+### Edit · le texte à remplacer est introuvable — 2 occurrences, 1 session, 1 semaine, dev-journal
+
+- … · Edit `src/A.java` · « le texte à remplacer est introuvable »
+
+## Commandes en échec
+
+### mvnw — 2 occurrences, 2 sessions, 1 semaine, dev-journal
+
+- … · `mvnw test` · code de sortie 1 · « [ERROR] Tests run: 3, Failures: 1 »
+
+## Instructions répétées
+
+### « lance les tests avant chaque commit » — 2 occurrences, 2 sessions, 1 semaine, dev-journal
+
+- … · « lance les tests avant chaque commit »
+
+## Reverts
+
+### « Revert "feat: cache des sessions" » — 1 occurrence, 0 session, 1 semaine, dev-journal
+
+- 2026-12-10 10:00 · dev-journal · `9b8c7d6` · annule `3f2a9c4` « feat: cache des sessions », co-écrit par Claude
 ```
+
+Une information manquante est écrite « inconnue » ou « inconnu » (RG-0012) :
+raison d'un refus, cible d'un outil, première ligne de sortie, commit annulé
+absent du dépôt. Un texte tronqué finit par « … (tronqué, sur N caractères) ».
 
 Une catégorie sans motif : son titre puis « aucun ». Nombres groupés à la
 française, comme rapportHebdo.
