@@ -64,6 +64,22 @@ class MasquageTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0015 : un texte sans secret est rendu tel quel")
+    void sans_secret() {
+        Masquage masquage = Masquage.masquer("non, garde le nom Semaine dans src/main/java/Semaine.java");
+
+        assertThat(masquage.texte()).isEqualTo("non, garde le nom Semaine dans src/main/java/Semaine.java");
+        assertThat(masquage.masquages()).isZero();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : chaque masquage est compté")
+    void masquages_comptes() {
+        assertThat(Masquage.masquer("password=a token=b ghp_abc a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6").masquages())
+                .isEqualTo(4);
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0015 : Authorization: Bearer <jeton> masque le jeton")
     void bearer() {
         assertThat(Masquage.masquer("-H \"Authorization: Bearer abc.def\" https://exemple.invalid").texte())
