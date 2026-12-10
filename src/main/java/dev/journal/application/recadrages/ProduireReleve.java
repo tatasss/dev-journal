@@ -39,7 +39,9 @@ public final class ProduireReleve {
     /** Produit le relevé dont la dernière semaine se termine à {@code dateFin} et renvoie l'emplacement du fichier. */
     public Path produire(NombreDeSemaines semaines, LocalDate dateFin) {
         Periode periode = Periode.seTerminantLe(dateFin, semaines.valeur(), reglage, horloge.getZone());
-        List<JournalSession> analysees = source.journaux().journaux();
+        List<JournalSession> analysees = source.journaux().journaux().stream()
+                .filter(journal -> journal.prompts().stream().anyMatch(prompt -> periode.contient(prompt.horodatage())))
+                .toList();
         return depot.ecrire(dateFin, semaines.valeur(),
                 miseEnForme.mettreEnForme(new Releve(periode, analysees.size())));
     }

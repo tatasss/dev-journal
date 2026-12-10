@@ -52,6 +52,10 @@ class ProduireReleveTest {
         return new Echange.Prompt(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 1), texte);
     }
 
+    private static Echange.Reponse reponse(Instant horodatage, String texte) {
+        return new Echange.Reponse(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 2), texte);
+    }
+
     private static JournalSession journal(String id, String repertoire, Echange... echanges) {
         return new JournalSession(id, Optional.of(Path.of(repertoire)), List.of(echanges), Set.of());
     }
@@ -65,6 +69,18 @@ class ProduireReleveTest {
         produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
 
         assertThat(miseEnForme.recu.sessionsAnalysees()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : une session sans prompt humain dans la période n'est pas analysée, même avec des réponses dans la période")
+    void session_hors_periode() {
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le relevé")));
+        journaux.add(journal("S3", "D:/dev/emploie", prompt(paris(11, 10, 10, 0), "prépare la base"),
+                reponse(paris(12, 10, 10, 0), "La base est prête.")));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.sessionsAnalysees()).isEqualTo(1);
     }
 
     private static final class SansGit implements HistoriqueGit {

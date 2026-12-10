@@ -18,4 +18,8 @@ public sealed interface Echange {
     /** Prompt humain (rapportHebdo-RG-0004), avec son texte. */
     record Prompt(Instant horodatage, Optional<String> idEntree, Position position, String texte) implements Echange {
     }
+
+    /** Réponse en texte de Claude. */
+    record Reponse(Instant horodatage, Optional<String> idEntree, Position position, String texte) implements Echange {
+    }
 }
