@@ -2,6 +2,7 @@ package dev.journal.persistance.markdown;
 
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.domaine.recadrages.Categorie;
+import dev.journal.domaine.recadrages.Masquage;
 import dev.journal.domaine.recadrages.MotifMesure;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Releve;
@@ -41,6 +42,7 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                 .append(".\n")
                 .append("Détection heuristique : faux positifs possibles, à écarter à la lecture.\n");
         synthese(texte, releve);
+        premiersMotifs(texte, releve);
         for (Categorie categorie : Categorie.values()) {
             texte.append("\n## ").append(categorie.titre()).append("\n\naucun\n");
         }
@@ -63,6 +65,32 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                     .append(" | ").append(nombre(occurrences)).append(" | ").append(nombre(sessions))
                     .append(" | ").append(nombre(projets)).append(" |\n");
         }
+    }
+
+    /** RG-0011 : les 10 premiers motifs, toutes catégories confondues, dans l'ordre de RG-0009. */
+    private static void premiersMotifs(StringBuilder texte, Releve releve) {
+        texte.append("\n### Les 10 motifs qui touchent le plus de sessions\n\n");
+        if (releve.motifs().isEmpty()) {
+            texte.append("aucun\n");
+        }
+        List<MotifMesure> premiers = releve.motifs().subList(0, Math.min(10, releve.motifs().size()));
+        for (int i = 0; i < premiers.size(); i++) {
+            MotifMesure mesure = premiers.get(i);
+            texte.append(i + 1).append(". ").append(mesure.motif().categorie().singulier()).append(" · ")
+                    .append(libelle(mesure)).append(" — ").append(recurrence(mesure, releve)).append("\n");
+        }
+    }
+
+    /** Le libellé d'un motif, masqué (RG-0015). */
+    private static String libelle(MotifMesure mesure) {
+        return Masquage.masquer(mesure.motif().cle()).texte();
+    }
+
+    /** {@code 3 sessions, 3 occurrences, plusieurs projets (dev-journal, emploie)}. */
+    private static String recurrence(MotifMesure mesure, Releve releve) {
+        return compte(mesure.recurrence().sessions(), "session") + ", "
+                + compte(mesure.recurrence().occurrences(), "occurrence") + ", "
+                + mesure.recurrence().portee(releve.nomsDesProjets());
     }
 
     /** {@code 1 session}, {@code 1 200 sessions} : chiffres groupés par trois, nom accordé. */

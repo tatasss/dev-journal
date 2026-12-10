@@ -145,6 +145,24 @@ class MarkdownReleveTest {
                 """);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0011 : la synthèse liste au plus 10 motifs, toutes catégories confondues, triés comme dans RG-0009")
+    void dix_motifs_au_plus() {
+        MotifMesure[] motifs = new MotifMesure[11];
+        for (int i = 0; i < 11; i++) {
+            motifs[i] = mesure(Categorie.REFUS, "hook h" + (i + 1), 1, refus("S" + i, 1));
+        }
+
+        String texte = markdown.mettreEnForme(avecMotifs(motifs));
+
+        assertThat(texte).contains("""
+                ### Les 10 motifs qui touchent le plus de sessions
+
+                1. Refus · hook h1 — 1 session, 1 occurrence, dev-journal
+                2. Refus · hook h2 — 1 session, 1 occurrence, dev-journal
+                """).contains("10. Refus · hook h10 — ").doesNotContain("hook h11 — ");
+    }
+
     private static final Projet DEV_JOURNAL = new Projet(Path.of("D:/dev/claude/dev-journal"));
 
     private static Releve avecMotifs(MotifMesure... motifs) {
