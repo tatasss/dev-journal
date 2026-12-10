@@ -139,6 +139,16 @@ class DetectionTest {
                 .containsExactly(Optional.empty());
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0002 : un prompt rattaché à une interruption n'est pas un recadrage, même s'il contient un marqueur")
+    void prompt_rattache_pas_un_recadrage() {
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "lance le build"), interruption("i-1", 60),
+                prompt("u-2", 120, "non, pas ça : d'abord les tests"));
+
+        assertThat(detection.occurrences(a, Reprises.de(List.of(a)))).extracting(Occurrence::categorie)
+                .containsExactly(Categorie.INTERRUPTION);
+    }
+
     private List<Occurrence> interruptions(JournalSession journal) {
         return detection.occurrences(journal, Reprises.de(List.of(journal))).stream()
                 .filter(occurrence -> occurrence.categorie() == Categorie.INTERRUPTION).toList();

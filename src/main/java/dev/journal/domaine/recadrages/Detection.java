@@ -2,9 +2,11 @@ package dev.journal.domaine.recadrages;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /** Une session → ses occurrences (RG-0002 à RG-0005, RG-0014). */
 public final class Detection {
@@ -17,6 +19,8 @@ public final class Detection {
 
     /** Les occurrences du journal, dans l'ordre du fichier, sans les entrées recopiées d'une autre session (RG-0007). */
     public List<Occurrence> occurrences(JournalSession journal, Reprises reprises) {
+        Set<Echange.Prompt> rattaches = new HashSet<>();
+        List<Occurrence> interruptions = interruptions(journal, reprises, rattaches);
         List<Occurrence> occurrences = new ArrayList<>();
         List<Echange.Prompt> prompts = journal.prompts();
         // RG-0002 : une session qui recopie continue la conversation d'origine ; son premier prompt n'est pas exclu.
@@ -25,18 +29,22 @@ public final class Detection {
             if (!reprises.propre(journal, prompt)) {
                 continue; // RG-0007 : relevé dans sa session d'origine seulement.
             }
+            if (rattaches.contains(prompt)) {
+                continue; // RG-0003 : déjà relevé avec son interruption.
+            }
             List<String> trouves = marqueurs.trouves(prompt.texte());
             if (!trouves.isEmpty()) {
                 occurrences.add(new Occurrence(Categorie.TEXTE, journal.id(), prompt.horodatage(), prompt.position(),
                         new Signal.Recadrage(prompt.texte(), trouves)));
             }
         }
-        occurrences.addAll(interruptions(journal, reprises));
+        occurrences.addAll(interruptions);
         return occurrences;
     }
 
     /** RG-0003 : les interruptions, avec l'outil en cours ; une commande interrompue n'est relevée qu'une fois. */
-    private static List<Occurrence> interruptions(JournalSession journal, Reprises reprises) {
+    private static List<Occurrence> interruptions(JournalSession journal, Reprises reprises,
+                                                  Set<Echange.Prompt> rattaches) {
         List<Occurrence> occurrences = new ArrayList<>();
         Map<String, Echange.AppelOutil> appels = new HashMap<>();
         Optional<Echange.AppelOutil> enCours = Optional.empty();
@@ -78,6 +86,7 @@ public final class Detection {
                 occurrences.set(sansPrompt, new Occurrence(occurrence.categorie(), occurrence.session(),
                         occurrence.horodatage(), occurrence.position(),
                         new Signal.Interruption(signal.outil(), Optional.of(prompt.texte()))));
+                rattaches.add(prompt);
                 sansPrompt = -1;
             }
         }
