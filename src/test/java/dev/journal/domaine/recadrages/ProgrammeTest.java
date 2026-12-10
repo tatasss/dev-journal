@@ -46,4 +46,11 @@ class ProgrammeTest {
         assertThat(Programme.de("Set-Location D:\\dev; .\\mvnw.cmd verify")).isEqualTo("mvnw");
         assertThat(Programme.de("pushd src && cd .. ; cd x && npm test")).isEqualTo("npm");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : les mots NOM=valeur en tête de segment sont sautés")
+    void affectations_en_tete() {
+        assertThat(Programme.de("JAVA_HOME=/opt/jdk MAVEN_OPTS=\"-Xmx1g\" ./mvnw verify")).isEqualTo("mvnw");
+        assertThat(Programme.de("cd src && LANG=C git status")).isEqualTo("git");
+    }
 }

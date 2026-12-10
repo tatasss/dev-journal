@@ -3,6 +3,7 @@ package dev.journal.domaine.recadrages;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /** RG-0014 : le programme lancé par une commande shell, qui sert à regrouper les commandes en échec. */
 public final class Programme {
@@ -11,18 +12,24 @@ public final class Programme {
     private static final List<String> EXTENSIONS = List.of(".cmd", ".exe", ".bat", ".ps1", ".sh");
     /** Commandes qui changent de répertoire, sautées (en minuscules). */
     private static final List<String> CHANGEMENTS_DE_REPERTOIRE = List.of("cd", "set-location", "pushd");
+    private static final Pattern NOM_EGAL_VALEUR = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*=.*", Pattern.DOTALL);
 
     private Programme() {
     }
 
     public static String de(String commande) {
         for (String segment : segments(commande)) {
-            List<String> mots = mots(segment);
+            List<String> mots = mots(segment).stream().dropWhile(Programme::estAffectation).toList();
             if (!mots.isEmpty() && !CHANGEMENTS_DE_REPERTOIRE.contains(mots.getFirst().toLowerCase(Locale.ROOT))) {
                 return nomDeFichier(mots.getFirst());
             }
         }
         return nomDeFichier(mots(commande).getFirst());
+    }
+
+    /** Un mot {@code NOM=valeur} placé devant la commande. */
+    private static boolean estAffectation(String mot) {
+        return NOM_EGAL_VALEUR.matcher(mot).matches();
     }
 
     /** Les commandes enchaînées par {@code &&}, {@code ||} ou {@code ;}, hors guillemets. */
