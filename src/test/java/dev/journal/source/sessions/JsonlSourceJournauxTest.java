@@ -231,6 +231,16 @@ class JsonlSourceJournauxTest {
         assertThat(refus().hook()).contains("bloquer-git");
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0004 : un chemin de hook avec des barres obliques inverses donne le même nom")
+    void nom_du_hook_chemin_windows() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "git reset --hard"),
+                rejet("2026-12-10T09:01:01Z", "toolu_1", "hook", "PreToolUse:Bash hook error: "
+                        + "[node \"D:\\x\\.claude\\hooks\\bloquer-git.js\"]: reset interdit"));
+
+        assertThat(refus().hook()).contains("bloquer-git");
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }
