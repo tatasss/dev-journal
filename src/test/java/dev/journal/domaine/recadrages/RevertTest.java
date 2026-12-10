@@ -75,6 +75,16 @@ class RevertTest {
         assertThat(new Revert.Annule("3f2a9c4", Optional.of(annule)).coEcritParClaude()).isTrue();
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0008 : une mention Co-Authored-By d'une autre personne n'en fait pas un travail co-écrit par Claude")
+    void autre_co_auteur() {
+        CommitDetaille annule = commit(HASH_ANNULE,
+                "feat: cache des sessions\n\nCo-Authored-By: Claudette Martin <c.martin@example.invalid>\n"
+                        + "Revu avec Co-Authored-By: Claude en tête de ligne ? non.");
+
+        assertThat(new Revert.Annule("3f2a9c4", Optional.of(annule)).coEcritParClaude()).isFalse();
+    }
+
     private static CommitDetaille commit(String hash, String message) {
         return new CommitDetaille(new Commit(hash.substring(0, 7), Instant.parse("2026-12-08T09:00:00Z"),
                 message.lines().findFirst().orElse(""), false), hash, message);
