@@ -12,6 +12,7 @@ import dev.journal.domaine.Commit;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.recadrages.Releve;
 import java.nio.file.Path;
@@ -129,6 +130,15 @@ class ProduireReleveTest {
         produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
 
         assertThat(miseEnForme.recu.plusAncienPrompt()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : sans semaine désignée, la période se termine par la dernière semaine complète")
+    void sans_semaine_designee() {
+        produireReleve.produire(QUATRE);
+
+        assertThat(miseEnForme.recu.periode())
+                .isEqualTo(Periode.seTerminantLe(TREIZE_DECEMBRE, 4, ReglageReset.PAR_DEFAUT, PARIS));
     }
 
     private static final class GitEnMemoire implements HistoriqueGit {

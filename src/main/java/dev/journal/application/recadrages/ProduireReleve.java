@@ -6,6 +6,7 @@ import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.application.recadrages.port.SourceJournaux;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.Semaine;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
@@ -41,6 +42,12 @@ public final class ProduireReleve {
         this.miseEnForme = miseEnForme;
         this.depot = depot;
         this.conservation = conservation;
+    }
+
+    /** Produit le relevé dont la dernière semaine est la dernière semaine complète selon l'horloge. */
+    public Path produire(NombreDeSemaines semaines) {
+        return produire(semaines,
+                Semaine.derniereComplete(horloge.instant(), reglage, horloge.getZone()).fin().toLocalDate());
     }
 
     /** Produit le relevé dont la dernière semaine se termine à {@code dateFin} et renvoie l'emplacement du fichier. */
