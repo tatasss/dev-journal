@@ -478,3 +478,87 @@ l'utilisateur l'a confirmé le 2026-12-10, et le cadrage le note.
   commit f881ab3.
 - **Décisions et hors périmètre** : aucune bibliothèque ni aucun port ajouté,
   aucune décision nouvelle ; le coût (RG-0006) n'est pas touché, comme prévu.
+
+---
+
+# Revue technique de RG-0010 (noms réservés en `_`, CA-06)
+
+**Date :** 2026-12-10
+**Branche / commit relu :** feat/recadrages @ c5e4154 (`git diff master...feat/recadrages`, de c1a2c24 à c5e4154)
+**Outils :** build ✓ · tests ✓ (241) · scénarios 38/38 · ArchUnit ✓ · `LivraisonIT` ✓ · PIT 100 % (102/102, lignes 213/213)
+
+Livrables relus : le diff, `docs/tech/rapportHebdo.md` (nommage des
+sous-dossiers), `docs/features/rapportHebdo.md` (RG-0010),
+`docs/tests/rapportHebdo.md` (section RG-0010), `docs/decisions.md`,
+`CLAUDE.md`.
+
+PIT ne porte que sur `domaine` et `application` (D-0014) : le code touché
+(`FichiersDepotRapports.pris`, dans `persistance`) n'y est pas soumis. Il a
+été muté à la main, hors build, avec `FichiersDepotRapportsTest` : `pris`
+réduit au registre seul (4 échecs), au préfixe `_` seul (8), `||` changé en
+`&&` (12), `true` (12), `false` (12). Aucun mutant survivant ; fichier
+restauré.
+
+## Synthèse
+
+| gravité | corrigé | accepté | rejeté | à discuter |
+|---|---|---|---|---|
+| bloquant | 0 | 0 | 0 | 0 |
+| majeur | 0 | 0 | 0 | 0 |
+| mineur | 0 | 0 | 0 | 1 |
+
+Aucun test ni scénario ajouté ou modifié en revue.
+
+## Constats
+
+### rapportHebdo-TECH-20 — Projet au chemin relatif : nom réservé attribué
+
+- **Gravité :** mineur
+- **Catégorie :** exception-non-geree
+- **Localisation :** `FichiersDepotRapports.java` (`nom`, boucle des suffixes) ;
+  `JsonlSourceSessions.java` (`cwd` pris tel quel)
+- **Constat :** un projet dont le chemin n'a pas de parent et n'est pas une
+  racine de lecteur, c'est-à-dire un chemin relatif d'un seul élément
+  (`_outils`), sort de la boucle des préfixes sans avoir été préfixé ; la
+  boucle des suffixes ne consulte que le registre (`containsValue`), pas la
+  réservation : il reçoit `_outils`, nom réservé à dev-journal. Atteignable
+  seulement par un `cwd` relatif dans un fichier de session (la commande
+  `rapport` rend le chemin absolu) ; jamais observé, Claude Code enregistre
+  un `cwd` absolu. Utiliser `pris` dans la boucle des suffixes ne suffit pas :
+  `_outils-2`, `_outils-3`… commencent tous par `_`, la boucle ne finirait
+  pas.
+- **Preuve :** non démontré par un test du build ; constaté hors build
+  (`jshell` sur `target/classes`) : `ecrire(new Projet(Path.of("_outils")), …)`
+  rend `<dossier central>/_outils/2026-12-06.md`.
+- **Décision :** à discuter. Options : (a) accepter, cas non observé ;
+  (b) traiter un `cwd` relatif comme illisible à la lecture des sessions
+  (RG-0009, touche la source et sa RG) ; (c) donner à un nom réservé sans
+  parent un préfixe de repli, à définir (touche RG-0010, qui repasserait en
+  `brouillon`).
+- **Décision importante requise :** oui → choix entre (a), (b) et (c)
+
+## Points de la checklist vérifiés sans constat
+
+- **Racines** : `D:\_outils` → `d-_outils` (lettre du lecteur, testé) ; une
+  racine UNC (`\\serveur\partage\`) donne un nom sans `_` (caractères non
+  alphanumériques retirés) : un nom préfixé ne commence jamais par `_`, seul
+  le nom du répertoire du projet le peut.
+- **Nom en `_` déjà au registre** : rendu tel quel avant tout contrôle,
+  conforme à la décision de l'utilisateur consignée au cadrage ; testé. Le
+  test écrit `projets.properties` directement : c'est le seul moyen d'obtenir
+  un registre antérieur à la réservation ; il vérifie le comportement (le
+  nom gardé), pas l'implémentation.
+- **Registre illisible, dossier central inaccessible, écriture interrompue** :
+  inchangés par ce diff (TECH-07 et suivants).
+- **Hexagone** : la réservation est dans `FichiersDepotRapports`, avec le reste
+  du nommage (RG-0010), comme le prévoit la matrice du cadrage. ArchUnit vert.
+- **Tests** : les cinq tests et le scénario CA-06 vérifient l'emplacement
+  produit (comportement) ; l'étape `Alors` du scénario vérifie l'existence du
+  fichier. Aucun test ni scénario existant modifié.
+- **Décisions et hors périmètre** : aucune bibliothèque, aucun port, aucune
+  décision nouvelle ; rien de recadrages n'est implémenté ici (seule la
+  réservation, demandée par recadrages-RG-0011).
+- **Lisibilité** : `pris` nomme la règle et cite son origine. Le cadrage dit
+  « traité comme pris à chaque étape (nom du répertoire, puis chaque nom
+  préfixé) » : exact, l'étape des suffixes n'étant pas concernée hors
+  TECH-20.
