@@ -90,6 +90,15 @@ class RecurrenceTest {
                         cinqOccurrencesUneSession);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0009 : à égalité complète, l'ordre est stable (clé du motif)")
+    void tri_stable() {
+        MotifMesure b = mesure("b", 2, 1, "2026-12-01T09:00:00Z");
+        MotifMesure a = mesure("a", 2, 1, "2026-12-01T09:00:00Z");
+
+        assertThat(List.of(b, a).stream().sorted(MotifMesure.ORDRE).toList()).containsExactly(a, b);
+    }
+
     private static MotifMesure mesure(String cle, int occurrences, int sessions, String derniere) {
         return new MotifMesure(new Motif(Categorie.ERREUR_OUTIL, cle, List.of()),
                 new Recurrence(occurrences, sessions, Set.of(DEV_JOURNAL), 1, Instant.parse(derniere)));
