@@ -51,6 +51,8 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             final Set<String> issueDe = new LinkedHashSet<>();
             /** RG-0003 : commandes arrêtées par l'utilisateur, d'après les notifications de tâche. */
             final Set<String> arretees = new HashSet<>();
+            /** RG-0003 : la dernière entrée user ou assistant est un refus de permission par l'utilisateur. */
+            boolean refusJusteAvant;
         };
         try {
             int lignesIgnorees = LectureJsonl.parcourir(fichier, lue -> {
@@ -66,7 +68,7 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                 if (lue.type().equals("user") && lue.horodatage().isPresent()) {
                     for (JsonNode bloc : entree.path("message").path("content")) {
                         if (bloc.path("type").asText().equals("text")
-                                && bloc.path("text").asText().startsWith(INTERRUPTION)) {
+                                && bloc.path("text").asText().startsWith(INTERRUPTION) && !lecture.refusJusteAvant) {
                             lecture.echanges.add(new Echange.Interruption(lue.horodatage().get(),
                                     LectureJsonl.idEntree(entree), position));
                         }
@@ -90,6 +92,9 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                             }
                         }
                     }
+                }
+                if (lue.type().equals("user") || lue.type().equals("assistant")) {
+                    lecture.refusJusteAvant = entree.path("toolDenialKind").asText().equals("user-rejected");
                 }
                 if (lue.type().equals("queue-operation")) {
                     Matcher notification = TACHE_ARRETEE.matcher(entree.path("content").asText());

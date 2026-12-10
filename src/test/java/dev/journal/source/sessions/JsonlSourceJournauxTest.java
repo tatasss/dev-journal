@@ -184,6 +184,16 @@ class JsonlSourceJournauxTest {
         assertThat(journaux().getFirst().echanges()).noneMatch(Echange.Interruption.class::isInstance);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : [Request interrupted by user for tool use] qui suit un refus par l'utilisateur n'est pas une interruption")
+    void marqueur_de_refus_pas_une_interruption() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "rm -rf docs"),
+                refus("2026-12-10T09:01:30Z", "toolu_1"),
+                userTexte("2026-12-10T09:01:30Z", "[Request interrupted by user for tool use]"));
+
+        assertThat(journaux().getFirst().echanges()).noneMatch(Echange.Interruption.class::isInstance);
+    }
+
     private List<Echange.ResultatOutil> resultats() {
         return journaux().getFirst().echanges().stream()
                 .filter(Echange.ResultatOutil.class::isInstance).map(Echange.ResultatOutil.class::cast).toList();
@@ -228,6 +238,16 @@ class JsonlSourceJournauxTest {
         ObjectNode entree = JSON.createObjectNode().put("type", "user").put("cwd", CWD).put("timestamp", horodatage);
         entree.putObject("message").put("role", "user").putArray("content").addObject().put("type", "tool_result")
                 .put("tool_use_id", idAppel).put("is_error", erreur).put("content", texte);
+        return entree.toString();
+    }
+
+    /** Refus d'une permission par l'utilisateur, forme observée (docs/session-format.md). */
+    private static String refus(String horodatage, String idAppel) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "user").put("cwd", CWD).put("timestamp", horodatage)
+                .put("toolDenialKind", "user-rejected").put("toolUseResult", "User rejected tool use");
+        entree.putObject("message").put("role", "user").putArray("content").addObject().put("type", "tool_result")
+                .put("tool_use_id", idAppel).put("is_error", true)
+                .put("content", "The user doesn't want to proceed with this tool use. The tool use was rejected.");
         return entree.toString();
     }
 
