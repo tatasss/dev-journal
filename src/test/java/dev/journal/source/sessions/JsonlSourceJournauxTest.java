@@ -65,7 +65,6 @@ class JsonlSourceJournauxTest {
     }
 
     @Test
-    @Disabled("recadrages-FONC-04 : en attente de la décision de l'utilisateur")
     @DisplayName("recadrages-RG-0002 : la sortie d'une commande shell tapée par l'utilisateur (!…) n'est pas un prompt humain (rapportHebdo-RG-0004, ajouté en revue fonctionnelle, recadrages-FONC-04)")
     void sortie_de_commande_shell() throws IOException {
         ObjectNode sortie = JSON.createObjectNode().put("type", "user").put("cwd", CWD)

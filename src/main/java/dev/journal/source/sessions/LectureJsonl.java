@@ -128,7 +128,22 @@ final class LectureJsonl {
         return entree.path("type").asText().equals("user")
                 && humaine.equals("human")
                 && !entree.path("isMeta").asBoolean()
-                && !entree.path("isCompactSummary").asBoolean();
+                && !entree.path("isCompactSummary").asBoolean()
+                && !debutDuTexte(entree).startsWith("<bash-");
+    }
+
+    /** Début du texte du message : le contenu s'il est une chaîne, sinon son premier bloc de texte. */
+    private static String debutDuTexte(JsonNode entree) {
+        JsonNode contenu = entree.path("message").path("content");
+        if (contenu.isTextual()) {
+            return contenu.asText();
+        }
+        for (JsonNode bloc : contenu) {
+            if (bloc.path("type").asText().equals("text")) {
+                return bloc.path("text").asText();
+            }
+        }
+        return "";
     }
 
     /** rapportHebdo-RG-0007 : titre porté par l'entrée, s'il est de ce type ; un titre vide ou blanc est ignoré. */
