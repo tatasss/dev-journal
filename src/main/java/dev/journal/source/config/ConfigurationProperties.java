@@ -1,7 +1,9 @@
 package dev.journal.source.config;
 
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.InstructionsRepetees;
 import dev.journal.domaine.recadrages.Marqueurs;
+import dev.journal.domaine.recadrages.Normalisation;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -23,6 +25,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Paramètres lus dans {@code config.properties} du dossier central (D-0005). */
 public final class ConfigurationProperties {
@@ -31,6 +35,7 @@ public final class ConfigurationProperties {
     private static final String CLE_HEURE = "semaine.reset.heure";
     private static final String CLE_CONSERVATION = "rapports.conservation.mois";
     private static final String CLE_MARQUEURS = "recadrages.marqueurs";
+    private static final String CLE_MOTS_VIDES = "recadrages.mots-vides";
     private static final Period CONSERVATION_PAR_DEFAUT = Period.ofMonths(3);
     private static final DateTimeFormatter JOUR = new DateTimeFormatterBuilder()
             .parseCaseInsensitive()
@@ -95,6 +100,21 @@ public final class ConfigurationProperties {
             return Marqueurs.PAR_DEFAUT;
         }
         return marqueurs;
+    }
+
+    /** recadrages-RG-0006 : mots vides, normalisés ; une liste en configuration remplace la liste par défaut. */
+    public Set<String> motsVides() {
+        String valeur = Files.exists(fichier) ? lire().getProperty(CLE_MOTS_VIDES) : null;
+        if (valeur == null) {
+            return InstructionsRepetees.MOTS_VIDES_PAR_DEFAUT;
+        }
+        Set<String> motsVides = Arrays.stream(valeur.split(","))
+                .flatMap(mot -> Normalisation.mots(mot).stream()).collect(Collectors.toUnmodifiableSet());
+        if (motsVides.isEmpty()) {
+            avertissements.add(avertissement(CLE_MOTS_VIDES, valeur, "(liste par défaut)"));
+            return InstructionsRepetees.MOTS_VIDES_PAR_DEFAUT;
+        }
+        return motsVides;
     }
 
     /** Avertissements sur les paramètres illisibles rencontrés lors des lectures (Q8). */

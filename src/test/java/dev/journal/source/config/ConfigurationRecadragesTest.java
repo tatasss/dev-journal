@@ -2,6 +2,7 @@ package dev.journal.source.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.domaine.recadrages.InstructionsRepetees;
 import dev.journal.domaine.recadrages.Marqueurs;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -43,6 +44,16 @@ class ConfigurationRecadragesTest {
         assertThat(configuration.marqueurs()).isEqualTo(Marqueurs.PAR_DEFAUT);
         assertThat(configuration.avertissements()).singleElement().asString()
                 .contains("recadrages.marqueurs", "liste par défaut");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : une liste de mots vides en configuration remplace la liste par défaut")
+    void mots_vides_lus() throws IOException {
+        ConfigurationProperties configuration = configuration("recadrages.mots-vides= Après, LE ,, ça");
+
+        assertThat(configuration.motsVides()).containsExactlyInAnyOrder("apres", "le", "ca");
+        assertThat(configuration("autre=1").motsVides()).isEqualTo(InstructionsRepetees.MOTS_VIDES_PAR_DEFAUT);
+        assertThat(configuration.avertissements()).isEmpty();
     }
 
     private ConfigurationProperties configuration(String... lignes) throws IOException {
