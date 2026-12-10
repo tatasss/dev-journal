@@ -1,6 +1,7 @@
 package dev.journal.persistance.markdown;
 
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
+import dev.journal.domaine.Commit;
 import dev.journal.domaine.recadrages.Categorie;
 import dev.journal.domaine.recadrages.Contexte;
 import dev.journal.domaine.recadrages.Extrait;
@@ -13,6 +14,7 @@ import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.recadrages.Recurrence;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Resultat;
+import dev.journal.domaine.recadrages.RevertDuProjet;
 import dev.journal.domaine.recadrages.SessionCitee;
 import dev.journal.domaine.recadrages.Signal;
 import dev.journal.domaine.recadrages.Trace;
@@ -88,6 +90,9 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                             .append(detail(occurrence)).append("\n");
                     extrait.contexte().ifPresent(contexte -> contexte(texte, occurrence, contexte));
                 }
+                if (trace instanceof RevertDuProjet revert) {
+                    texte.append("- ").append(revert(revert, releve)).append("\n");
+                }
                 if (trace instanceof InstructionsRepetees.Candidat candidat) {
                     texte.append("- ").append(situation(candidat, releve)).append(" · « ")
                             .append(masque(candidat.prompt().texte())).append(" »\n");
@@ -103,6 +108,23 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                 + extrait.projet().map(releve.nomsDesProjets()::get).orElse(INCONNU) + " · "
                 + masque(extrait.titreSession()) + " (`" + extrait.idSession() + "`) · `" + position.fichier()
                 + "`, ligne " + position.ligne();
+    }
+
+    /**
+     * RG-0008 : le revert, son projet, son commit et chaque commit annulé. Les identifiants courts sont ceux du
+     * relevé, jamais masqués ; le sujet d'un commit l'est.
+     */
+    private static String revert(RevertDuProjet revert, Releve releve) {
+        Commit commit = revert.revert().commit().commit();
+        String annules = String.join(" ; ", revert.revert().annules().stream().map(annule -> "annule `"
+                + annule.commit().map(connu -> connu.commit().hashCourt())
+                .orElse(annule.hashCite().substring(0, Math.min(7, annule.hashCite().length()))) + "` "
+                + annule.commit().map(connu -> "« " + masque(connu.commit().sujet()) + " »"
+                + (annule.coEcritParClaude() ? ", co-écrit par Claude" : "")).orElse("(commit « inconnu »)"))
+                .toList());
+        return MOMENT.format(commit.dateAuteur().atZone(releve.periode().fin().getZone())) + " · "
+                + Optional.ofNullable(releve.nomsDesProjets().get(revert.projet())).orElse(INCONNU) + " · `"
+                + commit.hashCourt() + "` · " + annules;
     }
 
     /** RG-0006 : un prompt d'une instruction répétée, situé dans sa session. */
@@ -195,6 +217,9 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
         if (mesure.motif().traces().getFirst() instanceof Occurrence occurrence
                 && occurrence.signal() instanceof Signal.Interruption interruption) {
             return pendant(interruption);
+        }
+        if (mesure.motif().traces().getFirst() instanceof RevertDuProjet revert) {
+            return "« " + masque(revert.revert().commit().commit().sujet()) + " »";
         }
         if (mesure.motif().traces().getFirst() instanceof InstructionsRepetees.Candidat candidat) {
             return "« " + masque(candidat.prompt().texte()) + " »";

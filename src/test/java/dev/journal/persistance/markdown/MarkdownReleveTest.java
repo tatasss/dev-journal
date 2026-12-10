@@ -2,6 +2,8 @@ package dev.journal.persistance.markdown;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.domaine.Commit;
+import dev.journal.domaine.CommitDetaille;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.Categorie;
@@ -18,6 +20,8 @@ import dev.journal.domaine.recadrages.Recurrence;
 import dev.journal.domaine.recadrages.ReglesDuReleve;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Resultat;
+import dev.journal.domaine.recadrages.Revert;
+import dev.journal.domaine.recadrages.RevertDuProjet;
 import dev.journal.domaine.recadrages.SessionCitee;
 import dev.journal.domaine.recadrages.Signal;
 import java.nio.file.Path;
@@ -295,6 +299,32 @@ class MarkdownReleveTest {
                 - 2026-12-10 10:00 · dev-journal · Titre de S2 (`S2`) · `%s`, ligne 2 \
                 · « lance bien les tests avant chaque commit »
                 """.formatted(Path.of("C:/sessions/S1.jsonl"), Path.of("C:/sessions/S2.jsonl")));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0008 : un revert cite son projet, son commit et chaque commit annulé, co-écrit par Claude ou « inconnu » (ajouté en route)")
+    void revert() {
+        CommitDetaille annule = new CommitDetaille(new Commit("3f2a9c4", Instant.parse("2026-12-01T09:30:00Z"),
+                "feat: cache des sessions", false), "3f2a9c41d07b8e65a1c2d3e4f5a6b7c8d9e0f1a2",
+                "feat: cache des sessions\n\nCo-Authored-By: Claude <noreply@anthropic.com>");
+        CommitDetaille commit = new CommitDetaille(new Commit("9b8c7d6", Instant.parse("2026-12-10T09:00:00Z"),
+                "Revert \"feat: cache des sessions\"", false), "9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c",
+                "Revert \"feat: cache des sessions\"\n\nThis reverts commit 3f2a9c4.\nThis reverts commit 1234567.");
+        RevertDuProjet revert = new RevertDuProjet(DEV_JOURNAL, new Revert(commit, List.of(
+                new Revert.Annule("3f2a9c4", Optional.of(annule)), new Revert.Annule("1234567", Optional.empty()))));
+        MotifMesure motif = new MotifMesure(new Motif(Categorie.REVERT, commit.hash(), List.of(revert)),
+                new Recurrence(1, 0, Set.of(DEV_JOURNAL), 1, revert.moment()));
+
+        String texte = markdown.mettreEnForme(avecMotifs(motif));
+
+        assertThat(texte).contains("""
+                ## Reverts
+
+                ### « Revert "feat: cache des sessions" » — 1 occurrence, 0 session, 1 semaine, dev-journal
+
+                - 2026-12-10 10:00 · dev-journal · `9b8c7d6` · annule `3f2a9c4` « feat: cache des sessions », \
+                co-écrit par Claude ; annule `1234567` (commit « inconnu »)
+                """);
     }
 
     private static InstructionsRepetees.Candidat candidat(String session, int ligne, String texte) {

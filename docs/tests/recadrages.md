@@ -92,6 +92,7 @@ Relevé (`Releve`, domaine) et mise en forme (`MarkdownReleve`) :
 - un recadrage cite ses marqueurs, son prompt, la dernière réponse et les outils appelés depuis le prompt précédent (ajouté en route)
 - une interruption indique la commande ou « réponse en cours », et le prompt rattaché ou « aucun » (ajouté en route)
 - une instruction répétée liste ses prompts, chacun situé dans sa session (ajouté en route)
+- un revert cite son projet, son commit et chaque commit annulé, co-écrit par Claude ou « inconnu » (ajouté en route)
 
 Commande (`CommandeRecadrages`, `Assemblage`) :
 
