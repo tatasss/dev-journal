@@ -47,6 +47,46 @@ class EntreesReprisesTest {
                 .containsExactly(tuple("A", 1), tuple("B", 0));
     }
 
+    @Test
+    @DisplayName("RG-0013 : les entrées propres à la session issue y restent")
+    void entrees_propres_a_la_session_issue() {
+        PromptHumain repris = prompt("u-1", "2026-12-03T09:00:00Z");
+        PromptHumain propre = prompt("u-2", "2026-12-03T14:00:00Z");
+        AppelModele appelPropre = appel("req_2", "2026-12-03T14:01:00Z", 40);
+        Session a = session("A", Set.of(), List.of(repris), List.of());
+        Session b = session("B", Set.of("A"), List.of(repris, propre), List.of(appelPropre));
+
+        Session apres = EntreesReprises.attribuer(List.of(a, b)).get(1);
+
+        assertThat(apres.prompts()).containsExactly(propre);
+        assertThat(apres.appels()).containsExactly(appelPropre);
+    }
+
+    @Test
+    @DisplayName("RG-0013 : dans une chaîne A → B → C, une entrée présente dans les trois ne reste que dans A")
+    void chaine() {
+        PromptHumain repris = prompt("u-1", "2026-12-03T09:00:00Z");
+        Session a = session("A", Set.of(), List.of(repris), List.of());
+        Session b = session("B", Set.of("A"), List.of(repris), List.of());
+        Session c = session("C", Set.of("B"), List.of(repris), List.of());
+
+        assertThat(EntreesReprises.attribuer(List.of(a, b, c)))
+                .extracting(Session::id, session -> session.prompts().size())
+                .containsExactly(tuple("A", 1), tuple("B", 0), tuple("C", 0));
+    }
+
+    @Test
+    @DisplayName("RG-0013 : dans une chaîne A → B → C dont A n'est plus disponible, l'entrée ne reste que dans B")
+    void chaine_sans_origine() {
+        PromptHumain repris = prompt("u-1", "2026-12-03T09:00:00Z");
+        Session b = session("B", Set.of("A"), List.of(repris), List.of());
+        Session c = session("C", Set.of("B"), List.of(repris), List.of());
+
+        assertThat(EntreesReprises.attribuer(List.of(b, c)))
+                .extracting(Session::id, session -> session.prompts().size())
+                .containsExactly(tuple("B", 1), tuple("C", 0));
+    }
+
     private static Session session(String id, Set<String> issueDe, List<PromptHumain> prompts, List<AppelModele> appels) {
         return new Session(id, CWD, prompts, appels, Optional.empty(), Optional.empty(), Optional.empty(), 0, issueDe);
     }
