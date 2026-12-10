@@ -1,6 +1,7 @@
 package dev.journal.application.recadrages;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 
 import dev.journal.application.RattachementProjet;
 import dev.journal.application.port.HistoriqueGit;
@@ -11,6 +12,7 @@ import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.domaine.Commit;
 import dev.journal.domaine.CommitDetaille;
+import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
@@ -192,6 +194,34 @@ class ProduireReleveTest {
 
         assertThat(miseEnForme.recu.reverts()).isEmpty();
         assertThat(depot.releves).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : le nom d'un projet est le nom de son répertoire")
+    void nom_de_projet() {
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le cache")));
+        journaux.add(journal("S2", "D:/dev/emploie", prompt(paris(12, 11, 10, 0), "corrige le cache")));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.nomsDesProjets()).containsOnly(
+                entry(new Projet(Path.of("D:/dev/claude/dev-journal")), "dev-journal"),
+                entry(new Projet(Path.of("D:/dev/emploie")), "emploie"));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : deux projets du relevé de même nom de répertoire sont désignés par leur chemin complet")
+    void projets_homonymes() {
+        journaux.add(journal("S1", "D:/perso/outils", prompt(paris(12, 10, 10, 0), "ajoute le cache")));
+        journaux.add(journal("S2", "D:/travail/outils", prompt(paris(12, 11, 10, 0), "corrige le cache")));
+        journaux.add(journal("S3", "D:/dev/emploie", prompt(paris(12, 11, 11, 0), "range les notes")));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.nomsDesProjets()).containsOnly(
+                entry(new Projet(Path.of("D:/perso/outils")), Path.of("D:/perso/outils").toString()),
+                entry(new Projet(Path.of("D:/travail/outils")), Path.of("D:/travail/outils").toString()),
+                entry(new Projet(Path.of("D:/dev/emploie")), "emploie"));
     }
 
     private static CommitDetaille commitDetaille(String hash, Instant dateAuteur, String message) {

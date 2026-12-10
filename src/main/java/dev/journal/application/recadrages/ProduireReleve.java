@@ -15,6 +15,7 @@ import dev.journal.domaine.recadrages.Detection;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.InstructionsRepetees;
 import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.NomsDesProjets;
 import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Releve;
@@ -87,7 +88,7 @@ public final class ProduireReleve {
         Releve releve = new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees),
                 lignesIgnorees, lecture.fichiersIllisibles(), occurrences(analysees, reprises, periode),
                 instructionsRepetees.groupes(promptsDeLaPeriode(analysees, reprises, periode)),
-                reverts(projets(analysees), periode));
+                reverts(projets(analysees), periode), NomsDesProjets.de(projets(analysees)));
         Path fichier = depot.ecrire(dateFin, semaines.valeur(), miseEnForme.mettreEnForme(releve));
         return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
     }
