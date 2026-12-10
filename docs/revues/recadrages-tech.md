@@ -1,8 +1,8 @@
 # recadrages — Revue technique
 
 **Date :** 2026-12-10
-**Branche / commit relu :** feat/recadrages @ 0ba98dc (corrections jusqu'à c220175, voir chaque constat)
-**Outils :** au départ : build ✓ · tests ✓ (456) · scénarios 80/80 · ArchUnit ✓ · PIT 96 % (339/353 tués, 1 sans couverture, lignes 721/732). Après corrections : build ✓ · tests ✓ (470, dont 2 preuves désactivées) · scénarios 80/80 · ArchUnit ✓ · PIT 99 % (351/354 tués, lignes 720/731 ; restent les 3 mutants de TECH-09)
+**Branche / commit relu :** feat/recadrages @ 0ba98dc (corrections jusqu'à 3e8e5b4, voir chaque constat)
+**Outils :** au départ : build ✓ · tests ✓ (456) · scénarios 80/80 · ArchUnit ✓ · PIT 96 % (339/353 tués, 1 sans couverture, lignes 721/732). Après la première série de corrections : build ✓ · tests ✓ (470, dont 2 preuves désactivées) · scénarios 80/80 · ArchUnit ✓ · PIT 99 % (351/354 tués, lignes 720/731 ; restent les 3 mutants de TECH-09). Après les décisions de l'utilisateur : build ✓ · tests ✓ (473, dont 1 preuve désactivée : TECH-08) · scénarios 80/80 · ArchUnit ✓ (PIT non relancé : seuls un adaptateur et la lecture JSONL ont changé, hors de son périmètre)
 
 Livrables relus : `git diff master...feat/recadrages`, `docs/tech/recadrages.md`,
 `docs/decisions.md`, `CLAUDE.md`. La fiche `docs/features/recadrages.md`, la
@@ -14,17 +14,29 @@ le diff, pour vérifier une RG ou un test cité.
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 2 | 0 | 0 | 2 |
-| mineur | 4 | 0 | 0 | 6 |
+| majeur | 3 | 0 | 0 | 1 |
+| mineur | 5 | 4 | 0 | 1 |
 
 PIT a laissé 14 mutants non tués dans `domaine` et `application` : 11 sont tués
 par les tests ajoutés (TECH-04) ; 2 sont équivalents et 1 sans couverture
-(TECH-09, à discuter).
+(TECH-09, accepté).
 
-Les preuves rouges des constats en attente de décision sont commitées
-désactivées (`@Disabled("recadrages-TECH-NN : …")`) : TECH-07 et TECH-08. Les
-tests ajoutés figurent dans `docs/tests/recadrages.md` avec la mention
-« ajouté en revue technique ». Aucun scénario ni test existant n'a été modifié.
+Décisions de l'utilisateur du 2026-12-10, transmises par la session qui a
+lancé la revue, citées telles quelles : « 7c, 8 je prefere masquer l'ensemble
+de la secret (pas utile dans un rapport), 11b, le reste accepté ». TECH-08
+reste « à discuter » jusqu'à la revalidation de RG-0015 (repassée en
+brouillon), qui précède sa correction ; TECH-12 est renvoyé à la revue
+fonctionnelle.
+
+Les preuves rouges des constats en attente de décision ont été commitées
+désactivées (`@Disabled("recadrages-TECH-NN : …")`). TECH-07 a été réactivée
+comme premier rouge de sa correction ; il reste celle de TECH-08. Les tests
+ajoutés figurent dans `docs/tests/recadrages.md` avec la mention « ajouté en
+revue technique ». Aucun scénario ni test existant n'a été modifié.
+
+Documents repassés en attente de validation : `docs/tech/recadrages.md`
+(brouillon, TECH-07), RG-0015 (brouillon, TECH-08, avec un nouveau
+RG-0015-CA-03), D-0024 (proposée, TECH-11).
 
 ## Constats
 
@@ -139,8 +151,13 @@ tests ajoutés figurent dans `docs/tests/recadrages.md` avec la mention
   le texte casse aussi la liste des occurrences.
 - **Preuve :** `MarkdownReleveTest.titre_de_motif_sur_une_ligne`, rouge, commité
   désactivé (commit 2c42ad6).
-- **Décision :** à discuter
-- **Décision importante requise :** oui → la forme d'un texte de plusieurs
+- **Décision :** corrigé (commit 27a31c6), option (c) choisie par
+  l'utilisateur le 2026-12-10 : hors citation, chaque saut de ligne devient
+  « ⏎ » ; dans une citation, les lignes restent dans la citation. Preuve
+  réactivée, plus deux tests (`saut_de_ligne_hors_citation`,
+  `message_d_erreur_sur_une_ligne`). Format du relevé complété dans
+  `docs/tech/recadrages.md`, repassé en brouillon pour revalidation.
+- **Décision importante requise :** oui (tranchée) → la forme d'un texte de plusieurs
   lignes hors citation : (a) sauts de ligne remplacés par une espace, comme le
   titre affiché d'une session (rapportHebdo-RG-0007) — proposé ; (b) première
   ligne seulement, suivie de « … » ; (c) sauts de ligne remplacés par « ⏎ ». Le
@@ -159,8 +176,12 @@ tests ajoutés figurent dans `docs/tests/recadrages.md` avec la mention
   suite`), sans perte d'information sensible.
 - **Preuve :** `MasquageTest.valeur_entre_guillemets`, rouge, commité désactivé
   (commit c220175).
-- **Décision :** à discuter
-- **Décision importante requise :** oui → RG-0015 ne définit pas la fin d'une
+- **Décision :** à discuter → tranché par l'utilisateur le 2026-12-10 (« je
+  prefere masquer l'ensemble de la secret (pas utile dans un rapport) ») :
+  proposition retenue. RG-0015 précisée et repassée en brouillon, avec
+  RG-0015-CA-03 (commit c8bec25). La correction en TDD (preuve réactivée
+  comme premier rouge) attend la revalidation de RG-0015.
+- **Décision importante requise :** oui (tranchée, RG à revalider) → RG-0015 ne définit pas la fin d'une
   valeur ; la préciser la renvoie à l'étape 1 (brouillon). Proposition : une
   valeur qui commence par `"` ou `'` va jusqu'au guillemet fermant (inclus) sur
   la même ligne, sinon jusqu'au prochain blanc.
@@ -176,8 +197,8 @@ tests ajoutés figurent dans `docs/tests/recadrages.md` avec la mention
   n'est appelé que par `MarkdownReleve`, adaptateur hors du périmètre de PIT,
   où `MarkdownReleveTest` le vérifie.
 - **Preuve :** rapport PIT ; mutants équivalents par lecture.
-- **Décision :** à discuter (proposition : accepter les deux équivalents et la
-  couverture de `libelle` par l'adaptateur).
+- **Décision :** accepté par l'utilisateur le 2026-12-10 (deux mutants
+  équivalents ; `libelle` couvert par le test de l'adaptateur).
 - **Décision importante requise :** non
 
 ### recadrages-TECH-10 — Message de hook vide traité comme raison absente
@@ -191,7 +212,8 @@ tests ajoutés figurent dans `docs/tests/recadrages.md` avec la mention
   RG-0012-CA-02 (« refus par hook sans raison donnée »), mais RG-0012 parle
   d'information **manquante**, pas vide.
 - **Preuve :** non démontré (pas d'écart avec une RG).
-- **Décision :** à discuter (proposition : accepter).
+- **Décision :** accepté par l'utilisateur le 2026-12-10 (cohérent avec
+  RG-0012-CA-02).
 - **Décision importante requise :** non
 
 ### recadrages-TECH-11 — `EtapesRecadrages` dépend de la classe d'étapes de rapportHebdo
@@ -207,8 +229,10 @@ tests ajoutés figurent dans `docs/tests/recadrages.md` avec la mention
   `une_session_issue_de`). Un renommage dans les étapes de rapportHebdo casse
   donc les scénarios de recadrages, ce que D-0024 voulait éviter.
 - **Preuve :** lecture du code ; aucun test ne peut le montrer.
-- **Décision :** à discuter
-- **Décision importante requise :** oui → (a) déplacer ces trois aides dans
+- **Décision :** accepté, option (b) choisie par l'utilisateur le 2026-12-10 :
+  l'injection reste, D-0024 est complétée (commit 3e8e5b4) et repassée en
+  `proposée` jusqu'à ce que l'utilisateur la retienne.
+- **Décision importante requise :** oui (tranchée) → (a) déplacer ces trois aides dans
   `Monde`, ce qui modifie `EtapesRapportHebdo`, fichier de rapportHebdo
   (règle 13 : accord requis) ; (b) garder l'injection et compléter D-0024.
 
@@ -225,8 +249,8 @@ tests ajoutés figurent dans `docs/tests/recadrages.md` avec la mention
   donc le comportement testé est le bon ; c'est la forme simulée qui ne
   correspond pas au mot « reprise ».
 - **Preuve :** non démontré.
-- **Décision :** à discuter (à revoir en revue fonctionnelle, fidélité des
-  scénarios).
+- **Décision :** à discuter, renvoyé par l'utilisateur à la revue
+  fonctionnelle (fidélité des scénarios).
 - **Décision importante requise :** non
 
 ### recadrages-TECH-13 — Code de sortie négatif lu comme une erreur d'outil
@@ -239,8 +263,9 @@ tests ajoutés figurent dans `docs/tests/recadrages.md` avec la mention
   d'outil, pas une commande en échec. Forme non observée (les 134 cas observés
   sont positifs).
 - **Preuve :** non démontré (forme non observée).
-- **Décision :** à discuter (proposition : accepter `-?\d` ; une forme non
-  observée se tranche par l'utilisateur, comme Q-T1).
+- **Décision :** corrigé (commit 6ee6b1c) : proposition `-?\d` acceptée par
+  l'utilisateur le 2026-12-10, test `code_de_sortie_negatif` (rouge : erreur
+  d'outil) puis correction.
 - **Décision importante requise :** non
 
 ### recadrages-TECH-14 — Textes de présentation dans le domaine
@@ -254,8 +279,8 @@ tests ajoutés figurent dans `docs/tests/recadrages.md` avec la mention
   seul `MarkdownReleve` affiche. ArchUnit ne le voit pas (aucune dépendance
   interdite). Sans effet aujourd'hui (un seul format).
 - **Preuve :** non démontré.
-- **Décision :** à discuter (proposition : accepter tant qu'il n'y a qu'un
-  format ; sinon déplacer ces libellés dans `MarkdownReleve`).
+- **Décision :** accepté par l'utilisateur le 2026-12-10, tant qu'il n'y a
+  qu'un format (sinon, déplacer ces libellés dans `MarkdownReleve`).
 - **Décision importante requise :** non
 
 ## Checklist sans constat
