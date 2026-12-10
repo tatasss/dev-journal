@@ -55,6 +55,18 @@ class ContexteTest {
         assertThat(contexte.nombreOutils()).isEqualTo(2);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0010 : au-delà de la limite, seuls les derniers outils sont cités, avec le nombre total")
+    void limite_des_outils() {
+        JournalSession journal = journal(prompt(1, "range tout"), appel(2, "Read", "a"), appel(3, "Read", "b"),
+                appel(4, "Read", "c"), appel(5, "Read", "d"), prompt(6, "non, arrête"));
+
+        Contexte contexte = Contexte.de(journal, new Position(FICHIER, 6), 3);
+
+        assertThat(contexte.outils()).extracting(outil -> outil.cible().orElseThrow()).containsExactly("b", "c", "d");
+        assertThat(contexte.nombreOutils()).isEqualTo(4);
+    }
+
     private static Echange.AppelOutil appel(int ligne, String outil, String cible) {
         return new Echange.AppelOutil(DIX_DECEMBRE.plusSeconds(ligne), Optional.empty(), new Position(FICHIER, ligne),
                 "t" + ligne, outil, cible);

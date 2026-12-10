@@ -33,6 +33,8 @@ public record Contexte(Optional<String> reponse, List<Signal.Outil> outils, int 
                 outils.addFirst(new Signal.Outil(appel.nom(), appel.cible()));
             }
         }
-        return new Contexte(reponse, outils, outils.size());
+        // Q-T4 : au-delà de la limite, les derniers outils, les plus proches de l'occurrence.
+        List<Signal.Outil> gardes = outils.subList(Math.max(0, outils.size() - limiteOutils), outils.size());
+        return new Contexte(reponse, gardes, outils.size());
     }
 }
