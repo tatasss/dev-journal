@@ -109,6 +109,7 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                     + "` · code de sortie " + echec.code() + " · " + echec.premiereLigne()
                     .map(ligne -> "« " + masque(ligne) + " »").orElse("première ligne « inconnue »");
             case Signal.Recadrage recadrage -> "marqueurs : " + String.join(", ", recadrage.marqueurs());
+            case Signal.Interruption interruption -> pendant(interruption);
             default -> "";
         };
     }
@@ -175,13 +176,26 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                 && occurrence.signal() instanceof Signal.Recadrage recadrage) {
             return "« " + masque(recadrage.prompt()) + " »";
         }
+        if (mesure.motif().traces().getFirst() instanceof Occurrence occurrence
+                && occurrence.signal() instanceof Signal.Interruption interruption) {
+            return pendant(interruption);
+        }
         return masque(mesure.motif().cle());
+    }
+
+    /** RG-0003 : l'outil en cours quand l'utilisateur a interrompu, ou « réponse en cours ». */
+    private static String pendant(Signal.Interruption interruption) {
+        return "pendant " + interruption.outil().map(outil -> outil(Optional.of(outil))).orElse("« réponse en cours »");
     }
 
     /** RG-0010 : le prompt, la dernière réponse et les outils appelés depuis le prompt précédent. */
     private static void contexte(StringBuilder texte, Occurrence occurrence, Contexte contexte) {
         if (occurrence.signal() instanceof Signal.Recadrage recadrage) {
             citation(texte, "Prompt", recadrage.prompt());
+        }
+        if (occurrence.signal() instanceof Signal.Interruption interruption) {
+            interruption.prompt().ifPresentOrElse(prompt -> citation(texte, "Prompt rattaché", prompt),
+                    () -> texte.append("  > **Prompt rattaché :** aucun\n"));
         }
         contexte.reponse().ifPresentOrElse(reponse -> citation(texte, "Dernière réponse", reponse),
                 () -> texte.append("  > **Dernière réponse :** aucune\n"));

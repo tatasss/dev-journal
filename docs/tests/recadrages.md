@@ -90,6 +90,7 @@ Relevé (`Releve`, domaine) et mise en forme (`MarkdownReleve`) :
 - une erreur d'outil cite l'outil, sa cible et le message (ajouté en route)
 - une commande en échec cite la commande, le code de sortie et la première ligne de sortie, « inconnue » sans sortie (ajouté en route)
 - un recadrage cite ses marqueurs, son prompt, la dernière réponse et les outils appelés depuis le prompt précédent (ajouté en route)
+- une interruption indique la commande ou « réponse en cours », et le prompt rattaché ou « aucun » (ajouté en route)
 
 Commande (`CommandeRecadrages`, `Assemblage`) :
 

@@ -249,6 +249,36 @@ class MarkdownReleveTest {
                 """.formatted(Path.of("C:/sessions/S1.jsonl")));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : une interruption indique la commande ou « réponse en cours », et le prompt rattaché ou « aucun » (ajouté en route)")
+    void interruptions() {
+        Occurrence commande = interruption("S1", 3, Optional.of(new Signal.Outil("Bash", "mvnw verify")),
+                Optional.of("pas le build complet"));
+        Occurrence reponse = interruption("S2", 4, Optional.empty(), Optional.empty());
+        Contexte vide = new Contexte(Optional.empty(), List.of(), 0);
+
+        String texte = markdown.mettreEnForme(avecMotifs(List.of(
+                mesure(Categorie.INTERRUPTION, "a", 1, commande), mesure(Categorie.INTERRUPTION, "b", 1, reponse)),
+                avecContexte(commande, vide), avecContexte(reponse, vide)));
+
+        assertThat(texte).contains("### pendant Bash `mvnw verify` — 1 occurrence",
+                        ", ligne 3 · pendant Bash `mvnw verify`\n  > **Prompt rattaché :** pas le build complet\n",
+                        "### pendant « réponse en cours » — 1 occurrence",
+                        ", ligne 4 · pendant « réponse en cours »\n  > **Prompt rattaché :** aucun\n");
+    }
+
+    private static Occurrence interruption(String session, int ligne, Optional<Signal.Outil> outil,
+                                           Optional<String> prompt) {
+        return new Occurrence(Categorie.INTERRUPTION, session, Instant.parse("2026-12-10T09:00:00Z"),
+                new Position(Path.of("C:/sessions/" + session + ".jsonl"), ligne),
+                new Signal.Interruption(outil, prompt));
+    }
+
+    private static Extrait avecContexte(Occurrence occurrence, Contexte contexte) {
+        return new Extrait(occurrence, Optional.of(DEV_JOURNAL), occurrence.session(), "Titre",
+                LocalDateTime.of(2026, 12, 10, 10, 0), Optional.of(contexte));
+    }
+
     private static Occurrence echec(String session, int ligne, Optional<String> premiereLigne) {
         return new Occurrence(Categorie.COMMANDE_EN_ECHEC, session, Instant.parse("2026-12-10T09:00:00Z"),
                 new Position(Path.of("C:/sessions/" + session + ".jsonl"), ligne),
