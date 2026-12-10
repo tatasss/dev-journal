@@ -405,6 +405,16 @@ class JsonlSourceJournauxTest {
                 .containsExactly(new Resultat.EchecCommande(1, Optional.of("[ERROR] Tests run: 3")));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0014 : une sortie dont les lignes se terminent par \\r\\n donne une première ligne sans \\r")
+    void sortie_windows() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test"),
+                resultat("2026-12-10T09:01:30Z", "toolu_1", true, "Exit code 1\r\n\r\nBUILD FAILURE\r\nsuite\r\n"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat)
+                .containsExactly(new Resultat.EchecCommande(1, Optional.of("BUILD FAILURE")));
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }
