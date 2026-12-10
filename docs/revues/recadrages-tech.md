@@ -1,8 +1,8 @@
 # recadrages — Revue technique
 
 **Date :** 2026-12-10
-**Branche / commit relu :** feat/recadrages @ 0ba98dc (corrections jusqu'à 3e8e5b4, voir chaque constat)
-**Outils :** au départ : build ✓ · tests ✓ (456) · scénarios 80/80 · ArchUnit ✓ · PIT 96 % (339/353 tués, 1 sans couverture, lignes 721/732). Après la première série de corrections : build ✓ · tests ✓ (470, dont 2 preuves désactivées) · scénarios 80/80 · ArchUnit ✓ · PIT 99 % (351/354 tués, lignes 720/731 ; restent les 3 mutants de TECH-09). Après les décisions de l'utilisateur : build ✓ · tests ✓ (473, dont 1 preuve désactivée : TECH-08) · scénarios 80/80 · ArchUnit ✓ (PIT non relancé : seuls un adaptateur et la lecture JSONL ont changé, hors de son périmètre)
+**Branche / commit relu :** feat/recadrages @ 0ba98dc (corrections jusqu'à 6a27849, voir chaque constat)
+**Outils :** au départ : build ✓ · tests ✓ (456) · scénarios 80/80 · ArchUnit ✓ · PIT 96 % (339/353 tués, 1 sans couverture, lignes 721/732). Après la première série de corrections : build ✓ · tests ✓ (470, dont 2 preuves désactivées) · scénarios 80/80 · ArchUnit ✓ · PIT 99 % (351/354 tués, lignes 720/731 ; restent les 3 mutants de TECH-09). Après les décisions de l'utilisateur : build ✓ · tests ✓ (475, aucun désactivé) · scénarios 81/81 · ArchUnit ✓ · PIT 99 % (351/354 tués, lignes 720/731 ; restent les 3 mutants acceptés de TECH-09)
 
 Livrables relus : `git diff master...feat/recadrages`, `docs/tech/recadrages.md`,
 `docs/decisions.md`, `CLAUDE.md`. La fiche `docs/features/recadrages.md`, la
@@ -14,7 +14,7 @@ le diff, pour vérifier une RG ou un test cité.
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 3 | 0 | 0 | 1 |
+| majeur | 4 | 0 | 0 | 0 |
 | mineur | 5 | 4 | 0 | 1 |
 
 PIT a laissé 14 mutants non tués dans `domaine` et `application` : 11 sont tués
@@ -23,20 +23,19 @@ par les tests ajoutés (TECH-04) ; 2 sont équivalents et 1 sans couverture
 
 Décisions de l'utilisateur du 2026-12-10, transmises par la session qui a
 lancé la revue, citées telles quelles : « 7c, 8 je prefere masquer l'ensemble
-de la secret (pas utile dans un rapport), 11b, le reste accepté ». TECH-08
-reste « à discuter » jusqu'à la revalidation de RG-0015 (repassée en
-brouillon), qui précède sa correction ; TECH-12 est renvoyé à la revue
-fonctionnelle.
+de la secret (pas utile dans un rapport), 11b, le reste accepté ». RG-0015,
+précisée pour TECH-08, a été revalidée par l'utilisateur avant la correction ;
+TECH-12 est renvoyé à la revue fonctionnelle.
 
 Les preuves rouges des constats en attente de décision ont été commitées
-désactivées (`@Disabled("recadrages-TECH-NN : …")`). TECH-07 a été réactivée
-comme premier rouge de sa correction ; il reste celle de TECH-08. Les tests
-ajoutés figurent dans `docs/tests/recadrages.md` avec la mention « ajouté en
-revue technique ». Aucun scénario ni test existant n'a été modifié.
+désactivées (`@Disabled("recadrages-TECH-NN : …")`). Les deux (TECH-07,
+TECH-08) ont été réactivées comme premier rouge de leur correction ; il n'en
+reste aucune. Les tests ajoutés figurent dans `docs/tests/recadrages.md` avec
+la mention « ajouté en revue technique ». Un scénario a été ajouté
+(RG-0015-CA-03, ajout pur). Aucun scénario ni test existant n'a été modifié.
 
-Documents repassés en attente de validation : `docs/tech/recadrages.md`
-(brouillon, TECH-07), RG-0015 (brouillon, TECH-08, avec un nouveau
-RG-0015-CA-03), D-0024 (proposée, TECH-11).
+Documents en attente de validation : `docs/tech/recadrages.md` (brouillon,
+TECH-07), D-0024 (proposée, TECH-11).
 
 ## Constats
 
@@ -176,12 +175,13 @@ RG-0015-CA-03), D-0024 (proposée, TECH-11).
   suite`), sans perte d'information sensible.
 - **Preuve :** `MasquageTest.valeur_entre_guillemets`, rouge, commité désactivé
   (commit c220175).
-- **Décision :** à discuter → tranché par l'utilisateur le 2026-12-10 (« je
-  prefere masquer l'ensemble de la secret (pas utile dans un rapport) ») :
-  proposition retenue. RG-0015 précisée et repassée en brouillon, avec
-  RG-0015-CA-03 (commit c8bec25). La correction en TDD (preuve réactivée
-  comme premier rouge) attend la revalidation de RG-0015.
-- **Décision importante requise :** oui (tranchée, RG à revalider) → RG-0015 ne définit pas la fin d'une
+- **Décision :** corrigé (commit 6a27849). Tranché par l'utilisateur le
+  2026-12-10 (« je prefere masquer l'ensemble de la secret (pas utile dans un
+  rapport) ») : proposition retenue. RG-0015 précisée, avec RG-0015-CA-03
+  (commit c8bec25), revalidée par l'utilisateur (commit ea2431e). Preuve
+  réactivée comme premier rouge, deux tests ajoutés, scénario de
+  RG-0015-CA-03 ajouté (commit 6eae5ec).
+- **Décision importante requise :** oui (tranchée) → RG-0015 ne définit pas la fin d'une
   valeur ; la préciser la renvoie à l'étape 1 (brouillon). Proposition : une
   valeur qui commence par `"` ou `'` va jusqu'au guillemet fermant (inclus) sur
   la même ligne, sinon jusqu'au prochain blanc.
