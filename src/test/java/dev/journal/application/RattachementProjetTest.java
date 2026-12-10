@@ -1,17 +1,22 @@
 package dev.journal.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.journal.application.port.LectureSessions;
 import dev.journal.application.port.HistoriqueGit;
+import dev.journal.domaine.AppelModele;
 import dev.journal.domaine.Commit;
 import dev.journal.domaine.Projet;
+import dev.journal.domaine.PromptHumain;
 import dev.journal.domaine.Session;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +28,31 @@ class RattachementProjetTest {
     private final List<Path> depots = new ArrayList<>();
     private final RattachementProjet rattachement =
             new RattachementProjet(() -> new LectureSessions(sessions, 0), new DepotsEnMemoire(depots));
+
+    /** Session lancée depuis {@code repertoire}, issue des sessions {@code issueDe}, avec ces prompts et appels. */
+    private Session session(String id, Path repertoire, Set<String> issueDe, List<PromptHumain> prompts,
+                            List<AppelModele> appels) {
+        Session session = new Session(id, Optional.of(repertoire), prompts, appels, Optional.empty(), Optional.empty(),
+                Optional.empty(), 0, issueDe);
+        sessions.add(session);
+        return session;
+    }
+
+    private static PromptHumain prompt(String id, String horodatage) {
+        return new PromptHumain(Instant.parse(horodatage), Optional.of(id));
+    }
+
+    @Test
+    @DisplayName("RG-0013 (rapportHebdo-FONC-02) : les sessions d'un projet ne gardent pas les prompts repris d'une session d'origine")
+    void prompts_repris() {
+        PromptHumain repris = prompt("u-1", "2026-12-03T09:00:00Z");
+        session("A", DEV_JOURNAL, Set.of(), List.of(repris), List.of());
+        session("B", DEV_JOURNAL, Set.of("A"), List.of(repris, prompt("u-2", "2026-12-03T14:00:00Z")), List.of());
+
+        assertThat(rattachement.sessionsDu(rattachement.projetDesigne(DEV_JOURNAL)))
+                .extracting(Session::id, session -> session.prompts().size())
+                .containsExactly(tuple("A", 1), tuple("B", 1));
+    }
 
     private Session sessionLanceeDepuis(String id, Path repertoire) {
         Session session = new Session(id, Optional.of(repertoire));

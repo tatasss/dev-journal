@@ -3,6 +3,7 @@ package dev.journal.application;
 import dev.journal.application.port.HistoriqueGit;
 import dev.journal.application.port.LectureSessions;
 import dev.journal.application.port.SourceSessions;
+import dev.journal.domaine.EntreesReprises;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.Session;
 import java.nio.file.Path;
@@ -38,7 +39,8 @@ public final class RattachementProjet {
      */
     public LectureSessions lectureDu(Projet projet) {
         LectureSessions lecture = sources.sessions();
-        return new LectureSessions(lecture.sessions().stream()
+        // RG-0013 : sur toutes les sessions lues, avant le rattachement, car l'origine peut être dans un autre projet.
+        return new LectureSessions(EntreesReprises.attribuer(lecture.sessions()).stream()
                 .filter(session -> session.repertoireLancement().map(this::projetDe).filter(projet::equals).isPresent())
                 .toList(), lecture.fichiersIllisibles());
     }
