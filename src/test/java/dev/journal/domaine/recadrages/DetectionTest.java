@@ -119,6 +119,26 @@ class DetectionTest {
                 .containsExactly(new Signal.Interruption(Optional.empty(), Optional.of("attends, d'abord les tests")));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : un prompt qui suit une seconde interruption est rattaché à la seconde, pas à la première")
+    void seconde_interruption() {
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "lance le build"), interruption("i-1", 60),
+                reponse("a-1", 90, "Je reprends"), interruption("i-2", 120), prompt("u-2", 180, "stop, on change"));
+
+        assertThat(interruptions(a)).extracting(occurrence -> ((Signal.Interruption) occurrence.signal()).prompt())
+                .containsExactly(Optional.empty(), Optional.of("stop, on change"));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0003 : sans prompt humain ensuite, aucun prompt n'est rattaché")
+    void sans_prompt_ensuite() {
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "lance le build"), interruption("i-1", 60),
+                reponse("a-1", 90, "D'accord"));
+
+        assertThat(interruptions(a)).extracting(occurrence -> ((Signal.Interruption) occurrence.signal()).prompt())
+                .containsExactly(Optional.empty());
+    }
+
     private List<Occurrence> interruptions(JournalSession journal) {
         return detection.occurrences(journal, Reprises.de(List.of(journal))).stream()
                 .filter(occurrence -> occurrence.categorie() == Categorie.INTERRUPTION).toList();
