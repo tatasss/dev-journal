@@ -182,3 +182,33 @@ durée croît avec le volume des sessions, que Claude Code purge au bout de
 **Observations de l'utilisateur**
 
 Justes et lisibles pour un humain ; peu exploitables pour créer des skills et des agents (rapportHebdo-FONC-01, accepté : fonctionnalité suivante à cadrer).
+
+### Recette de rapportHebdo-RG-0013 (FONC-02), 2026-12-10
+
+Lancée sur les vraies sessions (`~/.claude/projects`), avec deux dossiers
+centraux temporaires (`DEV_JOURNAL_DOSSIER`, D-0016), pour ne pas toucher à
+`~/.dev-journal`. « Avant » : jar de `master` @ c222f53 ; « après » : jar de
+`feat/recadrages` @ f58c5d9. Commandes : `programme`, puis
+`rapport --semaine 2026-12-13` pour dev-journal, satisfactory-copilot et
+emploie. Les deux versions produisent les mêmes 13 rapports, en 45 s et 46 s.
+
+**Écarts (3 rapports sur 13 ; les 10 autres sont identiques)**
+
+| rapport | session concernée | prompts avant → après | effet |
+|---|---|---|---|
+| dev-journal, 13 déc. | session issue d'un fork | 13 → 1 | tokens de la semaine : 1 230 120 → 1 155 596 en sortie |
+| satisfactory-copilot, 22 nov. | session issue d'un `clear`, coût 0,00 $ | 16 → 0 | la session disparaît (3 → 2 sessions) ; coût total inchangé (78,25 $), porté par 2 sessions sur 2 |
+| satisfactory-copilot, 29 nov. | session issue d'une autre, à cheval | 30 → 7 | reste à cheval (ses propres prompts) ; tokens : 1 850 780 → 1 798 825 en sortie |
+
+**Contrôles faits par Claude**
+
+- 12 + 16 + 23 = **51 prompts** retirés : exactement les 51 prompts humains
+  recopiés comptés sur les mêmes sessions le 2026-12-09 (FONC-02).
+- Les coûts des sessions ne changent pas (RG-0006 non concernée) ; seul le
+  nombre de sessions du total change quand une session disparaît.
+- Les rapports produits restent dans le dossier temporaire de la session,
+  hors du dépôt.
+
+**Observations de l'utilisateur**
+
+À recueillir.
