@@ -1,0 +1,68 @@
+package dev.journal.source.sessions;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.Position;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Fichiers JSONL synthétiques, jamais copiés de vraies sessions (D-0009). */
+class JsonlSourceJournauxTest {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final String ID = "3f2b8c1e-0000-4000-8000-000000000001";
+    private static final String CWD = "D:\\dev\\claude\\dev-journal";
+
+    @TempDir
+    Path dossierSessions;
+
+    @Test
+    @DisplayName("recadrages-RG-0003 : un prompt humain est lu avec son texte, son horodatage, son uuid et sa position")
+    void prompt_humain() throws IOException {
+        Path fichier = ecrireSession(entree("attachment"), avecUuid(promptHumain("2026-12-10T09:00:00Z", "non, pas ça"), "u-1"));
+
+        JournalSession journal = journaux().getFirst();
+
+        assertThat(journal.id()).isEqualTo(ID);
+        assertThat(journal.repertoireLancement()).hasValue(Path.of(CWD));
+        assertThat(journal.echanges()).containsExactly(new Echange.Prompt(Instant.parse("2026-12-10T09:00:00Z"),
+                Optional.of("u-1"), new Position(fichier, 2), "non, pas ça"));
+    }
+
+    private List<JournalSession> journaux() {
+        return new JsonlSourceJournaux(dossierSessions).journaux().journaux();
+    }
+
+    private Path ecrireSession(String... lignes) throws IOException {
+        Path dossier = Files.createDirectories(dossierSessions.resolve("D--dev-claude-dev-journal"));
+        return Files.write(dossier.resolve(ID + ".jsonl"), Arrays.asList(lignes), StandardCharsets.UTF_8);
+    }
+
+    private static String avecUuid(String entree, String uuid) throws IOException {
+        return ((ObjectNode) JSON.readTree(entree)).put("uuid", uuid).toString();
+    }
+
+    private static String promptHumain(String horodatage, String texte) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "user").put("cwd", CWD).put("timestamp", horodatage);
+        entree.putObject("origin").put("kind", "human");
+        entree.putObject("message").put("role", "user").put("content", texte);
+        return entree.toString();
+    }
+
+    private static String entree(String type) {
+        return JSON.createObjectNode().put("type", type).put("cwd", CWD).toString();
+    }
+}

@@ -1,0 +1,62 @@
+package dev.journal.source.sessions;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import dev.journal.application.recadrages.port.LectureJournaux;
+import dev.journal.application.recadrages.port.SourceJournaux;
+import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.Position;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Sessions principales lues comme des suites d'échanges pour le relevé des recadrages (format :
+ * docs/tech/recadrages.md, « Lecture »). Ce qui est commun avec rapportHebdo est dans {@link LectureJsonl}.
+ */
+public final class JsonlSourceJournaux implements SourceJournaux {
+
+    private final Path dossierSessions;
+
+    public JsonlSourceJournaux(Path dossierSessions) {
+        this.dossierSessions = dossierSessions;
+    }
+
+    @Override
+    public LectureJournaux journaux() {
+        LectureJsonl.Lus<JournalSession> lus = LectureJsonl.lireDossier(dossierSessions, JsonlSourceJournaux::lire);
+        return new LectureJournaux(lus.elements(), lus.illisibles());
+    }
+
+    /** Le journal du fichier ; vide si le fichier ne peut pas être lu du tout (RG-0012). */
+    private static Optional<JournalSession> lire(Path fichier) {
+        String id = LectureJsonl.idSession(fichier);
+        var lecture = new Object() {
+            Optional<Path> repertoireLancement = Optional.empty();
+            final List<Echange> echanges = new ArrayList<>();
+            final Set<String> issueDe = new LinkedHashSet<>();
+        };
+        try {
+            LectureJsonl.parcourir(fichier, lue -> {
+                JsonNode entree = lue.json();
+                if (lecture.repertoireLancement.isEmpty()) {
+                    lecture.repertoireLancement = lue.repertoire();
+                }
+                Position position = new Position(fichier, lue.ligne());
+                if (LectureJsonl.estPromptHumain(entree) && lue.horodatage().isPresent()) {
+                    lecture.echanges.add(new Echange.Prompt(lue.horodatage().get(), LectureJsonl.idEntree(entree),
+                            position, entree.path("message").path("content").asText()));
+                }
+                LectureJsonl.issueDe(entree, id, lecture.issueDe);
+            });
+            return Optional.of(new JournalSession(id, lecture.repertoireLancement, lecture.echanges, lecture.issueDe));
+        } catch (IOException e) {
+            // RG-0012 : fichier verrouillé ou interdit, sauté sans faire échouer la lecture des autres.
+            return Optional.empty();
+        }
+    }
+}
