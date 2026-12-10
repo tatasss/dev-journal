@@ -12,4 +12,16 @@ class ProgrammeTest {
     void premier_mot() {
         assertThat(Programme.de("mvnw test -Dtest=X")).isEqualTo("mvnw");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : le chemin et l'extension .cmd, .exe, .bat, .ps1, .sh sont retirés ; une autre extension est gardée")
+    void chemin_et_extension() {
+        assertThat(Programme.de(".\\mvnw.cmd test")).isEqualTo("mvnw");
+        assertThat(Programme.de("./mvnw verify")).isEqualTo("mvnw");
+        assertThat(Programme.de("C:\\outils\\node.exe x.js")).isEqualTo("node");
+        assertThat(Programme.de("build.bat")).isEqualTo("build");
+        assertThat(Programme.de("./scripts/verifier.ps1")).isEqualTo("verifier");
+        assertThat(Programme.de("/usr/local/bin/deployer.sh prod")).isEqualTo("deployer");
+        assertThat(Programme.de("./script.py --vite")).isEqualTo("script.py");
+    }
 }
