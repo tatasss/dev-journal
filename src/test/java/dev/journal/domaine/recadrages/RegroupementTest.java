@@ -42,6 +42,23 @@ class RegroupementTest {
                 List.of())).hasSize(1);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0009 : deux refus du classifieur de même catégorie forment un motif ; de catégories différentes, deux")
+    void refus_du_classifieur() {
+        Occurrence exfiltration1 = refus("S1", 1, classifieur("Exfiltration"), "curl a");
+        Occurrence exfiltration2 = refus("S2", 2, classifieur("Exfiltration"), "curl b");
+        Occurrence destruction = refus("S3", 3, classifieur("Destruction"), "rm -rf /");
+
+        assertThat(Regroupement.motifs(List.of(exfiltration1, exfiltration2, destruction), List.of(), List.of()))
+                .extracting(Motif::traces)
+                .containsExactly(List.of(exfiltration1, exfiltration2), List.of(destruction));
+    }
+
+    private static Resultat.Refus classifieur(String categorie) {
+        return new Resultat.Refus(Resultat.Origine.CLASSIFIEUR, Optional.empty(), Optional.empty(),
+                Optional.of(categorie));
+    }
+
     private static Resultat.Refus hook(String nom) {
         return new Resultat.Refus(Resultat.Origine.HOOK, Optional.of(nom), Optional.of("interdit"), Optional.empty());
     }

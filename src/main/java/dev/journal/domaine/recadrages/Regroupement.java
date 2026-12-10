@@ -8,6 +8,8 @@ import java.util.Map;
 /** RG-0009 : regroupe les traces en motifs, selon une clé propre à chaque catégorie. */
 public final class Regroupement {
 
+    private static final String INCONNU = "inconnu";
+
     private Regroupement() {
     }
 
@@ -27,8 +29,19 @@ public final class Regroupement {
 
     private static String cle(Occurrence occurrence) {
         return switch (occurrence.signal()) {
-            case Signal.Refus refus -> "hook " + refus.refus().hook().orElse("inconnu");
+            case Signal.Refus refus -> cle(refus);
             default -> occurrence.position().fichier() + ":" + occurrence.position().ligne();
+        };
+    }
+
+    /** Refus : même origine et même raison (hook, catégorie du classifieur ; outil pour l'utilisateur). */
+    private static String cle(Signal.Refus signal) {
+        Resultat.Refus refus = signal.refus();
+        return switch (refus.origine()) {
+            case HOOK -> "hook " + refus.hook().orElse(INCONNU);
+            case CLASSIFIEUR -> "classifieur " + refus.categorie().orElse(INCONNU);
+            case VERIFICATION_SECURITE -> "vérification de sécurité";
+            case UTILISATEUR -> "utilisateur " + signal.outil().map(Signal.Outil::nom).orElse(INCONNU);
         };
     }
 }
