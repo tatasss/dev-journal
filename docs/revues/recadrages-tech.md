@@ -34,8 +34,9 @@ reste aucune. Les tests ajoutés figurent dans `docs/tests/recadrages.md` avec
 la mention « ajouté en revue technique ». Un scénario a été ajouté
 (RG-0015-CA-03, ajout pur). Aucun scénario ni test existant n'a été modifié.
 
-Documents en attente de validation : `docs/tech/recadrages.md` (brouillon,
-TECH-07), D-0024 (proposée, TECH-11).
+Documents revalidés par l'utilisateur le 2026-12-10 : `docs/tech/recadrages.md`
+(TECH-07) et D-0024 (TECH-11), commit 1c2eded ; RG-0015 (TECH-08), commit
+ea2431e.
 
 ## Constats
 
