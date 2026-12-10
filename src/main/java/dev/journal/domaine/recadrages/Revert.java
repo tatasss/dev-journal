@@ -1,6 +1,7 @@
 package dev.journal.domaine.recadrages;
 
 import dev.journal.domaine.CommitDetaille;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -21,13 +22,13 @@ public record Revert(CommitDetaille commit, List<Annule> annules) {
 
     /** Le revert que forme ce commit, s'il contient la mention d'annulation ; {@code depot} : tous ses commits. */
     public static Optional<Revert> de(CommitDetaille commit, List<CommitDetaille> depot) {
+        List<Annule> annules = new ArrayList<>();
         Matcher mention = MENTION.matcher(commit.message());
-        if (!mention.find()) {
-            return Optional.empty();
+        while (mention.find()) {
+            String hashCite = mention.group(1);
+            annules.add(new Annule(hashCite, depot.stream()
+                    .filter(candidat -> candidat.hash().startsWith(hashCite)).findFirst()));
         }
-        String hashCite = mention.group(1);
-        Optional<CommitDetaille> annule = depot.stream().filter(candidat -> candidat.hash().startsWith(hashCite))
-                .findFirst();
-        return Optional.of(new Revert(commit, List.of(new Annule(hashCite, annule))));
+        return annules.isEmpty() ? Optional.empty() : Optional.of(new Revert(commit, annules));
     }
 }

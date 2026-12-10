@@ -53,6 +53,19 @@ class RevertTest {
                 assertThat(trouve.annules()).extracting(Revert.Annule::commit).containsExactly(Optional.of(annule)));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0008 : un revert qui cite plusieurs commits les liste tous, en une seule occurrence")
+    void plusieurs_commits_cites() {
+        CommitDetaille premier = commit(HASH_ANNULE, "feat: cache des sessions");
+        CommitDetaille second = commit("2222222222222222222222222222222222222222", "feat: cache des rapports");
+        CommitDetaille revert = commit("9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c",
+                "Annule les caches\n\nThis reverts commit 3f2a9c4.\nThis reverts commit 2222222.");
+
+        assertThat(Revert.de(revert, List.of(premier, second, revert))).hasValueSatisfying(trouve ->
+                assertThat(trouve.annules()).extracting(Revert.Annule::commit)
+                        .containsExactly(Optional.of(premier), Optional.of(second)));
+    }
+
     private static CommitDetaille commit(String hash, String message) {
         return new CommitDetaille(new Commit(hash.substring(0, 7), Instant.parse("2026-12-08T09:00:00Z"),
                 message.lines().findFirst().orElse(""), false), hash, message);
