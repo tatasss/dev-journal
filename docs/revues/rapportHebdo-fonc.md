@@ -211,4 +211,4 @@ emploie. Les deux versions produisent les mêmes 13 rapports, en 45 s et 46 s.
 
 **Observations de l'utilisateur**
 
-À recueillir.
+Rapports corrigés jugés justes (2026-12-10).
