@@ -13,6 +13,7 @@ import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.recadrages.Recurrence;
+import dev.journal.domaine.recadrages.ReglesDuReleve;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Resultat;
 import dev.journal.domaine.recadrages.RevertDuProjet;
@@ -74,6 +75,7 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                     .append(".\n")
                     .append("Détection heuristique : faux positifs possibles, à écarter à la lecture.\n");
             int masquages = texte.length();
+            regles();
             synthese();
             premiersMotifs();
             for (Categorie categorie : Categorie.values()) {
@@ -82,6 +84,27 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
             texte.insert(masquages, "Masquage : " + aucunOuCompte(compterMasquages(), "aucun secret masqué",
                     "secret masqué", "secrets masqués") + ".\n");
             return texte.toString();
+        }
+
+        /** RG-0011 : une ligne de règle par signal, avec les marqueurs et les seuils en vigueur. */
+        private void regles() {
+            ReglesDuReleve regles = releve.regles();
+            InstructionsRepetees.Seuils seuils = regles.seuils();
+            texte.append("Règles :\n")
+                    .append("- Recadrage par le texte : prompt humain, hors premier de sa session, contenant un ")
+                    .append("marqueur (").append(String.join(", ", regles.marqueurs())).append(").\n")
+                    .append("- Interruption : arrêt de Claude par l'utilisateur pendant une réponse ou un outil.\n")
+                    .append("- Refus : action bloquée avant exécution, par un hook, le classifieur, une vérification ")
+                    .append("de sécurité ou l'utilisateur.\n")
+                    .append("- Erreur d'outil : appel qu'un outil n'a pas pu exécuter.\n")
+                    .append("- Commande en échec : commande shell terminée avec un code de sortie non nul.\n")
+                    .append("- Instruction répétée : prompts proches (au moins ").append(nombre(seuils.motsMin()))
+                    .append(" mots significatifs, ").append(nombre(seuils.partMin())).append(" % de mots communs, ")
+                    .append(nombre(seuils.motsMax())).append(" mots au plus) dans au moins ")
+                    .append(compte(seuils.sessionsMin(), "session")).append(".\n")
+                    .append("- Revert : commit dont le message contient « This reverts commit ».\n")
+                    .append("- Extraits : ").append(compte(regles.limites().caracteres(), "caractère"))
+                    .append(" par texte, ").append(compte(regles.limites().outils(), "outil")).append(" au plus.\n");
         }
 
         /** RG-0015 : les « [secret masqué] » écrits dans le fichier. */

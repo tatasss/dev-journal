@@ -123,6 +123,32 @@ class MarkdownReleveTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0011 : le mode d'emploi donne une ligne de règle par signal, avec les marqueurs et les seuils en vigueur (ceux de la configuration, pas les défauts)")
+    void regles_en_vigueur() {
+        Releve releve = new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty(), 0, 0, List.of(), List.of(), List.of(),
+                Map.of(), List.of(), List.of(), Map.of(), new ReglesDuReleve(List.of("non", "pas ça"),
+                new InstructionsRepetees.Seuils(5, 70, 150, 3), new LimitesExtrait(500, 5)));
+
+        assertThat(markdown.mettreEnForme(releve)).contains("""
+                Masquage : aucun secret masqué.
+                Règles :
+                - Recadrage par le texte : prompt humain, hors premier de sa session, contenant un marqueur \
+                (non, pas ça).
+                - Interruption : arrêt de Claude par l'utilisateur pendant une réponse ou un outil.
+                - Refus : action bloquée avant exécution, par un hook, le classifieur, une vérification de \
+                sécurité ou l'utilisateur.
+                - Erreur d'outil : appel qu'un outil n'a pas pu exécuter.
+                - Commande en échec : commande shell terminée avec un code de sortie non nul.
+                - Instruction répétée : prompts proches (au moins 5 mots significatifs, 70 % de mots communs, \
+                150 mots au plus) dans au moins 3 sessions.
+                - Revert : commit dont le message contient « This reverts commit ».
+                - Extraits : 500 caractères par texte, 5 outils au plus.
+
+                ## Synthèse
+                """);
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0011 : le mode d'emploi avertit que la détection est heuristique et contient des faux positifs")
     void avertissement_heuristique() {
         String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty(), 0, 0, List.of()));
