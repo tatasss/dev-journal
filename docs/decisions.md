@@ -374,3 +374,31 @@ dans le `.feature` (la retirer modifierait un fichier validé, ce que le hook
 `proteger-features.js` interdit sans accord) ; sortir tous les scénarios du
 build jusqu'à la fin de la fonctionnalité (une régression d'une RG déjà
 verte passerait inaperçue).
+
+## D-0024 — Scénarios : état partagé entre les classes d'étapes de deux fonctionnalités
+
+**Statut :** proposée
+
+Contexte : les scénarios de recadrages réutilisent des étapes de rapportHebdo
+(« une session "S1" lancée depuis… », « nous sommes le… », « la durée de
+conservation est de… », « le fichier … existe dans le dossier central ») et
+en ajoutent de nouvelles (prompt avec texte, réponse de Claude, lancement du
+relevé, assertions sur le relevé). Les nouvelles étapes doivent écrire dans
+les mêmes sessions et lire le même écran que les anciennes. Or Cucumber crée
+une instance par classe d'étapes et par scénario, sans partage, et interdit
+d'hériter d'une classe qui définit des étapes. Toutes les étapes sont
+aujourd'hui dans `EtapesRapportHebdo`, avec leur état.
+Choix proposé :
+- Ajouter `io.cucumber:cucumber-picocontainer` (module officiel
+  d'injection de Cucumber, version donnée par le `cucumber-bom` déjà
+  importé ; portée `test`).
+- Sortir de `EtapesRapportHebdo`, par un refactor sans changement de
+  comportement, l'état et les aides communes (racine temporaire, zone,
+  horloge, sessions, écran, `lancer`, `transposer`, `ajouter`…) dans une
+  classe `Monde`, injectée dans `EtapesRapportHebdo` et dans une nouvelle
+  `EtapesRecadrages`. Les 28 scénarios de rapportHebdo restent verts : c'est
+  la preuve que le refactor ne change rien.
+Écarté : écrire les étapes de recadrages dans `EtapesRapportHebdo` (fichier
+de l'autre fonctionnalité, qui grossirait de quelques centaines de lignes ;
+règle 13) ; un état `static` partagé (fuites entre scénarios, nettoyage à la
+main).
