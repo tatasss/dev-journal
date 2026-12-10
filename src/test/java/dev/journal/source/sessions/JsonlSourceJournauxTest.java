@@ -351,6 +351,40 @@ class JsonlSourceJournauxTest {
                 .containsExactly(new Resultat.Erreur("Première partie.\nSeconde partie."));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0005 : la cible est, dans l'ordre, command, file_path, notebook_path, path, pattern, url, query")
+    void ordre_des_cibles() throws IOException {
+        ObjectNode assistant = assistant("2026-12-10T09:01:00Z");
+        ArrayNode contenu = (ArrayNode) assistant.get("message").get("content");
+        contenu.addObject().put("type", "tool_use").put("id", "t1").put("name", "Edit").putObject("input")
+                .put("old_string", "a").put("file_path", "src/A.java");
+        contenu.addObject().put("type", "tool_use").put("id", "t2").put("name", "Grep").putObject("input")
+                .put("pattern", "TODO").put("path", "src");
+        contenu.addObject().put("type", "tool_use").put("id", "t3").put("name", "WebSearch").putObject("input")
+                .put("query", "jackson").put("url", "https://exemple.test");
+        contenu.addObject().put("type", "tool_use").put("id", "t4").put("name", "NotebookEdit").putObject("input")
+                .put("notebook_path", "n.ipynb").put("path", "autre");
+        contenu.addObject().put("type", "tool_use").put("id", "t5").put("name", "Glob").putObject("input")
+                .put("pattern", "**/*.java").put("query", "x");
+        ecrireSession(entree("attachment"), assistant.toString());
+
+        assertThat(journaux().getFirst().echanges()).map(echange -> ((Echange.AppelOutil) echange).cible())
+                .containsExactly(Optional.of("src/A.java"), Optional.of("src"), Optional.of("https://exemple.test"),
+                        Optional.of("n.ipynb"), Optional.of("**/*.java"));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0005 : un appel sans aucun de ces paramètres a la cible « inconnue »")
+    void cible_inconnue() throws IOException {
+        ObjectNode assistant = assistant("2026-12-10T09:01:00Z");
+        ((ArrayNode) assistant.get("message").get("content")).addObject().put("type", "tool_use").put("id", "t1")
+                .put("name", "TodoWrite").putObject("input").putArray("todos");
+        ecrireSession(entree("attachment"), assistant.toString());
+
+        assertThat(journaux().getFirst().echanges()).map(echange -> ((Echange.AppelOutil) echange).cible())
+                .containsExactly(Optional.empty());
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }

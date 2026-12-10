@@ -32,8 +32,13 @@ public sealed interface Echange {
                          Resultat resultat) implements Echange {
     }
 
-    /** Appel d'outil par Claude : son identifiant, le nom de l'outil et sa cible (commande, fichier…). */
+    /** Appel d'outil par Claude : son identifiant, le nom de l'outil et sa cible (commande, fichier…), vide si elle est inconnue. */
     record AppelOutil(Instant horodatage, Optional<String> idEntree, Position position, String id, String nom,
-                      String cible) implements Echange {
+                      Optional<String> cible) implements Echange {
+
+        public AppelOutil(Instant horodatage, Optional<String> idEntree, Position position, String id, String nom,
+                          String cible) {
+            this(horodatage, idEntree, position, id, nom, Optional.of(cible));
+        }
     }
 }

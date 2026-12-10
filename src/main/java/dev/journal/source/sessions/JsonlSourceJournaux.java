@@ -32,6 +32,9 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             Pattern.compile("<tool-use-id>([^<]+)</tool-use-id>.*<status>killed</status>", Pattern.DOTALL);
     /** RG-0004 : message d'un hook, « …hook error: [commande du hook]: message ». */
     private static final Pattern MESSAGE_HOOK = Pattern.compile("\\[([^\\]]*)\\]: (.*)", Pattern.DOTALL);
+    /** RG-0005 : paramètres qui donnent la cible d'un outil, dans l'ordre. */
+    private static final List<String> CIBLES =
+            List.of("command", "file_path", "notebook_path", "path", "pattern", "url", "query");
     /** RG-0004 : catégorie du classifieur, « Reason: [catégorie] … ». */
     private static final Pattern CATEGORIE_CLASSIFIEUR = Pattern.compile("Reason: \\[([^\\]]*)\\]");
     /** RG-0004 : dernier argument de la commande du hook, entre guillemets ou non. */
@@ -98,7 +101,7 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                                     LectureJsonl.idEntree(entree), position, bloc.path("text").asText()));
                             case "tool_use" -> lecture.echanges.add(new Echange.AppelOutil(lue.horodatage().get(),
                                     LectureJsonl.idEntree(entree), position, bloc.path("id").asText(),
-                                    bloc.path("name").asText(), bloc.path("input").path("command").asText()));
+                                    bloc.path("name").asText(), cible(bloc.path("input"))));
                             default -> {
                                 // thinking et autres blocs : sans effet sur le relevé.
                             }
@@ -219,5 +222,10 @@ public final class JsonlSourceJournaux implements SourceJournaux {
         String fichier = chemin.substring(Math.max(chemin.lastIndexOf('/'), chemin.lastIndexOf('\\')) + 1);
         int point = fichier.lastIndexOf('.');
         return Optional.of(point > 0 ? fichier.substring(0, point) : fichier);
+    }
+
+    /** RG-0005 : la cible d'un appel d'outil ; vide si aucun paramètre connu ne la donne. */
+    private static Optional<String> cible(JsonNode parametres) {
+        return CIBLES.stream().map(parametres::path).filter(JsonNode::isTextual).map(JsonNode::asText).findFirst();
     }
 }

@@ -22,7 +22,11 @@ public sealed interface Signal {
     record Refus(Resultat.Refus refus, Optional<Outil> outil) implements Signal {
     }
 
-    /** Un outil et sa cible (commande, fichier…). */
-    record Outil(String nom, String cible) {
+    /** Un outil et sa cible (commande, fichier…), vide si elle est inconnue. */
+    record Outil(String nom, Optional<String> cible) {
+
+        public Outil(String nom, String cible) {
+            this(nom, Optional.of(cible));
+        }
     }
 }
