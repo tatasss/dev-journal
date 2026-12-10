@@ -173,7 +173,7 @@ public final class JsonlSourceJournaux implements SourceJournaux {
         if (enErreur(entree)) {
             String texte = texteDuResultat(entree);
             Matcher sortie = EXIT_CODE.matcher(texte);
-            if (sortie.find()) {
+            if (sortie.find() && Integer.parseInt(sortie.group(1)) != 0) {
                 Optional<String> premiereLigne = texte.substring(sortie.end()).lines().skip(1)
                         .filter(ligne -> !ligne.isBlank()).findFirst();
                 return new Resultat.EchecCommande(Integer.parseInt(sortie.group(1)), premiereLigne);

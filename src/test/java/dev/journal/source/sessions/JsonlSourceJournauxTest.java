@@ -415,6 +415,16 @@ class JsonlSourceJournauxTest {
                 .containsExactly(new Resultat.EchecCommande(1, Optional.of("BUILD FAILURE")));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0014 : un résultat Exit code 0 en erreur n'est pas une commande en échec (traité comme erreur d'outil)")
+    void exit_code_zero() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test"),
+                resultat("2026-12-10T09:01:30Z", "toolu_1", true, "Exit code 0\nrien"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat)
+                .containsExactly(new Resultat.Erreur("Exit code 0\nrien"));
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }
