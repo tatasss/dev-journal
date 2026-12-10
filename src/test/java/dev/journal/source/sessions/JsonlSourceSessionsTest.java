@@ -528,6 +528,17 @@ class JsonlSourceSessionsTest {
         assertThat(new JsonlSourceSessions(dossierSessions).sessions().fichiersIllisibles()).isZero();
     }
 
+    @Test
+    @DisplayName("RG-0013 : un prompt humain porte l'identifiant de son entrée")
+    void identifiant_d_un_prompt() throws IOException {
+        assertThat(promptsDe(avecUuid(promptHumain("2026-12-03T09:00:00.000Z"), "u-0001")))
+                .extracting(PromptHumain::idEntree).containsExactly(Optional.of("u-0001"));
+    }
+
+    private static String avecUuid(String entree, String uuid) throws IOException {
+        return ((ObjectNode) JSON.readTree(entree)).put("uuid", uuid).toString();
+    }
+
     private List<Session> sessions() {
         return new JsonlSourceSessions(dossierSessions).sessions().sessions();
     }

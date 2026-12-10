@@ -107,6 +107,12 @@ public final class JsonlSourceSessions implements SourceSessions {
         return cwd.isTextual() ? Optional.of(Path.of(cwd.asText())) : Optional.empty();
     }
 
+    /** RG-0013 : identifiant de l'entrée ({@code uuid}), gardé quand Claude Code la reprend dans une autre session. */
+    private static Optional<String> idEntree(JsonNode entree) {
+        JsonNode uuid = entree.path("uuid");
+        return uuid.isTextual() ? Optional.of(uuid.asText()) : Optional.empty();
+    }
+
     /** RG-0005 : les quatre totaux d'un {@code message.usage}. */
     private static Tokens tokens(JsonNode usage) {
         return new Tokens(usage.path("input_tokens").asLong(), usage.path("output_tokens").asLong(),
@@ -162,7 +168,7 @@ public final class JsonlSourceSessions implements SourceSessions {
                     repertoireLancement = repertoire;
                 }
                 if (estPromptHumain(entree) && horodatage.isPresent()) {
-                    prompts.add(new PromptHumain(horodatage.get()));
+                    prompts.add(new PromptHumain(horodatage.get(), idEntree(entree)));
                 }
                 JsonNode usage = entree.path("message").path("usage");
                 if (estAppelModele(entree) && usage.isObject() && horodatage.isPresent()) {
