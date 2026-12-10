@@ -435,7 +435,7 @@ commande git, même adaptateur, deux interfaces pour une seule source).
 
 ## D-0026 — Complexité du code mesurée par PMD dans le build
 
-**Statut :** proposée
+**Statut :** retenue (par l'utilisateur, le 2026-12-10)
 
 Contexte : recadrages-FONC-07. Le code hors domaine avait des méthodes d'une
 centaine de lignes et des `if` imbriqués dans deux boucles, sans que le build

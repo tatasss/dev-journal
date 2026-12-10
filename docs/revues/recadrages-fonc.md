@@ -188,9 +188,9 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
   D-0022, tests de rapportHebdo inchangés.
 - **Preuve :** mesure PMD (non démontré par un test : constat de lisibilité).
 - **Décision :** correction demandée par l'utilisateur le 2026-12-10 (« refacto
-  le plus possible »). Pour que ça ne revienne pas : D-0026 proposée (PMD dans
-  le build).
-- **Décision importante requise :** oui pour D-0026, en attente.
+  le plus possible »). Pour que ça ne revienne pas : D-0026, retenue par
+  l'utilisateur le 2026-12-10 (PMD dans `verify`, `pmd-regles.xml`).
+- **Décision importante requise :** oui (D-0026), prise.
 
 ## Fidélité des scénarios (revue fonctionnelle)
 
