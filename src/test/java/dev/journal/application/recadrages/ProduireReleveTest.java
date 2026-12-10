@@ -15,7 +15,9 @@ import dev.journal.domaine.Commit;
 import dev.journal.domaine.CommitDetaille;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.Contexte;
 import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.Extrait;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Marqueurs;
@@ -23,6 +25,7 @@ import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Resultat;
+import dev.journal.domaine.recadrages.Signal;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -262,6 +265,27 @@ class ProduireReleveTest {
             assertThat(extrait.occurrence().position())
                     .isEqualTo(new Position(Path.of("C:/sessions/S1.jsonl"), 142));
         });
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0010 : un recadrage du relevé porte son contexte, réponse et outils ; une autre occurrence n'en a pas")
+    void contexte_d_un_recadrage() {
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal",
+                prompt(paris(12, 8, 14, 0), "renomme la classe Semaine"),
+                new Echange.AppelOutil(paris(12, 8, 14, 1), Optional.empty(), new Position(Path.of("s.jsonl"), 3), "t1",
+                        "Edit", "src/Semaine.java"),
+                reponse(paris(12, 8, 14, 2), "J'ai renommé la classe en SemaineForfait."),
+                new Echange.Prompt(paris(12, 8, 14, 3), Optional.empty(), new Position(Path.of("s.jsonl"), 5),
+                        "non, garde le nom Semaine"),
+                new Echange.ResultatOutil(paris(12, 8, 14, 4), Optional.empty(), new Position(Path.of("s.jsonl"), 6),
+                        "t9", new Resultat.Erreur("File does not exist."))));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.extraits()).extracting(Extrait::contexte).containsExactly(
+                Optional.of(new Contexte(Optional.of("J'ai renommé la classe en SemaineForfait."),
+                        List.of(new Signal.Outil("Edit", "src/Semaine.java")), 1)),
+                Optional.empty());
     }
 
     private static Echange erreur(Instant horodatage, String id, String message) {

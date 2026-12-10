@@ -353,6 +353,7 @@ Contexte (`Contexte`, domaine) :
 - chaque occurrence cite le projet, l'identifiant et le titre affiché de la session, la date et l'heure locales, le chemin du fichier et le numéro de ligne
 - une occurrence recopiée cite la position dans le fichier de la session d'origine
 - le titre affiché du journal suit rapportHebdo-RG-0007 (lecture des sessions, ajouté en route)
+- un recadrage du relevé porte son contexte, réponse et outils ; une autre occurrence n'en a pas (ajouté en route)
 
 Troncature (`Texte`, domaine) :
 

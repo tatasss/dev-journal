@@ -11,11 +11,13 @@ import dev.journal.domaine.CommitDetaille;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
+import dev.journal.domaine.recadrages.Contexte;
 import dev.journal.domaine.recadrages.Detection;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.Extrait;
 import dev.journal.domaine.recadrages.InstructionsRepetees;
 import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.LimitesExtrait;
 import dev.journal.domaine.recadrages.MotifMesure;
 import dev.journal.domaine.recadrages.NomsDesProjets;
 import dev.journal.domaine.recadrages.Occurrence;
@@ -54,6 +56,7 @@ public final class ProduireReleve {
     private final Period conservation;
     private final Detection detection;
     private final InstructionsRepetees instructionsRepetees;
+    private final LimitesExtrait limites;
 
     public ProduireReleve(Clock horloge, ReglageReset reglage, SourceJournaux source, RattachementProjet rattachement,
                           HistoriqueGit git, MiseEnFormeReleve miseEnForme, DepotReleves depot, Period conservation,
@@ -68,6 +71,7 @@ public final class ProduireReleve {
         this.conservation = conservation;
         this.detection = new Detection(reglages.marqueurs());
         this.instructionsRepetees = new InstructionsRepetees(reglages.motsVides(), reglages.seuils());
+        this.limites = reglages.limites();
     }
 
     /** Produit le relevé dont la dernière semaine est la dernière semaine complète selon l'horloge. */
@@ -139,8 +143,13 @@ public final class ProduireReleve {
             Optional<Projet> projet = journal.repertoireLancement().map(rattachement::projetDesigne);
             for (Occurrence occurrence : detection.occurrences(journal, reprises)) {
                 if (periode.contient(occurrence.horodatage())) {
+                    Optional<Contexte> contexte = switch (occurrence.categorie()) {
+                        case TEXTE, INTERRUPTION -> Optional.of(
+                                Contexte.de(journal, occurrence.position(), limites.outils()));
+                        default -> Optional.empty();
+                    };
                     extraits.add(new Extrait(occurrence, projet, journal.id(), journal.titreAffiche(),
-                            LocalDateTime.ofInstant(occurrence.horodatage(), horloge.getZone())));
+                            LocalDateTime.ofInstant(occurrence.horodatage(), horloge.getZone()), contexte));
                 }
             }
         }

@@ -41,7 +41,8 @@ final class Assemblage {
         this.reglage = configuration.reglageReset();
         this.conservation = configuration.conservation();
         this.reglagesReleve = new ReglagesReleve(new Marqueurs(configuration.marqueurs()),
-                configuration.motsVides(), configuration.seuilsRepetition());
+                configuration.motsVides(), configuration.seuilsRepetition(),
+                configuration.limitesExtrait());
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));
