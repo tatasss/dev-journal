@@ -1,7 +1,10 @@
 package dev.journal.domaine.recadrages;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 /** RG-0006 : prompts humains proches venant de plusieurs sessions. */
@@ -33,6 +36,45 @@ public final class InstructionsRepetees {
     public InstructionsRepetees(Set<String> motsVides, Seuils seuils) {
         this.motsVides = Set.copyOf(motsVides);
         this.seuils = seuils;
+    }
+
+    /** Un prompt humain de la période et sa session. */
+    public record Candidat(String session, Echange.Prompt prompt) {
+    }
+
+    /** Des prompts proches de celui qui a ouvert le groupe, dans l'ordre chronologique. */
+    public record Groupe(List<Candidat> prompts) {
+
+        public Groupe {
+            prompts = List.copyOf(prompts);
+        }
+    }
+
+    /** Les groupes formés autour d'un même prompt, jamais de proche en proche (Q5). */
+    public List<Groupe> groupes(List<Candidat> candidats) {
+        List<Candidat> ordonnes = candidats.stream()
+                .sorted(Comparator.comparing((Candidat candidat) -> candidat.prompt().horodatage())
+                        .thenComparing(Candidat::session))
+                .toList();
+        List<Groupe> groupes = new ArrayList<>();
+        Set<Candidat> pris = new HashSet<>();
+        for (int i = 0; i < ordonnes.size(); i++) {
+            Candidat ouvreur = ordonnes.get(i);
+            if (pris.contains(ouvreur)) {
+                continue;
+            }
+            List<Candidat> groupe = new ArrayList<>(List.of(ouvreur));
+            for (Candidat suivant : ordonnes.subList(i + 1, ordonnes.size())) {
+                if (!pris.contains(suivant) && proches(ouvreur.prompt().texte(), suivant.prompt().texte())) {
+                    groupe.add(suivant);
+                }
+            }
+            pris.addAll(groupe);
+            if (groupe.size() > 1) {
+                groupes.add(new Groupe(groupe));
+            }
+        }
+        return groupes;
     }
 
     /** Deux prompts proches (Q6 : un contenu collé de plus de {@code motsMax} mots n'est pas comparé). */

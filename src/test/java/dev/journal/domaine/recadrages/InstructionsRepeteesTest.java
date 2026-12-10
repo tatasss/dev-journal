@@ -2,10 +2,18 @@ package dev.journal.domaine.recadrages;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.domaine.recadrages.InstructionsRepetees.Candidat;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class InstructionsRepeteesTest {
+
+    private static final String TESTS = "lance les tests avant de commiter et montre le résultat";
 
     private final InstructionsRepetees parDefaut =
             new InstructionsRepetees(InstructionsRepetees.MOTS_VIDES_PAR_DEFAUT, InstructionsRepetees.Seuils.PAR_DEFAUT);
@@ -63,6 +71,24 @@ class InstructionsRepeteesTest {
     @DisplayName("recadrages-RG-0006 : un prompt de 3 mots significatifs n'est proche d'aucun autre, même identique")
     void trois_mots_significatifs() {
         assertThat(parDefaut.proches("lance les tests et le build", "lance les tests et le build")).isFalse();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : les prompts sont pris dans l'ordre chronologique, puis par identifiant de session à égalité")
+    void ordre_chronologique() {
+        Candidat tardif = candidat("S1", 120, TESTS);
+        Candidat s2 = candidat("S2", 60, TESTS);
+        Candidat s3 = candidat("S3", 60, TESTS);
+
+        assertThat(parDefaut.groupes(List.of(tardif, s3, s2))).singleElement()
+                .extracting(InstructionsRepetees.Groupe::prompts).asInstanceOf(InstanceOfAssertFactories.LIST)
+                .containsExactly(s2, s3, tardif);
+    }
+
+    private static Candidat candidat(String session, int secondes, String texte) {
+        Instant quand = Instant.parse("2026-12-10T09:00:00Z").plusSeconds(secondes);
+        return new Candidat(session, new Echange.Prompt(quand, Optional.of(session + "-" + secondes),
+                new Position(Path.of(session + ".jsonl"), secondes + 1), texte));
     }
 
     @Test
