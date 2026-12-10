@@ -87,6 +87,19 @@ class EntreesReprisesTest {
                 .containsExactly(tuple("B", 1), tuple("C", 0));
     }
 
+    @Test
+    @DisplayName("RG-0013 : sans lien entre les sessions, l'entrée reste dans celle dont l'entrée la plus ancienne est la plus ancienne")
+    void sans_lien_la_plus_ancienne() {
+        PromptHumain partage = prompt("u-1", "2026-12-03T09:00:00Z");
+        Session recente = session("X", Set.of(), List.of(partage), List.of());
+        Session ancienne = session("Y", Set.of(),
+                List.of(prompt("u-0", "2026-12-03T08:00:00Z"), partage), List.of());
+
+        assertThat(EntreesReprises.attribuer(List.of(recente, ancienne)))
+                .extracting(Session::id, session -> session.prompts().size())
+                .containsExactly(tuple("X", 0), tuple("Y", 2));
+    }
+
     private static Session session(String id, Set<String> issueDe, List<PromptHumain> prompts, List<AppelModele> appels) {
         return new Session(id, CWD, prompts, appels, Optional.empty(), Optional.empty(), Optional.empty(), 0, issueDe);
     }

@@ -1,6 +1,8 @@
 package dev.journal.domaine;
 
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,11 +47,25 @@ public final class EntreesReprises {
                 .orElse(true);
     }
 
-    /** La session d'origine parmi celles qui contiennent une même entrée : celle qui n'est issue d'aucune autre. */
+    /**
+     * La session d'origine parmi celles qui contiennent une même entrée : celle qui n'est issue d'aucune autre ;
+     * à défaut d'une seule (aucun lien, liens circulaires), celle dont l'entrée la plus ancienne est la plus ancienne.
+     */
     private static Optional<Session> origine(List<Session> candidates) {
         List<Session> origines = candidates.stream()
                 .filter(session -> candidates.stream().noneMatch(autre -> session.issueDe().contains(autre.id())))
                 .toList();
-        return origines.size() == 1 ? Optional.of(origines.getFirst()) : Optional.empty();
+        if (origines.size() == 1) {
+            return Optional.of(origines.getFirst());
+        }
+        return (origines.isEmpty() ? candidates : origines).stream()
+                .min(Comparator.comparing(EntreesReprises::entreeLaPlusAncienne));
+    }
+
+    private static Instant entreeLaPlusAncienne(Session session) {
+        return Stream.concat(session.prompts().stream().map(PromptHumain::horodatage),
+                        session.appels().stream().map(AppelModele::horodatage))
+                .min(Comparator.naturalOrder())
+                .orElse(Instant.MAX);
     }
 }
