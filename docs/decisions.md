@@ -340,3 +340,33 @@ recadrages toucherait son modèle) ; dupliquer la lecture JSONL et la règle
 des entrées reprises (deux reconnaissances du prompt humain finiraient par
 diverger) ; tout mettre à plat dans `domaine` et `application`, où les
 classes des deux fonctionnalités se mêleraient.
+
+## D-0023 — Scénarios d'une fonctionnalité en cours : écartés du build RG par RG
+
+**Statut :** proposée
+
+Contexte : depuis que les scénarios sont dans `verify` (rapportHebdo, 28/28
+verts), un scénario rouge casse le build et l'intégration continue (D-0020).
+Or l'étape 3 écrit les scénarios **avant** l'implémentation : les 42 de
+recadrages sont rouges (étapes non définies) jusqu'à l'étape 5. Vérifié le
+2026-12-10 : un seul scénario de recadrages fait échouer `verify`
+(`UndefinedStepException`).
+Choix :
+- `ScenariosIT` écarte, par un filtre d'étiquettes, les RG dont les scénarios
+  ne sont pas encore censés passer : `not (@recadrages-RG-0001 or …)`. Le
+  filtre est dans `ScenariosIT`, jamais dans le `.feature`, qui reste gelé
+  une fois validé.
+- À l'étape 5, quand l'implémentation d'une RG est terminée, son étiquette
+  est retirée du filtre, dans le commit qui rend ses scénarios verts : la
+  RG entre alors dans le build et n'en ressort plus.
+- Les scénarios écartés restent lançables à la main
+  (`-Dcucumber.filter.tags=@recadrages-RG-0001`), ce qui garde la boucle
+  extérieure du TDD visible.
+- Une fonctionnalité dont toutes les RG sont dans le build n'a plus rien
+  dans le filtre.
+Écarté : laisser `verify` rouge sur la branche (l'intégration continue ne
+dirait plus rien pendant toute l'implémentation) ; une étiquette `@en-cours`
+dans le `.feature` (la retirer modifierait un fichier validé, ce que le hook
+`proteger-features.js` interdit sans accord) ; sortir tous les scénarios du
+build jusqu'à la fin de la fonctionnalité (une régression d'une RG déjà
+verte passerait inaperçue).
