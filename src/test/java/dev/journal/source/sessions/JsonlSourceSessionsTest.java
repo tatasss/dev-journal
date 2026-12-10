@@ -562,6 +562,21 @@ class JsonlSourceSessionsTest {
     }
 
     @Test
+    @DisplayName("RG-0013 (rapportHebdo-TECH-18) : un prompt humain dont l'uuid est vide n'a pas d'identifiant")
+    void prompt_a_uuid_vide() throws IOException {
+        assertThat(promptsDe(avecUuid(promptHumain("2026-12-03T09:00:00.000Z"), "")))
+                .extracting(PromptHumain::idEntree).containsExactly(Optional.empty());
+    }
+
+    @Test
+    @DisplayName("RG-0013 (rapportHebdo-TECH-18) : un appel au modèle dont le requestId est vide est identifié par l'uuid de son premier morceau")
+    void appel_a_request_id_vide() throws IOException {
+        assertThat(appelsDe(
+                avecUuid(assistant("2026-12-03T09:01:00.000Z", "", "claude-opus-5-5", 3, 500, 0, 0), "u-0001")))
+                .extracting(AppelModele::idEntree).containsExactly(Optional.of("u-0001"));
+    }
+
+    @Test
     @DisplayName("RG-0013 : une entrée derived-from donne les sessions dont la session est issue, quel que soit via")
     void sessions_d_origine() throws IOException {
         assertThat(sessionDe(issueDe("autre-1", "fork", "autre-2", "launch")).issueDe())

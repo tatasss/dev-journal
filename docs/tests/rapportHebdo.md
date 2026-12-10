@@ -21,6 +21,8 @@ Lecture (`JsonlSourceSessions`) :
 - un prompt humain sans `uuid` n'a pas d'identifiant
 - un appel au modèle est identifié par son `requestId`
 - un appel au modèle sans `requestId` est identifié par l'`uuid` de son premier morceau
+- un prompt humain dont l'`uuid` est vide n'a pas d'identifiant (ajouté en revue technique, rapportHebdo-TECH-18)
+- un appel au modèle dont le `requestId` est vide est identifié par l'`uuid` de son premier morceau (ajouté en revue technique, rapportHebdo-TECH-18)
 - une entrée `derived-from` donne les sessions dont la session est issue, quel que soit `via`
 - une entrée `derived-from` qui désigne la session elle-même (`compact`) n'en fait pas une session d'origine
 - une session sans entrée `derived-from` n'est issue d'aucune session
