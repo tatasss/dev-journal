@@ -147,8 +147,10 @@ public final class JsonlSourceJournaux implements SourceJournaux {
     private static Resultat resultat(JsonNode entree) {
         JsonNode decision = entree.path("permissionDecision");
         if (decision.path("decision").asText().equals("reject")) {
-            return new Resultat.Refus(Resultat.Origine.HOOK, nomDuHook(texteDuResultat(entree)), Optional.empty(),
-                    Optional.empty());
+            String message = texteDuResultat(entree);
+            Matcher hook = MESSAGE_HOOK.matcher(message);
+            return new Resultat.Refus(Resultat.Origine.HOOK, nomDuHook(message),
+                    hook.find() ? Optional.of(hook.group(2)) : Optional.empty(), Optional.empty());
         }
         return new Resultat.Reussi();
     }

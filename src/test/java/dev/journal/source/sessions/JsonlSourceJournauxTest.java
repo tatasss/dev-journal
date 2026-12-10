@@ -241,6 +241,16 @@ class JsonlSourceJournauxTest {
         assertThat(refus().hook()).contains("bloquer-git");
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0004 : le message du hook est ce qui suit « ]: »")
+    void message_du_hook() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "git reset --hard"),
+                rejet("2026-12-10T09:01:01Z", "toolu_1", "hook", "PreToolUse:Bash hook error: "
+                        + "[node \"D:/x/.claude/hooks/bloquer-git.js\"]: reset interdit"));
+
+        assertThat(refus().message()).contains("reset interdit");
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }
