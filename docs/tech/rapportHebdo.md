@@ -102,6 +102,7 @@ maintenant l'encodage de l'écran comme le reste (rapportHebdo-TECH-11).
 | RG-0010 Fichier | `FichiersDepotRapports` (dont registre des noms de projets) ; `MarkdownMiseEnForme` |
 | RG-0011 Conservation | `ProduireRapport` ; `DepotRapports.lister/supprimer` (rend `false` si empêchée) ; `RapportProduit` ; `Assemblage.afficher` |
 | RG-0012 Programmé | `LancementProgramme` ; tâche Windows (D-0006) ; `JournalEchecs` / `FichierJournalEchecs` (D-0018) |
+| RG-0013 Entrée reprise | `JsonlSourceSessions` (identifiants d'entrées, sessions d'origine) ; `PromptHumain`, `AppelModele`, `Session` ; `EntreesReprises` (domaine) ; `RattachementProjet` (application) — *à valider* |
 
 La traduction du format JSONL (décrit dans `docs/session-format.md`) reste
 entièrement dans `JsonlSourceSessions` : si Claude Code change de format, seul
@@ -231,6 +232,32 @@ filtrage sur la date d'auteur se fait dans `ProduireRapport`, pas avec
 `- <hash court> · <date d'auteur> · <première ligne>[ (merge)]` ;
 sans commit : « Aucun commit cette semaine. » ; sans dépôt : `## Commits` puis
 `pas de dépôt git`.
+
+**Entrées reprises (RG-0013, ajout du 2026-12-10, à valider par
+l'utilisateur).** Issu de rapportHebdo-FONC-02.
+
+- *Lecture* (`JsonlSourceSessions`) : un `PromptHumain` porte l'identifiant
+  de son entrée (`uuid`) ; un `AppelModele` porte son `requestId`, ou à défaut
+  l'`uuid` de son premier morceau (la copie garde les deux). Une entrée sans
+  identifiant n'est jamais considérée comme reprise. `Session.issueDe` reçoit
+  les `sessions[].id` des entrées `derived-from`, sauf la session elle-même
+  (`compact`), quel que soit `via`.
+- *Règle* (`EntreesReprises.attribuer(List<Session>)`, domaine, pure) : pour
+  chaque identifiant présent dans plusieurs sessions, on garde l'entrée dans
+  une seule. Parmi ces sessions, on écarte celles issues d'une autre de
+  l'ensemble ; s'il en reste une, c'est elle (chaîne A → B → C : A ; A purgée :
+  B). Sinon (aucun lien, ou liens circulaires) : celle dont l'entrée la plus
+  ancienne (prompts et appels) est la plus ancienne, puis, à égalité,
+  l'identifiant de session le plus petit, pour que le résultat ne dépende pas
+  de l'ordre de lecture des fichiers. Ce dernier départage n'est pas écrit
+  dans RG-0013 : à confirmer.
+- *Application* (`RattachementProjet`) : la règle s'applique à **toutes** les
+  sessions lues, avant le rattachement au projet, dans `lectureDu` et dans
+  `sessionsParProjet` : une session issue d'une session d'un autre projet perd
+  aussi ses entrées reprises, et un projet dont les seuls prompts de la
+  semaine sont repris n'est pas actif pour le lancement programmé (RG-0012).
+- Aucune nouvelle bibliothèque, aucun nouveau port. Le coût (RG-0006) n'est
+  pas touché.
 
 ## Stratégie de test
 

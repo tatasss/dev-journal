@@ -67,7 +67,11 @@
   `prompt_recopie_dans_une_session_derivee` (somme des prompts des sessions de
   la semaine : 3 au lieu de 2) et `appel_recopie_dans_une_session_derivee`
   (tokens en sortie de la semaine : 1 040 au lieu de 540). Non commités :
-  aucun commit avec un test unitaire rouge (D-0012).
+  aucun commit avec un test unitaire rouge (D-0012). Le 2026-12-10, la
+  correction étant placée dans `RattachementProjet` (cadrage technique,
+  RG-0013), ces deux preuves y sont reprises dans la liste des tests
+  (`docs/tests/rapportHebdo.md`), et les scénarios RG-0013-CA-01 et CA-02,
+  rouges, montrent le double compte de bout en bout.
 - **Décision :** à discuter. Option 1 choisie par l'utilisateur le
   2026-12-09 ; rédigée en rapportHebdo-RG-0013 (`brouillon`, 4 CA), à valider
   avant toute implémentation. Le coût n'est pas concerné : une session
