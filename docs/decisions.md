@@ -377,7 +377,7 @@ verte passerait inaperçue).
 
 ## D-0024 — Scénarios : état partagé entre les classes d'étapes de deux fonctionnalités
 
-**Statut :** retenue (par l'utilisateur, le 2026-12-10)
+**Statut :** proposée (complétée le 2026-12-10 après recadrages-TECH-11 ; retenue une première fois par l'utilisateur le 2026-12-10)
 
 Contexte : les scénarios de recadrages réutilisent des étapes de rapportHebdo
 (« une session "S1" lancée depuis… », « nous sommes le… », « la durée de
@@ -398,10 +398,19 @@ Choix proposé :
   classe `Monde`, injectée dans `EtapesRapportHebdo` et dans une nouvelle
   `EtapesRecadrages`. Les 28 scénarios de rapportHebdo restent verts : c'est
   la preuve que le refactor ne change rien.
+- Complément (recadrages-TECH-11, option b choisie par l'utilisateur le
+  2026-12-10) : une classe d'étapes peut aussi recevoir par injection la
+  classe d'étapes d'une autre fonctionnalité et appeler ses méthodes d'étapes,
+  pour réutiliser une préparation qui y est écrite (`EtapesRecadrages` reçoit
+  `EtapesRapportHebdo` pour `une_session_lancee_depuis`, `recoit_le_titre`,
+  `une_session_issue_de`). Conséquence acceptée : renommer ou changer ces
+  méthodes casse les scénarios de l'autre fonctionnalité ; le build le
+  signale.
 Écarté : écrire les étapes de recadrages dans `EtapesRapportHebdo` (fichier
 de l'autre fonctionnalité, qui grossirait de quelques centaines de lignes ;
 règle 13) ; un état `static` partagé (fuites entre scénarios, nettoyage à la
-main).
+main) ; déplacer ces trois préparations dans `Monde` (modifie
+`EtapesRapportHebdo`, fichier de rapportHebdo).
 
 ## D-0025 — Reverts : hash et message complets sans changer `Commit`
 
