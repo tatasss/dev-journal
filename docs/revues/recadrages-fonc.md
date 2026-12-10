@@ -15,8 +15,8 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 0 | 0 | 0 | 0 |
-| mineur | 1 | 0 | 0 | 2 |
+| majeur | 0 | 0 | 0 | 1 |
+| mineur | 1 | 0 | 0 | 4 |
 
 ## Constats
 
@@ -80,6 +80,82 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
 - **Décision :** à discuter.
 - **Décision importante requise :** non
 
+### recadrages-FONC-04 — Résumés de compaction, sorties de `!…` et commandes `/…` lus comme prompts humains
+
+- **Gravité :** majeur
+- **Catégorie :** regle-mal-interpretee
+- **Localisation :** `LectureJsonl.estPromptHumain` (reconnaissance partagée
+  avec rapportHebdo, D-0022) ; rapportHebdo-RG-0004, recadrages-RG-0002,
+  RG-0003, RG-0006
+- **Constat :** vu à la recette réelle. rapportHebdo-RG-0004 (vérifiée) exclut
+  des prompts humains les messages techniques internes, les commandes de
+  Claude Code (`/…`) et les commandes shell (`!…`). La reconnaissance retient
+  pourtant toute entrée `user` dont `origin.kind`, ou à défaut `turnOrigin`,
+  vaut `human`. Trois formes réelles passent :
+  - le résumé de compaction (« This session is being continued… »),
+    `isCompactSummary: true`, sans `origin`, `turnOrigin: "human"` (14 sur
+    16 observés) ;
+  - la sortie d'une commande `!…` (`<bash-stdout>…`), sans `origin`,
+    `turnOrigin: "human"` (11 observées) ;
+  - une commande `/…` avec arguments (`<command-message>…`), `origin.kind:
+    "human"` (5 sur 12 observées).
+
+  Dans le relevé réel : 5 des 19 recadrages par le texte n'en sont pas
+  (4 résumés de compaction, d'origine de plus de 10 000 caractères, et une
+  commande `/…`) ; l'une des 2 instructions répétées est faite de sorties de
+  `!…`. Les mêmes entrées comptent comme prompts dans les rapports de
+  rapportHebdo (nombre de prompts, session « à cheval », semaine d'une
+  session).
+- **Preuve :** `JsonlSourceJournauxTest.resume_de_compaction`,
+  `sortie_de_commande_shell`, `commande_claude_code` : rouges (vérifié en
+  levant `@Disabled`), commités désactivés (commit 072d384).
+- **Décision :** à discuter : la correction change le comportement visible de
+  rapportHebdo, fonctionnalité déjà mergée (règle 13, « Une fonctionnalité
+  qui en touche une autre »).
+- **Décision importante requise :** oui : corriger ici, sur
+  `feat/recadrages`, la reconnaissance partagée (rapportHebdo-RG-0004 n'est
+  pas modifiée, seul son respect l'est), ou ouvrir une correction à part pour
+  rapportHebdo.
+
+### recadrages-FONC-05 — Programme d'une commande mal nommé pour certaines formes de shell
+
+- **Gravité :** mineur
+- **Catégorie :** lisibilite
+- **Localisation :** `Programme` ; RG-0014
+- **Constat :** vu à la recette réelle. Sur 37 motifs de commandes en échec,
+  une dizaine portent un nom qui n'est pas un programme : `-q` et `-m` (une
+  affectation bash dont la valeur est une substitution, `R=$(./mvnw -q …)`),
+  `if`, `foreach`, `(Get-Command`, `$ws` (affectation PowerShell suivie d'un
+  saut de ligne, que RG-0014 ne compte pas comme séparateur), et deux chaînes
+  PowerShell affichées (`"…" + …`). RG-0014 ne prévoit pas ces formes : le
+  code l'applique à la lettre. Environ 12 occurrences sur 115.
+- **Preuve :** non démontré (RG-0014 respectée).
+- **Décision :** à discuter : accepter, ou compléter RG-0014 (elle repasse en
+  `brouillon`).
+- **Décision importante requise :** oui si RG-0014 est complétée.
+
+### recadrages-FONC-06 — Titres de motifs et masquages peu lisibles
+
+- **Gravité :** mineur
+- **Catégorie :** lisibilite
+- **Localisation :** `MarkdownReleve` (titre d'un motif de recadrage, de
+  revert) ; `Masquage` ; RG-0009, RG-0011, RG-0015
+- **Constat :** vu à la recette réelle.
+  - Le titre d'un motif de recadrage est le prompt entier, jusqu'à
+    1 000 caractères : certains titres font plusieurs lignes d'écran.
+    FONC-04 en supprime les plus longs.
+  - Un motif de revert affiche « 0 session », dans son titre et dans la
+    synthèse : un revert n'est rattaché à aucune session (RG-0008), mais le
+    chiffre se lit comme une anomalie.
+  - Sur 55 masquages, une bonne partie sont des faux positifs : noms d'outils
+    MCP contenant un identifiant, dossiers temporaires dont un segment fait
+    32 caractères, mot qui suit « token » dans une phrase. Faux positifs
+    acceptés par RG-0015 ; ils gênent un peu la lecture.
+- **Preuve :** non démontré (format et RG respectés).
+- **Décision :** à discuter.
+- **Décision importante requise :** oui pour tout changement de format ou de
+  RG.
+
 ## Fidélité des scénarios (revue fonctionnelle)
 
 Les 43 CA ont chacun leur scénario, de même sens et avec les mêmes données
@@ -110,4 +186,25 @@ inchangés.
 
 ## Recette réelle (revue fonctionnelle)
 
-À faire, avec l'accord de l'utilisateur.
+Lancée le 2026-12-10 avec l'accord de l'utilisateur, par
+`target\dev-journal.cmd recadrages`, sans option : 4 semaines se terminant le
+dimanche 6 décembre 2026 (dernière semaine complète). Le relevé est resté
+dans le dossier central de l'utilisateur ; rien n'en est recopié ici.
+
+- Mode d'emploi : 58 sessions, 5 projets ; plus ancien prompt humain trouvé
+  le 13 novembre (le début de la période est purgé, comme prévu par
+  RG-0001) ; aucune ligne ignorée ; 55 masquages.
+- Synthèse : 19 recadrages par le texte, 3 interruptions, 18 refus
+  (5 motifs), 46 erreurs d'outils (36 motifs), 115 commandes en échec
+  (37 motifs), 2 instructions répétées, 1 revert co-écrit par Claude.
+- Constats : FONC-04, FONC-05, FONC-06.
+- Faux positifs des marqueurs (Q2 : liste à ajuster après la première
+  recette) : « arrêter » dans « on va s'arrêter là pour cette session »,
+  « annule » dans une réponse à une question de Claude. Réglable par
+  `recadrages.marqueurs`, sans changement de code.
+- Hors du sujet de la session : le lanceur `dev-journal.cmd` (rapportHebdo,
+  D-0007) affiche « 'm' n'est pas reconnu… » avant de produire le relevé ;
+  son commentaire `rem` contient des lettres accentuées en UTF-8, que `cmd`
+  lit mal. Sans effet sur le résultat. À corriger à part (règle 13).
+
+Jugement de l'utilisateur (juste, lisible, utile) : à recueillir.
