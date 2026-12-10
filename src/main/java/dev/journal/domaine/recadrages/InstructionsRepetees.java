@@ -71,22 +71,23 @@ public final class InstructionsRepetees {
         List<Groupe> groupes = new ArrayList<>();
         Set<Candidat> pris = new HashSet<>();
         for (int i = 0; i < ordonnes.size(); i++) {
-            Candidat ouvreur = ordonnes.get(i);
-            if (pris.contains(ouvreur)) {
-                continue;
-            }
-            List<Candidat> groupe = new ArrayList<>(List.of(ouvreur));
-            for (Candidat suivant : ordonnes.subList(i + 1, ordonnes.size())) {
-                if (!pris.contains(suivant) && proches(ouvreur.prompt().texte(), suivant.prompt().texte())) {
-                    groupe.add(suivant);
+            if (!pris.contains(ordonnes.get(i))) {
+                List<Candidat> groupe = groupeOuvertPar(ordonnes.get(i), ordonnes.subList(i + 1, ordonnes.size()), pris);
+                pris.addAll(groupe);
+                if (groupe.stream().map(Candidat::session).distinct().count() >= seuils.sessionsMin()) {
+                    groupes.add(new Groupe(groupe));
                 }
-            }
-            pris.addAll(groupe);
-            if (groupe.stream().map(Candidat::session).distinct().count() >= seuils.sessionsMin()) {
-                groupes.add(new Groupe(groupe));
             }
         }
         return groupes;
+    }
+
+    /** L'ouvreur et les prompts suivants, encore libres, proches de lui. */
+    private List<Candidat> groupeOuvertPar(Candidat ouvreur, List<Candidat> suivants, Set<Candidat> pris) {
+        List<Candidat> groupe = new ArrayList<>(List.of(ouvreur));
+        suivants.stream().filter(suivant -> !pris.contains(suivant)
+                && proches(ouvreur.prompt().texte(), suivant.prompt().texte())).forEach(groupe::add);
+        return groupe;
     }
 
     /** Deux prompts proches (Q6 : un contenu collé de plus de {@code motsMax} mots n'est pas comparé). */

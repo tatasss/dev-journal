@@ -3,6 +3,7 @@ package dev.journal.domaine.recadrages;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /** RG-0014 : le programme lancé par une commande shell, qui sert à regrouper les commandes en échec. */
@@ -19,23 +20,28 @@ public final class Programme {
     private Programme() {
     }
 
+    /** Le programme du premier segment qui en lance un ; à défaut, le premier mot de la commande. */
     public static String de(String commande) {
-        for (String segment : segments(commande)) {
-            if (segment.strip().startsWith("$") && segment.contains("=")) {
-                // Affectation PowerShell : sautée si sa valeur est une constante (Q-T3).
-                String valeur = segment.substring(segment.indexOf('=') + 1).strip();
-                if (valeur.isEmpty() || !debutDeCommande(valeur.charAt(0))) {
-                    continue;
-                }
-                return nomDeFichier(mots(valeur).getFirst());
-            }
-            List<String> mots = mots(segment).stream().dropWhile(Programme::estAffectation).toList();
-            if (!mots.isEmpty() && !CHANGEMENTS_DE_REPERTOIRE.contains(mots.getFirst().toLowerCase(Locale.ROOT))) {
-                return nomDeFichier(mots.getFirst());
-            }
+        return segments(commande).stream().map(Programme::programmeDuSegment).flatMap(Optional::stream).findFirst()
+                .orElseGet(() -> Mots.de(commande).stream().findFirst().map(Programme::nomDeFichier).orElse(INCONNU));
+    }
+
+    /** Le programme d'un segment ; vide si le segment ne fait que changer de répertoire ou affecter une constante. */
+    private static Optional<String> programmeDuSegment(String segment) {
+        if (segment.strip().startsWith("$") && segment.contains("=")) {
+            return programmeAffecte(segment.substring(segment.indexOf('=') + 1).strip());
         }
-        List<String> mots = mots(commande);
-        return mots.isEmpty() ? INCONNU : nomDeFichier(mots.getFirst());
+        return Mots.de(segment).stream().dropWhile(Programme::estAffectation).findFirst()
+                .filter(mot -> !CHANGEMENTS_DE_REPERTOIRE.contains(mot.toLowerCase(Locale.ROOT)))
+                .map(Programme::nomDeFichier);
+    }
+
+    /** Affectation PowerShell : sautée si sa valeur est une constante (Q-T3), sinon le premier mot de la valeur. */
+    private static Optional<String> programmeAffecte(String valeur) {
+        if (valeur.isEmpty() || !debutDeCommande(valeur.charAt(0))) {
+            return Optional.empty();
+        }
+        return Optional.of(nomDeFichier(Mots.de(valeur).getFirst()));
     }
 
     /** Une valeur qui commence par une lettre ou par un chemin est une commande, pas une constante. */
@@ -51,58 +57,37 @@ public final class Programme {
     /** Les commandes enchaînées par {@code &&}, {@code ||} ou {@code ;}, hors guillemets. */
     private static List<String> segments(String commande) {
         List<String> segments = new ArrayList<>();
-        StringBuilder segment = new StringBuilder();
+        int debut = 0;
         char guillemet = 0;
         for (int i = 0; i < commande.length(); i++) {
-            char c = commande.charAt(i);
-            if (guillemet != 0) {
-                guillemet = c == guillemet ? 0 : guillemet;
-            } else if (c == '"' || c == '\'') {
-                guillemet = c;
-            } else if (c == ';' || ((c == '&' || c == '|') && i + 1 < commande.length()
-                    && commande.charAt(i + 1) == c)) {
-                segments.add(segment.toString());
-                segment.setLength(0);
-                i += c == ';' ? 0 : 1;
-                continue;
+            guillemet = guillemetApres(guillemet, commande.charAt(i));
+            int separateur = guillemet == 0 ? longueurDuSeparateur(commande, i) : 0;
+            if (separateur > 0) {
+                segments.add(commande.substring(debut, i));
+                i += separateur - 1;
+                debut = i + 1;
             }
-            segment.append(c);
         }
-        segments.add(segment.toString());
+        segments.add(commande.substring(debut));
         return segments;
     }
 
-    /** Les mots séparés par des blancs ; un passage entre guillemets fait partie du mot, sans ses guillemets. */
-    private static List<String> mots(String texte) {
-        List<String> mots = new ArrayList<>();
-        StringBuilder mot = new StringBuilder();
-        char guillemet = 0;
-        boolean commence = false;
-        for (char c : texte.toCharArray()) {
-            if (guillemet != 0) {
-                if (c == guillemet) {
-                    guillemet = 0;
-                } else {
-                    mot.append(c);
-                }
-            } else if (c == '"' || c == '\'') {
-                guillemet = c;
-                commence = true;
-            } else if (Character.isWhitespace(c)) {
-                if (commence) {
-                    mots.add(mot.toString());
-                    mot.setLength(0);
-                    commence = false;
-                }
-            } else {
-                mot.append(c);
-                commence = true;
-            }
+    /** Le guillemet ouvert après le caractère {@code c} ; 0 hors guillemets. */
+    private static char guillemetApres(char ouvert, char c) {
+        if (ouvert != 0) {
+            return c == ouvert ? 0 : ouvert;
         }
-        if (commence) {
-            mots.add(mot.toString());
+        return c == '"' || c == '\'' ? c : 0;
+    }
+
+    /** {@code ;} compte 1 caractère, {@code &&} et {@code ||} 2 ; 0 si la commande n'est pas coupée ici. */
+    private static int longueurDuSeparateur(String commande, int i) {
+        char c = commande.charAt(i);
+        if (c == ';') {
+            return 1;
         }
-        return mots;
+        boolean double_ = (c == '&' || c == '|') && i + 1 < commande.length() && commande.charAt(i + 1) == c;
+        return double_ ? 2 : 0;
     }
 
     /** Le nom du fichier, sans chemin ni extension d'exécutable, casse gardée. */
@@ -112,5 +97,51 @@ public final class Programme {
         return EXTENSIONS.stream().filter(minuscules::endsWith).findFirst()
                 .map(extension -> fichier.substring(0, fichier.length() - extension.length()))
                 .orElse(fichier);
+    }
+
+    /** Les mots séparés par des blancs ; un passage entre guillemets fait partie du mot, sans ses guillemets. */
+    private static final class Mots {
+
+        private final List<String> mots = new ArrayList<>();
+        private final StringBuilder mot = new StringBuilder();
+        private char guillemet;
+        private boolean commence;
+
+        static List<String> de(String texte) {
+            Mots decoupage = new Mots();
+            texte.chars().forEach(c -> decoupage.lire((char) c));
+            decoupage.terminerLeMot();
+            return decoupage.mots;
+        }
+
+        private void lire(char c) {
+            if (guillemet != 0) {
+                dansLesGuillemets(c);
+            } else if (c == '"' || c == '\'') {
+                guillemet = c;
+                commence = true;
+            } else if (Character.isWhitespace(c)) {
+                terminerLeMot();
+            } else {
+                mot.append(c);
+                commence = true;
+            }
+        }
+
+        private void dansLesGuillemets(char c) {
+            if (c == guillemet) {
+                guillemet = 0;
+            } else {
+                mot.append(c);
+            }
+        }
+
+        private void terminerLeMot() {
+            if (commence) {
+                mots.add(mot.toString());
+                mot.setLength(0);
+                commence = false;
+            }
+        }
     }
 }
