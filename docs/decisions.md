@@ -352,10 +352,14 @@ recadrages sont rouges (étapes non définies) jusqu'à l'étape 5. Vérifié le
 2026-12-10 : un seul scénario de recadrages fait échouer `verify`
 (`UndefinedStepException`).
 Choix :
-- `ScenariosIT` écarte, par un filtre d'étiquettes, les RG dont les scénarios
-  ne sont pas encore censés passer : `not (@recadrages-RG-0001 or …)`. Le
-  filtre est dans `ScenariosIT`, jamais dans le `.feature`, qui reste gelé
-  une fois validé.
+- Un filtre d'étiquettes écarte les RG dont les scénarios ne sont pas encore
+  censés passer : `not (@recadrages-RG-0001 or …)`. Il est dans
+  `src/test/resources/junit-platform.properties` (clé
+  `cucumber.filter.tags`), jamais dans le `.feature`, qui reste gelé une fois
+  validé. Corrigé le 2026-12-10 avec l'accord de l'utilisateur, avant toute
+  application : d'abord prévu dans `ScenariosIT` (`@ConfigurationParameter`),
+  le filtre y passait avant l'option `-Dcucumber.filter.tags` et empêchait de
+  lancer un seul scénario ; une propriété système passe avant le fichier.
 - À l'étape 5, quand l'implémentation d'une RG est terminée, son étiquette
   est retirée du filtre, dans le commit qui rend ses scénarios verts : la
   RG entre alors dans le build et n'en ressort plus.
