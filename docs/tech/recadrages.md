@@ -112,8 +112,12 @@ horodatage et son `uuid`. Traduction :
   - `is_error` et texte commençant par `Exit code <n>` → `EchecCommande(n,
     sortie)`, la sortie étant ce qui suit la première ligne (134 cas sur 216,
     tous de cette forme) ;
-  - interruption de l'outil par l'utilisateur → `Interrompu` (forme à
-    observer, Q-T1) ;
+  - commande dont une `<task-notification>` (entrée `queue-operation`,
+    reliée par `tool-use-id`) a le statut `killed` → `Interrompu` (Q-T1,
+    décision de l'utilisateur du 2026-12-10), même si son résultat est un
+    `Exit code` ; un `tool_result` en erreur suivi de `[Request interrupted
+    by user for tool use]` sans `toolDenialKind == "user-rejected"` →
+    `Interrompu` aussi (forme non observée, par analogie) ;
   - autre `is_error` → `Erreur(message)`, sans les balises
     `<tool_use_error>` ; le message « la session s'est terminée avant la fin
     de l'outil » (`[Tool call interrupted: the session ended…`) en est une :
@@ -334,7 +338,9 @@ virgules, remplacent la liste par défaut), `recadrages.repetition.mots-min`
 
 Une question non résolue bloque les RG qu'elle cite.
 
-- [ ] **Q-T1** (RG-0003, RG-0004, RG-0005, RG-0014) : session d'essai du
+- [x] **Q-T1** (RG-0003, RG-0004, RG-0005, RG-0014) : tranchée le 2026-12-10
+  → une commande arrêtée depuis la liste des tâches est une interruption
+  (choix de l'utilisateur, proposition ci-dessous). Détail : session d'essai du
   2026-12-10 (`session-format.md`). Le **refus par l'utilisateur** est
   observé et reconnu (`toolDenialKind: "user-rejected"`, voir Lecture).
   Reste l'interruption pendant un outil : la commande a été arrêtée depuis
