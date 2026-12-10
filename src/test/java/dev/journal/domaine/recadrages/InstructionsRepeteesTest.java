@@ -60,6 +60,12 @@ class InstructionsRepeteesTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0006 : un prompt de 3 mots significatifs n'est proche d'aucun autre, même identique")
+    void trois_mots_significatifs() {
+        assertThat(parDefaut.proches("lance les tests et le build", "lance les tests et le build")).isFalse();
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0006 : l'ordre des mots ne compte pas")
     void ordre_des_mots() {
         assertThat(parDefaut.proches("lance les tests avant de commiter et montre le résultat",

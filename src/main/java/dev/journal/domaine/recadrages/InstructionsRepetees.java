@@ -42,6 +42,9 @@ public final class InstructionsRepetees {
         }
         Set<String> motsA = significatifs(a);
         Set<String> motsB = significatifs(b);
+        if (motsA.size() < seuils.motsMin() || motsB.size() < seuils.motsMin()) {
+            return false;
+        }
         Set<String> communs = new HashSet<>(motsA);
         communs.retainAll(motsB);
         Set<String> tous = new HashSet<>(motsA);
