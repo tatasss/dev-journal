@@ -531,3 +531,12 @@ Fonctionnalité: Relevé des recadrages
       Quand je lance le relevé des 4 semaines se terminant le 13 décembre 2026
       Alors l'extrait de cette commande en échec montre « échec de connexion avec password=[secret masqué] »
       Et le mode d'emploi du relevé indique 1 masquage
+
+    @recadrages-RG-0015-CA-03
+    Scénario: Une valeur de secret entre guillemets est masquée en entier
+      Étant donné une session "S1" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "S1" contient le prompt humain « connecte-toi à la base de test » le jeudi 10 décembre 2026 à 10:00
+      Et dans la session "S1", Claude répond « Connecté avec le mot de passe par défaut. »
+      Et la session "S1" contient le prompt humain « non, prends password="ma phrase secrète" à la place » le jeudi 10 décembre 2026 à 10:05
+      Quand je lance le relevé des 4 semaines se terminant le 13 décembre 2026
+      Alors l'extrait de ce recadrage montre « non, prends password=[secret masqué] à la place »
