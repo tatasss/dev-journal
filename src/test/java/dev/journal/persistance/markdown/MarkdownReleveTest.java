@@ -163,6 +163,15 @@ class MarkdownReleveTest {
                 """).contains("10. Refus · hook h10 — ").doesNotContain("hook h11 — ");
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0011 : avec moins de 10 motifs, la synthèse les liste tous")
+    void moins_de_dix_motifs() {
+        String texte = markdown.mettreEnForme(avecMotifs(mesure(Categorie.REFUS, "hook h1", 1, refus("S1", 1)),
+                mesure(Categorie.REFUS, "hook h2", 1, refus("S2", 1))));
+
+        assertThat(texte).contains("1. Refus · hook h1 — ", "2. Refus · hook h2 — ").doesNotContain("3. ");
+    }
+
     private static final Projet DEV_JOURNAL = new Projet(Path.of("D:/dev/claude/dev-journal"));
 
     private static Releve avecMotifs(MotifMesure... motifs) {
