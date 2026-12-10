@@ -2,6 +2,7 @@ package dev.journal.domaine.recadrages;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +14,14 @@ class MasquageTest {
         assertThat(Masquage.masquer("password=azerty123").texte()).isEqualTo("password=[secret masqué]");
         assertThat(Masquage.masquer("password: azerty123 ok").texte()).isEqualTo("password: [secret masqué] ok");
         assertThat(Masquage.masquer("le password azerty123").texte()).isEqualTo("le password [secret masqué]");
+    }
+
+    @Test
+    @Disabled("recadrages-TECH-08 : à discuter, RG-0015 ne dit pas où s'arrête une valeur entre guillemets")
+    @DisplayName("recadrages-RG-0015 : une valeur entre guillemets qui contient des espaces est masquée entière (recadrages-TECH-08)")
+    void valeur_entre_guillemets() {
+        assertThat(Masquage.masquer("password=\"ma phrase secrète\" ensuite").texte())
+                .doesNotContain("phrase").doesNotContain("secrète");
     }
 
     @Test
