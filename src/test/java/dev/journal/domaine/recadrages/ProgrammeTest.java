@@ -24,4 +24,11 @@ class ProgrammeTest {
         assertThat(Programme.de("/usr/local/bin/deployer.sh prod")).isEqualTo("deployer");
         assertThat(Programme.de("./script.py --vite")).isEqualTo("script.py");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : la casse est gardée")
+    void casse_gardee() {
+        assertThat(Programme.de("Get-ChildItem -Recurse")).isEqualTo("Get-ChildItem");
+        assertThat(Programme.de(".\\MVNW.CMD test")).isEqualTo("MVNW");
+    }
 }
