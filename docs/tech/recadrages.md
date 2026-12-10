@@ -240,8 +240,8 @@ de nom à un projet sans rapport.
 `Reponse` qui précède dans la session (quelle que soit sa distance), et les
 appels d'outils depuis le prompt humain précédent. Au-delà de 10 appels, les
 10 **derniers** sont gardés (les plus proches du recadrage) et le nombre
-total est indiqué : la fiche ne dit pas lesquels garder, choix à valider avec
-ce cadrage. Date et heure affichées en heure locale, `AAAA-MM-JJ HH:MM`.
+total est indiqué : la fiche ne dit pas lesquels garder, choix de
+l'utilisateur du 2026-12-10 (Q-T4). Date et heure affichées en heure locale, `AAAA-MM-JJ HH:MM`.
 
 **Masquage et troncature (RG-0015, RG-0010).** Chaque texte copié d'une
 session ou de git (prompts, réponses, cibles, commandes, messages, sorties,
@@ -383,5 +383,6 @@ Une question non résolue bloque les RG qu'elle cite.
   `$p = Start-Process …`, le programme est le premier mot après `=`
   (`Start-Process`). Si tu acceptes, RG-0014 est complétée et repasse en
   brouillon.
-- [ ] **Q-T4** (RG-0010) : quand plus de 10 outils ont été appelés, garder
-  les 10 derniers (proposé) ou les 10 premiers ?
+- [x] **Q-T4** (RG-0010) : quand plus de 10 outils ont été appelés, garder
+  les 10 derniers (proposé) ou les 10 premiers ? → les 10 derniers (choix de
+  l'utilisateur, 2026-12-10).
