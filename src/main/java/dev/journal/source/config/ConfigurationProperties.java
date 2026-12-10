@@ -1,6 +1,7 @@
 package dev.journal.source.config;
 
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.Marqueurs;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -18,6 +19,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
@@ -28,6 +30,7 @@ public final class ConfigurationProperties {
     private static final String CLE_JOUR = "semaine.reset.jour";
     private static final String CLE_HEURE = "semaine.reset.heure";
     private static final String CLE_CONSERVATION = "rapports.conservation.mois";
+    private static final String CLE_MARQUEURS = "recadrages.marqueurs";
     private static final Period CONSERVATION_PAR_DEFAUT = Period.ofMonths(3);
     private static final DateTimeFormatter JOUR = new DateTimeFormatterBuilder()
             .parseCaseInsensitive()
@@ -74,6 +77,18 @@ public final class ConfigurationProperties {
         }
         avertissements.add(avertissement(CLE_CONSERVATION, valeur, CONSERVATION_PAR_DEFAUT.getMonths() + " mois"));
         return CONSERVATION_PAR_DEFAUT;
+    }
+
+    /** recadrages-RG-0002 : marqueurs de recadrage ; une liste en configuration remplace la liste par défaut. */
+    public List<String> marqueurs() {
+        if (!Files.exists(fichier)) {
+            return Marqueurs.PAR_DEFAUT;
+        }
+        String valeur = lire().getProperty(CLE_MARQUEURS);
+        if (valeur == null) {
+            return Marqueurs.PAR_DEFAUT;
+        }
+        return Arrays.stream(valeur.split(",")).map(String::strip).filter(marqueur -> !marqueur.isEmpty()).toList();
     }
 
     /** Avertissements sur les paramètres illisibles rencontrés lors des lectures (Q8). */

@@ -1,0 +1,43 @@
+package dev.journal.source.config;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.domaine.recadrages.Marqueurs;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Réglages du relevé des recadrages dans {@code config.properties} (docs/tech/recadrages.md, « Réglages »). */
+class ConfigurationRecadragesTest {
+
+    @TempDir
+    Path dossierCentral;
+
+    @Test
+    @DisplayName("recadrages-RG-0002 : recadrages.marqueurs est une liste séparée par des virgules, espaces retirés, éléments vides ignorés")
+    void marqueurs_lus() throws IOException {
+        ConfigurationProperties configuration = configuration("recadrages.marqueurs= non , pas ça,, bof ,");
+
+        assertThat(configuration.marqueurs()).containsExactly("non", "pas ça", "bof");
+        assertThat(configuration.avertissements()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0002 : sans recadrages.marqueurs, la liste par défaut est retenue, sans avertissement")
+    void marqueurs_par_defaut() throws IOException {
+        assertThat(configuration("autre=1").marqueurs()).isEqualTo(Marqueurs.PAR_DEFAUT);
+        assertThat(new ConfigurationProperties(dossierCentral.resolve("absent.properties")).marqueurs())
+                .isEqualTo(Marqueurs.PAR_DEFAUT);
+    }
+
+    private ConfigurationProperties configuration(String... lignes) throws IOException {
+        Path fichier = dossierCentral.resolve("config.properties");
+        Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
+        return new ConfigurationProperties(fichier);
+    }
+}
