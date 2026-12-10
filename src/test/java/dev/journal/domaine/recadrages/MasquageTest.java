@@ -27,6 +27,17 @@ class MasquageTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0015 : un jeton commençant par sk-, ghp_, gho_, github_pat_, xox ou AKIA est masqué entier")
+    void jetons_de_forme_connue() {
+        assertThat(Masquage.masquer("non, utilise la clé sk-test-0000aaaa1111bbbb à la place").texte())
+                .isEqualTo("non, utilise la clé [secret masqué] à la place");
+        for (String jeton : new String[] {"ghp_abc123", "gho_abc123", "github_pat_11AB_cd", "xoxb-123-abc",
+                "AKIAABCDEF"}) {
+            assertThat(Masquage.masquer("jeton " + jeton + ".").texte()).isEqualTo("jeton [secret masqué].");
+        }
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0015 : Authorization: Bearer <jeton> masque le jeton")
     void bearer() {
         assertThat(Masquage.masquer("-H \"Authorization: Bearer abc.def\" https://exemple.invalid").texte())

@@ -1,31 +1,44 @@
 package dev.journal.domaine.recadrages;
 
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * RG-0015 : remplace par « [secret masqué] » tout ce qui ressemble à un secret, et compte les remplacements. Les faux
- * positifs sont acceptés.
+ * positifs sont acceptés. Les règles s'appliquent dans l'ordre : nom évocateur, puis jetons de forme connue.
  */
 public record Masquage(String texte, int masquages) {
 
     public static final String MASQUE = "[secret masqué]";
 
-    /** Nom évocateur, séparateur ({@code =}, {@code :} ou espace), {@code Bearer} éventuel, puis la valeur, masquée. */
-    private static final Pattern APRES_NOM = Pattern.compile(
-            "(\\b(?:password|mot de passe|token|secret|api_key|apikey|authorization)(?:\\s*[=:]\\s*|\\s+)"
-                    + "(?:Bearer\\s+)?)(\\S+)",
-            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    /** Caractères d'un jeton : lettres, chiffres, {@code -} et {@code _}. */
+    private static final String JETON = "[A-Za-z0-9_-]";
+
+    /**
+     * Chaque règle garde son groupe 1 (ce qui précède le secret, vide s'il n'y en a pas) et masque le reste.
+     * Nom évocateur, séparateur ({@code =}, {@code :} ou espace), {@code Bearer} éventuel, puis la valeur ; jetons
+     * de forme connue, entiers.
+     */
+    private static final List<Pattern> REGLES = List.of(
+            Pattern.compile("(\\b(?:password|mot de passe|token|secret|api_key|apikey|authorization)"
+                            + "(?:\\s*[=:]\\s*|\\s+)(?:Bearer\\s+)?)\\S+",
+                    Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
+            Pattern.compile("()(?<!" + JETON + ")(?:sk-|ghp_|gho_|github_pat_|xox|AKIA)" + JETON + "+"));
 
     public static Masquage masquer(String texte) {
-        Matcher valeur = APRES_NOM.matcher(texte);
-        StringBuilder resultat = new StringBuilder();
+        String resultat = texte;
         int masquages = 0;
-        while (valeur.find()) {
-            valeur.appendReplacement(resultat, Matcher.quoteReplacement(valeur.group(1) + MASQUE));
-            masquages++;
+        for (Pattern regle : REGLES) {
+            Matcher secret = regle.matcher(resultat);
+            StringBuilder masque = new StringBuilder();
+            while (secret.find()) {
+                secret.appendReplacement(masque, Matcher.quoteReplacement(secret.group(1) + MASQUE));
+                masquages++;
+            }
+            secret.appendTail(masque);
+            resultat = masque.toString();
         }
-        valeur.appendTail(resultat);
-        return new Masquage(resultat.toString(), masquages);
+        return new Masquage(resultat, masquages);
     }
 }
