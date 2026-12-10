@@ -50,8 +50,12 @@ public final class ProduireReleve {
                 Semaine.derniereComplete(horloge.instant(), reglage, horloge.getZone()).fin().toLocalDate());
     }
 
-    /** Produit le relevé dont la dernière semaine se termine à {@code dateFin} et renvoie l'emplacement du fichier. */
-    public Path produire(NombreDeSemaines semaines, LocalDate dateFin) {
+    /**
+     * Produit le relevé dont la dernière semaine est celle désignée par {@code date}, comme dans rapportHebdo (une
+     * date quelconque est ramenée à la fin de sa semaine), et renvoie l'emplacement du fichier.
+     */
+    public Path produire(NombreDeSemaines semaines, LocalDate date) {
+        LocalDate dateFin = Semaine.designeePar(date, reglage, horloge.getZone()).fin().toLocalDate();
         Periode periode = Periode.seTerminantLe(dateFin, semaines.valeur(), reglage, horloge.getZone());
         List<JournalSession> analysees = source.journaux().journaux().stream()
                 .filter(journal -> journal.prompts().stream().anyMatch(prompt -> periode.contient(prompt.horodatage())))

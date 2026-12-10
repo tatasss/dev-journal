@@ -141,6 +141,16 @@ class ProduireReleveTest {
                 .isEqualTo(Periode.seTerminantLe(TREIZE_DECEMBRE, 4, ReglageReset.PAR_DEFAUT, PARIS));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0001 : une date désignée qui n'est pas une fin de semaine est ramenée à la fin de sa semaine")
+    void date_ramenee_a_la_fin_de_sa_semaine() {
+        Path fichier = produireReleve.produire(QUATRE, LocalDate.of(2026, 12, 10));
+
+        assertThat(miseEnForme.recu.periode())
+                .isEqualTo(Periode.seTerminantLe(TREIZE_DECEMBRE, 4, ReglageReset.PAR_DEFAUT, PARIS));
+        assertThat(fichier).isEqualTo(Path.of("2026-12-13-4s.md"));
+    }
+
     private static final class GitEnMemoire implements HistoriqueGit {
         private final List<Path> depots = new ArrayList<>();
 
