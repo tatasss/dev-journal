@@ -1,10 +1,12 @@
 package dev.journal.domaine.recadrages;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /** RG-0006 : prompts humains proches venant de plusieurs sessions. */
@@ -39,7 +41,17 @@ public final class InstructionsRepetees {
     }
 
     /** Un prompt humain de la période et sa session. */
-    public record Candidat(String session, Echange.Prompt prompt) {
+    public record Candidat(String session, Echange.Prompt prompt) implements Trace {
+
+        @Override
+        public Optional<String> idSession() {
+            return Optional.of(session);
+        }
+
+        @Override
+        public Instant moment() {
+            return prompt.horodatage();
+        }
     }
 
     /** Des prompts proches de celui qui a ouvert le groupe, dans l'ordre chronologique. */

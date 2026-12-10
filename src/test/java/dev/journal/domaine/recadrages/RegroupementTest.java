@@ -1,0 +1,35 @@
+package dev.journal.domaine.recadrages;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class RegroupementTest {
+
+    private static final Instant DIX_DECEMBRE = Instant.parse("2026-12-10T09:00:00Z");
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : deux refus du même hook forment un motif, quelles que soient leurs commandes")
+    void refus_du_meme_hook() {
+        Occurrence premier = refus("S1", 1, hook("bloquer-git"), "git push --force");
+        Occurrence second = refus("S2", 2, hook("bloquer-git"), "git reset --hard");
+
+        assertThat(Regroupement.motifs(List.of(premier, second), List.of(), List.of()))
+                .extracting(Motif::traces).containsExactly(List.of(premier, second));
+    }
+
+    private static Resultat.Refus hook(String nom) {
+        return new Resultat.Refus(Resultat.Origine.HOOK, Optional.of(nom), Optional.of("interdit"), Optional.empty());
+    }
+
+    private static Occurrence refus(String session, int ligne, Resultat.Refus refus, String commande) {
+        return new Occurrence(Categorie.REFUS, session, DIX_DECEMBRE.plusSeconds(ligne),
+                new Position(Path.of(session + ".jsonl"), ligne),
+                new Signal.Refus(refus, Optional.of(new Signal.Outil("Bash", commande))));
+    }
+}
