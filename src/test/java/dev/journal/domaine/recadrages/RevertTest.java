@@ -6,6 +6,7 @@ import dev.journal.domaine.Commit;
 import dev.journal.domaine.CommitDetaille;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +39,18 @@ class RevertTest {
                 "Revert \"feat: cache des sessions\"\n\nAnnulé à la main.");
 
         assertThat(Revert.de(revert, List.of(revert))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0008 : le commit annulé est trouvé par préfixe de hash parmi les commits du dépôt, toutes branches")
+    void commit_annule_par_prefixe() {
+        CommitDetaille annule = commit(HASH_ANNULE, "feat: cache des sessions");
+        CommitDetaille autre = commit("1111111111111111111111111111111111111111", "docs: README");
+        CommitDetaille revert = commit("9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c",
+                "Annule le cache\n\nThis reverts commit 3f2a9c4.");
+
+        assertThat(Revert.de(revert, List.of(autre, annule, revert))).hasValueSatisfying(trouve ->
+                assertThat(trouve.annules()).extracting(Revert.Annule::commit).containsExactly(Optional.of(annule)));
     }
 
     private static CommitDetaille commit(String hash, String message) {
