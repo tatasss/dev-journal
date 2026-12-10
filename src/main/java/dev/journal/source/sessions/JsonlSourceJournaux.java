@@ -165,7 +165,19 @@ public final class JsonlSourceJournaux implements SourceJournaux {
         if (entree.path("toolDenialKind").asText().equals("user-rejected")) {
             return refusSansRaison(Resultat.Origine.UTILISATEUR);
         }
+        if (enErreur(entree)) {
+            return new Resultat.Erreur(texteDuResultat(entree));
+        }
         return new Resultat.Reussi();
+    }
+
+    private static boolean enErreur(JsonNode entree) {
+        for (JsonNode bloc : entree.path("message").path("content")) {
+            if (bloc.path("type").asText().equals("tool_result") && bloc.path("is_error").asBoolean()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Resultat.Refus refusSansRaison(Resultat.Origine origine) {

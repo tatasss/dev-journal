@@ -33,6 +33,10 @@ public sealed interface Resultat {
         }
     }
 
+    /** RG-0005 : l'outil n'a pas pu exécuter l'appel ; le message d'erreur, sans balises. */
+    record Erreur(String message) implements Resultat {
+    }
+
     /** RG-0003 : l'utilisateur a arrêté l'outil ; ce n'est ni une erreur ni une commande en échec. */
     record Interrompu() implements Resultat {
     }

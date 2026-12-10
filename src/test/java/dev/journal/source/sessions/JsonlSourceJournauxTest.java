@@ -308,6 +308,16 @@ class JsonlSourceJournauxTest {
                 .isInstanceOf(Resultat.Refus.class);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0005 : un résultat is_error qui n'est ni un refus, ni un Exit code, ni une interruption est une erreur d'outil")
+    void erreur_d_outil() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw verify"),
+                resultat("2026-12-10T09:01:01Z", "toolu_1", true, "File does not exist."));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat)
+                .containsExactly(new Resultat.Erreur("File does not exist."));
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }
