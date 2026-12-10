@@ -370,7 +370,8 @@ Règles (`Masquage`, domaine) :
 - `mot de passe`, `token`, `secret`, `api_key`, `apikey`, `authorization` déclenchent le même masquage, sans tenir compte de la casse
 - `Authorization: Bearer <jeton>` masque le jeton
 - un jeton commençant par `sk-`, `ghp_`, `gho_`, `github_pat_`, `xox` ou `AKIA` est masqué entier
-- un JWT (trois blocs base64 séparés par des points) est masqué
+- un JWT (trois blocs base64 séparés par des points, le premier commençant par `eyJ`) est masqué
+- trois blocs séparés par des points sans `eyJ` (nom de package, numéro de version) ne sont pas masqués
 - une suite de 32 caractères lettres, chiffres, `-`, `_` mêlant lettres et chiffres est masquée
 - une suite de 31 caractères ne l'est pas
 - une suite de 40 lettres sans chiffre ne l'est pas

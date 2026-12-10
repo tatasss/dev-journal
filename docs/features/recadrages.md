@@ -577,7 +577,7 @@ commande, ramené au nom du fichier sans chemin ni extension (`.cmd`, `.exe`,
 
 ### recadrages-RG-0015 — Masquage des secrets
 
-**Statut :** validée
+**Statut :** brouillon
 
 Les extraits recopient des textes écrits par l'utilisateur ou par les outils,
 qui peuvent contenir un secret collé par erreur. Avant d'écrire le relevé,
@@ -586,7 +586,10 @@ tout ce qui ressemble à un secret est remplacé par « [secret masqué] » (Q14
   `secret`, `api_key`, `apikey`, `authorization`), après `=`, `:` ou une
   espace ;
 - les jetons de forme connue : préfixes `sk-`, `ghp_`, `gho_`, `github_pat_`,
-  `xox`, `AKIA`, jetons JWT (trois blocs base64 séparés par des points) ;
+  `xox`, `AKIA`, jetons JWT (trois blocs base64 séparés par des points, le
+  premier commençant par `eyJ`, début de tout en-tête JWT : sans ce préfixe,
+  `dev.journal.domaine` ou `v1.2.3` seraient masqués ; précision acceptée
+  par l'utilisateur le 2026-12-10) ;
 - toute suite d'au moins 32 caractères faite uniquement de lettres, chiffres,
   `-` et `_`, mêlant lettres et chiffres.
 
