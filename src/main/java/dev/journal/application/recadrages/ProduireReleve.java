@@ -39,6 +39,7 @@ import java.time.Period;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -98,21 +99,25 @@ public final class ProduireReleve {
                 .filter(journal -> journal.prompts().stream().anyMatch(prompt ->
                         reprises.propre(journal, prompt) && periode.contient(prompt.horodatage())))
                 .toList();
+        // rapportHebdo-RG-0002 : le projet de chaque session analysée, calculé une fois (un appel git chacun).
+        Map<JournalSession, Optional<Projet>> projets = new IdentityHashMap<>();
+        analysees.forEach(journal -> projets.put(journal, journal.repertoireLancement().map(rattachement::projetDesigne)));
+        Set<Projet> projetsAnalyses = projets.values().stream().flatMap(Optional::stream).collect(Collectors.toSet());
         // RG-0012 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
         int lignesIgnorees = analysees.stream().mapToInt(JournalSession::lignesIgnorees).sum();
-        List<Extrait> extraits = extraits(analysees, reprises, periode);
+        List<Extrait> extraits = extraits(analysees, projets, reprises, periode);
         List<Occurrence> occurrences = extraits.stream().map(Extrait::occurrence).toList();
         List<InstructionsRepetees.Groupe> groupes =
                 instructionsRepetees.groupes(promptsDeLaPeriode(analysees, reprises, periode));
-        List<RevertDuProjet> reverts = reverts(projets(analysees), periode);
-        Map<String, Projet> projetsDesSessions = projetsDesSessions(analysees);
+        List<RevertDuProjet> reverts = reverts(projetsAnalyses, periode);
+        Map<String, Projet> projetsDesSessions = projetsDesSessions(analysees, projets);
         List<MotifMesure> motifs = Regroupement.motifs(occurrences, groupes, reverts).stream()
                 .map(motif -> new MotifMesure(motif, Recurrence.de(motif, projetsDesSessions, periode)))
                 .sorted(MotifMesure.ORDRE)
                 .toList();
-        Releve releve = new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees),
+        Releve releve = new Releve(periode, analysees.size(), projetsAnalyses.size(), plusAncienPrompt(analysees),
                 lignesIgnorees, lecture.fichiersIllisibles(), occurrences, groupes, reverts,
-                NomsDesProjets.de(projets(analysees)), motifs, extraits, sessionsCitees(analysees), regles);
+                NomsDesProjets.de(projetsAnalyses), motifs, extraits, sessionsCitees(analysees, projets), regles);
         Path fichier = depot.ecrire(dateFin, semaines.valeur(), miseEnForme.mettreEnForme(releve));
         return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
     }
@@ -141,10 +146,11 @@ public final class ProduireReleve {
      * RG-0010 : chaque occurrence de la période, située dans son projet et sa session. RG-0001 : seules les occurrences
      * datées dans la période sont relevées, dans les sessions analysées.
      */
-    private List<Extrait> extraits(List<JournalSession> analysees, Reprises reprises, Periode periode) {
+    private List<Extrait> extraits(List<JournalSession> analysees, Map<JournalSession, Optional<Projet>> projets,
+                                   Reprises reprises, Periode periode) {
         List<Extrait> extraits = new ArrayList<>();
         for (JournalSession journal : analysees) {
-            Optional<Projet> projet = journal.repertoireLancement().map(rattachement::projetDesigne);
+            Optional<Projet> projet = projets.get(journal);
             for (Occurrence occurrence : detection.occurrences(journal, reprises)) {
                 if (periode.contient(occurrence.horodatage())) {
                     Optional<Contexte> contexte = switch (occurrence.categorie()) {
@@ -196,30 +202,22 @@ public final class ProduireReleve {
     }
 
     /** RG-0010 : le titre affiché et le projet de chaque session analysée. */
-    private Map<String, SessionCitee> sessionsCitees(List<JournalSession> analysees) {
+    private static Map<String, SessionCitee> sessionsCitees(List<JournalSession> analysees,
+                                                            Map<JournalSession, Optional<Projet>> projets) {
         Map<String, SessionCitee> sessions = new HashMap<>();
         for (JournalSession journal : analysees) {
-            sessions.put(journal.id(), new SessionCitee(journal.titreAffiche(),
-                    journal.repertoireLancement().map(rattachement::projetDesigne)));
+            sessions.put(journal.id(), new SessionCitee(journal.titreAffiche(), projets.get(journal)));
         }
         return sessions;
     }
 
     /** RG-0009 : le projet de chaque session analysée, pour compter les projets d'un motif. */
-    private Map<String, Projet> projetsDesSessions(List<JournalSession> journaux) {
-        Map<String, Projet> projets = new HashMap<>();
-        for (JournalSession journal : journaux) {
-            journal.repertoireLancement().ifPresent(repertoire ->
-                    projets.put(journal.id(), rattachement.projetDesigne(repertoire)));
+    private static Map<String, Projet> projetsDesSessions(List<JournalSession> analysees,
+                                                         Map<JournalSession, Optional<Projet>> projets) {
+        Map<String, Projet> parSession = new HashMap<>();
+        for (JournalSession journal : analysees) {
+            projets.get(journal).ifPresent(projet -> parSession.put(journal.id(), projet));
         }
-        return projets;
-    }
-
-    /** rapportHebdo-RG-0002 : le projet d'une session est son répertoire de lancement, ramené à la racine git. */
-    private Set<Projet> projets(List<JournalSession> journaux) {
-        return journaux.stream()
-                .flatMap(journal -> journal.repertoireLancement().stream())
-                .map(rattachement::projetDesigne)
-                .collect(Collectors.toSet());
+        return parSession;
     }
 }
