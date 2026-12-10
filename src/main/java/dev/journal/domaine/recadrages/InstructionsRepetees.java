@@ -34,6 +34,11 @@ public final class InstructionsRepetees {
         this.seuils = seuils;
     }
 
+    /** Deux prompts proches (Q6 : un contenu collé de plus de {@code motsMax} mots n'est pas comparé). */
+    public boolean proches(String a, String b) {
+        return nombreDeMots(a) <= seuils.motsMax() && nombreDeMots(b) <= seuils.motsMax();
+    }
+
     /** Tous les mots du texte, mots vides compris (seuil des contenus collés). */
     public int nombreDeMots(String texte) {
         return Normalisation.mots(texte).size();

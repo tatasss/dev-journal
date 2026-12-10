@@ -29,4 +29,16 @@ class InstructionsRepeteesTest {
     void nombre_de_mots_significatifs() {
         assertThat(parDefaut.significatifs("tests TESTS tests, lance le build et le déploiement")).hasSize(4);
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : un prompt de 200 mots est comparé ; un prompt de 201 mots ne l'est pas")
+    void seuil_de_200_mots() {
+        String base = "lance les tests avant de commiter ";
+        String deuxCents = base + "mot ".repeat(194);
+        String deuxCentUn = deuxCents + "mot";
+
+        assertThat(parDefaut.nombreDeMots(deuxCents)).isEqualTo(200);
+        assertThat(parDefaut.proches(deuxCents, deuxCents)).isTrue();
+        assertThat(parDefaut.proches(deuxCentUn, deuxCentUn)).isFalse();
+    }
 }
