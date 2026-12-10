@@ -152,6 +152,7 @@ Application (`ProduireReleve`) :
 - une occurrence dont l'entrée est recopiée n'est relevée que dans la session d'origine, avec la position de cette session
 - un échange sans identifiant n'est jamais dédoublonné
 - deux prompts de même texte et d'identifiants différents sont deux occurrences (vrais renvois)
+- un prompt d'au moins 4 mots significatifs, recopié par une session reprise, ne forme pas une instruction répétée avec son original (ajouté en revue fonctionnelle, recadrages-FONC-01)
 
 ## recadrages-RG-0002 — Recadrage par le texte
 

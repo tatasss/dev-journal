@@ -314,6 +314,25 @@ class ProduireReleveTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0007 : un prompt recopié par une session reprise ne forme pas une instruction répétée avec son original (ajouté en revue fonctionnelle, recadrages-FONC-01)")
+    void prompt_recopie_pas_une_instruction_repetee() {
+        String consigne = "lance les tests avant de commiter et montre le résultat";
+        Path origine = Path.of("C:/sessions/S1.jsonl");
+        Path copie = Path.of("C:/sessions/S2.jsonl");
+        journaux.add(new JournalSession("S1", Optional.of(Path.of("D:/dev/claude/dev-journal")), List.of(
+                new Echange.Prompt(paris(12, 8, 14, 0), Optional.of("u-1"), new Position(origine, 1), consigne)),
+                Set.of(), 0));
+        journaux.add(new JournalSession("S2", Optional.of(Path.of("D:/dev/claude/dev-journal")), List.of(
+                new Echange.Prompt(paris(12, 8, 14, 0), Optional.of("u-1"), new Position(copie, 1), consigne),
+                new Echange.Prompt(paris(12, 9, 9, 0), Optional.of("u-2"), new Position(copie, 2), "reprends le cadrage")),
+                Set.of("S1"), 0));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.instructionsRepetees()).isEmpty();
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0010 : le relevé reçoit le titre et le projet de chaque session analysée, et les réglages en vigueur (ajouté en route)")
     void sessions_citees_et_regles() {
         journaux.add(new JournalSession("S1", Optional.of(Path.of("D:/dev/claude/dev-journal")),

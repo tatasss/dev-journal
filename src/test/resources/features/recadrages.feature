@@ -228,6 +228,16 @@ Fonctionnalité: Relevé des recadrages
       Alors le relevé liste une seule fois le recadrage « non, pas ça », de la session "A"
       Et le relevé ne liste aucune instruction répétée
 
+    @recadrages-RG-0007-CA-01
+    Scénario: Un prompt recopié par une session reprise ne forme pas une instruction répétée
+      Étant donné une session "A" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "A" contient le prompt humain « lance les tests avant de commiter et montre le résultat » le mercredi 9 décembre 2026 à 10:00
+      Et dans la session "A", Claude répond « Les tests passent. »
+      Et une session "B" reprise depuis la session "A", dont elle recopie les entrées
+      Et la session "B" contient le prompt humain « reprends le cadrage » le jeudi 10 décembre 2026 à 10:00
+      Quand je lance le relevé des 4 semaines se terminant le 13 décembre 2026
+      Alors le relevé ne liste aucune instruction répétée
+
   @recadrages-RG-0008
   Règle: Un commit d'annulation produit par git est un revert
 
