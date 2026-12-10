@@ -24,7 +24,7 @@ class MarkdownReleveTest {
     @DisplayName("recadrages-RG-0011 : le fichier commence par le titre puis le mode d'emploi, avec la période, les sessions et les projets")
     void titre_puis_mode_d_emploi() {
         Releve releve = new Releve(QUATRE_SEMAINES, 12, 3,
-                Optional.of(LocalDateTime.of(2026, 11, 19, 9, 30).atZone(PARIS).toInstant()));
+                Optional.of(LocalDateTime.of(2026, 11, 19, 9, 30).atZone(PARIS).toInstant()), 0, 0);
 
         String texte = markdown.mettreEnForme(releve);
 
@@ -43,7 +43,7 @@ class MarkdownReleveTest {
     void nombres_groupes_et_accordes() {
         Periode uneSemaine = Periode.seTerminantLe(LocalDate.of(2026, 12, 13), 1, ReglageReset.PAR_DEFAUT, PARIS);
 
-        String texte = markdown.mettreEnForme(new Releve(uneSemaine, 1200, 1, Optional.empty()));
+        String texte = markdown.mettreEnForme(new Releve(uneSemaine, 1200, 1, Optional.empty(), 0, 0));
 
         assertThat(texte).startsWith("# Relevé des recadrages — 1 semaine se terminant le 2026-12-13\n")
                 .contains("Période : du 2026-12-06 11:00 au 2026-12-13 11:00. 1 200 sessions, 1 projet.\n");
@@ -52,7 +52,7 @@ class MarkdownReleveTest {
     @Test
     @DisplayName("recadrages-RG-0011 : le mode d'emploi avertit que la détection est heuristique et contient des faux positifs")
     void avertissement_heuristique() {
-        String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty()));
+        String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty(), 0, 0));
 
         assertThat(texte).contains("Détection heuristique : faux positifs possibles, à écarter à la lecture.\n");
     }
@@ -60,7 +60,7 @@ class MarkdownReleveTest {
     @Test
     @DisplayName("recadrages-RG-0011 : les sept catégories sont présentes dans l'ordre de la fiche, avec « aucun » si elles sont vides")
     void sept_categories_vides() {
-        String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 0, 0, Optional.empty()));
+        String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0));
 
         assertThat(texte).endsWith("""
                 ## Recadrages par le texte

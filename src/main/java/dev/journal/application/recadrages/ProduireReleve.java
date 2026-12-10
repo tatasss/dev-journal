@@ -2,6 +2,7 @@ package dev.journal.application.recadrages;
 
 import dev.journal.application.RattachementProjet;
 import dev.journal.application.recadrages.port.DepotReleves;
+import dev.journal.application.recadrages.port.LectureJournaux;
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.application.recadrages.port.SourceJournaux;
@@ -58,11 +59,15 @@ public final class ProduireReleve {
     public ReleveProduit produire(NombreDeSemaines semaines, LocalDate date) {
         LocalDate dateFin = Semaine.designeePar(date, reglage, horloge.getZone()).fin().toLocalDate();
         Periode periode = Periode.seTerminantLe(dateFin, semaines.valeur(), reglage, horloge.getZone());
-        List<JournalSession> analysees = source.journaux().journaux().stream()
+        LectureJournaux lecture = source.journaux();
+        List<JournalSession> analysees = lecture.journaux().stream()
                 .filter(journal -> journal.prompts().stream().anyMatch(prompt -> periode.contient(prompt.horodatage())))
                 .toList();
-        Path fichier = depot.ecrire(dateFin, semaines.valeur(),
-                miseEnForme.mettreEnForme(new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees))));
+        // RG-0012 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
+        int lignesIgnorees = analysees.stream().mapToInt(JournalSession::lignesIgnorees).sum();
+        Releve releve = new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees),
+                lignesIgnorees, lecture.fichiersIllisibles());
+        Path fichier = depot.ecrire(dateFin, semaines.valeur(), miseEnForme.mettreEnForme(releve));
         return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
     }
 

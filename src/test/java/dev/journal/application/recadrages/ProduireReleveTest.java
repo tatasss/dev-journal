@@ -39,13 +39,14 @@ class ProduireReleveTest {
     private final Clock mercrediSeizeDecembre =
             Clock.fixed(LocalDateTime.of(2026, 12, 16, 15, 0).atZone(PARIS).toInstant(), PARIS);
     private final List<JournalSession> journaux = new ArrayList<>();
+    private int fichiersIllisibles;
     private final MiseEnFormeEnMemoire miseEnForme = new MiseEnFormeEnMemoire();
     private final DepotEnMemoire depot = new DepotEnMemoire();
     private final GitEnMemoire git = new GitEnMemoire();
     private final RattachementProjet rattachement =
             new RattachementProjet(() -> new LectureSessions(List.of(), 0), git);
     private final ProduireReleve produireReleve = new ProduireReleve(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
-            () -> new LectureJournaux(journaux, 0), rattachement, miseEnForme, depot, Period.ofMonths(3));
+            () -> new LectureJournaux(journaux, fichiersIllisibles), rattachement, miseEnForme, depot, Period.ofMonths(3));
 
     private static Instant paris(int mois, int jour, int heure, int minute) {
         return LocalDateTime.of(2026, mois, jour, heure, minute).atZone(PARIS).toInstant();
@@ -150,6 +151,23 @@ class ProduireReleveTest {
         assertThat(miseEnForme.recu.periode())
                 .isEqualTo(Periode.seTerminantLe(TREIZE_DECEMBRE, 4, ReglageReset.PAR_DEFAUT, PARIS));
         assertThat(fichier).isEqualTo(Path.of("2026-12-13-4s.md"));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0012 : les lignes ignorées sont additionnées sur les sessions analysées seulement, avec les fichiers illisibles")
+    void lignes_ignorees_et_fichiers_illisibles() {
+        journaux.add(new JournalSession("S1", Optional.of(Path.of("D:/dev/claude/dev-journal")),
+                List.of(prompt(paris(12, 10, 10, 0), "ajoute le relevé")), Set.of(), 2));
+        journaux.add(new JournalSession("S2", Optional.of(Path.of("D:/dev/emploie")),
+                List.of(prompt(paris(12, 11, 10, 0), "corrige")), Set.of(), 1));
+        journaux.add(new JournalSession("S3", Optional.of(Path.of("D:/dev/emploie")),
+                List.of(prompt(paris(10, 1, 10, 0), "hors période")), Set.of(), 5));
+        fichiersIllisibles = 1;
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.lignesIgnorees()).isEqualTo(3);
+        assertThat(miseEnForme.recu.fichiersIllisibles()).isEqualTo(1);
     }
 
     @Test
