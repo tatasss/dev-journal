@@ -63,7 +63,14 @@ public final class ProduireReleve {
                 .toList();
         Path fichier = depot.ecrire(dateFin, semaines.valeur(),
                 miseEnForme.mettreEnForme(new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees))));
-        ReleveExistant produit = new ReleveExistant(dateFin, semaines.valeur());
+        return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
+    }
+
+    /**
+     * RG-0011 : supprime les relevés dont la fin précède aujourd'hui moins la durée de conservation, sauf celui qui
+     * vient d'être produit.
+     */
+    private ReleveProduit appliquerConservation(Path fichier, ReleveExistant produit) {
         LocalDate limite = LocalDate.now(horloge).minus(conservation);
         int supprimes = 0;
         int nonSupprimes = 0;
