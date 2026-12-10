@@ -22,6 +22,24 @@ class RevertTest {
         assertThat(Revert.de(revert, List.of(revert))).isPresent();
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0008 : un hash abrégé (7 caractères) dans la mention est reconnu")
+    void hash_abrege() {
+        CommitDetaille revert = commit("9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c",
+                "Annule le cache\n\nThis reverts commit 3f2a9c4.");
+
+        assertThat(Revert.de(revert, List.of(revert))).isPresent();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0008 : un message sans cette mention n'est pas un revert, même s'il commence par « Revert »")
+    void sans_mention() {
+        CommitDetaille revert = commit("9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c",
+                "Revert \"feat: cache des sessions\"\n\nAnnulé à la main.");
+
+        assertThat(Revert.de(revert, List.of(revert))).isEmpty();
+    }
+
     private static CommitDetaille commit(String hash, String message) {
         return new CommitDetaille(new Commit(hash.substring(0, 7), Instant.parse("2026-12-08T09:00:00Z"),
                 message.lines().findFirst().orElse(""), false), hash, message);
