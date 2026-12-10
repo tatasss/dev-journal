@@ -3,6 +3,7 @@ package dev.journal.domaine.recadrages;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.Semaine;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -43,5 +44,27 @@ class PeriodeTest {
         Periode periode = Periode.seTerminantLe(LocalDate.of(2026, 11, 8), 4, ReglageReset.PAR_DEFAUT, PARIS);
 
         assertThat(periode.debut()).isEqualTo(paris(2026, 10, 11, 11, 0));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : le début de la période en fait partie, sa fin non")
+    void bornes_incluse_et_exclue() {
+        Periode periode = Periode.seTerminantLe(LocalDate.of(2026, 12, 13), 4, ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(periode.contient(paris(2026, 11, 15, 11, 0).toInstant())).isTrue();
+        assertThat(periode.contient(paris(2026, 12, 13, 11, 0).toInstant())).isFalse();
+        assertThat(periode.contient(paris(2026, 11, 15, 10, 59).toInstant())).isFalse();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : la semaine d'un instant de la période est celle qui le contient")
+    void semaine_d_un_instant() {
+        Periode periode = Periode.seTerminantLe(LocalDate.of(2026, 12, 13), 4, ReglageReset.PAR_DEFAUT, PARIS);
+
+        assertThat(periode.semaineDe(paris(2026, 11, 22, 11, 0).toInstant()))
+                .hasValue(Semaine.seTerminantLe(LocalDate.of(2026, 11, 29), ReglageReset.PAR_DEFAUT, PARIS));
+        assertThat(periode.semaineDe(paris(2026, 12, 13, 10, 59).toInstant()))
+                .hasValue(Semaine.seTerminantLe(LocalDate.of(2026, 12, 13), ReglageReset.PAR_DEFAUT, PARIS));
+        assertThat(periode.semaineDe(paris(2026, 12, 13, 11, 0).toInstant())).isEmpty();
     }
 }
