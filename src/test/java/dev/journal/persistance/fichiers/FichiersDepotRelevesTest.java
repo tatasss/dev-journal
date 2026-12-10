@@ -3,10 +3,14 @@ package dev.journal.persistance.fichiers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.journal.application.recadrages.port.ReleveExistant;
+import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -53,5 +57,22 @@ class FichiersDepotRelevesTest {
 
         assertThat(ancien).usingCharset(StandardCharsets.UTF_8).hasContent("ancien relevé");
         assertThat(ancien.getParent()).isDirectoryNotContaining("glob:**.tmp");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : la liste des relevés ne retient que les fichiers AAAA-MM-JJ-<N>s.md formant une vraie date, N ≥ 1")
+    void liste_des_releves() throws IOException {
+        FichiersDepotReleves depot = new FichiersDepotReleves(rapports);
+        depot.ecrire(LocalDate.of(2026, 11, 29), 8, "relevé");
+        depot.ecrire(LocalDate.of(2026, 8, 30), 4, "relevé");
+        Path dossier = rapports.resolve("_recadrages");
+        for (String autre : List.of("notes.md", "2026-02-30-4s.md", "2026-12-13-0s.md", "2026-12-13.md",
+                "2026-12-13-4s.txt", "2026-12-13-s.md")) {
+            Files.writeString(dossier.resolve(autre), "autre chose");
+        }
+
+        assertThat(depot.lister()).containsExactly(
+                new ReleveExistant(LocalDate.of(2026, 8, 30), 4),
+                new ReleveExistant(LocalDate.of(2026, 11, 29), 8));
     }
 }

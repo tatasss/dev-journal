@@ -8,6 +8,7 @@ import dev.journal.application.port.LectureSessions;
 import dev.journal.application.recadrages.port.DepotReleves;
 import dev.journal.application.recadrages.port.LectureJournaux;
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
+import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.domaine.Commit;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.Echange;
@@ -179,6 +180,11 @@ class ProduireReleveTest {
         @Override
         public Path ecrire(LocalDate dateFin, int semaines, String contenu) {
             return Path.of(dateFin + "-" + semaines + "s.md");
+        }
+
+        @Override
+        public List<ReleveExistant> lister() {
+            return List.of();
         }
     }
 }
