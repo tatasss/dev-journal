@@ -23,6 +23,25 @@ class RegroupementTest {
                 .extracting(Motif::traces).containsExactly(List.of(premier, second));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0009 : deux refus de hooks différents forment deux motifs")
+    void refus_de_hooks_differents() {
+        Occurrence premier = refus("S1", 1, hook("bloquer-git"), "git push --force");
+        Occurrence second = refus("S2", 2, hook("bloquer-rm"), "rm -rf docs");
+
+        assertThat(Regroupement.motifs(List.of(premier, second), List.of(), List.of())).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : les refus de hook « inconnu » forment un seul motif")
+    void refus_de_hook_inconnu() {
+        Resultat.Refus inconnu = new Resultat.Refus(Resultat.Origine.HOOK, Optional.empty(), Optional.of("bloqué"),
+                Optional.empty());
+
+        assertThat(Regroupement.motifs(List.of(refus("S1", 1, inconnu, "a"), refus("S2", 2, inconnu, "b")), List.of(),
+                List.of())).hasSize(1);
+    }
+
     private static Resultat.Refus hook(String nom) {
         return new Resultat.Refus(Resultat.Origine.HOOK, Optional.of(nom), Optional.of("interdit"), Optional.empty());
     }
