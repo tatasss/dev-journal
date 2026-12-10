@@ -34,6 +34,11 @@ public final class InstructionsRepetees {
         this.seuils = seuils;
     }
 
+    /** Tous les mots du texte, mots vides compris (seuil des contenus collés). */
+    public int nombreDeMots(String texte) {
+        return Normalisation.mots(texte).size();
+    }
+
     /** Les mots distincts du texte, normalisés, hors mots vides. */
     public Set<String> significatifs(String texte) {
         Set<String> significatifs = new LinkedHashSet<>(Normalisation.mots(texte));

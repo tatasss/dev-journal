@@ -17,4 +17,10 @@ class InstructionsRepeteesTest {
                 "dejeuner", "marche", "build");
         assertThat(InstructionsRepetees.MOTS_VIDES_PAR_DEFAUT).hasSize(149).contains("apres", "deja", "ete", "your");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : le nombre de mots d'un prompt (seuil de 200) compte tous les mots, mots vides compris")
+    void nombre_de_mots() {
+        assertThat(parDefaut.nombreDeMots("lance les tests et montre-moi le résultat, le résultat")).isEqualTo(10);
+    }
 }
