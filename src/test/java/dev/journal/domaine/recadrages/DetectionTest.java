@@ -69,6 +69,33 @@ class DetectionTest {
         assertThat(detection.occurrences(a, Reprises.de(List.of(a)))).hasSize(2);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : une interruption après un appel d'outil interrompu indique cet outil et sa cible")
+    void interruption_pendant_un_outil() {
+        Echange.AppelOutil appel = appel("a-1", 60, "toolu_1", "mvnw verify");
+        Echange.Interruption interruption = interruption("i-1", 120);
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "lance le build"), appel, interruption);
+
+        assertThat(interruptions(a)).containsExactly(new Occurrence(Categorie.INTERRUPTION, "A",
+                interruption.horodatage(), interruption.position(),
+                new Signal.Interruption(Optional.of(new Signal.Outil("Bash", "mvnw verify")), Optional.empty())));
+    }
+
+    private List<Occurrence> interruptions(JournalSession journal) {
+        return detection.occurrences(journal, Reprises.de(List.of(journal))).stream()
+                .filter(occurrence -> occurrence.categorie() == Categorie.INTERRUPTION).toList();
+    }
+
+    private static Echange.AppelOutil appel(String uuid, int secondes, String id, String commande) {
+        return new Echange.AppelOutil(DIX_DECEMBRE.plusSeconds(secondes), Optional.of(uuid),
+                new Position(Path.of("s.jsonl"), secondes + 1), id, "Bash", commande);
+    }
+
+    private static Echange.Interruption interruption(String uuid, int secondes) {
+        return new Echange.Interruption(DIX_DECEMBRE.plusSeconds(secondes), Optional.of(uuid),
+                new Position(Path.of("s.jsonl"), secondes + 1));
+    }
+
     private static Echange.Prompt prompt(String uuid, int secondes, String texte) {
         return new Echange.Prompt(DIX_DECEMBRE.plusSeconds(secondes), Optional.of(uuid),
                 new Position(Path.of("s.jsonl"), secondes + 1), texte);

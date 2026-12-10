@@ -2,6 +2,7 @@ package dev.journal.domaine.recadrages;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** Une session → ses occurrences (RG-0002 à RG-0005, RG-0014). */
 public final class Detection {
@@ -26,6 +27,27 @@ public final class Detection {
             if (!trouves.isEmpty()) {
                 occurrences.add(new Occurrence(Categorie.TEXTE, journal.id(), prompt.horodatage(), prompt.position(),
                         new Signal.Recadrage(prompt.texte(), trouves)));
+            }
+        }
+        occurrences.addAll(interruptions(journal, reprises));
+        return occurrences;
+    }
+
+    /** RG-0003 : les interruptions, avec l'outil en cours. */
+    private static List<Occurrence> interruptions(JournalSession journal, Reprises reprises) {
+        List<Occurrence> occurrences = new ArrayList<>();
+        Optional<Echange.AppelOutil> enCours = Optional.empty();
+        for (Echange echange : journal.echanges()) {
+            switch (echange) {
+                case Echange.AppelOutil appel -> enCours = Optional.of(appel);
+                case Echange.Interruption interruption when reprises.propre(journal, interruption) ->
+                        occurrences.add(new Occurrence(Categorie.INTERRUPTION, journal.id(),
+                                interruption.horodatage(), interruption.position(), new Signal.Interruption(
+                                        enCours.map(appel -> new Signal.Outil(appel.nom(), appel.cible())),
+                                        Optional.empty())));
+                default -> {
+                    // Les autres échanges ne changent pas l'outil en cours.
+                }
             }
         }
         return occurrences;
