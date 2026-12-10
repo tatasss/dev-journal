@@ -35,6 +35,16 @@ class ConfigurationRecadragesTest {
                 .isEqualTo(Marqueurs.PAR_DEFAUT);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0002 : une liste de marqueurs vide après lecture est illisible : liste par défaut et avertissement")
+    void marqueurs_vides() throws IOException {
+        ConfigurationProperties configuration = configuration("recadrages.marqueurs= , ,");
+
+        assertThat(configuration.marqueurs()).isEqualTo(Marqueurs.PAR_DEFAUT);
+        assertThat(configuration.avertissements()).singleElement().asString()
+                .contains("recadrages.marqueurs", "liste par défaut");
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

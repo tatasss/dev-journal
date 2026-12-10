@@ -88,7 +88,13 @@ public final class ConfigurationProperties {
         if (valeur == null) {
             return Marqueurs.PAR_DEFAUT;
         }
-        return Arrays.stream(valeur.split(",")).map(String::strip).filter(marqueur -> !marqueur.isEmpty()).toList();
+        List<String> marqueurs =
+                Arrays.stream(valeur.split(",")).map(String::strip).filter(marqueur -> !marqueur.isEmpty()).toList();
+        if (marqueurs.isEmpty()) {
+            avertissements.add(avertissement(CLE_MARQUEURS, valeur, "(liste par défaut)"));
+            return Marqueurs.PAR_DEFAUT;
+        }
+        return marqueurs;
     }
 
     /** Avertissements sur les paramètres illisibles rencontrés lors des lectures (Q8). */
