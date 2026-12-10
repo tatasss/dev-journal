@@ -1,7 +1,7 @@
 package dev.journal.domaine.recadrages;
 
 import java.text.Normalizer;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -17,6 +17,20 @@ public final class Normalisation {
     public static List<String> mots(String texte) {
         String sansAccents = Normalizer.normalize(texte.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "");
-        return Arrays.stream(sansAccents.split(" ")).toList();
+        // Un mot est une suite de lettres ou de chiffres ; tout le reste sépare.
+        List<String> mots = new ArrayList<>();
+        StringBuilder mot = new StringBuilder();
+        sansAccents.codePoints().forEach(caractere -> {
+            if (Character.isLetterOrDigit(caractere)) {
+                mot.appendCodePoint(caractere);
+            } else if (!mot.isEmpty()) {
+                mots.add(mot.toString());
+                mot.setLength(0);
+            }
+        });
+        if (!mot.isEmpty()) {
+            mots.add(mot.toString());
+        }
+        return List.copyOf(mots);
     }
 }
