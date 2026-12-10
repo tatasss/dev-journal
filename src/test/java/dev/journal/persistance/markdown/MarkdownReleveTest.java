@@ -11,6 +11,7 @@ import dev.journal.domaine.recadrages.Contexte;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.Extrait;
 import dev.journal.domaine.recadrages.InstructionsRepetees;
+import dev.journal.domaine.recadrages.LimitesExtrait;
 import dev.journal.domaine.recadrages.Motif;
 import dev.journal.domaine.recadrages.MotifMesure;
 import dev.journal.domaine.recadrages.Occurrence;
@@ -255,6 +256,26 @@ class MarkdownReleveTest {
                   > **Dernière réponse :** J'ai renommé la classe en SemaineForfait.
                   > **Outils depuis le prompt précédent (2) :** Edit `src/Semaine.java` ; Bash `mvnw test`
                 """.formatted(Path.of("C:/sessions/S1.jsonl")));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0010 : un texte cité au-delà de la limite est tronqué, et la troncature signalée avec la longueur d'origine (ajouté en route)")
+    void citation_tronquee() {
+        Occurrence recadrage = new Occurrence(Categorie.TEXTE, "S1", Instant.parse("2026-12-10T09:05:00Z"),
+                new Position(Path.of("C:/sessions/S1.jsonl"), 9),
+                new Signal.Recadrage("non, garde le nom Semaine", List.of("non")));
+        Extrait extrait = new Extrait(recadrage, Optional.of(DEV_JOURNAL), "S1", "Titre",
+                LocalDateTime.of(2026, 12, 10, 10, 5), Optional.of(new Contexte(Optional.of("Fait."), List.of(), 0)));
+        Releve releve = new Releve(QUATRE_SEMAINES, 1, 1, Optional.empty(), 0, 0, List.of(), List.of(), List.of(),
+                Map.of(DEV_JOURNAL, "dev-journal"), List.of(mesure(Categorie.TEXTE, "x", 1, recadrage)),
+                List.of(extrait), Map.of(), new ReglesDuReleve(List.of("non"),
+                InstructionsRepetees.Seuils.PAR_DEFAUT, new LimitesExtrait(10, 10)));
+
+        String texte = markdown.mettreEnForme(releve);
+
+        assertThat(texte).contains("### « non, garde … (tronqué, sur 25 caractères) » — 1 occurrence",
+                "  > **Prompt :** non, garde … (tronqué, sur 25 caractères)\n",
+                "  > **Dernière réponse :** Fait.\n");
     }
 
     @Test

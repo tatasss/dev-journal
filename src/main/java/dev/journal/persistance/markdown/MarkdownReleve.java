@@ -3,10 +3,10 @@ package dev.journal.persistance.markdown;
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.domaine.Commit;
 import dev.journal.domaine.recadrages.Categorie;
+import dev.journal.domaine.recadrages.Citation;
 import dev.journal.domaine.recadrages.Contexte;
 import dev.journal.domaine.recadrages.Extrait;
 import dev.journal.domaine.recadrages.InstructionsRepetees;
-import dev.journal.domaine.recadrages.Masquage;
 import dev.journal.domaine.recadrages.MotifMesure;
 import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
@@ -186,8 +186,12 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
             return texte.map(connu -> "« " + masque(connu) + " »").orElse("raison « inconnue »");
         }
 
+        /** RG-0015, RG-0010 : un texte copié, masqué puis tronqué à la limite ; la troncature est signalée. */
         private String masque(String texte) {
-            return Masquage.masquer(texte).texte();
+            Citation citation = Citation.de(texte, releve.regles().limites().caracteres());
+            return citation.tronque()
+                    ? citation.extrait() + " … (tronqué, sur " + compte(citation.longueurOrigine(), "caractère") + ")"
+                    : citation.extrait();
         }
 
         /** RG-0011 : par catégorie, motifs, occurrences, sessions et projets distincts (une session une fois). */

@@ -93,6 +93,7 @@ Relevé (`Releve`, domaine) et mise en forme (`MarkdownReleve`) :
 - une interruption indique la commande ou « réponse en cours », et le prompt rattaché ou « aucun » (ajouté en route)
 - une instruction répétée liste ses prompts, chacun situé dans sa session (ajouté en route)
 - un revert cite son projet, son commit et chaque commit annulé, co-écrit par Claude ou « inconnu » (ajouté en route)
+- un texte cité au-delà de la limite est tronqué, et la troncature signalée avec la longueur d'origine (ajouté en route)
 
 Commande (`CommandeRecadrages`, `Assemblage`) :
 
