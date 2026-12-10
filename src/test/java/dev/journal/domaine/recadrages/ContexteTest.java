@@ -28,6 +28,15 @@ class ContexteTest {
                 .contains("J'ai renommé la classe en SemaineForfait.");
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0010 : sans réponse avant lui, un recadrage n'en cite pas")
+    void sans_reponse() {
+        JournalSession journal = journal(prompt(1, "renomme la classe Semaine"), prompt(2, "non, pas ça"),
+                reponse(3, "Bien compris."));
+
+        assertThat(Contexte.de(journal, new Position(FICHIER, 2), 10).reponse()).isEmpty();
+    }
+
     private static Echange.Prompt prompt(int ligne, String texte) {
         return new Echange.Prompt(DIX_DECEMBRE.plusSeconds(ligne), Optional.empty(), new Position(FICHIER, ligne),
                 texte);
