@@ -39,6 +39,17 @@ class MarkdownReleveTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0011 : les nombres sont groupés à la française et accordés au singulier")
+    void nombres_groupes_et_accordes() {
+        Periode uneSemaine = Periode.seTerminantLe(LocalDate.of(2026, 12, 13), 1, ReglageReset.PAR_DEFAUT, PARIS);
+
+        String texte = markdown.mettreEnForme(new Releve(uneSemaine, 1200, 1, Optional.empty()));
+
+        assertThat(texte).startsWith("# Relevé des recadrages — 1 semaine se terminant le 2026-12-13\n")
+                .contains("Période : du 2026-12-06 11:00 au 2026-12-13 11:00. 1 200 sessions, 1 projet.\n");
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0011 : le mode d'emploi avertit que la détection est heuristique et contient des faux positifs")
     void avertissement_heuristique() {
         String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty()));

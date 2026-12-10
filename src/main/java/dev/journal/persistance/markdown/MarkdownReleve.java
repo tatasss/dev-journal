@@ -4,8 +4,11 @@ import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.domaine.recadrages.Categorie;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Releve;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 
 /** Relevé des recadrages au format markdown (format : docs/tech/recadrages.md). */
 public final class MarkdownReleve implements MiseEnFormeReleve {
@@ -17,13 +20,13 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
         Periode periode = releve.periode();
         long semaines = ChronoUnit.WEEKS.between(periode.debut(), periode.fin());
         StringBuilder texte = new StringBuilder()
-                .append("# Relevé des recadrages — ").append(semaines).append(semaines == 1 ? " semaine" : " semaines")
+                .append("# Relevé des recadrages — ").append(compte(semaines, "semaine"))
                 .append(" se terminant le ").append(periode.fin().toLocalDate()).append("\n\n")
                 .append("## Mode d'emploi\n\n")
                 .append("Période : du ").append(MOMENT.format(periode.debut()))
                 .append(" au ").append(MOMENT.format(periode.fin())).append(". ")
-                .append(releve.sessionsAnalysees()).append(" sessions, ")
-                .append(releve.projetsAnalyses()).append(" projets.\n")
+                .append(compte(releve.sessionsAnalysees(), "session")).append(", ")
+                .append(compte(releve.projetsAnalyses(), "projet")).append(".\n")
                 .append("Plus ancien prompt humain trouvé : ")
                 .append(releve.plusAncienPrompt()
                         .map(instant -> MOMENT.format(instant.atZone(periode.fin().getZone())))
@@ -33,5 +36,12 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
             texte.append("\n## ").append(categorie.titre()).append("\n\naucun\n");
         }
         return texte.toString();
+    }
+
+    /** {@code 1 session}, {@code 1 200 sessions} : chiffres groupés par trois, nom accordé. */
+    private static String compte(long nombre, String nom) {
+        DecimalFormatSymbols symboles = DecimalFormatSymbols.getInstance(Locale.FRENCH);
+        symboles.setGroupingSeparator(' ');
+        return new DecimalFormat("#,##0", symboles).format(nombre) + " " + nom + (nombre > 1 ? "s" : "");
     }
 }
