@@ -24,10 +24,12 @@ import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Recurrence;
 import dev.journal.domaine.recadrages.Regroupement;
+import dev.journal.domaine.recadrages.ReglesDuReleve;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Reprises;
 import dev.journal.domaine.recadrages.Revert;
 import dev.journal.domaine.recadrages.RevertDuProjet;
+import dev.journal.domaine.recadrages.SessionCitee;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -57,6 +59,7 @@ public final class ProduireReleve {
     private final Detection detection;
     private final InstructionsRepetees instructionsRepetees;
     private final LimitesExtrait limites;
+    private final ReglesDuReleve regles;
 
     public ProduireReleve(Clock horloge, ReglageReset reglage, SourceJournaux source, RattachementProjet rattachement,
                           HistoriqueGit git, MiseEnFormeReleve miseEnForme, DepotReleves depot, Period conservation,
@@ -72,6 +75,7 @@ public final class ProduireReleve {
         this.detection = new Detection(reglages.marqueurs());
         this.instructionsRepetees = new InstructionsRepetees(reglages.motsVides(), reglages.seuils());
         this.limites = reglages.limites();
+        this.regles = new ReglesDuReleve(reglages.marqueurs().liste(), reglages.seuils(), reglages.limites());
     }
 
     /** Produit le relevé dont la dernière semaine est la dernière semaine complète selon l'horloge. */
@@ -108,7 +112,7 @@ public final class ProduireReleve {
                 .toList();
         Releve releve = new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees),
                 lignesIgnorees, lecture.fichiersIllisibles(), occurrences, groupes, reverts,
-                NomsDesProjets.de(projets(analysees)), motifs, extraits);
+                NomsDesProjets.de(projets(analysees)), motifs, extraits, sessionsCitees(analysees), regles);
         Path fichier = depot.ecrire(dateFin, semaines.valeur(), miseEnForme.mettreEnForme(releve));
         return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
     }
@@ -189,6 +193,16 @@ public final class ProduireReleve {
                 .flatMap(journal -> journal.prompts().stream())
                 .map(Echange.Prompt::horodatage)
                 .min(Comparator.naturalOrder());
+    }
+
+    /** RG-0010 : le titre affiché et le projet de chaque session analysée. */
+    private Map<String, SessionCitee> sessionsCitees(List<JournalSession> analysees) {
+        Map<String, SessionCitee> sessions = new HashMap<>();
+        for (JournalSession journal : analysees) {
+            sessions.put(journal.id(), new SessionCitee(journal.titreAffiche(),
+                    journal.repertoireLancement().map(rattachement::projetDesigne)));
+        }
+        return sessions;
     }
 
     /** RG-0009 : le projet de chaque session analysée, pour compter les projets d'un motif. */

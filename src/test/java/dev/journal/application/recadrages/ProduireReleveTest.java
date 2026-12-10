@@ -23,8 +23,10 @@ import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Marqueurs;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.ReglesDuReleve;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Resultat;
+import dev.journal.domaine.recadrages.SessionCitee;
 import dev.journal.domaine.recadrages.Signal;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -309,6 +311,20 @@ class ProduireReleveTest {
             assertThat(extrait.idSession()).isEqualTo("S1");
             assertThat(extrait.occurrence().position()).isEqualTo(new Position(origine, 5));
         });
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0010 : le relevé reçoit le titre et le projet de chaque session analysée, et les réglages en vigueur (ajouté en route)")
+    void sessions_citees_et_regles() {
+        journaux.add(new JournalSession("S1", Optional.of(Path.of("D:/dev/claude/dev-journal")),
+                List.of(prompt(paris(12, 10, 10, 0), "ajoute le cache")), Set.of(), 0, Optional.of("Cache"),
+                Optional.empty()));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.sessions()).containsOnly(entry("S1",
+                new SessionCitee("Cache", Optional.of(new Projet(Path.of("D:/dev/claude/dev-journal"))))));
+        assertThat(miseEnForme.recu.regles()).isEqualTo(ReglesDuReleve.PAR_DEFAUT);
     }
 
     private static Echange erreur(Instant horodatage, String id, String message) {

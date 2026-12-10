@@ -359,6 +359,7 @@ Contexte (`Contexte`, domaine) :
 - une occurrence recopiée cite la position dans le fichier de la session d'origine
 - le titre affiché du journal suit rapportHebdo-RG-0007 (lecture des sessions, ajouté en route)
 - un recadrage du relevé porte son contexte, réponse et outils ; une autre occurrence n'en a pas (ajouté en route)
+- le relevé reçoit le titre et le projet de chaque session analysée, et les réglages en vigueur (ajouté en route)
 
 Troncature (`Texte`, domaine) :
 

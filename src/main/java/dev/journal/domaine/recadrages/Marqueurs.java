@@ -20,6 +20,11 @@ public final class Marqueurs {
         this.liste = List.copyOf(liste);
     }
 
+    /** Les marqueurs en vigueur, sous leur forme de la liste (RG-0011, mode d'emploi). */
+    public List<String> liste() {
+        return liste;
+    }
+
     /** Les marqueurs trouvés dans le texte, sous leur forme de la liste. */
     public List<String> trouves(String texte) {
         List<String> mots = Normalisation.mots(texte);
