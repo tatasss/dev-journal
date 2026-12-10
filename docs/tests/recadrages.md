@@ -224,6 +224,10 @@ Cible (`JsonlSourceJournaux`) :
 - la cible est, dans l'ordre, `command`, `file_path`, `notebook_path`, `path`, `pattern`, `url`, `query`
 - un appel sans aucun de ces paramètres a la cible « inconnue »
 
+Détection (`Detection`, domaine) — ajouté en route le 2026-12-10 :
+
+- une erreur d'outil est relevée avec l'outil, sa cible et le message
+
 ## recadrages-RG-0014 — Commande en échec
 
 Lecture (`JsonlSourceJournaux`) :
