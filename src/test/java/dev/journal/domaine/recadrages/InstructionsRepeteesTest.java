@@ -50,4 +50,19 @@ class InstructionsRepeteesTest {
                 .isTrue();
         assertThat(parDefaut.proches("lance les tests du module", "corrige le build du site")).isFalse();
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : deux prompts à 59 % de mots communs ne sont pas proches")
+    void cinquante_neuf_pour_cent() {
+        // 10 mots communs, 4 et 3 mots propres : 10 / 17 = 58,8 %, arrondi à 59 %.
+        String communs = "alpha bravo charlie delta echo foxtrot golf hotel india juliett ";
+        assertThat(parDefaut.proches(communs + "kilo lima mike november", communs + "oscar papa quebec")).isFalse();
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : l'ordre des mots ne compte pas")
+    void ordre_des_mots() {
+        assertThat(parDefaut.proches("lance les tests avant de commiter et montre le résultat",
+                "montre le résultat, commiter avant : tests lance")).isTrue();
+    }
 }
