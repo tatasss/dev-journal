@@ -59,6 +59,8 @@ public final class JsonlSourceJournaux implements SourceJournaux {
         String id = LectureJsonl.idSession(fichier);
         var lecture = new Object() {
             Optional<Path> repertoireLancement = Optional.empty();
+            Optional<String> titreDonne = Optional.empty();
+            Optional<String> titreGenere = Optional.empty();
             final List<Echange> echanges = new ArrayList<>();
             final Set<String> issueDe = new LinkedHashSet<>();
             /** RG-0003 : commandes arrêtées par l'utilisateur, d'après les notifications de tâche. */
@@ -119,6 +121,11 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                         lecture.arretees.add(notification.group(1));
                     }
                 }
+                // rapportHebdo-RG-0007 : le dernier titre du fichier l'emporte ; un titre blanc est ignoré.
+                LectureJsonl.titre(entree, "custom-title", "customTitle").ifPresent(titre -> lecture.titreDonne =
+                        Optional.of(titre));
+                LectureJsonl.titre(entree, "ai-title", "aiTitle").ifPresent(titre -> lecture.titreGenere =
+                        Optional.of(titre));
                 LectureJsonl.issueDe(entree, id, lecture.issueDe);
             });
             // RG-0003 (Q-T1) : la notification arrive après le résultat, qu'elle change en « interrompu ».
@@ -130,7 +137,7 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                             : echange)
                     .toList();
             return Optional.of(new JournalSession(id, lecture.repertoireLancement, echanges, lecture.issueDe,
-                    lignesIgnorees));
+                    lignesIgnorees, lecture.titreDonne, lecture.titreGenere));
         } catch (IOException e) {
             // RG-0012 : fichier verrouillé ou interdit, sauté sans faire échouer la lecture des autres.
             return Optional.empty();

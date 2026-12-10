@@ -129,6 +129,19 @@ class JsonlSourceJournauxTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0010 : le titre affiché du journal suit rapportHebdo-RG-0007 : dernier titre donné, sinon dernier généré, sinon identifiant court")
+    void titre_affiche() throws IOException {
+        ecrireSession(
+                JSON.createObjectNode().put("type", "ai-title").put("aiTitle", "Titre généré").toString(),
+                JSON.createObjectNode().put("type", "custom-title").put("customTitle", "Premier titre").toString(),
+                JSON.createObjectNode().put("type", "custom-title").put("customTitle", "Titre\ndonné").toString(),
+                JSON.createObjectNode().put("type", "custom-title").put("customTitle", "  ").toString(),
+                promptHumain("2026-12-10T09:00:00Z", "non, pas ça"));
+
+        assertThat(journaux().getFirst().titreAffiche()).isEqualTo("Titre donné");
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0003 : un bloc text d'une entrée assistant est une réponse, un bloc tool_use un appel d'outil avec son nom et sa cible")
     void reponse_et_appel_d_outil() throws IOException {
         ObjectNode assistant = assistant("2026-12-10T09:01:00Z");
