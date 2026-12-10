@@ -628,7 +628,7 @@ Une question non résolue bloque les RG qu'elle cite.
   commande dans le message. D'où : refus exclus des erreurs et regroupés par
   hook ou par catégorie du classifieur, erreurs regroupées sur la première
   ligne du message, sans neutralisation, commandes en échec par programme.
-  Règle de regroupement à confirmer à la validation de RG-0009.
+  Règle de regroupement confirmée par l'utilisateur le 2026-12-10.
 - [x] **Q9** (RG-0009) : recadrages listés un par un ; le lecteur rapproche.
 - [x] **Q10** (RG-0010) : 1 000 caractères par texte, 10 outils, modifiables
   par paramètre.
@@ -665,3 +665,6 @@ Une question non résolue bloque les RG qu'elle cite.
   RG-0008 : date d'auteur. Nouveaux CA : RG-0001-CA-03, RG-0002-CA-04 et
   CA-05, RG-0011-CA-04 à CA-06, RG-0014-CA-03. Le regroupement de RG-0009
   reste à confirmer à sa validation (Q8).
+- 2026-12-10 : règle de regroupement de RG-0009 confirmée par l'utilisateur
+  telle qu'écrite (Q8). RG-0009 reste en brouillon jusqu'à la validation de
+  la fiche.
