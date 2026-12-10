@@ -266,6 +266,13 @@ Fonctionnalité: Rapport hebdomadaire
       Alors le fichier "b-api/2026-12-06.md" existe dans le dossier central
       Et les rapports du projet "D:\a\api" sont toujours dans le sous-dossier "api"
 
+    @rapportHebdo-RG-0010-CA-06
+    Scénario: Un projet dont le nom commence par « _ » ne reçoit pas un nom réservé
+      Étant donné une session "S1" lancée depuis "D:\dev\_outils"
+      Et la session "S1" contient un prompt humain le jeudi 3 décembre 2026 à 10:00
+      Quand je lance le rapport du projet "D:\dev\_outils" pour la semaine se terminant le 6 décembre 2026
+      Alors le fichier "dev-_outils/2026-12-06.md" existe dans le dossier central
+
   @rapportHebdo-RG-0011
   Règle: Les rapports plus anciens que la durée de conservation sont supprimés
 
