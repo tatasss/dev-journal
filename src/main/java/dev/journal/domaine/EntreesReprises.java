@@ -17,16 +17,16 @@ import java.util.stream.Stream;
 public final class EntreesReprises {
 
     /** Ce que la règle regarde d'une session : son identifiant, les sessions dont elle est issue, ses entrées. */
-    record Candidate(String id, Set<String> issueDe, List<Entree> entrees) {
+    public record Candidate(String id, Set<String> issueDe, List<Entree> entrees) {
 
         /** Horodatage de l'entrée la plus ancienne ; {@link Instant#MAX} sans entrée. */
-        Instant entreeLaPlusAncienne() {
+        public Instant entreeLaPlusAncienne() {
             return entrees.stream().map(Entree::horodatage).min(Comparator.naturalOrder()).orElse(Instant.MAX);
         }
     }
 
     /** Une entrée horodatée, avec son identifiant s'il est connu. */
-    record Entree(Optional<String> id, Instant horodatage) {
+    public record Entree(Optional<String> id, Instant horodatage) {
     }
 
     private EntreesReprises() {
@@ -42,7 +42,7 @@ public final class EntreesReprises {
     }
 
     /** Session d'origine (son identifiant) de chaque identifiant d'entrée présent dans les candidates. */
-    static Map<String, String> origines(List<Candidate> candidates) {
+    public static Map<String, String> origines(List<Candidate> candidates) {
         Map<String, List<Candidate>> candidatesParEntree = new HashMap<>();
         for (Candidate candidate : candidates) {
             candidate.entrees().stream().map(Entree::id).flatMap(Optional::stream)

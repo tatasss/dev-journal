@@ -101,6 +101,23 @@ class ProduireReleveTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0001 : une session dont les seuls prompts de la période sont repris d'une autre session n'est pas analysée")
+    void session_qui_ne_fait_que_reprendre() {
+        Echange.Prompt original = new Echange.Prompt(paris(12, 10, 10, 0), Optional.of("u-1"),
+                new Position(Path.of("a.jsonl"), 2), "ajoute le relevé");
+        Echange.Prompt copie = new Echange.Prompt(paris(12, 10, 10, 0), Optional.of("u-1"),
+                new Position(Path.of("b.jsonl"), 2), "ajoute le relevé");
+        journaux.add(journal("A", "D:/dev/claude/dev-journal", original));
+        journaux.add(new JournalSession("B", Optional.of(Path.of("D:/dev/emploie")),
+                List.of(copie, prompt(paris(10, 1, 10, 0), "hors période")), Set.of("A"), 0));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.sessionsAnalysees()).isEqualTo(1);
+        assertThat(miseEnForme.recu.projetsAnalyses()).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0001 : une session sans répertoire de lancement est analysée et comptée sans projet")
     void session_sans_repertoire() {
         journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le relevé")));

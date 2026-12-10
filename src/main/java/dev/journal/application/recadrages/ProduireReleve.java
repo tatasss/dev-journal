@@ -13,6 +13,7 @@ import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Releve;
+import dev.journal.domaine.recadrages.Reprises;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -60,8 +61,11 @@ public final class ProduireReleve {
         LocalDate dateFin = Semaine.designeePar(date, reglage, horloge.getZone()).fin().toLocalDate();
         Periode periode = Periode.seTerminantLe(dateFin, semaines.valeur(), reglage, horloge.getZone());
         LectureJournaux lecture = source.journaux();
+        // RG-0007 : seuls les prompts propres à la session comptent, pas ceux qu'elle a recopiés d'une autre.
+        Reprises reprises = Reprises.de(lecture.journaux());
         List<JournalSession> analysees = lecture.journaux().stream()
-                .filter(journal -> journal.prompts().stream().anyMatch(prompt -> periode.contient(prompt.horodatage())))
+                .filter(journal -> journal.prompts().stream().anyMatch(prompt ->
+                        reprises.propre(journal, prompt) && periode.contient(prompt.horodatage())))
                 .toList();
         // RG-0012 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
         int lignesIgnorees = analysees.stream().mapToInt(JournalSession::lignesIgnorees).sum();
