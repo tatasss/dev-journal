@@ -288,6 +288,29 @@ class ProduireReleveTest {
                 Optional.empty());
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0010 : une occurrence recopiée cite la position dans le fichier de la session d'origine")
+    void occurrence_recopiee() {
+        Path origine = Path.of("C:/sessions/S1.jsonl");
+        Path copie = Path.of("C:/sessions/S2.jsonl");
+        journaux.add(new JournalSession("S1", Optional.of(Path.of("D:/dev/claude/dev-journal")), List.of(
+                new Echange.Prompt(paris(12, 8, 14, 0), Optional.of("u-1"), new Position(origine, 1), "renomme"),
+                new Echange.Prompt(paris(12, 8, 14, 1), Optional.of("u-2"), new Position(origine, 5), "non, pas ça")),
+                Set.of(), 0));
+        journaux.add(new JournalSession("S2", Optional.of(Path.of("D:/dev/claude/dev-journal")), List.of(
+                new Echange.Prompt(paris(12, 8, 14, 0), Optional.of("u-1"), new Position(copie, 1), "renomme"),
+                new Echange.Prompt(paris(12, 8, 14, 1), Optional.of("u-2"), new Position(copie, 2), "non, pas ça"),
+                new Echange.Prompt(paris(12, 9, 9, 0), Optional.of("u-3"), new Position(copie, 3), "continue")),
+                Set.of("S1"), 0));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.extraits()).singleElement().satisfies(extrait -> {
+            assertThat(extrait.idSession()).isEqualTo("S1");
+            assertThat(extrait.occurrence().position()).isEqualTo(new Position(origine, 5));
+        });
+    }
+
     private static Echange erreur(Instant horodatage, String id, String message) {
         return new Echange.ResultatOutil(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 2), id,
                 new Resultat.Erreur(message));
