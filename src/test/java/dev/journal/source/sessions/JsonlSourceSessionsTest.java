@@ -1,6 +1,7 @@
 package dev.journal.source.sessions;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -239,7 +240,8 @@ class JsonlSourceSessionsTest {
     @DisplayName("RG-0005 : les quatre totaux d'un appel au modèle sont lus dans son usage")
     void quatre_totaux_d_un_appel() throws IOException {
         assertThat(appelsDe(assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 20_000, 1_200)))
-                .containsExactly(new AppelModele(Instant.parse("2026-12-03T09:01:00Z"), new Tokens(3, 500, 20_000, 1_200)));
+                .extracting(AppelModele::horodatage, AppelModele::tokens)
+                .containsExactly(tuple(Instant.parse("2026-12-03T09:01:00Z"), new Tokens(3, 500, 20_000, 1_200)));
     }
 
     @Test
@@ -533,6 +535,22 @@ class JsonlSourceSessionsTest {
     void identifiant_d_un_prompt() throws IOException {
         assertThat(promptsDe(avecUuid(promptHumain("2026-12-03T09:00:00.000Z"), "u-0001")))
                 .extracting(PromptHumain::idEntree).containsExactly(Optional.of("u-0001"));
+    }
+
+    @Test
+    @DisplayName("RG-0013 : un prompt humain sans uuid n'a pas d'identifiant")
+    void prompt_sans_identifiant() throws IOException {
+        assertThat(promptsDe(promptHumain("2026-12-03T09:00:00.000Z")))
+                .extracting(PromptHumain::idEntree).containsExactly(Optional.empty());
+    }
+
+    @Test
+    @DisplayName("RG-0013 : un appel au modèle est identifié par son requestId")
+    void identifiant_d_un_appel() throws IOException {
+        assertThat(appelsDe(
+                avecUuid(assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 0, 0), "u-0001"),
+                avecUuid(assistant("2026-12-03T09:01:00.000Z", "req_1", "claude-opus-5-5", 3, 500, 0, 0), "u-0002")))
+                .extracting(AppelModele::idEntree).containsExactly(Optional.of("req_1"));
     }
 
     private static String avecUuid(String entree, String uuid) throws IOException {
