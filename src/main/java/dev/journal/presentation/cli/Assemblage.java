@@ -5,7 +5,12 @@ import dev.journal.persistance.fichiers.FichierJournalEchecs;
 import dev.journal.persistance.fichiers.FichiersDepotRapports;
 import dev.journal.source.git.GitCliHistorique;
 import dev.journal.persistance.markdown.MarkdownMiseEnForme;
+import dev.journal.source.sessions.JsonlSourceJournaux;
 import dev.journal.source.sessions.JsonlSourceSessions;
+import dev.journal.persistance.fichiers.FichiersDepotReleves;
+import dev.journal.persistance.markdown.MarkdownReleve;
+import dev.journal.application.recadrages.ProduireReleve;
+import dev.journal.application.recadrages.ReleveProduit;
 import dev.journal.application.LancementProgramme;
 import dev.journal.application.ProduireRapport;
 import dev.journal.application.RapportProduit;
@@ -42,6 +47,13 @@ final class Assemblage {
                 depot, conservation);
     }
 
+    /** recadrages-RG-0011 : relevés dans {@code rapports/_recadrages}, conservés aussi longtemps que les rapports. */
+    ProduireReleve produireReleve() {
+        return new ProduireReleve(environnement.horloge(), reglage,
+                new JsonlSourceJournaux(environnement.dossierSessions()), rattachement, new MarkdownReleve(),
+                new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports")), conservation);
+    }
+
     LancementProgramme lancementProgramme() {
         return new LancementProgramme(environnement.horloge(), reglage, rattachement, produireRapport(), depot,
                 conservation, new FichierJournalEchecs(environnement.dossierCentral().resolve("journal.txt"),
@@ -59,6 +71,21 @@ final class Assemblage {
             environnement.sortie().println("1 ancien rapport n'a pas pu être supprimé");
         } else if (produit.anciensNonSupprimes() > 1) {
             environnement.sortie().println(produit.anciensNonSupprimes() + " anciens rapports n'ont pas pu être supprimés");
+        }
+        environnement.sortie().println(produit.fichier().toAbsolutePath());
+    }
+
+    /** recadrages-RG-0011 : les anciens relevés supprimés, puis le chemin, qui reste la dernière ligne. */
+    void afficher(ReleveProduit produit) {
+        if (produit.supprimes() == 1) {
+            environnement.sortie().println("1 ancien relevé supprimé");
+        } else if (produit.supprimes() > 1) {
+            environnement.sortie().println(produit.supprimes() + " anciens relevés supprimés");
+        }
+        if (produit.nonSupprimes() == 1) {
+            environnement.sortie().println("1 ancien relevé n'a pas pu être supprimé");
+        } else if (produit.nonSupprimes() > 1) {
+            environnement.sortie().println(produit.nonSupprimes() + " anciens relevés n'ont pas pu être supprimés");
         }
         environnement.sortie().println(produit.fichier().toAbsolutePath());
     }
