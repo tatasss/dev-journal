@@ -1,6 +1,7 @@
 package dev.journal.domaine;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.nio.file.Path;
 import java.time.Instant;
@@ -20,6 +21,18 @@ class EntreesReprisesTest {
         Session a = session("A", Set.of(), List.of(prompt("u-1", "2026-12-03T09:00:00Z")), List.of());
 
         assertThat(EntreesReprises.attribuer(List.of(a))).containsExactly(a);
+    }
+
+    @Test
+    @DisplayName("RG-0013 : un prompt présent dans une session et dans une session issue d'elle ne reste que dans la première")
+    void prompt_repris() {
+        PromptHumain repris = prompt("u-1", "2026-12-03T09:00:00Z");
+        Session a = session("A", Set.of(), List.of(repris), List.of());
+        Session b = session("B", Set.of("A"), List.of(repris), List.of());
+
+        assertThat(EntreesReprises.attribuer(List.of(a, b)))
+                .extracting(Session::id, session -> session.prompts().size())
+                .containsExactly(tuple("A", 1), tuple("B", 0));
     }
 
     private static Session session(String id, Set<String> issueDe, List<PromptHumain> prompts, List<AppelModele> appels) {
