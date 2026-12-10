@@ -137,6 +137,30 @@ class EntreesReprisesTest {
                 .containsExactlyInAnyOrderElementsOf(EntreesReprises.attribuer(List.of(a, b, c)));
     }
 
+    @Test
+    @DisplayName("RG-0013 (rapportHebdo-TECH-16) : le lien l'emporte sur l'ancienneté et sur l'identifiant de session")
+    void le_lien_l_emporte() {
+        PromptHumain repris = prompt("u-1", "2026-12-03T09:00:00Z");
+        Session origine = session("Z", Set.of(), List.of(repris), List.of());
+        Session issue = session("A", Set.of("Z"), List.of(repris), List.of());
+
+        assertThat(EntreesReprises.attribuer(List.of(origine, issue)))
+                .extracting(Session::id, session -> session.prompts().size())
+                .containsExactly(tuple("Z", 1), tuple("A", 0));
+    }
+
+    @Test
+    @DisplayName("RG-0013 (rapportHebdo-TECH-16) : avec des liens circulaires, l'entrée ne reste que dans une session")
+    void liens_circulaires() {
+        PromptHumain repris = prompt("u-1", "2026-12-03T09:00:00Z");
+        Session a = session("A", Set.of("B"), List.of(repris), List.of());
+        Session b = session("B", Set.of("A"), List.of(repris), List.of());
+
+        assertThat(EntreesReprises.attribuer(List.of(a, b)))
+                .extracting(Session::id, session -> session.prompts().size())
+                .containsExactly(tuple("A", 1), tuple("B", 0));
+    }
+
     private static Session session(String id, Set<String> issueDe, List<PromptHumain> prompts, List<AppelModele> appels) {
         return new Session(id, CWD, prompts, appels, Optional.empty(), Optional.empty(), Optional.empty(), 0, issueDe);
     }
