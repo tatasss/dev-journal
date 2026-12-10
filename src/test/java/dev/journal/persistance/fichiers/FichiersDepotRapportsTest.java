@@ -208,6 +208,36 @@ class FichiersDepotRapportsTest {
     }
 
     @Test
+    @DisplayName("RG-0010 (recadrages Q11) : un nom préfixé qui commence encore par _ est réservé aussi, on remonte d'un parent")
+    void nom_prefixe_reserve_aussi() {
+        Path emplacement = new FichiersDepotRapports(dossierCentral)
+                .ecrire(new Projet(Path.of("D:\\_a\\_outils")), LocalDate.of(2026, 12, 6), "projet");
+
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("d-_a-_outils").resolve("2026-12-06.md"));
+    }
+
+    @Test
+    @DisplayName("RG-0010 (recadrages Q11) : un projet en _ à la racine d'un lecteur est préfixé par la lettre du lecteur")
+    void nom_reserve_a_la_racine_d_un_lecteur() {
+        Path emplacement = new FichiersDepotRapports(dossierCentral)
+                .ecrire(new Projet(Path.of("D:\\_outils")), LocalDate.of(2026, 12, 6), "projet");
+
+        assertThat(emplacement).isEqualTo(dossierCentral.resolve("d-_outils").resolve("2026-12-06.md"));
+    }
+
+    @Test
+    @DisplayName("RG-0010 (recadrages Q11) : deux projets en _ de même nom reçoivent chacun leur nom préfixé")
+    void deux_noms_reserves_de_meme_nom() {
+        FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
+
+        Path premier = depot.ecrire(new Projet(Path.of("D:\\a\\_outils")), LocalDate.of(2026, 12, 6), "a");
+        Path second = depot.ecrire(new Projet(Path.of("D:\\b\\_outils")), LocalDate.of(2026, 12, 6), "b");
+
+        assertThat(premier).isEqualTo(dossierCentral.resolve("a-_outils").resolve("2026-12-06.md"));
+        assertThat(second).isEqualTo(dossierCentral.resolve("b-_outils").resolve("2026-12-06.md"));
+    }
+
+    @Test
     @DisplayName("RG-0011 (rapportHebdo-TECH-06) : un ancien rapport ouvert par un autre programme ne fait pas échouer la suppression")
     void ancien_rapport_ouvert_ailleurs() throws IOException {
         FichiersDepotRapports depot = new FichiersDepotRapports(dossierCentral);
