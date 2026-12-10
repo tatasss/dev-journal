@@ -16,7 +16,7 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 1 | 0 | 0 | 0 |
-| mineur | 2 | 2 | 0 | 1 |
+| mineur | 2 | 3 | 0 | 0 |
 
 ## Constats
 
@@ -159,9 +159,9 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
     32 caractères, mot qui suit « token » dans une phrase. Faux positifs
     acceptés par RG-0015 ; ils gênent un peu la lecture.
 - **Preuve :** non démontré (format et RG respectés).
-- **Décision :** à discuter.
-- **Décision importante requise :** oui pour tout changement de format ou de
-  RG.
+- **Décision :** accepté par l'utilisateur le 2026-12-10 ; format et RG
+  inchangés.
+- **Décision importante requise :** non.
 
 ## Fidélité des scénarios (revue fonctionnelle)
 
