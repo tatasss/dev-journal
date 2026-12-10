@@ -89,31 +89,34 @@ final class LectureJsonl {
                 new InputStreamReader(Files.newInputStream(fichier), utf8Tolerant))) {
             for (String ligne = lecteur.readLine(); ligne != null; ligne = lecteur.readLine()) {
                 numero++;
-                if (ligne.isBlank()) {
-                    continue;
-                }
-                JsonNode entree;
-                try {
-                    entree = JSON.readTree(ligne);
-                } catch (JsonProcessingException e) {
-                    // RG-0009 : ligne illisible, ignorée et comptée.
-                    lignesIgnorees++;
-                    continue;
-                }
-                if (!entree.isObject()) {
-                    // RG-0009 : du JSON, mais pas une entrée.
-                    lignesIgnorees++;
-                    continue;
-                }
-                // RG-0009 : un horodatage ou un répertoire illisible rend toute l'entrée illisible ; elle n'a aucun effet.
-                try {
-                    traiter.accept(new Entree(numero, entree, horodatage(entree), repertoire(entree)));
-                } catch (DateTimeParseException | InvalidPathException e) {
-                    lignesIgnorees++;
-                }
+                lignesIgnorees += ligne.isBlank() || lireLigne(ligne, numero, traiter) ? 0 : 1;
             }
         }
         return lignesIgnorees;
+    }
+
+    /** Passe l'entrée de la ligne à {@code traiter} ; faux si la ligne est illisible (rapportHebdo-RG-0009). */
+    private static boolean lireLigne(String ligne, int numero, Consumer<Entree> traiter) {
+        Optional<JsonNode> entree = objetJson(ligne);
+        if (entree.isEmpty()) {
+            return false;
+        }
+        // RG-0009 : un horodatage ou un répertoire illisible rend toute l'entrée illisible ; elle n'a aucun effet.
+        try {
+            traiter.accept(new Entree(numero, entree.get(), horodatage(entree.get()), repertoire(entree.get())));
+            return true;
+        } catch (DateTimeParseException | InvalidPathException e) {
+            return false;
+        }
+    }
+
+    /** L'objet JSON de la ligne ; vide si la ligne n'est pas du JSON, ou du JSON qui n'est pas une entrée. */
+    private static Optional<JsonNode> objetJson(String ligne) {
+        try {
+            return Optional.of(JSON.readTree(ligne)).filter(JsonNode::isObject);
+        } catch (JsonProcessingException e) {
+            return Optional.empty();
+        }
     }
 
     /**
@@ -129,8 +132,12 @@ final class LectureJsonl {
                 && humaine.equals("human")
                 && !entree.path("isMeta").asBoolean()
                 && !entree.path("isCompactSummary").asBoolean()
-                && !debutDuTexte(entree).startsWith("<bash-")
-                && !debutDuTexte(entree).startsWith("<command-");
+                && !estCommandeTapee(debutDuTexte(entree));
+    }
+
+    /** Commande shell ({@code !…}, {@code <bash-…>}) ou de Claude Code ({@code /…}, {@code <command-…>}). */
+    private static boolean estCommandeTapee(String texte) {
+        return texte.startsWith("<bash-") || texte.startsWith("<command-");
     }
 
     /** Début du texte du message : le contenu s'il est une chaîne, sinon son premier bloc de texte. */
@@ -171,11 +178,13 @@ final class LectureJsonl {
      * compact désigne la session elle-même.
      */
     static void issueDe(JsonNode entree, String id, Set<String> issueDe) {
-        if (entree.path("type").asText().equals("derived-from")) {
-            for (JsonNode origine : entree.path("sessions")) {
-                if (origine.path("id").isTextual() && !origine.path("id").asText().equals(id)) {
-                    issueDe.add(origine.path("id").asText());
-                }
+        if (!entree.path("type").asText().equals("derived-from")) {
+            return;
+        }
+        for (JsonNode origine : entree.path("sessions")) {
+            JsonNode idOrigine = origine.path("id");
+            if (idOrigine.isTextual() && !idOrigine.asText().equals(id)) {
+                issueDe.add(idOrigine.asText());
             }
         }
     }
