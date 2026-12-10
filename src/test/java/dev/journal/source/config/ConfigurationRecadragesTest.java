@@ -56,6 +56,22 @@ class ConfigurationRecadragesTest {
         assertThat(configuration.avertissements()).isEmpty();
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0006 : les seuils (4 mots, 60 %, 200 mots, 2 sessions) sont lus de la configuration ; une valeur illisible donne le défaut et un avertissement")
+    void seuils_de_repetition() throws IOException {
+        ConfigurationProperties lus = configuration("recadrages.repetition.mots-min=5",
+                "recadrages.repetition.part-min=70", "recadrages.repetition.mots-max=150",
+                "recadrages.repetition.sessions-min=3");
+        assertThat(lus.seuilsRepetition()).isEqualTo(new InstructionsRepetees.Seuils(5, 70, 150, 3));
+        assertThat(lus.avertissements()).isEmpty();
+
+        ConfigurationProperties illisible = configuration("recadrages.repetition.part-min=beaucoup",
+                "recadrages.repetition.sessions-min=0");
+        assertThat(illisible.seuilsRepetition()).isEqualTo(InstructionsRepetees.Seuils.PAR_DEFAUT);
+        assertThat(illisible.avertissements()).hasSize(2).anySatisfy(avertissement -> assertThat(avertissement)
+                .contains("recadrages.repetition.part-min", "beaucoup", "60"));
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

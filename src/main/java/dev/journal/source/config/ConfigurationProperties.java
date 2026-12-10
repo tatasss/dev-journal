@@ -36,6 +36,7 @@ public final class ConfigurationProperties {
     private static final String CLE_CONSERVATION = "rapports.conservation.mois";
     private static final String CLE_MARQUEURS = "recadrages.marqueurs";
     private static final String CLE_MOTS_VIDES = "recadrages.mots-vides";
+    private static final String CLE_REPETITION = "recadrages.repetition.";
     private static final Period CONSERVATION_PAR_DEFAUT = Period.ofMonths(3);
     private static final DateTimeFormatter JOUR = new DateTimeFormatterBuilder()
             .parseCaseInsensitive()
@@ -115,6 +116,35 @@ public final class ConfigurationProperties {
             return InstructionsRepetees.MOTS_VIDES_PAR_DEFAUT;
         }
         return motsVides;
+    }
+
+    /** recadrages-RG-0006 : seuils des instructions répétées ; chacun illisible donne son défaut et un avertissement. */
+    public InstructionsRepetees.Seuils seuilsRepetition() {
+        InstructionsRepetees.Seuils defaut = InstructionsRepetees.Seuils.PAR_DEFAUT;
+        Properties proprietes = Files.exists(fichier) ? lire() : new Properties();
+        return new InstructionsRepetees.Seuils(
+                entier(proprietes, CLE_REPETITION + "mots-min", defaut.motsMin(), Integer.MAX_VALUE),
+                entier(proprietes, CLE_REPETITION + "part-min", defaut.partMin(), 100),
+                entier(proprietes, CLE_REPETITION + "mots-max", defaut.motsMax(), Integer.MAX_VALUE),
+                entier(proprietes, CLE_REPETITION + "sessions-min", defaut.sessionsMin(), Integer.MAX_VALUE));
+    }
+
+    /** Un entier de 1 à {@code max} ; sinon la valeur par défaut et un avertissement (Q8). */
+    private int entier(Properties proprietes, String cle, int defaut, int max) {
+        String valeur = proprietes.getProperty(cle);
+        if (valeur == null) {
+            return defaut;
+        }
+        try {
+            int entier = Integer.parseInt(valeur.strip());
+            if (entier >= 1 && entier <= max) {
+                return entier;
+            }
+        } catch (NumberFormatException e) {
+            // Avertissement ci-dessous, comme pour une valeur hors bornes.
+        }
+        avertissements.add(avertissement(cle, valeur.strip(), String.valueOf(defaut)));
+        return defaut;
     }
 
     /** Avertissements sur les paramètres illisibles rencontrés lors des lectures (Q8). */
