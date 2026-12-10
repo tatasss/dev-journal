@@ -2,6 +2,7 @@ package dev.journal.application.recadrages;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.journal.application.RattachementProjet;
 import dev.journal.application.port.HistoriqueGit;
@@ -21,6 +22,7 @@ import dev.journal.domaine.recadrages.Marqueurs;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.recadrages.Releve;
+import dev.journal.domaine.recadrages.Resultat;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -222,6 +224,28 @@ class ProduireReleveTest {
                 entry(new Projet(Path.of("D:/perso/outils")), Path.of("D:/perso/outils").toString()),
                 entry(new Projet(Path.of("D:/travail/outils")), Path.of("D:/travail/outils").toString()),
                 entry(new Projet(Path.of("D:/dev/emploie")), "emploie"));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : le relevé reçoit ses motifs mesurés, triés par sessions décroissant")
+    void motifs_mesures_et_tries() {
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le cache"),
+                erreur(paris(12, 10, 10, 1), "a", "File does not exist."),
+                erreur(paris(12, 10, 10, 2), "b", "File does not exist."),
+                erreur(paris(12, 10, 10, 3), "c", "String to replace not found in file.")));
+        journaux.add(journal("S2", "D:/dev/emploie", prompt(paris(12, 11, 10, 0), "corrige le cache"),
+                erreur(paris(12, 11, 10, 1), "d", "String to replace not found in file.")));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.motifs()).extracting(mesure -> mesure.motif().traces().size(),
+                        mesure -> mesure.recurrence().sessions(), mesure -> mesure.recurrence().projets().size())
+                .containsExactly(tuple(2, 2, 2), tuple(2, 1, 1));
+    }
+
+    private static Echange erreur(Instant horodatage, String id, String message) {
+        return new Echange.ResultatOutil(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 2), id,
+                new Resultat.Erreur(message));
     }
 
     private static CommitDetaille commitDetaille(String hash, Instant dateAuteur, String message) {

@@ -339,6 +339,7 @@ Nom de projet (`ProduireReleve`) :
 - le nom d'un projet est le nom de son répertoire
 - deux projets du relevé de même nom de répertoire sont désignés par leur chemin complet
 - le registre des noms de rapportHebdo n'est ni lu ni écrit
+- le relevé reçoit ses motifs mesurés, triés par sessions décroissant (ajouté en route)
 
 ## recadrages-RG-0010 — Contexte d'une occurrence
 

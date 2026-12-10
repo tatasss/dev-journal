@@ -10,9 +10,11 @@ import java.util.Optional;
 public record Releve(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
                      int lignesIgnorees, int fichiersIllisibles,
                      List<Occurrence> occurrences, List<InstructionsRepetees.Groupe> instructionsRepetees,
-                     List<RevertDuProjet> reverts, Map<Projet, String> nomsDesProjets) {
+                     List<RevertDuProjet> reverts, Map<Projet, String> nomsDesProjets,
+                     List<MotifMesure> motifs) {
 
     public Releve {
+        motifs = List.copyOf(motifs);
         nomsDesProjets = Map.copyOf(nomsDesProjets);
         occurrences = List.copyOf(occurrences);
         instructionsRepetees = List.copyOf(instructionsRepetees);
@@ -23,6 +25,6 @@ public record Releve(Periode periode, int sessionsAnalysees, int projetsAnalyses
     public Releve(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
                   int lignesIgnorees, int fichiersIllisibles, List<Occurrence> occurrences) {
         this(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees, fichiersIllisibles,
-                occurrences, List.of(), List.of(), Map.of());
+                occurrences, List.of(), List.of(), Map.of(), List.of());
     }
 }

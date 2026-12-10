@@ -15,9 +15,12 @@ import dev.journal.domaine.recadrages.Detection;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.InstructionsRepetees;
 import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.MotifMesure;
 import dev.journal.domaine.recadrages.NomsDesProjets;
 import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
+import dev.journal.domaine.recadrages.Recurrence;
+import dev.journal.domaine.recadrages.Regroupement;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Reprises;
 import dev.journal.domaine.recadrages.Revert;
@@ -29,7 +32,9 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -85,10 +90,18 @@ public final class ProduireReleve {
                 .toList();
         // RG-0012 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
         int lignesIgnorees = analysees.stream().mapToInt(JournalSession::lignesIgnorees).sum();
+        List<Occurrence> occurrences = occurrences(analysees, reprises, periode);
+        List<InstructionsRepetees.Groupe> groupes =
+                instructionsRepetees.groupes(promptsDeLaPeriode(analysees, reprises, periode));
+        List<RevertDuProjet> reverts = reverts(projets(analysees), periode);
+        Map<String, Projet> projetsDesSessions = projetsDesSessions(analysees);
+        List<MotifMesure> motifs = Regroupement.motifs(occurrences, groupes, reverts).stream()
+                .map(motif -> new MotifMesure(motif, Recurrence.de(motif, projetsDesSessions, periode)))
+                .sorted(MotifMesure.ORDRE)
+                .toList();
         Releve releve = new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees),
-                lignesIgnorees, lecture.fichiersIllisibles(), occurrences(analysees, reprises, periode),
-                instructionsRepetees.groupes(promptsDeLaPeriode(analysees, reprises, periode)),
-                reverts(projets(analysees), periode), NomsDesProjets.de(projets(analysees)));
+                lignesIgnorees, lecture.fichiersIllisibles(), occurrences, groupes, reverts,
+                NomsDesProjets.de(projets(analysees)), motifs);
         Path fichier = depot.ecrire(dateFin, semaines.valeur(), miseEnForme.mettreEnForme(releve));
         return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
     }
@@ -154,6 +167,16 @@ public final class ProduireReleve {
                 .flatMap(journal -> journal.prompts().stream())
                 .map(Echange.Prompt::horodatage)
                 .min(Comparator.naturalOrder());
+    }
+
+    /** RG-0009 : le projet de chaque session analysée, pour compter les projets d'un motif. */
+    private Map<String, Projet> projetsDesSessions(List<JournalSession> journaux) {
+        Map<String, Projet> projets = new HashMap<>();
+        for (JournalSession journal : journaux) {
+            journal.repertoireLancement().ifPresent(repertoire ->
+                    projets.put(journal.id(), rattachement.projetDesigne(repertoire)));
+        }
+        return projets;
     }
 
     /** rapportHebdo-RG-0002 : le projet d'une session est son répertoire de lancement, ramené à la racine git. */
