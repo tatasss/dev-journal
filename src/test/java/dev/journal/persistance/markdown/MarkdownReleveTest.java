@@ -194,6 +194,40 @@ class MarkdownReleveTest {
                 """.formatted(Path.of("C:/sessions/S1.jsonl"), Path.of("C:/sessions/S2.jsonl")));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0005 : une erreur d'outil cite l'outil, sa cible et le message (ajouté en route)")
+    void detail_d_une_erreur() {
+        Occurrence erreur = new Occurrence(Categorie.ERREUR_OUTIL, "S1", Instant.parse("2026-12-10T09:00:00Z"),
+                new Position(Path.of("C:/sessions/S1.jsonl"), 7), new Signal.ErreurOutil(
+                Optional.of(new Signal.Outil("Edit", "src/A.java")), "String to replace not found in file."));
+
+        String texte = markdown.mettreEnForme(avecMotifs(
+                List.of(mesure(Categorie.ERREUR_OUTIL, "Edit · String to replace not found in file.", 1, erreur)),
+                extrait(erreur)));
+
+        assertThat(texte).contains(", ligne 7 · Edit `src/A.java` · « String to replace not found in file. »\n");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0014 : une commande en échec cite la commande, le code de sortie et la première ligne de sortie, « inconnue » sans sortie (ajouté en route)")
+    void detail_d_une_commande_en_echec() {
+        Occurrence avecSortie = echec("S1", 1, Optional.of("BUILD FAILURE"));
+        Occurrence sansSortie = echec("S2", 2, Optional.empty());
+
+        String texte = markdown.mettreEnForme(avecMotifs(
+                List.of(mesure(Categorie.COMMANDE_EN_ECHEC, "mvnw", 1, avecSortie, sansSortie)),
+                extrait(avecSortie), extrait(sansSortie)));
+
+        assertThat(texte).contains(", ligne 1 · `mvnw test` · code de sortie 1 · « BUILD FAILURE »\n",
+                ", ligne 2 · `mvnw test` · code de sortie 1 · première ligne « inconnue »\n");
+    }
+
+    private static Occurrence echec(String session, int ligne, Optional<String> premiereLigne) {
+        return new Occurrence(Categorie.COMMANDE_EN_ECHEC, session, Instant.parse("2026-12-10T09:00:00Z"),
+                new Position(Path.of("C:/sessions/" + session + ".jsonl"), ligne),
+                new Signal.CommandeEnEchec(Optional.of("mvnw test"), "mvnw", 1, premiereLigne));
+    }
+
     private static Extrait extrait(Occurrence occurrence) {
         return new Extrait(occurrence, Optional.of(DEV_JOURNAL), occurrence.session(),
                 "Titre de " + occurrence.session(), LocalDateTime.of(2026, 12, 10, 10, 0), Optional.empty());

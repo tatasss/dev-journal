@@ -86,6 +86,9 @@ Relevé (`Releve`, domaine) et mise en forme (`MarkdownReleve`) :
 - la synthèse liste au plus 10 motifs, toutes catégories confondues, triés comme dans RG-0009
 - avec moins de 10 motifs, la synthèse les liste tous
 - les nombres sont groupés à la française (`1 000`) et accordés au singulier (« 1 session », « 1 relevé supprimé »)
+- chaque catégorie liste ses motifs, chacun avec sa récurrence puis ses occurrences situées (ajouté en route)
+- une erreur d'outil cite l'outil, sa cible et le message (ajouté en route)
+- une commande en échec cite la commande, le code de sortie et la première ligne de sortie, « inconnue » sans sortie (ajouté en route)
 
 Commande (`CommandeRecadrages`, `Assemblage`) :
 

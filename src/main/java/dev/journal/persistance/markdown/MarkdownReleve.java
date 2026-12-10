@@ -101,6 +101,10 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
         return switch (occurrence.signal()) {
             case Signal.Refus refus -> outil(refus.outil()) + " · " + raison(refus.refus()) + " · "
                     + guillemets(refus.refus().message());
+            case Signal.ErreurOutil erreur -> outil(erreur.outil()) + " · « " + masque(erreur.message()) + " »";
+            case Signal.CommandeEnEchec echec -> "`" + echec.commande().map(MarkdownReleve::masque).orElse(INCONNUE)
+                    + "` · code de sortie " + echec.code() + " · " + echec.premiereLigne()
+                    .map(ligne -> "« " + masque(ligne) + " »").orElse("première ligne « inconnue »");
             default -> "";
         };
     }
