@@ -67,6 +67,26 @@ class ContexteTest {
         assertThat(contexte.nombreOutils()).isEqualTo(4);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0010 : une interruption cite la réponse et les outils qui la précèdent, et le prompt rattaché")
+    void interruption() {
+        JournalSession journal = journal(
+                prompt(1, "renomme la classe Semaine"),
+                reponse(2, "Je renomme la classe."),
+                appel(3, "Edit", "src/Semaine.java"),
+                new Echange.Interruption(DIX_DECEMBRE.plusSeconds(4), Optional.empty(), new Position(FICHIER, 4)),
+                prompt(5, "garde le nom Semaine"));
+        Occurrence interruption = new Detection(new Marqueurs(Marqueurs.PAR_DEFAUT))
+                .occurrences(journal, Reprises.de(List.of(journal))).stream()
+                .filter(occurrence -> occurrence.categorie() == Categorie.INTERRUPTION).findFirst().orElseThrow();
+
+        Contexte contexte = Contexte.de(journal, interruption.position(), 10);
+
+        assertThat(contexte.reponse()).contains("Je renomme la classe.");
+        assertThat(contexte.outils()).containsExactly(new Signal.Outil("Edit", "src/Semaine.java"));
+        assertThat(((Signal.Interruption) interruption.signal()).prompt()).contains("garde le nom Semaine");
+    }
+
     private static Echange.AppelOutil appel(int ligne, String outil, String cible) {
         return new Echange.AppelOutil(DIX_DECEMBRE.plusSeconds(ligne), Optional.empty(), new Position(FICHIER, ligne),
                 "t" + ligne, outil, cible);
