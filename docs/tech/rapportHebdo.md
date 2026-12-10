@@ -250,7 +250,7 @@ sans commit : « Aucun commit cette semaine. » ; sans dépôt : `## Commits` pu
   ancienne (prompts et appels) est la plus ancienne, puis, à égalité,
   l'identifiant de session le plus petit, pour que le résultat ne dépende pas
   de l'ordre de lecture des fichiers. Ce dernier départage n'est pas écrit
-  dans RG-0013 : à confirmer.
+  dans RG-0013 ; l'utilisateur l'a confirmé le 2026-12-10.
 - *Application* (`RattachementProjet`) : la règle s'applique à **toutes** les
   sessions lues, avant le rattachement au projet, dans `lectureDu` et dans
   `sessionsParProjet` : une session issue d'une session d'un autre projet perd

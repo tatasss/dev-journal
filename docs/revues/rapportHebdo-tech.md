@@ -364,9 +364,9 @@ reprises » et matrice), `docs/tests/rapportHebdo.md`, `docs/decisions.md`,
 
 Quatre tests unitaires ajoutés en revue (ajout pur, consignés dans
 `docs/tests/rapportHebdo.md`) ; aucun scénario ni test existant modifié.
-Point toujours ouvert, hors constat : le départage par identifiant de session
-le plus petit, à égalité d'ancienneté, n'est pas écrit dans RG-0013 ; le
-cadrage le note « à confirmer ».
+Point tranché, hors constat : le départage par identifiant de session le
+plus petit, à égalité d'ancienneté, n'est pas écrit dans RG-0013 ;
+l'utilisateur l'a confirmé le 2026-12-10, et le cadrage le note.
 
 ## Constats
 

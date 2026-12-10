@@ -36,7 +36,7 @@ Règle (`EntreesReprises`, domaine) :
 - dans une chaîne A → B → C, une entrée présente dans les trois ne reste que dans A
 - dans une chaîne A → B → C dont A n'est plus disponible, une entrée présente dans B et C ne reste que dans B
 - sans lien entre les sessions, l'entrée reste dans la session dont l'entrée la plus ancienne est la plus ancienne
-- sans lien et à égalité d'ancienneté, l'entrée reste dans la session dont l'identifiant est le plus petit (départage à confirmer, cf. cadrage technique)
+- sans lien et à égalité d'ancienneté, l'entrée reste dans la session dont l'identifiant est le plus petit (départage confirmé par l'utilisateur le 2026-12-10, cf. cadrage technique)
 - une entrée sans identifiant n'est jamais retirée, même si une entrée identique existe ailleurs
 - le résultat ne dépend pas de l'ordre des sessions en entrée
 - le lien l'emporte sur l'ancienneté et sur l'identifiant de session (ajouté en revue technique, rapportHebdo-TECH-16)
