@@ -40,6 +40,8 @@ public final class Detection {
         for (Echange echange : journal.echanges()) {
             switch (echange) {
                 case Echange.AppelOutil appel -> enCours = Optional.of(appel);
+                case Echange.ResultatOutil resultat when !(resultat.resultat() instanceof Resultat.Interrompu) ->
+                        enCours = enCours.filter(appel -> !appel.id().equals(resultat.idAppel()));
                 case Echange.Interruption interruption when reprises.propre(journal, interruption) ->
                         occurrences.add(new Occurrence(Categorie.INTERRUPTION, journal.id(),
                                 interruption.horodatage(), interruption.position(), new Signal.Interruption(

@@ -81,6 +81,17 @@ class DetectionTest {
                 new Signal.Interruption(Optional.of(new Signal.Outil("Bash", "mvnw verify")), Optional.empty())));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0003 : une interruption après une réponse, sans outil en cours, indique « réponse en cours »")
+    void interruption_pendant_une_reponse() {
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "lance le build"),
+                appel("a-1", 60, "toolu_1", "mvnw verify"), resultat("r-1", 90, "toolu_1", new Resultat.Reussi()),
+                reponse("a-2", 100, "Le build passe. Je regarde maintenant"), interruption("i-1", 120));
+
+        assertThat(interruptions(a)).extracting(Occurrence::signal)
+                .containsExactly(new Signal.Interruption(Optional.empty(), Optional.empty()));
+    }
+
     private List<Occurrence> interruptions(JournalSession journal) {
         return detection.occurrences(journal, Reprises.de(List.of(journal))).stream()
                 .filter(occurrence -> occurrence.categorie() == Categorie.INTERRUPTION).toList();
@@ -89,6 +100,16 @@ class DetectionTest {
     private static Echange.AppelOutil appel(String uuid, int secondes, String id, String commande) {
         return new Echange.AppelOutil(DIX_DECEMBRE.plusSeconds(secondes), Optional.of(uuid),
                 new Position(Path.of("s.jsonl"), secondes + 1), id, "Bash", commande);
+    }
+
+    private static Echange.ResultatOutil resultat(String uuid, int secondes, String idAppel, Resultat resultat) {
+        return new Echange.ResultatOutil(DIX_DECEMBRE.plusSeconds(secondes), Optional.of(uuid),
+                new Position(Path.of("s.jsonl"), secondes + 1), idAppel, resultat);
+    }
+
+    private static Echange.Reponse reponse(String uuid, int secondes, String texte) {
+        return new Echange.Reponse(DIX_DECEMBRE.plusSeconds(secondes), Optional.of(uuid),
+                new Position(Path.of("s.jsonl"), secondes + 1), texte);
     }
 
     private static Echange.Interruption interruption(String uuid, int secondes) {
