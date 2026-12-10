@@ -70,7 +70,7 @@ public final class InstructionsRepetees {
                 }
             }
             pris.addAll(groupe);
-            if (groupe.size() > 1) {
+            if (groupe.stream().map(Candidat::session).distinct().count() >= seuils.sessionsMin()) {
                 groupes.add(new Groupe(groupe));
             }
         }

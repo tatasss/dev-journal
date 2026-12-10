@@ -118,6 +118,12 @@ class InstructionsRepeteesTest {
                 .containsExactly(List.of(a, b, c));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0006 : un groupe dont tous les prompts viennent d'une seule session n'est pas une instruction répétée")
+    void une_seule_session() {
+        assertThat(parDefaut.groupes(List.of(candidat("S1", 0, TESTS), candidat("S1", 60, TESTS)))).isEmpty();
+    }
+
     private static Candidat candidat(String session, int secondes, String texte) {
         Instant quand = Instant.parse("2026-12-10T09:00:00Z").plusSeconds(secondes);
         return new Candidat(session, new Echange.Prompt(quand, Optional.of(session + "-" + secondes),
