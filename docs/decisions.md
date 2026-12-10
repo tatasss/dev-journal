@@ -405,7 +405,7 @@ main).
 
 ## D-0025 — Reverts : hash et message complets sans changer `Commit`
 
-**Statut :** proposée
+**Statut :** retenue (par l'utilisateur, le 2026-12-10)
 
 Contexte : D-0022 prévoit que `Commit` gagne le hash complet et le message
 complet (RG-0008 de recadrages), les tests de rapportHebdo restant inchangés
