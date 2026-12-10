@@ -568,6 +568,18 @@ class JsonlSourceSessionsTest {
                 .containsExactlyInAnyOrder("autre-1", "autre-2");
     }
 
+    @Test
+    @DisplayName("RG-0013 : une entrée derived-from qui désigne la session elle-même (compact) n'en fait pas une origine")
+    void compact_n_est_pas_une_origine() throws IOException {
+        assertThat(sessionDe(issueDe(ID, "compact")).issueDe()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("RG-0013 : une session sans entrée derived-from n'est issue d'aucune session")
+    void session_issue_d_aucune() throws IOException {
+        assertThat(sessionDe(promptHumain("2026-12-03T09:00:00.000Z")).issueDe()).isEmpty();
+    }
+
     /** Entrée derived-from, sans horodatage, telle que Claude Code l'enregistre (docs/session-format.md). */
     private static String issueDe(String... idsEtVias) {
         ObjectNode entree = JSON.createObjectNode().put("type", "derived-from").put("sessionId", ID);

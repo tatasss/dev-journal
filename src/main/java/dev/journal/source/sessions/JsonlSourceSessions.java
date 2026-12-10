@@ -187,10 +187,10 @@ public final class JsonlSourceSessions implements SourceSessions {
                 if (entree.path("type").asText().equals("cost-state") && totalCostUSD.isNumber()) {
                     dernierCout = Optional.of(totalCostUSD.decimalValue());
                 }
-                // RG-0013 : sessions dont celle-ci est issue, sans horodatage.
+                // RG-0013 : sessions dont celle-ci est issue, sans horodatage ; compact désigne la session elle-même.
                 if (entree.path("type").asText().equals("derived-from")) {
                     for (JsonNode origine : entree.path("sessions")) {
-                        if (origine.path("id").isTextual()) {
+                        if (origine.path("id").isTextual() && !origine.path("id").asText().equals(id)) {
                             issueDe.add(origine.path("id").asText());
                         }
                     }
