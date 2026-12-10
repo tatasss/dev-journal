@@ -23,6 +23,11 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                 .append(" au ").append(MOMENT.format(periode.fin())).append(". ")
                 .append(releve.sessionsAnalysees()).append(" sessions, ")
                 .append(releve.projetsAnalyses()).append(" projets.\n")
+                .append("Plus ancien prompt humain trouvé : ")
+                .append(releve.plusAncienPrompt()
+                        .map(instant -> MOMENT.format(instant.atZone(periode.fin().getZone())))
+                        .orElse("aucun")).append(".\n")
+                .append("Détection heuristique : faux positifs possibles, à écarter à la lecture.\n")
                 .toString();
     }
 }

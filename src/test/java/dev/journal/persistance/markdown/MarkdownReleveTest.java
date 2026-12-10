@@ -34,6 +34,15 @@ class MarkdownReleveTest {
                 ## Mode d'emploi
 
                 Période : du 2026-11-15 11:00 au 2026-12-13 11:00. 12 sessions, 3 projets.
+                Plus ancien prompt humain trouvé : 2026-11-19 09:30.
                 """);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0011 : le mode d'emploi avertit que la détection est heuristique et contient des faux positifs")
+    void avertissement_heuristique() {
+        String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty()));
+
+        assertThat(texte).contains("Détection heuristique : faux positifs possibles, à écarter à la lecture.\n");
     }
 }
