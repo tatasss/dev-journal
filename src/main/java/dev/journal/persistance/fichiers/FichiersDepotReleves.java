@@ -3,7 +3,6 @@ package dev.journal.persistance.fichiers;
 import dev.journal.application.recadrages.port.DepotReleves;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -25,7 +24,7 @@ public final class FichiersDepotReleves implements DepotReleves {
         Path fichier = dossier.resolve(dateFin + "-" + semaines + "s.md");
         try {
             Files.createDirectories(dossier);
-            Files.writeString(fichier, contenu, StandardCharsets.UTF_8);
+            EcritureAtomique.ecrire(fichier, contenu);
         } catch (IOException e) {
             throw new UncheckedIOException("Écriture du relevé impossible : " + fichier, e);
         }
