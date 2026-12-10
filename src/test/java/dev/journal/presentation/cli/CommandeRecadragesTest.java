@@ -43,6 +43,25 @@ class CommandeRecadragesTest {
                 .isEqualTo(dossierReleves.resolve("2026-12-13-4s.md").toAbsolutePath()).exists();
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0011 : sans relevé supprimé, rien n'est affiché à ce sujet")
+    void sans_suppression() {
+        List<String> lignes = lancer(racine.resolve("central"), "recadrages");
+
+        assertThat(lignes).hasSize(1);
+        assertThat(lignes.getFirst()).endsWith("2026-12-13-4s.md");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : --semaines illisible ne fait pas échouer la commande : avertissement, relevé de 4 semaines")
+    void semaines_illisible() {
+        List<String> lignes = lancer(racine.resolve("central"), "recadrages", "--semaines", "quatre",
+                "--semaine", "2026-12-10");
+
+        assertThat(lignes.getFirst()).contains("quatre", "4 semaines");
+        assertThat(lignes.getLast()).endsWith("2026-12-13-4s.md");
+    }
+
     private List<String> lancer(Path dossierCentral, String... args) {
         ByteArrayOutputStream ecran = new ByteArrayOutputStream();
         Environnement environnement = new Environnement(
