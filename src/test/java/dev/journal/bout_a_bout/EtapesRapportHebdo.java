@@ -605,6 +605,13 @@ public class EtapesRapportHebdo {
         assertThat(promptsDeLaSession(rapport, nom)).contains(prompts + (aCheval == null ? "" : ", à cheval"));
     }
 
+    @Alors("^le rapport de la semaine se terminant le (\\d{1,2} \\S+ \\d{4}) ne signale pas la session \"([^\"]*)\" « à cheval »$")
+    public void le_rapport_ne_signale_pas_a_cheval(String dateFin, String nom) throws IOException {
+        Path rapport = rapportsParSemaine.get(LocalDate.parse(dateFin, DATE));
+        assertThat(promptsDeLaSession(rapport, nom))
+                .hasValueSatisfying(detail -> assertThat(detail).doesNotContain("à cheval"));
+    }
+
     /** Lignes de la section « Sessions » : {@code <id court> : <détail>} (docs/tech/rapportHebdo.md). */
     private static List<String> lignesDeSessions(Path rapport) throws IOException {
         assertThat(rapport).as("rapport produit").isNotNull();

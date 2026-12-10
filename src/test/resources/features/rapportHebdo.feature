@@ -382,6 +382,15 @@ Fonctionnalité: Rapport hebdomadaire
       Alors le rapport de la semaine se terminant le 6 décembre 2026 ne liste pas la session "B"
       Et le rapport de la semaine se terminant le 13 décembre 2026 liste la session "B" avec 1 prompt humain
 
+    @rapportHebdo-RG-0013-CA-03
+    Scénario: Une session vidée n'est pas signalée « à cheval » à cause des prompts repris
+      Étant donné une session "A" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "A" contient 2 prompts humains le jeudi 3 décembre 2026 entre 10:00 et 11:00
+      Et une session "B" vidée depuis la session "A", dont elle reprend les entrées
+      Et la session "B" contient un prompt humain le jeudi 10 décembre 2026 à 10:00
+      Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 13 décembre 2026
+      Alors le rapport de la semaine se terminant le 13 décembre 2026 ne signale pas la session "B" « à cheval »
+
     @rapportHebdo-RG-0013-CA-04
     Scénario: Si la session d'origine n'est plus disponible, les entrées reprises comptent dans la session dupliquée
       Étant donné une session "A" lancée depuis "D:\dev\claude\dev-journal"
