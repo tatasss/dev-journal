@@ -371,6 +371,7 @@ Règles (`Masquage`, domaine) :
 - `Authorization: Bearer <jeton>` masque le jeton
 - un jeton commençant par `sk-`, `ghp_`, `gho_`, `github_pat_`, `xox` ou `AKIA` est masqué entier
 - un JWT (trois blocs base64 séparés par des points, le premier commençant par `eyJ`) est masqué
+- un JWT encodé en base64 standard (`+`, `/`, `=`) est masqué entier (ajouté en route)
 - trois blocs séparés par des points sans `eyJ` (nom de package, numéro de version) ne sont pas masqués
 - une suite de 32 caractères lettres, chiffres, `-`, `_` mêlant lettres et chiffres est masquée
 - une suite de 31 caractères ne l'est pas

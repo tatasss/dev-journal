@@ -80,6 +80,26 @@ class MasquageTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0015 : un JWT (trois blocs base64 séparés par des points, le premier commençant par eyJ) est masqué")
+    void jwt() {
+        assertThat(Masquage.masquer("jeton eyJhbGciOi.eyJzdWIiOi.c2lnbmF0dXJl fin").texte())
+                .isEqualTo("jeton [secret masqué] fin");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : un JWT encodé en base64 standard (+, /, =) est masqué entier")
+    void jwt_base64_standard() {
+        assertThat(Masquage.masquer("jeton eyJhb+Gci/Oi.eyJz=.c2ln/bmF+0dXJl= fin").texte())
+                .isEqualTo("jeton [secret masqué] fin");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : trois blocs séparés par des points sans eyJ (nom de package, numéro de version) ne sont pas masqués")
+    void faux_jwt() {
+        assertThat(Masquage.masquer("dev.journal.domaine en v1.2.3").texte()).isEqualTo("dev.journal.domaine en v1.2.3");
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0015 : Authorization: Bearer <jeton> masque le jeton")
     void bearer() {
         assertThat(Masquage.masquer("-H \"Authorization: Bearer abc.def\" https://exemple.invalid").texte())

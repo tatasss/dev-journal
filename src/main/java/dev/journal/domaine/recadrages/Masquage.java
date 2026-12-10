@@ -16,6 +16,9 @@ public record Masquage(String texte, int masquages) {
     /** Caractères d'un jeton : lettres, chiffres, {@code -} et {@code _}. */
     private static final String JETON = "[A-Za-z0-9_-]";
 
+    /** Caractères d'un bloc base64, standard ou adapté aux URL. */
+    private static final String BASE64 = "[A-Za-z0-9+/=_-]";
+
     /**
      * Chaque règle garde son groupe 1 (ce qui précède le secret, vide s'il n'y en a pas) et masque le reste.
      * Nom évocateur, séparateur ({@code =}, {@code :} ou espace), {@code Bearer} éventuel, puis la valeur ; jetons
@@ -26,6 +29,9 @@ public record Masquage(String texte, int masquages) {
                             + "(?:\\s*[=:]\\s*|\\s+)(?:Bearer\\s+)?)\\S+",
                     Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
             Pattern.compile("()(?<!" + JETON + ")(?:sk-|ghp_|gho_|github_pat_|xox|AKIA)" + JETON + "+"),
+            // JWT : trois blocs base64 séparés par des points, le premier commençant par eyJ (en-tête « {" »).
+            Pattern.compile("()(?<!" + BASE64 + ")eyJ" + BASE64 + "*\\." + BASE64 + "+\\." + BASE64 + "+(?!"
+                    + BASE64 + ")"),
             // Suite d'au moins 32 caractères de jeton, entière, mêlant lettres et chiffres.
             Pattern.compile("()(?<!" + JETON + ")(?=" + JETON + "*[A-Za-z])(?=" + JETON + "*[0-9])" + JETON
                     + "{32,}(?!" + JETON + ")"));
