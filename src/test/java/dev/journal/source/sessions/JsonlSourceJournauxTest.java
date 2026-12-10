@@ -329,6 +329,28 @@ class JsonlSourceJournauxTest {
                 .containsExactly(new Resultat.Erreur("String to replace not found in file."));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0005 : un résultat sans is_error n'est pas une erreur, même si son texte ressemble à un message d'erreur")
+    void sans_is_error() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw verify"),
+                resultat("2026-12-10T09:01:01Z", "toolu_1", false, "<tool_use_error>File does not exist.</tool_use_error>"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat).containsExactly(new Resultat.Reussi());
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0005 : un résultat dont le contenu est une liste de blocs texte est lu comme leur texte joint")
+    void contenu_en_blocs() throws IOException {
+        ObjectNode entree = (ObjectNode) JSON.readTree(resultat("2026-12-10T09:01:01Z", "toolu_1", true, ""));
+        ArrayNode blocs = ((ObjectNode) entree.get("message").get("content").get(0)).putArray("content");
+        blocs.addObject().put("type", "text").put("text", "Première partie.");
+        blocs.addObject().put("type", "text").put("text", "Seconde partie.");
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw verify"), entree.toString());
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat)
+                .containsExactly(new Resultat.Erreur("Première partie.\nSeconde partie."));
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }

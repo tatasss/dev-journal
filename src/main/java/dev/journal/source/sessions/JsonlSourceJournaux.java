@@ -195,6 +195,9 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                     texte.append(contenu.asText());
                 }
                 for (JsonNode partie : contenu) {
+                    if (!texte.isEmpty()) {
+                        texte.append('\n');
+                    }
                     texte.append(partie.path("text").asText());
                 }
             }
