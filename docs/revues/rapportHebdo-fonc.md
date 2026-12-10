@@ -212,3 +212,70 @@ emploie. Les deux versions produisent les mêmes 13 rapports, en 45 s et 46 s.
 **Observations de l'utilisateur**
 
 Rapports corrigés jugés justes (2026-12-10).
+
+---
+
+# Revue fonctionnelle de RG-0013 (entrées reprises)
+
+**Date :** 2026-12-10
+**Branche / commit relu :** feat/recadrages @ db1b05d (après la revue technique)
+**Outils :** build ✓ · tests ✓ (236) · scénarios 37/37 (après l'ajout de FONC-03) · ArchUnit ✓ · `LivraisonIT` ✓
+
+## Synthèse
+
+| gravité | corrigé | accepté | rejeté | à discuter |
+|---|---|---|---|---|
+| bloquant | 0 | 0 | 0 | 0 |
+| majeur | 0 | 0 | 0 | 0 |
+| mineur | 1 | 0 | 0 | 0 |
+
+Un scénario ajouté (ajout pur, étiqueté `@rapportHebdo-RG-0013-CA-03`) ;
+aucun scénario existant modifié.
+
+## Fidélité des scénarios
+
+| CA | scénario | écart |
+|---|---|---|
+| CA-01 | « Les prompts repris par une session dupliquée restent à la session d'origine » | aucun |
+| CA-02 | « Un appel repris par une session dupliquée ne compte qu'une fois dans la semaine » | le scénario ajoute un prompt humain à A et à B, absent du CA : sans prompt dans la semaine, une session n'est pas listée (RG-0003). Donnée de mise en place, sans effet sur le sens |
+| CA-03 | « Une session vidée n'apparaît que dans la semaine de ses propres prompts » | « sans être signalée « à cheval » » n'était pas vérifié : FONC-03 |
+| CA-04 | « Si la session d'origine n'est plus disponible, les entrées reprises comptent dans la session dupliquée » | aucun (A est supprimée après la copie, comme une session purgée) |
+
+Les autres cas de la règle (chaîne de sessions, origine dans un autre projet,
+aucun lien, départage) ne sont pas des CA : ils sont couverts par les tests
+unitaires (`docs/tests/rapportHebdo.md`).
+
+## Constats
+
+### rapportHebdo-FONC-03 — CA-03 : « pas à cheval » non vérifié par son scénario
+
+- **Gravité :** mineur
+- **Catégorie :** scenario-infidele
+- **Localisation :** `rapportHebdo.feature` (RG-0013-CA-03) ; étape
+  « le rapport de la semaine se terminant le … liste la session … avec N
+  prompts humains » (`EtapesRapportHebdo`)
+- **Constat :** sans le suffixe « , signalée « à cheval » », l'étape vérifie
+  que le détail de la session *contient* « 1 prompt humain » : elle passe
+  aussi si la session est signalée à cheval. La seconde moitié du `Alors` de
+  CA-03 n'était donc pas vérifiée.
+- **Preuve :** lecture de l'étape (`contains`, pas d'égalité).
+- **Décision :** corrigé par ajout d'un scénario « Une session vidée n'est
+  pas signalée « à cheval » à cause des prompts repris » et d'une étape
+  « … ne signale pas la session … « à cheval » ». Vert d'emblée : le code
+  était juste. Le scénario CA-03 existant et son étape ne sont pas modifiés.
+- **Décision importante requise :** non
+
+## Recette réelle
+
+Faite le 2026-12-10 sur `feat/recadrages` @ f58c5d9 et jugée juste par
+l'utilisateur (section précédente). Depuis, la revue technique a changé
+le code sans changer le résultat sur les vraies sessions : TECH-17 et TECH-19
+sont des refactors ; TECH-18 ne joue que sur un `uuid` ou un `requestId`
+vide, et aucun fichier de `~/.claude/projects` n'en contient (vérifié le
+2026-12-10). La recette n'est pas refaite.
+
+## Hors périmètre
+
+Respecté : le coût (RG-0006) n'est pas dédoublonné, comme le prévoit
+RG-0013 ; aucune autre RG n'est touchée ; pas de sous-agent, pas de
+nouvelle bibliothèque.
