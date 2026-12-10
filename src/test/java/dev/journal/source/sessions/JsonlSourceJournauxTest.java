@@ -4,13 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.journal.application.recadrages.port.LectureJournaux;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Position;
 import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
@@ -24,6 +28,7 @@ class JsonlSourceJournauxTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String ID = "3f2b8c1e-0000-4000-8000-000000000001";
+    private static final String AUTRE = "3f2b8c1e-0000-4000-8000-000000000002";
     private static final String CWD = "D:\\dev\\claude\\dev-journal";
 
     @TempDir
@@ -53,6 +58,59 @@ class JsonlSourceJournauxTest {
         assertThat(journal.lignesIgnorees()).isEqualTo(2);
         assertThat(journal.prompts()).hasSize(1);
         assertThat(journal.prompts().getFirst().position().ligne()).isEqualTo(5);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0012 : un type d'entrée inconnu est lu sans être compté, un champ inconnu est sans effet")
+    void type_et_champ_inconnus() throws IOException {
+        ObjectNode avecChampInconnu = (ObjectNode) JSON.readTree(promptHumain("2026-12-10T09:00:00Z", "continue"));
+        avecChampInconnu.put("champInconnu", 42);
+        ecrireSession(entree("type-inconnu"), avecChampInconnu.toString());
+
+        JournalSession journal = journaux().getFirst();
+
+        assertThat(journal.lignesIgnorees()).isZero();
+        assertThat(journal.prompts()).extracting(Echange.Prompt::texte).containsExactly("continue");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0012 : une entrée dont l'horodatage est illisible est ignorée et comptée")
+    void horodatage_illisible() throws IOException {
+        ecrireSession(entree("attachment"), promptHumain("pas une date", "ignoré"),
+                promptHumain("2026-12-10T09:00:00Z", "lu"));
+
+        JournalSession journal = journaux().getFirst();
+
+        assertThat(journal.lignesIgnorees()).isEqualTo(1);
+        assertThat(journal.prompts()).extracting(Echange.Prompt::texte).containsExactly("lu");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0012 : un fichier verrouillé est sauté et compté, les autres sont lus")
+    void fichier_verrouille() throws IOException {
+        ecrireSession(entree("attachment"));
+        Path verrouille = Files.write(dossierSessions.resolve("D--dev-claude-dev-journal").resolve(AUTRE + ".jsonl"),
+                List.of(entree("attachment")), StandardCharsets.UTF_8);
+
+        // Verrou exclusif : sous Windows, il interdit la lecture aux autres programmes.
+        try (FileChannel canal = FileChannel.open(verrouille, StandardOpenOption.READ, StandardOpenOption.WRITE);
+                FileLock verrou = canal.lock()) {
+            assertThat(verrou.isValid()).isTrue();
+            LectureJournaux lecture = new JsonlSourceJournaux(dossierSessions).journaux();
+            assertThat(lecture.journaux()).extracting(JournalSession::id).containsExactly(ID);
+            assertThat(lecture.fichiersIllisibles()).isEqualTo(1);
+        }
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0012 : JsonlSourceSessions et JsonlSourceJournaux comptent les mêmes lignes ignorées")
+    void memes_lignes_ignorees_que_rapport_hebdo() throws IOException {
+        ecrireSession(entree("attachment"), "{ pas du json", "\"texte\"", promptHumain("pas une date", "ignoré"),
+                "", promptHumain("2026-12-10T09:00:00Z", "lu"));
+
+        int parLeRapport = new JsonlSourceSessions(dossierSessions).sessions().sessions().getFirst().lignesIgnorees();
+
+        assertThat(journaux().getFirst().lignesIgnorees()).isEqualTo(parLeRapport).isEqualTo(3);
     }
 
     private List<JournalSession> journaux() {
