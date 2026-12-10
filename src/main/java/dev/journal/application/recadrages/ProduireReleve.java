@@ -92,7 +92,8 @@ public final class ProduireReleve {
                 .toList();
         // RG-0012 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
         int lignesIgnorees = analysees.stream().mapToInt(JournalSession::lignesIgnorees).sum();
-        List<Occurrence> occurrences = occurrences(analysees, reprises, periode);
+        List<Extrait> extraits = extraits(analysees, reprises, periode);
+        List<Occurrence> occurrences = extraits.stream().map(Extrait::occurrence).toList();
         List<InstructionsRepetees.Groupe> groupes =
                 instructionsRepetees.groupes(promptsDeLaPeriode(analysees, reprises, periode));
         List<RevertDuProjet> reverts = reverts(projets(analysees), periode);
@@ -103,7 +104,7 @@ public final class ProduireReleve {
                 .toList();
         Releve releve = new Releve(periode, analysees.size(), projets(analysees).size(), plusAncienPrompt(analysees),
                 lignesIgnorees, lecture.fichiersIllisibles(), occurrences, groupes, reverts,
-                NomsDesProjets.de(projets(analysees)), motifs, extraits(analysees, reprises, periode));
+                NomsDesProjets.de(projets(analysees)), motifs, extraits);
         Path fichier = depot.ecrire(dateFin, semaines.valeur(), miseEnForme.mettreEnForme(releve));
         return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
     }
@@ -128,15 +129,10 @@ public final class ProduireReleve {
         return new ReleveProduit(fichier, supprimes, nonSupprimes);
     }
 
-    /** RG-0001 : seules les occurrences datées dans la période sont relevées, dans les sessions analysées. */
-    private List<Occurrence> occurrences(List<JournalSession> analysees, Reprises reprises, Periode periode) {
-        return analysees.stream()
-                .flatMap(journal -> detection.occurrences(journal, reprises).stream())
-                .filter(occurrence -> periode.contient(occurrence.horodatage()))
-                .toList();
-    }
-
-    /** RG-0010 : chaque occurrence de la période, située dans son projet et sa session. */
+    /**
+     * RG-0010 : chaque occurrence de la période, située dans son projet et sa session. RG-0001 : seules les occurrences
+     * datées dans la période sont relevées, dans les sessions analysées.
+     */
     private List<Extrait> extraits(List<JournalSession> analysees, Reprises reprises, Periode periode) {
         List<Extrait> extraits = new ArrayList<>();
         for (JournalSession journal : analysees) {
