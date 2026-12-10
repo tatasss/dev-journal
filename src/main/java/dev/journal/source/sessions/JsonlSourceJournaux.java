@@ -171,9 +171,12 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             return refusSansRaison(Resultat.Origine.UTILISATEUR);
         }
         if (enErreur(entree)) {
-            Matcher sortie = EXIT_CODE.matcher(texteDuResultat(entree));
+            String texte = texteDuResultat(entree);
+            Matcher sortie = EXIT_CODE.matcher(texte);
             if (sortie.find()) {
-                return new Resultat.EchecCommande(Integer.parseInt(sortie.group(1)), Optional.empty());
+                Optional<String> premiereLigne = texte.substring(sortie.end()).lines().skip(1)
+                        .filter(ligne -> !ligne.isBlank()).findFirst();
+                return new Resultat.EchecCommande(Integer.parseInt(sortie.group(1)), premiereLigne);
             }
             return new Resultat.Erreur(texteDuResultat(entree).replace("<tool_use_error>", "")
                     .replace("</tool_use_error>", ""));
