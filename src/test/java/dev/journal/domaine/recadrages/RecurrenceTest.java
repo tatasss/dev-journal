@@ -11,6 +11,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -39,6 +40,25 @@ class RecurrenceTest {
         assertThat(recurrence.semaines()).isEqualTo(2);
         assertThat(recurrence.derniere()).isEqualTo(Instant.parse("2026-12-10T10:00:00Z"));
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : un motif d'un seul projet a pour portée le nom de ce projet")
+    void portee_un_projet() {
+        Recurrence recurrence = new Recurrence(2, 2, Set.of(DEV_JOURNAL), 1, Instant.parse("2026-12-10T09:00:00Z"));
+
+        assertThat(recurrence.portee(NOMS)).isEqualTo("dev-journal");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : un motif de plusieurs projets a pour portée « plusieurs projets » et la liste de leurs noms")
+    void portee_plusieurs_projets() {
+        Recurrence recurrence = new Recurrence(3, 3, Set.of(EMPLOIE, DEV_JOURNAL), 2,
+                Instant.parse("2026-12-10T09:00:00Z"));
+
+        assertThat(recurrence.portee(NOMS)).isEqualTo("plusieurs projets (dev-journal, emploie)");
+    }
+
+    private static final Map<Projet, String> NOMS = Map.of(DEV_JOURNAL, "dev-journal", EMPLOIE, "emploie");
 
     private static Occurrence refus(String session, String horodatage) {
         return new Occurrence(Categorie.REFUS, session, Instant.parse(horodatage),

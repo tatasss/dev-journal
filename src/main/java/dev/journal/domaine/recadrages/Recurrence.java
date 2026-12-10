@@ -4,6 +4,7 @@ import dev.journal.domaine.Projet;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -14,6 +15,12 @@ public record Recurrence(int occurrences, int sessions, Set<Projet> projets, int
 
     public Recurrence {
         projets = Set.copyOf(projets);
+    }
+
+    /** Le nom du projet s'il n'en touche qu'un, sinon « plusieurs projets » et leurs noms, dans l'ordre alphabétique. */
+    public String portee(Map<Projet, String> noms) {
+        List<String> tries = projets.stream().map(noms::get).sorted().toList();
+        return tries.size() == 1 ? tries.getFirst() : "plusieurs projets (" + String.join(", ", tries) + ")";
     }
 
     /** {@code projetsDesSessions} : le projet de chaque session analysée. */
