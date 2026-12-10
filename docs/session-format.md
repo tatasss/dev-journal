@@ -97,6 +97,34 @@ heuristiques lexicales ; les reverts viennent de `git log`.
   safety check …` pour la vérification de sécurité. Le message contient la
   commande refusée : il ne sert pas tel quel de clé de regroupement.
 
+## Interruptions et refus par l'utilisateur (session d'essai du 2026-12-10)
+
+Observé sur une session jetable créée exprès (`D:\dev\essai-recadrages`),
+en mode de permission `default` :
+
+- **Refus d'une permission par l'utilisateur** : le `tool_result` a
+  `is_error: true` et le texte fixe `The user doesn't want to proceed with
+  this tool use. The tool use was rejected …` ; l'entrée porte
+  `toolDenialKind: "user-rejected"` et `toolUseResult: "User rejected tool
+  use"`, mais **pas** de `permissionDecision`. Elle est suivie d'une entrée
+  `user` dont le bloc texte est `[Request interrupted by user for tool use]`
+  (sans `origin` humain) : ce marqueur accompagne le refus, ce n'est pas une
+  interruption de plus.
+- **Commande arrêtée par l'utilisateur depuis la liste des tâches** de l'app :
+  le `tool_result` est `Exit code 137` suivi de la sortie partielle
+  (`is_error: true`), sans aucun `[Request interrupted …]` ; Claude reprend
+  la main ensuite. La cause n'apparaît que dans une entrée `queue-operation`
+  (et un `attachment` `queued_command`) contenant une `<task-notification>`
+  avec le `tool-use-id` de la commande, `<status>killed</status>` et le
+  résumé `stopped by the user or by the app connected to this session`.
+- Accord ponctuel : `permissionDecision` `{decision: accept, source:
+  user_temporary, grantScope: once}`.
+- Une commande `Start-Sleep` seule est bloquée par Claude Code
+  (`<tool_use_error>Blocked: standalone Start-Sleep …`), puis relancée en
+  arrière-plan : il n'y a alors plus rien à interrompre.
+- Non observés : une interruption par Échap ou par le bouton Stop **pendant**
+  un outil au premier plan, et un refus accompagné d'une consigne.
+
 ## Prochaine étape (v0)
 
 Lister les sessions principales de la semaine (par `timestamp`), avec : projet

@@ -99,7 +99,10 @@ horodatage et son `uuid`. Traduction :
 - bloc `tool_result`, relié à son appel par `tool_use_id` :
   - entrée avec `permissionDecision.decision == "reject"` → `Refus`, quelle
     que soit la valeur de `is_error`. Origine par `reasonType` : `hook`,
-    `classifier`, `safetyCheck`, sinon `source == "user"` → utilisateur.
+    `classifier`, `safetyCheck`. Entrée avec `toolDenialKind ==
+    "user-rejected"` (sans `permissionDecision`, observé le 2026-12-10) →
+    `Refus` d'origine utilisateur ; le marqueur `[Request interrupted by
+    user for tool use]` qui le suit n'est pas une interruption.
     Hook : le nom du fichier du dernier argument de la commande entre
     crochets (`PreToolUse:Bash hook error: [node "…/bloquer-git.js"]: …` →
     `bloquer-git`), le message étant ce qui suit `]: `. Un message de hook
@@ -331,17 +334,22 @@ virgules, remplacent la liste par défaut), `recadrages.repetition.mots-min`
 
 Une question non résolue bloque les RG qu'elle cite.
 
-- [ ] **Q-T1** (RG-0003, RG-0004, RG-0005) : deux formes jamais observées dans
-  les 73 sessions présentes. (a) Une interruption **pendant un outil** :
-  seules 2 interruptions existent, toutes deux pendant une réponse ; on ne
-  sait pas comment l'outil interrompu est marqué (résultat en erreur ? champ
-  `interrupted` de `toolUseResult` ?). (b) Un **refus par l'utilisateur**
-  (`decision: reject, source: user` supposé, 0 observé, mode automatique).
-  Proposition : tu crées une session jetable où tu interromps une commande
-  longue (`Start-Sleep 60`) et tu refuses une demande de permission ; on
-  observe les entrées produites, on complète `session-format.md`, puis on
-  fixe la reconnaissance. Sans cela, RG-0003-CA-01 et le refus utilisateur
-  reposeraient sur une supposition.
+- [ ] **Q-T1** (RG-0003, RG-0004, RG-0005, RG-0014) : session d'essai du
+  2026-12-10 (`session-format.md`). Le **refus par l'utilisateur** est
+  observé et reconnu (`toolDenialKind: "user-rejected"`, voir Lecture).
+  Reste l'interruption pendant un outil : la commande a été arrêtée depuis
+  la liste des tâches de l'app, ce qui donne `Exit code 137` et une
+  notification `killed` « stopped by the user or by the app », sans
+  `[Request interrupted …]`, et Claude continue. Sans décision, ce serait une
+  commande en échec (code 137). Proposition : une commande dont la
+  notification de tâche est `killed` est un résultat `Interrompu`, relevé
+  comme interruption pendant cette commande (RG-0003), et ni erreur ni
+  commande en échec (RG-0005-CA-02). Réserve : le message dit « par
+  l'utilisateur ou par l'app », sans distinguer les deux. L'arrêt par Échap
+  ou par le bouton Stop pendant un outil au premier plan reste non observé :
+  `[Request interrupted by user for tool use]` sans refus juste avant serait
+  alors reconnu comme interruption pendant le dernier outil sans résultat,
+  par analogie.
 - [ ] **Q-T2** (RG-0007, RG-0008, RG-0012 ; règle 13) : recadrages a besoin de
   code écrit pour rapportHebdo : `EntreesReprises` (origine d'une entrée),
   `Commit` et `GitCliHistorique` (hash et message complets), la
