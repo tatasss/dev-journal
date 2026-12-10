@@ -15,24 +15,22 @@ public final class Regroupement {
 
     public static List<Motif> motifs(List<Occurrence> occurrences, List<InstructionsRepetees.Groupe> groupes,
                                      List<RevertDuProjet> reverts) {
-        Map<String, List<Trace>> parCle = new LinkedHashMap<>();
-        Map<String, Categorie> categories = new LinkedHashMap<>();
+        // Une même clé peut servir dans deux catégories : les traces sont regroupées par catégorie, puis par clé.
+        Map<Categorie, Map<String, List<Trace>>> parCle = new LinkedHashMap<>();
         for (Occurrence occurrence : occurrences) {
-            String cle = occurrence.categorie() + " · " + cle(occurrence);
-            parCle.computeIfAbsent(cle, inutile -> new ArrayList<>()).add(occurrence);
-            categories.put(cle, occurrence.categorie());
+            parCle.computeIfAbsent(occurrence.categorie(), inutile -> new LinkedHashMap<>())
+                    .computeIfAbsent(cle(occurrence), inutile -> new ArrayList<>()).add(occurrence);
         }
         List<Motif> motifs = new ArrayList<>();
-        parCle.forEach((cle, traces) -> motifs.add(new Motif(categories.get(cle), cle, traces)));
+        parCle.forEach((categorie, parCleDeLaCategorie) -> parCleDeLaCategorie.forEach((cle, traces) ->
+                motifs.add(new Motif(categorie, cle, traces))));
         for (InstructionsRepetees.Groupe groupe : groupes) {
             Position premier = groupe.prompts().getFirst().prompt().position();
-            motifs.add(new Motif(Categorie.INSTRUCTION_REPETEE,
-                    Categorie.INSTRUCTION_REPETEE + " · " + premier.fichier() + ":" + premier.ligne(),
+            motifs.add(new Motif(Categorie.INSTRUCTION_REPETEE, premier.fichier() + ":" + premier.ligne(),
                     List.copyOf(groupe.prompts())));
         }
         for (RevertDuProjet revert : reverts) {
-            motifs.add(new Motif(Categorie.REVERT, Categorie.REVERT + " · " + revert.revert().commit().hash(),
-                    List.of(revert)));
+            motifs.add(new Motif(Categorie.REVERT, revert.revert().commit().hash(), List.of(revert)));
         }
         return motifs;
     }
