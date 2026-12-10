@@ -137,6 +137,20 @@ class ProduireReleveTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0002 : le premier prompt d'une session est le premier de son fichier, même s'il est hors de la période")
+    void premier_prompt_hors_periode() {
+        Echange.Prompt recadrage = new Echange.Prompt(paris(12, 10, 10, 0), Optional.of("u-2"),
+                new Position(Path.of("s1.jsonl"), 3), "non, reprends");
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(11, 1, 10, 0), "ajoute le relevé"),
+                recadrage));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occurrences()).extracting(Occurrence::position)
+                .containsExactly(recadrage.position());
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0001 : une session sans répertoire de lancement est analysée et comptée sans projet")
     void session_sans_repertoire() {
         journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le relevé")));
