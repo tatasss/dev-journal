@@ -78,6 +78,22 @@ class RegroupementTest {
                 .containsExactly(List.of(bash1, bash2), List.of(edit));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0009 : deux erreurs de même outil et même première ligne non vide forment un motif, quelles que soient leurs cibles")
+    void erreurs_meme_outil_meme_ligne() {
+        Occurrence a = erreur("S1", 1, "Edit", "src/A.java", "\nString to replace not found in file.\nDétail A");
+        Occurrence b = erreur("S2", 2, "Edit", "src/B.java", "String to replace not found in file.\nDétail B");
+
+        assertThat(Regroupement.motifs(List.of(a, b), List.of(), List.of())).extracting(Motif::traces)
+                .containsExactly(List.of(a, b));
+    }
+
+    private static Occurrence erreur(String session, int ligne, String outil, String cible, String message) {
+        return new Occurrence(Categorie.ERREUR_OUTIL, session, DIX_DECEMBRE.plusSeconds(ligne),
+                new Position(Path.of(session + ".jsonl"), ligne),
+                new Signal.ErreurOutil(Optional.of(new Signal.Outil(outil, cible)), message));
+    }
+
     private static Resultat.Refus classifieur(String categorie) {
         return new Resultat.Refus(Resultat.Origine.CLASSIFIEUR, Optional.empty(), Optional.empty(),
                 Optional.of(categorie));

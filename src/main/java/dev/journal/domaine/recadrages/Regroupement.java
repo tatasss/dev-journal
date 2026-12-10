@@ -30,6 +30,8 @@ public final class Regroupement {
     private static String cle(Occurrence occurrence) {
         return switch (occurrence.signal()) {
             case Signal.Refus refus -> cle(refus);
+            case Signal.ErreurOutil erreur -> erreur.outil().map(Signal.Outil::nom).orElse(INCONNU) + " · "
+                    + erreur.message().lines().filter(ligne -> !ligne.isBlank()).findFirst().orElse("").strip();
             default -> occurrence.position().fichier() + ":" + occurrence.position().ligne();
         };
     }
