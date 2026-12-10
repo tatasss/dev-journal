@@ -43,7 +43,7 @@ public final class Detection {
         return occurrences;
     }
 
-    /** RG-0004, RG-0005 : refus et erreurs d'outils, avec l'outil et la cible de l'appel. */
+    /** RG-0004, RG-0005, RG-0014 : refus, erreurs d'outils et commandes en échec, avec l'appel concerné. */
     private static List<Occurrence> resultatsOutils(JournalSession journal, Reprises reprises) {
         List<Occurrence> occurrences = new ArrayList<>();
         Map<String, Echange.AppelOutil> appels = new HashMap<>();
@@ -58,6 +58,13 @@ public final class Detection {
                     case Resultat.Erreur erreur -> occurrences.add(new Occurrence(Categorie.ERREUR_OUTIL,
                             journal.id(), resultat.horodatage(), resultat.position(),
                             new Signal.ErreurOutil(outil, erreur.message())));
+                    case Resultat.EchecCommande echecCommande -> {
+                        Optional<String> commande = outil.flatMap(Signal.Outil::cible);
+                        occurrences.add(new Occurrence(Categorie.COMMANDE_EN_ECHEC, journal.id(),
+                                resultat.horodatage(), resultat.position(), new Signal.CommandeEnEchec(commande,
+                                        commande.map(Programme::de).orElse(Programme.INCONNU), echecCommande.code(),
+                                        echecCommande.premiereLigne())));
+                    }
                     default -> {
                         // Réussi : rien à relever ; interrompu : relevé avec les interruptions.
                     }

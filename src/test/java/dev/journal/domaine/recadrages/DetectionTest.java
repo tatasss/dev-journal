@@ -176,6 +176,20 @@ class DetectionTest {
                 new Signal.ErreurOutil(Optional.of(new Signal.Outil("Edit", "src/A.java")), "texte introuvable")));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0014 : une commande en échec est relevée avec la commande, son programme, le code de sortie et la première ligne de sortie")
+    void commande_en_echec() {
+        Echange.ResultatOutil echec = resultat("r-1", 90, "toolu_1",
+                new Resultat.EchecCommande(128, Optional.of("fatal: not a git repository")));
+        JournalSession a = journal("A", Set.of(), prompt("u-1", 0, "regarde le dépôt"),
+                appel("a-1", 60, "toolu_1", "cd src && git status"), echec);
+
+        assertThat(detection.occurrences(a, Reprises.de(List.of(a)))).containsExactly(new Occurrence(
+                Categorie.COMMANDE_EN_ECHEC, "A", echec.horodatage(), echec.position(),
+                new Signal.CommandeEnEchec(Optional.of("cd src && git status"), "git", 128,
+                        Optional.of("fatal: not a git repository"))));
+    }
+
     private List<Occurrence> interruptions(JournalSession journal) {
         return detection.occurrences(journal, Reprises.de(List.of(journal))).stream()
                 .filter(occurrence -> occurrence.categorie() == Categorie.INTERRUPTION).toList();

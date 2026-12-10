@@ -26,6 +26,11 @@ public sealed interface Signal {
     record ErreurOutil(Optional<Outil> outil, String message) implements Signal {
     }
 
+    /** RG-0014 : la commande, le programme lancé, le code de sortie et la première ligne non vide de la sortie. */
+    record CommandeEnEchec(Optional<String> commande, String programme, int code, Optional<String> premiereLigne)
+            implements Signal {
+    }
+
     /** Un outil et sa cible (commande, fichier…), vide si elle est inconnue. */
     record Outil(String nom, Optional<String> cible) {
 
