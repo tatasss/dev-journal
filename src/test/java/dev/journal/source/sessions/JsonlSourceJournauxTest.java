@@ -113,6 +113,18 @@ class JsonlSourceJournauxTest {
         assertThat(journaux().getFirst().lignesIgnorees()).isEqualTo(parLeRapport).isEqualTo(3);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0007 : une entrée derived-from donne les sessions dont le journal est issu, sauf lui-même")
+    void issu_de() throws IOException {
+        ObjectNode issueDe = JSON.createObjectNode().put("type", "derived-from").put("sessionId", ID);
+        issueDe.putArray("sessions").addObject().put("id", AUTRE).put("via", "resume");
+        ((com.fasterxml.jackson.databind.node.ArrayNode) issueDe.get("sessions")).addObject().put("id", ID)
+                .put("via", "compact");
+        ecrireSession(entree("attachment"), issueDe.toString());
+
+        assertThat(journaux().getFirst().issueDe()).containsExactly(AUTRE);
+    }
+
     private List<JournalSession> journaux() {
         return new JsonlSourceJournaux(dossierSessions).journaux().journaux();
     }
