@@ -76,6 +76,25 @@ class RecurrenceTest {
         assertThat(recurrence.projets()).containsExactly(EMPLOIE);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0009 : les motifs sont triés par sessions décroissant, puis occurrences décroissant, puis dernière occurrence la plus récente")
+    void tri() {
+        MotifMesure cinqOccurrencesUneSession = mesure("a", 5, 1, "2026-12-11T09:00:00Z");
+        MotifMesure troisSessions = mesure("b", 3, 3, "2026-12-01T09:00:00Z");
+        MotifMesure sixOccurrencesUneSession = mesure("c", 6, 1, "2026-12-01T09:00:00Z");
+        MotifMesure cinqOccurrencesUneSessionRecente = mesure("d", 5, 1, "2026-12-12T09:00:00Z");
+
+        assertThat(List.of(cinqOccurrencesUneSession, troisSessions, sixOccurrencesUneSession,
+                cinqOccurrencesUneSessionRecente).stream().sorted(MotifMesure.ORDRE).toList())
+                .containsExactly(troisSessions, sixOccurrencesUneSession, cinqOccurrencesUneSessionRecente,
+                        cinqOccurrencesUneSession);
+    }
+
+    private static MotifMesure mesure(String cle, int occurrences, int sessions, String derniere) {
+        return new MotifMesure(new Motif(Categorie.ERREUR_OUTIL, cle, List.of()),
+                new Recurrence(occurrences, sessions, Set.of(DEV_JOURNAL), 1, Instant.parse(derniere)));
+    }
+
     private static final Map<Projet, String> NOMS = Map.of(DEV_JOURNAL, "dev-journal", EMPLOIE, "emploie");
 
     private static Occurrence refus(String session, String horodatage) {
