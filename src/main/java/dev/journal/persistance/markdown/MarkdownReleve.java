@@ -4,6 +4,7 @@ import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.domaine.recadrages.Categorie;
 import dev.journal.domaine.recadrages.Contexte;
 import dev.journal.domaine.recadrages.Extrait;
+import dev.journal.domaine.recadrages.InstructionsRepetees;
 import dev.journal.domaine.recadrages.Masquage;
 import dev.journal.domaine.recadrages.MotifMesure;
 import dev.journal.domaine.recadrages.Occurrence;
@@ -12,6 +13,7 @@ import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.recadrages.Recurrence;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Resultat;
+import dev.journal.domaine.recadrages.SessionCitee;
 import dev.journal.domaine.recadrages.Signal;
 import dev.journal.domaine.recadrages.Trace;
 import java.text.DecimalFormat;
@@ -86,6 +88,10 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                             .append(detail(occurrence)).append("\n");
                     extrait.contexte().ifPresent(contexte -> contexte(texte, occurrence, contexte));
                 }
+                if (trace instanceof InstructionsRepetees.Candidat candidat) {
+                    texte.append("- ").append(situation(candidat, releve)).append(" · « ")
+                            .append(masque(candidat.prompt().texte())).append(" »\n");
+                }
             }
         }
     }
@@ -97,6 +103,16 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                 + extrait.projet().map(releve.nomsDesProjets()::get).orElse(INCONNU) + " · "
                 + masque(extrait.titreSession()) + " (`" + extrait.idSession() + "`) · `" + position.fichier()
                 + "`, ligne " + position.ligne();
+    }
+
+    /** RG-0006 : un prompt d'une instruction répétée, situé dans sa session. */
+    private static String situation(InstructionsRepetees.Candidat candidat, Releve releve) {
+        Optional<SessionCitee> session = Optional.ofNullable(releve.sessions().get(candidat.session()));
+        Position position = candidat.prompt().position();
+        return MOMENT.format(candidat.moment().atZone(releve.periode().fin().getZone())) + " · "
+                + session.flatMap(SessionCitee::projet).map(releve.nomsDesProjets()::get).orElse(INCONNU) + " · "
+                + session.map(SessionCitee::titre).map(MarkdownReleve::masque).orElse(INCONNU)
+                + " (`" + candidat.session() + "`) · `" + position.fichier() + "`, ligne " + position.ligne();
     }
 
     /** Ce que dit le signal de l'occurrence. */
@@ -179,6 +195,9 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
         if (mesure.motif().traces().getFirst() instanceof Occurrence occurrence
                 && occurrence.signal() instanceof Signal.Interruption interruption) {
             return pendant(interruption);
+        }
+        if (mesure.motif().traces().getFirst() instanceof InstructionsRepetees.Candidat candidat) {
+            return "« " + masque(candidat.prompt().texte()) + " »";
         }
         return masque(mesure.motif().cle());
     }

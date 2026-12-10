@@ -6,15 +6,19 @@ import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.Categorie;
 import dev.journal.domaine.recadrages.Contexte;
+import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.Extrait;
+import dev.journal.domaine.recadrages.InstructionsRepetees;
 import dev.journal.domaine.recadrages.Motif;
 import dev.journal.domaine.recadrages.MotifMesure;
 import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.recadrages.Recurrence;
+import dev.journal.domaine.recadrages.ReglesDuReleve;
 import dev.journal.domaine.recadrages.Releve;
 import dev.journal.domaine.recadrages.Resultat;
+import dev.journal.domaine.recadrages.SessionCitee;
 import dev.journal.domaine.recadrages.Signal;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -265,6 +269,37 @@ class MarkdownReleveTest {
                         ", ligne 3 · pendant Bash `mvnw verify`\n  > **Prompt rattaché :** pas le build complet\n",
                         "### pendant « réponse en cours » — 1 occurrence",
                         ", ligne 4 · pendant « réponse en cours »\n  > **Prompt rattaché :** aucun\n");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : une instruction répétée liste ses prompts, chacun situé dans sa session (ajouté en route)")
+    void instruction_repetee() {
+        InstructionsRepetees.Candidat premier = candidat("S1", 1, "lance les tests avant chaque commit");
+        InstructionsRepetees.Candidat second = candidat("S2", 2, "lance bien les tests avant chaque commit");
+        MotifMesure motif = new MotifMesure(new Motif(Categorie.INSTRUCTION_REPETEE, "x", List.of(premier, second)),
+                new Recurrence(2, 2, Set.of(DEV_JOURNAL), 1, premier.moment()));
+
+        String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 2, 1, Optional.empty(), 0, 0, List.of(),
+                List.of(), List.of(), Map.of(DEV_JOURNAL, "dev-journal"), List.of(motif), List.of(),
+                Map.of("S1", new SessionCitee("Titre de S1", Optional.of(DEV_JOURNAL)),
+                        "S2", new SessionCitee("Titre de S2", Optional.of(DEV_JOURNAL))),
+                ReglesDuReleve.PAR_DEFAUT));
+
+        assertThat(texte).contains("""
+                ## Instructions répétées
+
+                ### « lance les tests avant chaque commit » — 2 occurrences, 2 sessions, 1 semaine, dev-journal
+
+                - 2026-12-10 10:00 · dev-journal · Titre de S1 (`S1`) · `%s`, ligne 1 \
+                · « lance les tests avant chaque commit »
+                - 2026-12-10 10:00 · dev-journal · Titre de S2 (`S2`) · `%s`, ligne 2 \
+                · « lance bien les tests avant chaque commit »
+                """.formatted(Path.of("C:/sessions/S1.jsonl"), Path.of("C:/sessions/S2.jsonl")));
+    }
+
+    private static InstructionsRepetees.Candidat candidat(String session, int ligne, String texte) {
+        return new InstructionsRepetees.Candidat(session, new Echange.Prompt(Instant.parse("2026-12-10T09:00:00Z"),
+                Optional.empty(), new Position(Path.of("C:/sessions/" + session + ".jsonl"), ligne), texte));
     }
 
     private static Occurrence interruption(String session, int ligne, Optional<Signal.Outil> outil,
