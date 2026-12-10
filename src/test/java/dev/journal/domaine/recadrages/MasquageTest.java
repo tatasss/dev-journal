@@ -25,4 +25,11 @@ class MasquageTest {
         assertThat(Masquage.masquer("ApiKey abc").texte()).isEqualTo("ApiKey [secret masqué]");
         assertThat(Masquage.masquer("authorization: abc").texte()).isEqualTo("authorization: [secret masqué]");
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0015 : Authorization: Bearer <jeton> masque le jeton")
+    void bearer() {
+        assertThat(Masquage.masquer("-H \"Authorization: Bearer abc.def\" https://exemple.invalid").texte())
+                .isEqualTo("-H \"Authorization: Bearer [secret masqué] https://exemple.invalid");
+    }
 }
