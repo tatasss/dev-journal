@@ -52,7 +52,6 @@ class JsonlSourceJournauxTest {
     }
 
     @Test
-    @Disabled("recadrages-FONC-04 : en attente de la décision de l'utilisateur")
     @DisplayName("recadrages-RG-0002 : un résumé de compaction n'est pas un prompt humain (rapportHebdo-RG-0004, ajouté en revue fonctionnelle, recadrages-FONC-04)")
     void resume_de_compaction() throws IOException {
         ObjectNode resume = JSON.createObjectNode().put("type", "user").put("cwd", CWD)

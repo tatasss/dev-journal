@@ -127,7 +127,8 @@ final class LectureJsonl {
                 : origine.path("kind").asText();
         return entree.path("type").asText().equals("user")
                 && humaine.equals("human")
-                && !entree.path("isMeta").asBoolean();
+                && !entree.path("isMeta").asBoolean()
+                && !entree.path("isCompactSummary").asBoolean();
     }
 
     /** rapportHebdo-RG-0007 : titre porté par l'entrée, s'il est de ce type ; un titre vide ou blanc est ignoré. */

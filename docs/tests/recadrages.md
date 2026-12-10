@@ -189,7 +189,7 @@ Détection (`Detection`, domaine) :
 
 Lecture (`JsonlSourceJournaux`, reconnaissance partagée de rapportHebdo-RG-0004) :
 
-- un résumé de compaction (`isCompactSummary`, `turnOrigin: human`) n'est pas un prompt humain (ajouté en revue fonctionnelle, recadrages-FONC-04, désactivé en attente de décision)
+- un résumé de compaction (`isCompactSummary`, `turnOrigin: human`) n'est pas un prompt humain (ajouté en revue fonctionnelle, recadrages-FONC-04)
 - la sortie d'une commande shell tapée par l'utilisateur (`<bash-stdout>`, `turnOrigin: human`) n'est pas un prompt humain (ajouté en revue fonctionnelle, recadrages-FONC-04, désactivé en attente de décision)
 - une commande de Claude Code (`<command-message>`, origine humaine) n'est pas un prompt humain (ajouté en revue fonctionnelle, recadrages-FONC-04, désactivé en attente de décision)
 
