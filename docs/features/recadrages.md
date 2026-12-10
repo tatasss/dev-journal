@@ -527,7 +527,7 @@ ne sont pas rattrapées (Q13).
 
 ### recadrages-RG-0014 — Commande en échec
 
-**Statut :** validée
+**Statut :** brouillon
 
 Une commande en échec est une commande shell lancée par Claude qui s'exécute
 et se termine avec un code de sortie non nul (test rouge, build cassé,
@@ -543,7 +543,9 @@ commande, ramené au nom du fichier sans chemin ni extension (`.cmd`, `.exe`,
 `mvnw`. Sont sautés, que les commandes soient enchaînées par `&&` ou par
 `;` : les changements de répertoire (`cd`, `cd /d`, `Set-Location`,
 `pushd`) et les affectations de variables placées devant la commande
-(`VAR=valeur`).
+(`VAR=valeur`). En PowerShell, une affectation seule (`$nom = valeur`,
+`$env:NOM = valeur`) est sautée ; quand sa valeur est une commande
+(`$p = Start-Process …`), le programme est le premier mot après `=`.
 
 #### recadrages-RG-0014-CA-01
 
@@ -564,6 +566,14 @@ commande, ramené au nom du fichier sans chemin ni extension (`.cmd`, `.exe`,
 - **Et** une autre session où `./mvnw verify` se termine avec le code de sortie 1
 - **Quand** le relevé est produit
 - **Alors** un seul motif de commande en échec `mvnw` est relevé, avec 2 occurrences et 2 sessions
+
+#### recadrages-RG-0014-CA-04
+
+- **Étant donné** une session où la commande PowerShell `$env:PYTHONIOENCODING="utf-8"; python verifier.py` se termine avec le code de sortie 1
+- **Et** une autre session où `$p = Start-Process notepad -PassThru` se termine avec le code de sortie 1
+- **Quand** le relevé est produit
+- **Alors** la première commande en échec est rattachée au programme `python`
+- **Et** la seconde au programme `Start-Process`
 
 ### recadrages-RG-0015 — Masquage des secrets
 
@@ -670,3 +680,6 @@ Une question non résolue bloque les RG qu'elle cite.
   la fiche.
 - 2026-12-10 : fiche et RG-0001 à RG-0015 validées par l'utilisateur.
   Vocabulaire reporté dans le glossaire de `CONTEXT.md` (Q12).
+- 2026-12-10 : RG-0014 complétée pour les affectations PowerShell, avec
+  RG-0014-CA-04, à l'issue du cadrage technique (recadrages Q-T3, accord de
+  l'utilisateur) ; repassée en brouillon.

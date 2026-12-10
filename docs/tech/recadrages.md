@@ -204,8 +204,12 @@ donne {vas}, moins de 4 mots.
 mots `NOM=valeur`. Le premier mot restant, sans guillemets, est ramené au nom
 de fichier (après le dernier `/` ou `\`), extension `.cmd`, `.exe`, `.bat`,
 `.ps1`, `.sh` retirée, casse gardée. Commande vide ou faite seulement de
-segments sautés : le premier mot de la commande. Affectations PowerShell :
-Q-T3. Première ligne de la sortie : première ligne non vide après la ligne
+segments sautés : le premier mot de la commande. Affectations PowerShell
+(Q-T3, RG-0014 complétée) : un segment dont le premier mot commence par `$`
+et qui contient `=` est une affectation ; si ce qui suit `=` commence par une
+lettre ou par `.`, `\`, `/` (un nom de commande ou un chemin), le programme
+en est le premier mot, sinon le segment est sauté (`"utf-8"`, `'Stop'`,
+nombres, `$autre`, `(`…`)`). Première ligne de la sortie : première ligne non vide après la ligne
 `Exit code <n>` ; sortie vide → « inconnue ».
 
 **Reverts (RG-0008).** `git log --all` lit en plus `%H` (hash complet) ; le
@@ -369,7 +373,9 @@ Une question non résolue bloque les RG qu'elle cite.
   humain finiraient par diverger). La fiche met hors périmètre « toute
   modification de rapportHebdo et de ses rapports » : je la lis comme portant
   sur le comportement, mais c'est à toi de confirmer.
-- [ ] **Q-T3** (RG-0014 — **retour au cadrage fonctionnel**) : RG-0014 saute
+- [x] **Q-T3** (RG-0014 — **retour au cadrage fonctionnel**) : tranchée le
+  2026-12-10 → RG-0014 complétée (et RG-0014-CA-04), repassée en brouillon,
+  en attente de validation. Détail : RG-0014 saute
   les affectations `VAR=valeur` (bash), mais pas leur forme PowerShell.
   Observé sur les 134 commandes en échec : `$env:PYTHONIOENCODING="utf-8";`
   (4), `$ws = …` / `$p=Start-Process …` (8 environ). Proposition : un segment
