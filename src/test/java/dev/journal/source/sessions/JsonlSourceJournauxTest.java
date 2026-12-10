@@ -22,7 +22,6 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -77,7 +76,6 @@ class JsonlSourceJournauxTest {
     }
 
     @Test
-    @Disabled("recadrages-FONC-04 : en attente de la décision de l'utilisateur")
     @DisplayName("recadrages-RG-0002 : une commande de Claude Code (/…) d'origine humaine n'est pas un prompt humain (rapportHebdo-RG-0004, ajouté en revue fonctionnelle, recadrages-FONC-04)")
     void commande_claude_code() throws IOException {
         ObjectNode commande = (ObjectNode) JSON.readTree(promptHumain("2026-12-10T09:05:00Z",

@@ -129,7 +129,8 @@ final class LectureJsonl {
                 && humaine.equals("human")
                 && !entree.path("isMeta").asBoolean()
                 && !entree.path("isCompactSummary").asBoolean()
-                && !debutDuTexte(entree).startsWith("<bash-");
+                && !debutDuTexte(entree).startsWith("<bash-")
+                && !debutDuTexte(entree).startsWith("<command-");
     }
 
     /** Début du texte du message : le contenu s'il est une chaîne, sinon son premier bloc de texte. */
