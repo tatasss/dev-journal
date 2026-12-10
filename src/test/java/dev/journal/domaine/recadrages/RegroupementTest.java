@@ -54,6 +54,30 @@ class RegroupementTest {
                 .containsExactly(List.of(exfiltration1, exfiltration2), List.of(destruction));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0009 : tous les refus par vérification de sécurité forment un seul motif")
+    void refus_par_verification_de_securite() {
+        Resultat.Refus securite = new Resultat.Refus(Resultat.Origine.VERIFICATION_SECURITE, Optional.empty(),
+                Optional.empty(), Optional.empty());
+
+        assertThat(Regroupement.motifs(List.of(refus("S1", 1, securite, "rm -rf /"), refus("S2", 2, securite, "dd")),
+                List.of(), List.of())).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : les refus par l'utilisateur forment un motif par outil")
+    void refus_par_l_utilisateur() {
+        Resultat.Refus utilisateur = new Resultat.Refus(Resultat.Origine.UTILISATEUR, Optional.empty(),
+                Optional.empty(), Optional.empty());
+        Occurrence bash1 = refus("S1", 1, utilisateur, "rm -rf docs");
+        Occurrence bash2 = refus("S2", 2, utilisateur, "git clean -fd");
+        Occurrence edit = new Occurrence(Categorie.REFUS, "S3", DIX_DECEMBRE, new Position(Path.of("S3.jsonl"), 3),
+                new Signal.Refus(utilisateur, Optional.of(new Signal.Outil("Edit", "src/A.java"))));
+
+        assertThat(Regroupement.motifs(List.of(bash1, bash2, edit), List.of(), List.of())).extracting(Motif::traces)
+                .containsExactly(List.of(bash1, bash2), List.of(edit));
+    }
+
     private static Resultat.Refus classifieur(String categorie) {
         return new Resultat.Refus(Resultat.Origine.CLASSIFIEUR, Optional.empty(), Optional.empty(),
                 Optional.of(categorie));
