@@ -1,0 +1,44 @@
+package dev.journal.domaine.recadrages;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class ContexteTest {
+
+    private static final Instant DIX_DECEMBRE = Instant.parse("2026-12-10T09:00:00Z");
+    private static final Path FICHIER = Path.of("S1.jsonl");
+
+    @Test
+    @DisplayName("recadrages-RG-0010 : un recadrage cite la dernière réponse de Claude qui le précède dans la session, même avant le prompt précédent")
+    void derniere_reponse() {
+        JournalSession journal = journal(
+                prompt(1, "renomme la classe Semaine"),
+                reponse(2, "J'ai renommé la classe en SemaineForfait."),
+                prompt(3, "et le test ?"),
+                prompt(4, "non, garde le nom Semaine"));
+
+        assertThat(Contexte.de(journal, new Position(FICHIER, 4), 10).reponse())
+                .contains("J'ai renommé la classe en SemaineForfait.");
+    }
+
+    private static Echange.Prompt prompt(int ligne, String texte) {
+        return new Echange.Prompt(DIX_DECEMBRE.plusSeconds(ligne), Optional.empty(), new Position(FICHIER, ligne),
+                texte);
+    }
+
+    private static Echange.Reponse reponse(int ligne, String texte) {
+        return new Echange.Reponse(DIX_DECEMBRE.plusSeconds(ligne), Optional.empty(), new Position(FICHIER, ligne),
+                texte);
+    }
+
+    private static JournalSession journal(Echange... echanges) {
+        return new JournalSession("S1", Optional.empty(), List.of(echanges), Set.of(), 0);
+    }
+}
