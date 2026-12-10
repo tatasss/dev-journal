@@ -1,6 +1,6 @@
 # recadrages — Cadrage technique
 
-**Statut :** brouillon (format du relevé complété le 2026-12-10, recadrages-TECH-07 ; à revalider)
+**Statut :** validée (revalidée par l'utilisateur le 2026-12-10 après recadrages-TECH-07)
 **Fiche fonctionnelle :** [features/recadrages.md](../features/recadrages.md) (validée)
 **Décisions appliquées :** D-0001 à D-0020 et D-0022 ([decisions.md](../decisions.md)).
 
