@@ -12,7 +12,9 @@ public record Masquage(String texte, int masquages) {
     public static final String MASQUE = "[secret masqué]";
 
     /** Nom évocateur, puis séparateur ({@code =}, {@code :} ou espace), puis la valeur, masquée. */
-    private static final Pattern APRES_NOM = Pattern.compile("(\\bpassword(?:\\s*[=:]\\s*|\\s+))(\\S+)");
+    private static final Pattern APRES_NOM = Pattern.compile(
+            "(\\b(?:password|mot de passe|token|secret|api_key|apikey|authorization)(?:\\s*[=:]\\s*|\\s+))(\\S+)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     public static Masquage masquer(String texte) {
         Matcher valeur = APRES_NOM.matcher(texte);
