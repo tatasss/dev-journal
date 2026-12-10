@@ -245,6 +245,17 @@ class JsonlSourceJournauxTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0012 : un hook qui refuse avec un message vide a une raison absente, affichée « inconnue » (ajouté en route)")
+    void hook_sans_raison() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "git status"),
+                rejet("2026-12-10T09:01:01Z", "toolu_1", "hook", "PreToolUse:Bash hook error: "
+                        + "[node \"D:/x/.claude/hooks/bloquer-git.js\"]: "));
+
+        assertThat(refus().hook()).contains("bloquer-git");
+        assertThat(refus().message()).isEmpty();
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0004 : un chemin de hook avec des barres obliques inverses donne le même nom")
     void nom_du_hook_chemin_windows() throws IOException {
         ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "git reset --hard"),

@@ -172,7 +172,8 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             }
             Matcher hook = MESSAGE_HOOK.matcher(message);
             return new Resultat.Refus(Resultat.Origine.HOOK, nomDuHook(message),
-                    hook.find() ? Optional.of(hook.group(2)) : Optional.empty(), Optional.empty());
+                    hook.find() && !hook.group(2).isBlank() ? Optional.of(hook.group(2)) : Optional.empty(),
+                    Optional.empty());
         }
         if (entree.path("toolDenialKind").asText().equals("user-rejected")) {
             return refusSansRaison(Resultat.Origine.UTILISATEUR);

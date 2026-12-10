@@ -118,6 +118,7 @@ Lecture (`JsonlSourceJournaux`, via `LectureJsonl`) :
 - un fichier illisible ou verrouillé est sauté et compté, les autres sont lus
 - les lignes ignorées sont comptées par session et additionnées sur les sessions analysées seulement
 - `JsonlSourceSessions` et `JsonlSourceJournaux` comptent les mêmes lignes ignorées sur un même fichier
+- un hook qui refuse avec un message vide a une raison absente, affichée « inconnue » (ajouté en route)
 
 Informations manquantes :
 
