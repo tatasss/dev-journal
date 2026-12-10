@@ -220,8 +220,8 @@ sous-dossier déjà présent sans entrée au
 registre n'est pas réservé : le premier projet qui en porte le nom le reprend.
 Un nom qui commence par `_` est traité comme pris à chaque étape (nom du
 répertoire, puis chaque nom préfixé) ; un nom déjà au registre est rendu tel
-quel, sans ce contrôle : comportement actuel, à confirmer par l'utilisateur
-(recadrages-RG-0011, Q11).
+quel, sans ce contrôle : un nom attribué ne change plus, même en `_`
+(confirmé par l'utilisateur le 2026-12-10 ; recadrages-RG-0011, Q11).
 Dossier central : `DEV_JOURNAL_DOSSIER` (D-0016), sinon `~/.dev-journal/`.
 
 **Projet sans dépôt ou disparu (RG-0008).** `git` absent, répertoire supprimé
