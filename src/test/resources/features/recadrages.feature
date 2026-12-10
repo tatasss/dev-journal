@@ -1,5 +1,5 @@
 # language: fr
-# Statut : brouillon
+# Statut : validée
 # Fiche fonctionnelle : docs/features/recadrages.md
 
 Fonctionnalité: Relevé des recadrages

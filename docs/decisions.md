@@ -343,7 +343,7 @@ classes des deux fonctionnalités se mêleraient.
 
 ## D-0023 — Scénarios d'une fonctionnalité en cours : écartés du build RG par RG
 
-**Statut :** proposée
+**Statut :** retenue
 
 Contexte : depuis que les scénarios sont dans `verify` (rapportHebdo, 28/28
 verts), un scénario rouge casse le build et l'intégration continue (D-0020).
