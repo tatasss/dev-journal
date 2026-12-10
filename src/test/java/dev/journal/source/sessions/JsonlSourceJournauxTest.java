@@ -209,6 +209,18 @@ class JsonlSourceJournauxTest {
                 .extracting(Echange::position).containsExactly(new Position(fichier, 5));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0004 : permissionDecision reject avec reasonType hook donne un refus d'origine « hook »")
+    void refus_par_hook() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "git push --force"),
+                rejet("2026-12-10T09:01:01Z", "toolu_1", "hook", "PreToolUse:Bash hook error: "
+                        + "[node \"D:/x/.claude/hooks/bloquer-git.js\"]: push forcé interdit"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat).singleElement()
+                .isInstanceOfSatisfying(Resultat.Refus.class,
+                        refus -> assertThat(refus.origine()).isEqualTo(Resultat.Origine.HOOK));
+    }
+
     private List<Echange.ResultatOutil> resultats() {
         return journaux().getFirst().echanges().stream()
                 .filter(Echange.ResultatOutil.class::isInstance).map(Echange.ResultatOutil.class::cast).toList();
@@ -263,6 +275,17 @@ class JsonlSourceJournauxTest {
         entree.putObject("message").put("role", "user").putArray("content").addObject().put("type", "tool_result")
                 .put("tool_use_id", idAppel).put("is_error", true)
                 .put("content", "The user doesn't want to proceed with this tool use. The tool use was rejected.");
+        return entree.toString();
+    }
+
+    /** Refus par permissionDecision, forme observée (docs/session-format.md). */
+    private static String rejet(String horodatage, String idAppel, String reasonType, String message) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "user").put("cwd", CWD).put("timestamp", horodatage)
+                .put("toolDenialKind", "permission-rule");
+        entree.putObject("permissionDecision").put("decision", "reject").put("source", "hook")
+                .put("reasonType", reasonType);
+        entree.putObject("message").put("role", "user").putArray("content").addObject().put("type", "tool_result")
+                .put("tool_use_id", idAppel).put("is_error", true).put("content", message);
         return entree.toString();
     }
 

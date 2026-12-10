@@ -81,7 +81,7 @@ public final class JsonlSourceJournaux implements SourceJournaux {
                         if (bloc.path("type").asText().equals("tool_result")) {
                             lecture.echanges.add(new Echange.ResultatOutil(lue.horodatage().get(),
                                     LectureJsonl.idEntree(entree), position, bloc.path("tool_use_id").asText(),
-                                    new Resultat.Reussi()));
+                                    resultat(entree)));
                         }
                     }
                 }
@@ -137,5 +137,14 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             }
         }
         return Optional.empty();
+    }
+
+    /** Ce qu'a donné un appel d'outil, d'après l'entrée qui porte son résultat. */
+    private static Resultat resultat(JsonNode entree) {
+        JsonNode decision = entree.path("permissionDecision");
+        if (decision.path("decision").asText().equals("reject")) {
+            return new Resultat.Refus(Resultat.Origine.HOOK, Optional.empty(), Optional.empty(), Optional.empty());
+        }
+        return new Resultat.Reussi();
     }
 }
