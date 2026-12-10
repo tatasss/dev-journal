@@ -318,6 +318,17 @@ class JsonlSourceJournauxTest {
                 .containsExactly(new Resultat.Erreur("File does not exist."));
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0005 : les balises <tool_use_error> sont retirées du message")
+    void balises_retirees() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw verify"),
+                resultat("2026-12-10T09:01:01Z", "toolu_1", true,
+                        "<tool_use_error>String to replace not found in file.</tool_use_error>"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat)
+                .containsExactly(new Resultat.Erreur("String to replace not found in file."));
+    }
+
     private Resultat.Refus refus() {
         return (Resultat.Refus) resultats().getFirst().resultat();
     }

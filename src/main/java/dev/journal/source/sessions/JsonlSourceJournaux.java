@@ -166,7 +166,8 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             return refusSansRaison(Resultat.Origine.UTILISATEUR);
         }
         if (enErreur(entree)) {
-            return new Resultat.Erreur(texteDuResultat(entree));
+            return new Resultat.Erreur(texteDuResultat(entree).replace("<tool_use_error>", "")
+                    .replace("</tool_use_error>", ""));
         }
         return new Resultat.Reussi();
     }
