@@ -124,6 +124,9 @@ public final class ProduireReleve {
     private List<RevertDuProjet> reverts(Set<Projet> projets, Periode periode) {
         List<RevertDuProjet> reverts = new ArrayList<>();
         for (Projet projet : projets) {
+            if (git.racineDepot(projet.chemin()).isEmpty()) {
+                continue; // Un projet sans dépôt git n'a pas de revert.
+            }
             List<CommitDetaille> commits = git.commitsDetailles(projet.chemin()).orElse(List.of());
             for (CommitDetaille commit : commits) {
                 if (periode.contient(commit.commit().dateAuteur())) {

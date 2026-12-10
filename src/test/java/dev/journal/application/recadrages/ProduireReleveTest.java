@@ -167,6 +167,22 @@ class ProduireReleveTest {
                 .containsExactly(revertRecent);
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0008 : les dépôts lus sont les racines git des projets analysés, chacun une seule fois")
+    void depots_lus() {
+        Path depotProjet = Path.of("D:/dev/claude/dev-journal");
+        git.depots.add(depotProjet);
+        git.depots.add(Path.of("D:/dev/autre"));
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le cache")));
+        journaux.add(journal("S2", "D:/dev/claude/dev-journal/src", prompt(paris(12, 11, 10, 0), "corrige le cache")));
+        journaux.add(journal("S3", "D:/dev/sans-git", prompt(paris(12, 11, 11, 0), "range les notes")));
+        journaux.add(journal("S4", "D:/dev/autre", prompt(paris(11, 2, 10, 0), "hors période")));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(git.lus).containsExactly(depotProjet);
+    }
+
     private static CommitDetaille commitDetaille(String hash, Instant dateAuteur, String message) {
         return new CommitDetaille(new Commit(hash.substring(0, 7), dateAuteur, message.lines().findFirst().orElse(""),
                 false), hash, message);
