@@ -1,0 +1,46 @@
+package dev.journal.application.recadrages;
+
+import dev.journal.application.RattachementProjet;
+import dev.journal.application.recadrages.port.DepotReleves;
+import dev.journal.application.recadrages.port.MiseEnFormeReleve;
+import dev.journal.application.recadrages.port.SourceJournaux;
+import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.Periode;
+import dev.journal.domaine.recadrages.Releve;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.List;
+
+/** Produit le relevé des recadrages, tous projets, sur plusieurs semaines. */
+public final class ProduireReleve {
+
+    private final Clock horloge;
+    private final ReglageReset reglage;
+    private final SourceJournaux source;
+    private final RattachementProjet rattachement;
+    private final MiseEnFormeReleve miseEnForme;
+    private final DepotReleves depot;
+    private final Period conservation;
+
+    public ProduireReleve(Clock horloge, ReglageReset reglage, SourceJournaux source, RattachementProjet rattachement,
+                          MiseEnFormeReleve miseEnForme, DepotReleves depot, Period conservation) {
+        this.horloge = horloge;
+        this.reglage = reglage;
+        this.source = source;
+        this.rattachement = rattachement;
+        this.miseEnForme = miseEnForme;
+        this.depot = depot;
+        this.conservation = conservation;
+    }
+
+    /** Produit le relevé dont la dernière semaine se termine à {@code dateFin} et renvoie l'emplacement du fichier. */
+    public Path produire(NombreDeSemaines semaines, LocalDate dateFin) {
+        Periode periode = Periode.seTerminantLe(dateFin, semaines.valeur(), reglage, horloge.getZone());
+        List<JournalSession> analysees = source.journaux().journaux();
+        return depot.ecrire(dateFin, semaines.valeur(),
+                miseEnForme.mettreEnForme(new Releve(periode, analysees.size())));
+    }
+}

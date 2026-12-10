@@ -1,0 +1,21 @@
+package dev.journal.domaine.recadrages;
+
+import java.time.Instant;
+import java.util.Optional;
+
+/**
+ * Une entrée d'une session qui compte pour le relevé, dans l'ordre du fichier. L'identifiant de son entrée, s'il est
+ * connu, sert à reconnaître la même entrée recopiée dans une autre session (RG-0007).
+ */
+public sealed interface Echange {
+
+    Instant horodatage();
+
+    Optional<String> idEntree();
+
+    Position position();
+
+    /** Prompt humain (rapportHebdo-RG-0004), avec son texte. */
+    record Prompt(Instant horodatage, Optional<String> idEntree, Position position, String texte) implements Echange {
+    }
+}

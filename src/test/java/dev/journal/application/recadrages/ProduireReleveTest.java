@@ -1,0 +1,98 @@
+package dev.journal.application.recadrages;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.application.RattachementProjet;
+import dev.journal.application.port.HistoriqueGit;
+import dev.journal.application.port.LectureSessions;
+import dev.journal.application.recadrages.port.DepotReleves;
+import dev.journal.application.recadrages.port.LectureJournaux;
+import dev.journal.application.recadrages.port.MiseEnFormeReleve;
+import dev.journal.domaine.Commit;
+import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.Releve;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Period;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class ProduireReleveTest {
+
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+    private static final LocalDate TREIZE_DECEMBRE = LocalDate.of(2026, 12, 13);
+    private static final NombreDeSemaines QUATRE = NombreDeSemaines.lire(null);
+
+    private final Clock mercrediSeizeDecembre =
+            Clock.fixed(LocalDateTime.of(2026, 12, 16, 15, 0).atZone(PARIS).toInstant(), PARIS);
+    private final List<JournalSession> journaux = new ArrayList<>();
+    private final MiseEnFormeEnMemoire miseEnForme = new MiseEnFormeEnMemoire();
+    private final DepotEnMemoire depot = new DepotEnMemoire();
+    private final RattachementProjet rattachement =
+            new RattachementProjet(() -> new LectureSessions(List.of(), 0), new SansGit());
+    private final ProduireReleve produireReleve = new ProduireReleve(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+            () -> new LectureJournaux(journaux, 0), rattachement, miseEnForme, depot, Period.ofMonths(3));
+
+    private static Instant paris(int mois, int jour, int heure, int minute) {
+        return LocalDateTime.of(2026, mois, jour, heure, minute).atZone(PARIS).toInstant();
+    }
+
+    private static Echange.Prompt prompt(Instant horodatage, String texte) {
+        return new Echange.Prompt(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 1), texte);
+    }
+
+    private static JournalSession journal(String id, String repertoire, Echange... echanges) {
+        return new JournalSession(id, Optional.of(Path.of(repertoire)), List.of(echanges), Set.of());
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0001 : une session avec un prompt humain dans la période est analysée, quel que soit son projet")
+    void sessions_de_tous_les_projets() {
+        journaux.add(journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0), "ajoute le relevé")));
+        journaux.add(journal("S2", "D:/dev/emploie", prompt(paris(12, 11, 10, 0), "corrige le formulaire")));
+
+        produireReleve.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.sessionsAnalysees()).isEqualTo(2);
+    }
+
+    private static final class SansGit implements HistoriqueGit {
+        @Override
+        public Optional<Path> racineDepot(Path repertoire) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<List<Commit>> commits(Path depot) {
+            return Optional.empty();
+        }
+    }
+
+    private static final class MiseEnFormeEnMemoire implements MiseEnFormeReleve {
+        private Releve recu;
+
+        @Override
+        public String mettreEnForme(Releve releve) {
+            recu = releve;
+            return "relevé";
+        }
+    }
+
+    private static final class DepotEnMemoire implements DepotReleves {
+        @Override
+        public Path ecrire(LocalDate dateFin, int semaines, String contenu) {
+            return Path.of(dateFin + "-" + semaines + "s.md");
+        }
+    }
+}

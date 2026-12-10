@@ -1,0 +1,27 @@
+package dev.journal.domaine.recadrages;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Une session principale vue comme la suite de ses échanges. Le répertoire de lancement peut manquer si le format
+ * change ; {@code issueDe} donne les sessions dont elle a été tirée (RG-0007).
+ */
+public record JournalSession(String id, Optional<Path> repertoireLancement, List<Echange> echanges,
+                             Set<String> issueDe) {
+
+    public JournalSession {
+        echanges = List.copyOf(echanges);
+        issueDe = Set.copyOf(issueDe);
+    }
+
+    /** Les prompts humains de la session, dans l'ordre du fichier. */
+    public List<Echange.Prompt> prompts() {
+        return echanges.stream()
+                .filter(Echange.Prompt.class::isInstance)
+                .map(Echange.Prompt.class::cast)
+                .toList();
+    }
+}
