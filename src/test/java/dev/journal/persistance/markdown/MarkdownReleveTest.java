@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.Categorie;
+import dev.journal.domaine.recadrages.Extrait;
 import dev.journal.domaine.recadrages.Motif;
 import dev.journal.domaine.recadrages.MotifMesure;
 import dev.journal.domaine.recadrages.Occurrence;
@@ -160,7 +161,7 @@ class MarkdownReleveTest {
 
                 1. Refus · hook h1 — 1 session, 1 occurrence, dev-journal
                 2. Refus · hook h2 — 1 session, 1 occurrence, dev-journal
-                """).contains("10. Refus · hook h10 — ").doesNotContain("hook h11 — ");
+                """).contains("10. Refus · hook h10 — ").doesNotContain("11. Refus · hook h11");
     }
 
     @Test
@@ -170,6 +171,37 @@ class MarkdownReleveTest {
                 mesure(Categorie.REFUS, "hook h2", 1, refus("S2", 1))));
 
         assertThat(texte).contains("1. Refus · hook h1 — ", "2. Refus · hook h2 — ").doesNotContain("3. ");
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : une catégorie liste ses motifs, chacun avec sa récurrence puis ses occurrences situées (ajouté en route)")
+    void motif_et_occurrences_situees() {
+        Occurrence premier = refus("S1", 1);
+        Occurrence second = refus("S2", 2);
+        MotifMesure motif = mesure(Categorie.REFUS, "hook bloquer-rm", 1, premier, second);
+
+        String texte = markdown.mettreEnForme(avecMotifs(List.of(motif), extrait(premier), extrait(second)));
+
+        assertThat(texte).contains("""
+                ## Refus
+
+                ### hook bloquer-rm — 2 occurrences, 2 sessions, 1 semaine, dev-journal
+
+                - 2026-12-10 10:00 · dev-journal · Titre de S1 (`S1`) · `%s`, ligne 1 · Bash `rm -rf docs` \
+                · hook bloquer-rm · « interdit »
+                - 2026-12-10 10:00 · dev-journal · Titre de S2 (`S2`) · `%s`, ligne 2 · Bash `rm -rf docs` \
+                · hook bloquer-rm · « interdit »
+                """.formatted(Path.of("C:/sessions/S1.jsonl"), Path.of("C:/sessions/S2.jsonl")));
+    }
+
+    private static Extrait extrait(Occurrence occurrence) {
+        return new Extrait(occurrence, Optional.of(DEV_JOURNAL), occurrence.session(),
+                "Titre de " + occurrence.session(), LocalDateTime.of(2026, 12, 10, 10, 0), Optional.empty());
+    }
+
+    private static Releve avecMotifs(List<MotifMesure> motifs, Extrait... extraits) {
+        return new Releve(QUATRE_SEMAINES, 3, 1, Optional.empty(), 0, 0, List.of(), List.of(), List.of(),
+                Map.of(DEV_JOURNAL, "dev-journal"), motifs, List.of(extraits));
     }
 
     private static final Projet DEV_JOURNAL = new Projet(Path.of("D:/dev/claude/dev-journal"));

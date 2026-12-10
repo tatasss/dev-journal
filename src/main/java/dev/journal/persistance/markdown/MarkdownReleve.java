@@ -2,20 +2,32 @@ package dev.journal.persistance.markdown;
 
 import dev.journal.application.recadrages.port.MiseEnFormeReleve;
 import dev.journal.domaine.recadrages.Categorie;
+import dev.journal.domaine.recadrages.Extrait;
 import dev.journal.domaine.recadrages.Masquage;
 import dev.journal.domaine.recadrages.MotifMesure;
+import dev.journal.domaine.recadrages.Occurrence;
 import dev.journal.domaine.recadrages.Periode;
+import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.Recurrence;
 import dev.journal.domaine.recadrages.Releve;
+import dev.journal.domaine.recadrages.Resultat;
+import dev.journal.domaine.recadrages.Signal;
+import dev.journal.domaine.recadrages.Trace;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 
 /** Relevé des recadrages au format markdown (format : docs/tech/recadrages.md). */
 public final class MarkdownReleve implements MiseEnFormeReleve {
 
+    private static final String INCONNU = "inconnu";
+    private static final String INCONNUE = "inconnue";
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm");
 
     @Override
@@ -44,9 +56,77 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
         synthese(texte, releve);
         premiersMotifs(texte, releve);
         for (Categorie categorie : Categorie.values()) {
-            texte.append("\n## ").append(categorie.titre()).append("\n\naucun\n");
+            categorie(texte, releve, categorie);
         }
         return texte.toString();
+    }
+
+    /** Une catégorie : chacun de ses motifs, avec sa récurrence puis ses occurrences ; « aucun » sans motif. */
+    private static void categorie(StringBuilder texte, Releve releve, Categorie categorie) {
+        texte.append("\n## ").append(categorie.titre()).append("\n");
+        List<MotifMesure> motifs = releve.motifs().stream()
+                .filter(mesure -> mesure.motif().categorie() == categorie).toList();
+        if (motifs.isEmpty()) {
+            texte.append("\naucun\n");
+        }
+        Map<Occurrence, Extrait> extraits = new HashMap<>();
+        releve.extraits().forEach(extrait -> extraits.put(extrait.occurrence(), extrait));
+        for (MotifMesure mesure : motifs) {
+            Recurrence recurrence = mesure.recurrence();
+            texte.append("\n### ").append(libelle(mesure)).append(" — ")
+                    .append(compte(recurrence.occurrences(), "occurrence")).append(", ")
+                    .append(compte(recurrence.sessions(), "session")).append(", ")
+                    .append(compte(recurrence.semaines(), "semaine")).append(", ")
+                    .append(recurrence.portee(releve.nomsDesProjets())).append("\n\n");
+            for (Trace trace : mesure.motif().traces()) {
+                if (trace instanceof Occurrence occurrence && extraits.containsKey(occurrence)) {
+                    texte.append("- ").append(situation(extraits.get(occurrence), releve)).append(" · ")
+                            .append(detail(occurrence)).append("\n");
+                }
+            }
+        }
+    }
+
+    /** RG-0010 : date et heure locales, projet, session (titre et identifiant), fichier et ligne. */
+    private static String situation(Extrait extrait, Releve releve) {
+        Position position = extrait.occurrence().position();
+        return MOMENT.format(extrait.moment()) + " · "
+                + extrait.projet().map(releve.nomsDesProjets()::get).orElse(INCONNU) + " · "
+                + masque(extrait.titreSession()) + " (`" + extrait.idSession() + "`) · `" + position.fichier()
+                + "`, ligne " + position.ligne();
+    }
+
+    /** Ce que dit le signal de l'occurrence. */
+    private static String detail(Occurrence occurrence) {
+        return switch (occurrence.signal()) {
+            case Signal.Refus refus -> outil(refus.outil()) + " · " + raison(refus.refus()) + " · "
+                    + guillemets(refus.refus().message());
+            default -> "";
+        };
+    }
+
+    /** {@code Bash `git status`} ; l'outil et sa cible « inconnue » s'ils manquent (RG-0012). */
+    private static String outil(Optional<Signal.Outil> outil) {
+        return outil.map(connu -> connu.nom() + " `" + connu.cible().map(MarkdownReleve::masque).orElse(INCONNUE)
+                + "`").orElse("outil inconnu");
+    }
+
+    /** L'origine du refus et sa raison : hook, catégorie du classifieur. */
+    private static String raison(Resultat.Refus refus) {
+        return switch (refus.origine()) {
+            case HOOK -> "hook " + refus.hook().orElse(INCONNU);
+            case CLASSIFIEUR -> "classifieur, catégorie " + refus.categorie().orElse(INCONNUE);
+            case VERIFICATION_SECURITE, UTILISATEUR -> refus.origine().libelle();
+        };
+    }
+
+    /** Un texte cité, masqué, entre guillemets ; « inconnue » s'il manque (RG-0012). */
+    private static String guillemets(Optional<String> texte) {
+        return texte.map(connu -> "« " + masque(connu) + " »").orElse("raison « inconnue »");
+    }
+
+    private static String masque(String texte) {
+        return Masquage.masquer(texte).texte();
     }
 
     /** RG-0011 : par catégorie, motifs, occurrences, sessions et projets distincts (une session comptée une fois). */
