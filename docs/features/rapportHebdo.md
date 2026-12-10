@@ -292,7 +292,7 @@ illisible » ou « N fichiers de session illisibles » ; rien si aucun.
 
 ### rapportHebdo-RG-0010 — Fichier de rapport
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Chaque rapport est écrit dans un fichier markdown, un par projet et par
 semaine, nommé d'après la date de fin de la semaine (`AAAA-MM-JJ.md`). Tous les rapports sont
@@ -603,3 +603,5 @@ rapportHebdo-FONC-02.)
 - 2026-12-10 : RG-0010 revalidée par l'utilisateur (réservation des noms en
   `_`, CA-06) ; réimplémentée sur `feat/recadrages`, fonctionnalité
   demandeuse (scénario CA-06 vert, 38/38).
+- 2026-12-10 : RG-0010 vérifiée par l'utilisateur après les revues technique
+  (TECH-20 accepté) et fonctionnelle (aucun constat).
