@@ -37,9 +37,10 @@ public final class JsonlSourceJournaux implements SourceJournaux {
             List.of("command", "file_path", "notebook_path", "path", "pattern", "url", "query");
     /**
      * RG-0014 : première ligne du résultat d'une commande shell terminée en échec. Un code Windows peut dépasser un
-     * int (3221225477) ; au-delà de 18 chiffres, ce n'est plus un code de sortie (recadrages-TECH-02).
+     * int (3221225477) ou être négatif (-1073741819, recadrages-TECH-13) ; au-delà de 18 chiffres, ce n'est plus un
+     * code de sortie (recadrages-TECH-02).
      */
-    private static final Pattern EXIT_CODE = Pattern.compile("\\AExit code (\\d{1,18})(?!\\d)");
+    private static final Pattern EXIT_CODE = Pattern.compile("\\AExit code (-?\\d{1,18})(?!\\d)");
     /** RG-0004 : catégorie du classifieur, « Reason: [catégorie] … ». */
     private static final Pattern CATEGORIE_CLASSIFIEUR = Pattern.compile("Reason: \\[([^\\]]*)\\]");
     /** RG-0004 : dernier argument de la commande du hook, entre guillemets ou non. */

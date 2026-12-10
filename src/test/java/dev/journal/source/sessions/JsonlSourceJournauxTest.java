@@ -443,6 +443,16 @@ class JsonlSourceJournauxTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0014 : un code de sortie négatif (-1073741819) donne une commande en échec (recadrages-TECH-13)")
+    void code_de_sortie_negatif() throws IOException {
+        ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "outil.exe"),
+                resultat("2026-12-10T09:01:30Z", "toolu_1", true, "Exit code -1073741819\nAccès refusé"));
+
+        assertThat(resultats()).extracting(Echange.ResultatOutil::resultat)
+                .containsExactly(new Resultat.EchecCommande(-1_073_741_819L, Optional.of("Accès refusé")));
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0014 : la première ligne de sortie est la première ligne non vide après la ligne Exit code")
     void premiere_ligne_de_sortie() throws IOException {
         ecrireSession(entree("attachment"), appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test"),

@@ -245,6 +245,7 @@ Lecture (`JsonlSourceJournaux`) :
 
 - `Exit code 1` suivi de la sortie donne une commande en échec de code 1
 - un code de sortie Windows au-delà d'un int (`Exit code 3221225477`) donne une commande en échec, sans faire échouer la lecture (ajouté en revue technique, recadrages-TECH-02)
+- un code de sortie négatif (`Exit code -1073741819`) donne une commande en échec (non observé, accepté par l'utilisateur ; ajouté en revue technique, recadrages-TECH-13)
 - la première ligne de sortie est la première ligne non vide après la ligne `Exit code`
 - une sortie dont les lignes se terminent par `\r\n` donne une première ligne sans `\r`
 - un résultat `Exit code 0` en erreur n'est pas une commande en échec (non observé ; traité comme erreur d'outil)
