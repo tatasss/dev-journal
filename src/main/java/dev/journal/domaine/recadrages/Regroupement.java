@@ -24,6 +24,12 @@ public final class Regroupement {
         }
         List<Motif> motifs = new ArrayList<>();
         parCle.forEach((cle, traces) -> motifs.add(new Motif(categories.get(cle), cle, traces)));
+        for (InstructionsRepetees.Groupe groupe : groupes) {
+            Position premier = groupe.prompts().getFirst().prompt().position();
+            motifs.add(new Motif(Categorie.INSTRUCTION_REPETEE,
+                    Categorie.INSTRUCTION_REPETEE + " · " + premier.fichier() + ":" + premier.ligne(),
+                    List.copyOf(groupe.prompts())));
+        }
         for (RevertDuProjet revert : reverts) {
             motifs.add(new Motif(Categorie.REVERT, Categorie.REVERT + " · " + revert.revert().commit().hash(),
                     List.of(revert)));

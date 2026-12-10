@@ -1,6 +1,7 @@
 package dev.journal.domaine.recadrages;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import dev.journal.domaine.Commit;
 import dev.journal.domaine.CommitDetaille;
@@ -123,6 +124,26 @@ class RegroupementTest {
         assertThat(Regroupement.motifs(List.of(texte1, texte2, interruption1, interruption2), List.of(),
                 List.of(revert1, revert2))).extracting(Motif::traces).containsExactly(List.of(texte1),
                 List.of(texte2), List.of(interruption1), List.of(interruption2), List.of(revert1), List.of(revert2));
+    }
+
+    @Test
+    @DisplayName("recadrages-RG-0009 : chaque groupe d'instructions répétées est un motif, de ses prompts")
+    void un_motif_par_groupe() {
+        InstructionsRepetees.Candidat a = candidat("S1", 1, "lance les tests avant chaque commit");
+        InstructionsRepetees.Candidat b = candidat("S2", 2, "lance bien les tests avant chaque commit");
+        InstructionsRepetees.Candidat c = candidat("S3", 3, "écris en français dans la documentation");
+        InstructionsRepetees.Candidat d = candidat("S4", 4, "écris toujours en français dans la documentation");
+
+        assertThat(Regroupement.motifs(List.of(), List.of(new InstructionsRepetees.Groupe(List.of(a, b)),
+                new InstructionsRepetees.Groupe(List.of(c, d))), List.of()))
+                .extracting(Motif::categorie, Motif::traces)
+                .containsExactly(tuple(Categorie.INSTRUCTION_REPETEE, List.of(a, b)),
+                        tuple(Categorie.INSTRUCTION_REPETEE, List.of(c, d)));
+    }
+
+    private static InstructionsRepetees.Candidat candidat(String session, int ligne, String texte) {
+        return new InstructionsRepetees.Candidat(session, new Echange.Prompt(DIX_DECEMBRE.plusSeconds(ligne),
+                Optional.of("u" + ligne), new Position(Path.of(session + ".jsonl"), ligne), texte));
     }
 
     private static Occurrence recadrage(String session, int ligne) {

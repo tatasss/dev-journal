@@ -320,6 +320,7 @@ Clés (`Regroupement`, domaine) :
 - deux erreurs de même message sur deux outils différents forment deux motifs
 - deux commandes en échec de même programme forment un motif, quels que soient leurs codes de sortie
 - chaque recadrage, interruption et revert est son propre motif
+- chaque groupe d'instructions répétées est un motif, de ses prompts (ajouté en route)
 
 Récurrence :
 
