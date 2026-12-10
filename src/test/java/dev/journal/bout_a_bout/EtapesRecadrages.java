@@ -204,6 +204,22 @@ public class EtapesRecadrages {
         texteUtilisateur(derniereSession, "[Request interrupted by user for tool use]");
     }
 
+    @Étantdonné("l'utilisateur arrête cette commande depuis la liste des tâches de l'application")
+    public void l_utilisateur_arrete_cette_commande_depuis_les_taches() throws IOException {
+        // Forme observée (docs/session-format.md, session d'essai du 2026-12-10) : Exit code 137, puis une
+        // notification de tâche killed portant l'identifiant de l'appel, sans [Request interrupted …].
+        resultat(derniereSession, true, "Exit code 137\n[INFO] Building dev-journal", null);
+        ObjectNode notification = JSON.createObjectNode().put("type", "queue-operation").put("operation", "enqueue")
+                .put("sessionId", monde.idDe(derniereSession))
+                .put("timestamp", DateTimeFormatter.ISO_INSTANT.format(
+                        suivant(derniereSession).atZone(monde.zone).toInstant()))
+                .put("content", "<task-notification>\n<task-id>b1</task-id>\n<tool-use-id>"
+                        + derniersAppels.get(derniereSession) + "</tool-use-id>\n<status>killed</status>\n"
+                        + "<summary>stopped by the user or by the app connected to this session</summary>\n"
+                        + "</task-notification>");
+        monde.ajouter(derniereSession, notification);
+    }
+
     @Étantdonné("l'utilisateur interrompt Claude pendant sa réponse")
     public void l_utilisateur_interrompt_la_reponse() throws IOException {
         texteUtilisateur(derniereSession, "[Request interrupted by user]");

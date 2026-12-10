@@ -110,6 +110,18 @@ Fonctionnalité: Relevé des recadrages
       Et le prompt « pas le build complet, juste les tests » est rattaché à cette interruption
       Et le relevé ne liste pas « pas le build complet, juste les tests » parmi les recadrages par le texte
 
+    @recadrages-RG-0003-CA-01
+    Scénario: Une commande arrêtée depuis la liste des tâches, suivie d'un prompt
+      Étant donné une session "S1" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "S1" contient le prompt humain « vérifie que tout passe » le jeudi 10 décembre 2026 à 10:00
+      Et dans la session "S1", Claude lance la commande « mvnw verify »
+      Et l'utilisateur arrête cette commande depuis la liste des tâches de l'application
+      Et la session "S1" contient le prompt humain « pas le build complet, juste les tests » le jeudi 10 décembre 2026 à 10:05
+      Quand je lance le relevé des 4 semaines se terminant le 13 décembre 2026
+      Alors le relevé liste une interruption de la session "S1" pendant la commande « mvnw verify »
+      Et le prompt « pas le build complet, juste les tests » est rattaché à cette interruption
+      Et le relevé ne liste pas « pas le build complet, juste les tests » parmi les recadrages par le texte
+
     @recadrages-RG-0003-CA-02
     Scénario: Une interruption pendant une réponse, sans prompt ensuite
       Étant donné une session "S1" lancée depuis "D:\dev\claude\dev-journal"
@@ -160,6 +172,17 @@ Fonctionnalité: Relevé des recadrages
       Et la session "S1" contient le prompt humain « vérifie que tout passe » le jeudi 10 décembre 2026 à 10:00
       Et dans la session "S1", Claude lance la commande « mvnw verify »
       Et l'utilisateur arrête cette commande
+      Quand je lance le relevé des 4 semaines se terminant le 13 décembre 2026
+      Alors le relevé liste une interruption de la session "S1" pendant la commande « mvnw verify »
+      Et le relevé ne liste aucune erreur d'outil
+      Et le relevé ne liste aucune commande en échec
+
+    @recadrages-RG-0005-CA-02
+    Scénario: Une commande arrêtée depuis la liste des tâches n'est ni une erreur ni une commande en échec
+      Étant donné une session "S1" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "S1" contient le prompt humain « vérifie que tout passe » le jeudi 10 décembre 2026 à 10:00
+      Et dans la session "S1", Claude lance la commande « mvnw verify »
+      Et l'utilisateur arrête cette commande depuis la liste des tâches de l'application
       Quand je lance le relevé des 4 semaines se terminant le 13 décembre 2026
       Alors le relevé liste une interruption de la session "S1" pendant la commande « mvnw verify »
       Et le relevé ne liste aucune erreur d'outil
