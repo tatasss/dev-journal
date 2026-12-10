@@ -432,3 +432,23 @@ Choix proposé :
 Écarté : ajouter les deux champs à `Commit` avec un `equals` réduit ;
 adapter le test de rapportHebdo ; un second port propre à recadrages (même
 commande git, même adaptateur, deux interfaces pour une seule source).
+
+## D-0026 — Complexité du code mesurée par PMD dans le build
+
+**Statut :** proposée
+
+Contexte : recadrages-FONC-07. Le code hors domaine avait des méthodes d'une
+centaine de lignes et des `if` imbriqués dans deux boucles, sans que le build
+le signale. Une mesure ponctuelle avec PMD 7 en a trouvé 30 ; corrigés par
+refactor, ils peuvent revenir.
+Choix proposé :
+- `maven-pmd-plugin` (3.28.0, compatible Java 25) branché sur `verify`
+  (`pmd:check`, échec du build au premier constat), sur `src/main/java`.
+- Règles limitées à la complexité, dans un fichier `pmd-regles.xml` à la
+  racine : `CognitiveComplexity` (seuil 10 par méthode),
+  `CyclomaticComplexity` (8 par méthode), `NcssCount` (20 par méthode),
+  `AvoidDeeplyNestedIfStmts` (2), `NPathComplexity` (50).
+- Pas d'exclusion par annotation : un dépassement se corrige ou se discute.
+Écarté : SonarQube (serveur à faire tourner, hors de portée d'un CLI
+local) ; Checkstyle (style plus que complexité) ; le jeu de règles complet
+de PMD (bruit, conventions contraires au projet).

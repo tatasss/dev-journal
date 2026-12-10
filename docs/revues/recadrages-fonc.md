@@ -16,7 +16,7 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 1 | 0 | 0 | 0 |
-| mineur | 2 | 3 | 0 | 0 |
+| mineur | 3 | 3 | 0 | 0 |
 
 ## Constats
 
@@ -162,6 +162,35 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
 - **Décision :** accepté par l'utilisateur le 2026-12-10 ; format et RG
   inchangés.
 - **Décision importante requise :** non.
+
+### recadrages-FONC-07 — Code hors domaine peu découpé : méthodes longues et imbrications profondes
+
+- **Gravité :** mineur
+- **Catégorie :** lisibilite
+- **Localisation :** `MarkdownReleve` (`categorie` : trois `if` dans deux
+  boucles), `JsonlSourceJournaux.lire` (une centaine de lignes),
+  `ProduireReleve`, `JsonlSourceSessions.lire`, `LectureJsonl.parcourir`,
+  `ConfigurationProperties` ; dans le domaine, `Programme`, `Detection`,
+  `Contexte`, `InstructionsRepetees`
+- **Constat :** signalé par l'utilisateur à la relecture du code. Mesure
+  ponctuelle avec PMD 7 (complexité cognitive > 10, cyclomatique > 8,
+  NCSS > 20 par méthode, `if` imbriqués > 2, NPath > 50), hors build :
+  30 constats avant, 0 après.
+- **Correction :** refactors sans changement de comportement, un commit par
+  classe ou groupe de classes (020f8b9, 929ae73, eb13e4d, aa937cf, dc0a608,
+  8845362, 81eff74, et le dernier pour `InstructionsRepetees`) : classes
+  extraites (`LectureJournal`, `LectureResultat`, `LectureSession`,
+  `SessionsAnalysees`, `ModeDEmploi`, `Synthese`, `Libelles`,
+  `LignesDeTrace`, `Textes`, `Nombres`), `switch` exhaustifs sur les types
+  scellés. Tests et scénarios inchangés et verts ; relevé réel produit
+  avant et après identique octet pour octet. Code partagé avec rapportHebdo
+  (`LectureJsonl`, `JsonlSourceSessions`, `ConfigurationProperties`) sous
+  D-0022, tests de rapportHebdo inchangés.
+- **Preuve :** mesure PMD (non démontré par un test : constat de lisibilité).
+- **Décision :** correction demandée par l'utilisateur le 2026-12-10 (« refacto
+  le plus possible »). Pour que ça ne revienne pas : D-0026 proposée (PMD dans
+  le build).
+- **Décision importante requise :** oui pour D-0026, en attente.
 
 ## Fidélité des scénarios (revue fonctionnelle)
 
