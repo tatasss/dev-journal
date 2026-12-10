@@ -66,7 +66,7 @@ nom de son signal principal, mais relève aussi des signaux qui n'en sont pas.
 
 ### recadrages-RG-0001 — Période et projets analysés
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Le relevé porte sur tous les projets à la fois. Il couvre une période de
 plusieurs semaines consécutives, au sens de rapportHebdo-RG-0001 ; 4 par
@@ -108,7 +108,7 @@ lecteur voie si la période est couverte en entier.
 
 ### recadrages-RG-0002 — Recadrage par le texte
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Un prompt humain est un recadrage quand il n'est pas le premier prompt humain
 de sa session et qu'il contient au moins un marqueur de recadrage. Une session
@@ -161,7 +161,7 @@ lecture des extraits, et le mode d'emploi du relevé l'en avertit (Q3).
 
 ### recadrages-RG-0003 — Interruption
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Une interruption est un arrêt de Claude par l'utilisateur pendant qu'il
 répond ou qu'il exécute un outil. Le relevé indique ce que Claude faisait
@@ -187,7 +187,7 @@ seconde fois comme recadrage, même s'il contient un marqueur.
 
 ### recadrages-RG-0004 — Refus d'outil
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Un refus est une action de Claude bloquée avant d'être exécutée : par un hook,
 par le classifieur du mode automatique, par une vérification de sécurité ou
@@ -214,7 +214,7 @@ erreur.
 
 ### recadrages-RG-0005 — Erreur d'outil
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Une erreur d'outil est un appel d'outil que l'outil n'a pas pu exécuter :
 fichier introuvable, texte à remplacer introuvable, fichier non lu avant
@@ -238,7 +238,7 @@ indique l'outil, sa cible et le message d'erreur.
 
 ### recadrages-RG-0006 — Instruction répétée
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Un mot est une suite de lettres et de chiffres : tout autre caractère
 (ponctuation, apostrophe, trait d'union) sépare deux mots ; « montre-moi »
@@ -288,7 +288,7 @@ relevé donne tous les prompts du groupe. Les seuils (4 mots, 60 %,
 
 ### recadrages-RG-0007 — Session reprise
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Une session reprise, dupliquée, vidée ou lancée depuis une autre par Claude
 Code peut recopier des entrées de la session d'origine ; la copie garde le
@@ -308,7 +308,7 @@ moment, lui, en est une.
 
 ### recadrages-RG-0008 — Revert
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Dans le dépôt git de chaque projet analysé (RG-0001), un commit dont la date
 d'auteur est dans la période (comme rapportHebdo-RG-0008) est un revert quand son message contient la mention d'annulation que produit
@@ -334,7 +334,7 @@ projet sans dépôt git n'a pas de reverts.
 
 ### recadrages-RG-0009 — Motif et récurrence
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Les occurrences sont regroupées en motifs (Q8, Q9) :
 - refus : même origine et même raison : le même hook, la même catégorie du
@@ -374,7 +374,7 @@ plus récente d'abord.
 
 ### recadrages-RG-0010 — Contexte d'une occurrence
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Chaque occurrence liée à une session indique : le projet, l'identifiant et le
 titre de la session (rapportHebdo-RG-0007), la date et l'heure, le chemin du
@@ -409,7 +409,7 @@ paramètre (Q10). Les secrets sont masqués (RG-0015).
 
 ### recadrages-RG-0011 — Fichier de relevé
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Le relevé est écrit dans un fichier markdown du sous-dossier `_recadrages` du
 dossier central (rapportHebdo-RG-0010), nommé d'après la date de fin de la
@@ -482,7 +482,7 @@ est présente avec la mention « aucun », pour que le lecteur sache qu'elle a
 
 ### recadrages-RG-0012 — Tolérance au format
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Les règles de rapportHebdo-RG-0009 s'appliquent : types et champs inconnus
 ignorés, ligne illisible ignorée et comptée, fichier de session illisible
@@ -506,7 +506,7 @@ relevé avec ce qu'on sait, l'information manquante étant indiquée comme
 
 ### recadrages-RG-0013 — Lancement
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Le relevé est produit à la demande de l'utilisateur, seulement. Le lancement
 programmé de rapportHebdo-RG-0012 ne le produit pas, et les semaines passées
@@ -527,7 +527,7 @@ ne sont pas rattrapées (Q13).
 
 ### recadrages-RG-0014 — Commande en échec
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Une commande en échec est une commande shell lancée par Claude qui s'exécute
 et se termine avec un code de sortie non nul (test rouge, build cassé,
@@ -577,7 +577,7 @@ commande, ramené au nom du fichier sans chemin ni extension (`.cmd`, `.exe`,
 
 ### recadrages-RG-0015 — Masquage des secrets
 
-**Statut :** validée
+**Statut :** vérifiée
 
 Les extraits recopient des textes écrits par l'utilisateur ou par les outils,
 qui peuvent contenir un secret collé par erreur. Avant d'écrire le relevé,
@@ -697,3 +697,5 @@ Une question non résolue bloque les RG qu'elle cite.
   RG-0014-CA-04, à l'issue du cadrage technique (recadrages Q-T3, accord de
   l'utilisateur) ; repassée en brouillon.
 - 2026-12-10 : RG-0014 revalidée par l'utilisateur.
+- 2026-12-10 : revue fonctionnelle (`docs/revues/recadrages-fonc.md`) ;
+  RG-0001 à RG-0015 vérifiées par l'utilisateur.

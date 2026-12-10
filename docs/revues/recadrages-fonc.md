@@ -218,4 +218,6 @@ dans le dossier central de l'utilisateur ; rien n'en est recopié ici.
   son commentaire `rem` contient des lettres accentuées en UTF-8, que `cmd`
   lit mal. Sans effet sur le résultat. À corriger à part (règle 13).
 
-Jugement de l'utilisateur (juste, lisible, utile) : à recueillir.
+Jugement de l'utilisateur, le 2026-12-10 : relevé accepté après la
+correction de FONC-04 et les décisions ci-dessus ; RG-0001 à RG-0015 passées
+à `vérifiée` par l'utilisateur (« Oui, toutes vérifiées »).
