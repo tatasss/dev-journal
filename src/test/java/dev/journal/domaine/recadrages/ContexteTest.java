@@ -37,6 +37,29 @@ class ContexteTest {
         assertThat(Contexte.de(journal, new Position(FICHIER, 2), 10).reponse()).isEmpty();
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0010 : un recadrage cite les outils appelés depuis le prompt humain précédent, dans l'ordre")
+    void outils_depuis_le_prompt_precedent() {
+        JournalSession journal = journal(
+                appel(1, "Read", "src/Ancien.java"),
+                prompt(2, "renomme la classe Semaine"),
+                appel(3, "Edit", "src/Semaine.java"),
+                appel(4, "Bash", "mvnw test"),
+                reponse(5, "J'ai renommé la classe en SemaineForfait."),
+                prompt(6, "non, garde le nom Semaine"));
+
+        Contexte contexte = Contexte.de(journal, new Position(FICHIER, 6), 10);
+
+        assertThat(contexte.outils()).containsExactly(new Signal.Outil("Edit", "src/Semaine.java"),
+                new Signal.Outil("Bash", "mvnw test"));
+        assertThat(contexte.nombreOutils()).isEqualTo(2);
+    }
+
+    private static Echange.AppelOutil appel(int ligne, String outil, String cible) {
+        return new Echange.AppelOutil(DIX_DECEMBRE.plusSeconds(ligne), Optional.empty(), new Position(FICHIER, ligne),
+                "t" + ligne, outil, cible);
+    }
+
     private static Echange.Prompt prompt(int ligne, String texte) {
         return new Echange.Prompt(DIX_DECEMBRE.plusSeconds(ligne), Optional.empty(), new Position(FICHIER, ligne),
                 texte);

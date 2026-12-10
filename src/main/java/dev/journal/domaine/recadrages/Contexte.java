@@ -1,10 +1,18 @@
 package dev.journal.domaine.recadrages;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** RG-0010 : ce qui précède un recadrage ou une interruption dans sa session. */
-public record Contexte(Optional<String> reponse) {
+/**
+ * RG-0010 : ce qui précède un recadrage ou une interruption dans sa session : la dernière réponse de Claude, et les
+ * outils appelés depuis le prompt humain précédent ({@code nombreOutils} : leur nombre avant limite).
+ */
+public record Contexte(Optional<String> reponse, List<Signal.Outil> outils, int nombreOutils) {
+
+    public Contexte {
+        outils = List.copyOf(outils);
+    }
 
     /** Le contexte de l'entrée de {@code journal} à cette position ; {@code limiteOutils} : outils cités au plus. */
     public static Contexte de(JournalSession journal, Position position, int limiteOutils) {
@@ -19,6 +27,12 @@ public record Contexte(Optional<String> reponse) {
                 reponse = Optional.of(precedente.texte());
             }
         }
-        return new Contexte(reponse);
+        List<Signal.Outil> outils = new ArrayList<>();
+        for (int i = index - 1; i >= 0 && !(echanges.get(i) instanceof Echange.Prompt); i--) {
+            if (echanges.get(i) instanceof Echange.AppelOutil appel) {
+                outils.addFirst(new Signal.Outil(appel.nom(), appel.cible()));
+            }
+        }
+        return new Contexte(reponse, outils, outils.size());
     }
 }
