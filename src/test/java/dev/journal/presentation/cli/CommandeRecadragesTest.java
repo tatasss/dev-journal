@@ -62,6 +62,16 @@ class CommandeRecadragesTest {
         assertThat(lignes.getLast()).endsWith("2026-12-13-4s.md");
     }
 
+    @Test
+    @DisplayName("recadrages-RG-0013 : le lancement programmé ne produit aucun relevé")
+    void programme_sans_releve() {
+        Path dossierCentral = racine.resolve("central");
+
+        lancer(dossierCentral, "programme");
+
+        assertThat(dossierCentral.resolve("rapports").resolve("_recadrages")).doesNotExist();
+    }
+
     private List<String> lancer(Path dossierCentral, String... args) {
         ByteArrayOutputStream ecran = new ByteArrayOutputStream();
         Environnement environnement = new Environnement(
