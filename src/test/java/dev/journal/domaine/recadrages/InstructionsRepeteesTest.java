@@ -23,4 +23,10 @@ class InstructionsRepeteesTest {
     void nombre_de_mots() {
         assertThat(parDefaut.nombreDeMots("lance les tests et montre-moi le résultat, le résultat")).isEqualTo(10);
     }
+
+    @Test
+    @DisplayName("recadrages-RG-0006 : le nombre de mots significatifs (seuil de 4) compte les mots distincts hors mots vides")
+    void nombre_de_mots_significatifs() {
+        assertThat(parDefaut.significatifs("tests TESTS tests, lance le build et le déploiement")).hasSize(4);
+    }
 }
