@@ -74,12 +74,16 @@ public final class InstructionsRepetees {
             if (!pris.contains(ordonnes.get(i))) {
                 List<Candidat> groupe = groupeOuvertPar(ordonnes.get(i), ordonnes.subList(i + 1, ordonnes.size()), pris);
                 pris.addAll(groupe);
-                if (groupe.stream().map(Candidat::session).distinct().count() >= seuils.sessionsMin()) {
-                    groupes.add(new Groupe(groupe));
-                }
+                assezDeSessions(groupe).ifPresent(groupes::add);
             }
         }
         return groupes;
+    }
+
+    /** Le groupe, s'il couvre au moins {@code sessionsMin} sessions. */
+    private Optional<Groupe> assezDeSessions(List<Candidat> groupe) {
+        long sessions = groupe.stream().map(Candidat::session).distinct().count();
+        return sessions >= seuils.sessionsMin() ? Optional.of(new Groupe(groupe)) : Optional.empty();
     }
 
     /** L'ouvreur et les prompts suivants, encore libres, proches de lui. */
