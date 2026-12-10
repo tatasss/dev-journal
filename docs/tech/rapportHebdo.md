@@ -102,7 +102,7 @@ maintenant l'encodage de l'écran comme le reste (rapportHebdo-TECH-11).
 | RG-0010 Fichier | `FichiersDepotRapports` (dont registre des noms de projets) ; `MarkdownMiseEnForme` |
 | RG-0011 Conservation | `ProduireRapport` ; `DepotRapports.lister/supprimer` (rend `false` si empêchée) ; `RapportProduit` ; `Assemblage.afficher` |
 | RG-0012 Programmé | `LancementProgramme` ; tâche Windows (D-0006) ; `JournalEchecs` / `FichierJournalEchecs` (D-0018) |
-| RG-0013 Entrée reprise | `JsonlSourceSessions` (identifiants d'entrées, sessions d'origine) ; `PromptHumain`, `AppelModele`, `Session` ; `EntreesReprises` (domaine) ; `RattachementProjet` (application) — *à valider* |
+| RG-0013 Entrée reprise | `JsonlSourceSessions` (identifiants d'entrées, sessions d'origine) ; `PromptHumain`, `AppelModele`, `Session` ; `EntreesReprises` (domaine) ; `RattachementProjet` (application)  |
 
 La traduction du format JSONL (décrit dans `docs/session-format.md`) reste
 entièrement dans `JsonlSourceSessions` : si Claude Code change de format, seul
@@ -233,8 +233,7 @@ filtrage sur la date d'auteur se fait dans `ProduireRapport`, pas avec
 sans commit : « Aucun commit cette semaine. » ; sans dépôt : `## Commits` puis
 `pas de dépôt git`.
 
-**Entrées reprises (RG-0013, ajout du 2026-12-10, à valider par
-l'utilisateur).** Issu de rapportHebdo-FONC-02.
+**Entrées reprises (RG-0013, ajout du 2026-12-10).** Issu de rapportHebdo-FONC-02.
 
 - *Lecture* (`JsonlSourceSessions`) : un `PromptHumain` porte l'identifiant
   de son entrée (`uuid`) ; un `AppelModele` porte son `requestId`, ou à défaut

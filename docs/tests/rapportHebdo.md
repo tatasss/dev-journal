@@ -1,6 +1,6 @@
 # rapportHebdo — tests unitaires
 
-**Statut :** brouillon
+**Statut :** validée
 
 Fiche : [features/rapportHebdo.md](../features/rapportHebdo.md) ·
 cadrage technique : [tech/rapportHebdo.md](../tech/rapportHebdo.md)
