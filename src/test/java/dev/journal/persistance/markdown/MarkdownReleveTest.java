@@ -50,6 +50,20 @@ class MarkdownReleveTest {
     }
 
     @Test
+    @DisplayName("recadrages-RG-0011 : le mode d'emploi donne les lignes ignorées et les fichiers illisibles, avant l'avertissement")
+    void lecture_des_sessions() {
+        assertThat(markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty(), 2, 0)))
+                .contains("""
+                        Plus ancien prompt humain trouvé : aucun.
+                        Lecture : 2 lignes ignorées, aucun fichier illisible.
+                        Détection heuristique""");
+        assertThat(markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty(), 0, 1)))
+                .contains("Lecture : aucune ligne ignorée, 1 fichier illisible.\n");
+        assertThat(markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty(), 1, 1200)))
+                .contains("Lecture : 1 ligne ignorée, 1 200 fichiers illisibles.\n");
+    }
+
+    @Test
     @DisplayName("recadrages-RG-0011 : le mode d'emploi avertit que la détection est heuristique et contient des faux positifs")
     void avertissement_heuristique() {
         String texte = markdown.mettreEnForme(new Releve(QUATRE_SEMAINES, 12, 3, Optional.empty(), 0, 0));

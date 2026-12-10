@@ -31,6 +31,12 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
                 .append(releve.plusAncienPrompt()
                         .map(instant -> MOMENT.format(instant.atZone(periode.fin().getZone())))
                         .orElse("aucun")).append(".\n")
+                .append("Lecture : ")
+                .append(aucunOuCompte(releve.lignesIgnorees(), "aucune ligne ignorée", "ligne ignorée", "lignes ignorées"))
+                .append(", ")
+                .append(aucunOuCompte(releve.fichiersIllisibles(), "aucun fichier illisible", "fichier illisible",
+                        "fichiers illisibles"))
+                .append(".\n")
                 .append("Détection heuristique : faux positifs possibles, à écarter à la lecture.\n");
         for (Categorie categorie : Categorie.values()) {
             texte.append("\n## ").append(categorie.titre()).append("\n\naucun\n");
@@ -40,8 +46,21 @@ public final class MarkdownReleve implements MiseEnFormeReleve {
 
     /** {@code 1 session}, {@code 1 200 sessions} : chiffres groupés par trois, nom accordé. */
     private static String compte(long nombre, String nom) {
+        return nombre(nombre) + " " + nom + (nombre > 1 ? "s" : "");
+    }
+
+    /** {@code aucune ligne ignorée}, {@code 1 ligne ignorée}, {@code 1 200 lignes ignorées}. */
+    private static String aucunOuCompte(long nombre, String aucun, String singulier, String pluriel) {
+        if (nombre == 0) {
+            return aucun;
+        }
+        return nombre(nombre) + " " + (nombre == 1 ? singulier : pluriel);
+    }
+
+    /** Chiffres groupés par trois, séparés par une espace ordinaire, comme rapportHebdo. */
+    private static String nombre(long nombre) {
         DecimalFormatSymbols symboles = DecimalFormatSymbols.getInstance(Locale.FRENCH);
         symboles.setGroupingSeparator(' ');
-        return new DecimalFormat("#,##0", symboles).format(nombre) + " " + nom + (nombre > 1 ? "s" : "");
+        return new DecimalFormat("#,##0", symboles).format(nombre);
     }
 }
