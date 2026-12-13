@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** RG-0011 : C6, un fichier se modifie avec l'outil d'édition ou d'écriture, jamais par script. */
 public final class C6EcritureParScript {
@@ -12,6 +14,9 @@ public final class C6EcritureParScript {
     public static final C6EcritureParScript PAR_DEFAUT = new C6EcritureParScript();
 
     private static final Set<String> OUTILS_D_ECRITURE = Set.of("Edit", "Write");
+
+    /** Redirection {@code >} ou {@code >>} ; groupe 1 : sa cible. */
+    private static final Pattern REDIRECTION = Pattern.compile(">>?\\s*([^\\s<>&|]+)");
 
     private C6EcritureParScript() {
     }
@@ -60,6 +65,10 @@ public final class C6EcritureParScript {
         boolean enPlace = mots.stream().anyMatch(mot -> mot.equals("-i") || mot.equals("--in-place"));
         if (enPlace && (programme.equals("sed") || programme.equals("perl"))) {
             return Optional.of(new Forme(programme + " -i", List.of(mots.getLast())));
+        }
+        Matcher redirection = REDIRECTION.matcher(segment);
+        if (redirection.find()) {
+            return Optional.of(new Forme(programme + " >", List.of(redirection.group(1))));
         }
         return Optional.empty();
     }

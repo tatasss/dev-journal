@@ -60,6 +60,19 @@ class C6EcritureParScriptTest {
         assertThat(ecart.fichiers()).containsExactly(fichier);
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "cat > docs/f.md | cat > | docs/f.md",
+            "echo x >> docs/f.md | echo > | docs/f.md",
+            "'cat > /tmp/brouillon.md <<''EOF''\n# Titre\nEOF' | cat > | /tmp/brouillon.md"})
+    @DisplayName("conformite-RG-0011 : cat > f, echo x >> f et cat > f <<'EOF' donnent la forme <programme> >, fichier = cible de la redirection")
+    void redirections(String commande, String forme, String fichier) {
+        Ecart ecart = ecartDe(commande.replace("\\n", "\n"));
+
+        assertThat(ecart.forme()).isEqualTo(forme);
+        assertThat(ecart.fichiers()).containsExactly(fichier);
+    }
+
     @Test
     @DisplayName("conformite-RG-0011 : une commande dont Claude Code relève des fichiers modifiés est une occasion, sans forme reconnue")
     void fichiers_releves_sans_forme() {
