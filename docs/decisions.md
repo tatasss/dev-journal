@@ -471,7 +471,7 @@ la phrase de D-0013 sur le cadrage ; le reste de D-0013 est inchangé.
 
 ## D-0028 — conformite : sous-packages, lecture des sessions à côté de celle de recadrages, deux nouveaux ports
 
-**Statut :** proposée
+**Statut :** retenue
 
 Contexte : conformite (`docs/tech/conformite.md`) a besoin de presque tout ce
 que recadrages lit d'une session (appels d'outils, résultats, refus,
