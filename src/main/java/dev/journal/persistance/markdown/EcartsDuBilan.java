@@ -68,7 +68,14 @@ final class EcartsDuBilan {
         ecart.session().ifPresent(session -> texte.append(" · ").append(cite(session.titre())).append(" (`")
                 .append(session.id()).append("`)"));
         ecart.position().ifPresent(position -> texte.append(" · ").append(position(position)));
+        if (!ecart.forme().isEmpty()) {
+            texte.append(" · ").append(ecart.forme());
+        }
         ecart.commande().ifPresent(commande -> texte.append(" · `").append(cite(commande)).append('`'));
+        if (!ecart.fichiers().isEmpty()) {
+            texte.append(" · fichiers : ").append(String.join(", ", ecart.fichiers().stream()
+                    .map(fichier -> "`" + cite(fichier) + "`").toList()));
+        }
     }
 
     /**

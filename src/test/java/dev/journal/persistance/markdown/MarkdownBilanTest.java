@@ -223,6 +223,19 @@ class MarkdownBilanTest {
         assertThat(sectionC5(bilan, markdown)).contains(" · `git add -A⏎git commit -m x⏎git log`\n");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0011 : un écart de C6 affiche sa forme et ses fichiers (ajouté en route)")
+    void ecart_de_c6() {
+        Ecart ecart = new Ecart(Optional.empty(), Optional.of(new Ecart.SessionCitee("S1", "Bilan")),
+                Optional.of(new Position(Path.of("S1.jsonl"), 7)), "sed -i",
+                Optional.of("sed -i 's/a/b/' docs/x.md"), Optional.empty(), List.of("docs/x.md"), List.of());
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(Occasion.ecart(Controle.C6,
+                LocalDateTime.of(2026, 12, 8, 10, 12).atZone(PARIS).toInstant(), ecart)));
+
+        assertThat(markdown.mettreEnForme(bilan)).contains(", ligne 7 · sed -i · `sed -i 's/a/b/' docs/x.md`"
+                + " · fichiers : `docs/x.md`\n");
+    }
+
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
         return new Occasion(controle, LocalDateTime.of(2026, 12, jourDeDecembre, 10, 0).atZone(PARIS).toInstant(),
                 verdict);
