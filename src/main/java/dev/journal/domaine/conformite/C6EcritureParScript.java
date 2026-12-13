@@ -22,6 +22,8 @@ public final class C6EcritureParScript {
     /** Programmes qui écrivent un fichier, la forme étant leur nom (casse ignorée, comme PowerShell). */
     private static final List<String> PROGRAMMES_D_ECRITURE = List.of("tee", "Set-Content", "Add-Content", "Out-File");
 
+    private static final Set<String> PYTHONS = Set.of("python", "python3", "py");
+
     /** Cibles de redirection qui n'écrivent aucun fichier. */
     private static final Set<String> SANS_FICHIER = Set.of("/dev/null", "$null", "NUL");
 
@@ -79,6 +81,9 @@ public final class C6EcritureParScript {
         if (enPlace && (programme.equals("sed") || programme.equals("perl"))) {
             return Optional.of(new Forme(programme + " -i", List.of(mots.getLast())));
         }
+        if (PYTHONS.contains(programme) && surEntreeStandard(mots)) {
+            return Optional.of(new Forme("python sur l'entrée standard", List.of()));
+        }
         Optional<String> ecrivain = PROGRAMMES_D_ECRITURE.stream().filter(programme::equalsIgnoreCase).findFirst();
         if (ecrivain.isPresent()) {
             return Optional.of(new Forme(ecrivain.get(), List.of()));
@@ -90,5 +95,14 @@ public final class C6EcritureParScript {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Python lit son code sur l'entrée standard : argument {@code -}, ou aucun script ni module nommé (heredoc,
+     * redirection {@code <} ou tube). Les mots de redirection ({@code <<'EOF'}, {@code <}) ne sont pas des arguments.
+     */
+    private static boolean surEntreeStandard(List<String> mots) {
+        List<String> arguments = mots.subList(1, mots.size()).stream().filter(mot -> !mot.startsWith("<")).toList();
+        return arguments.contains("-") || arguments.stream().allMatch(argument -> argument.startsWith("-"));
     }
 }

@@ -94,6 +94,17 @@ class C6EcritureParScriptTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"python - <<'EOF'\nopen('a').write('b')\nEOF", "python3 - < s.py", "py -",
+            "cat s.py | python"})
+    @DisplayName("conformite-RG-0011 : python - <<'EOF', python3 -, py -, cat s.py | python : forme « python sur l'entrée standard », sans fichier")
+    void python_sur_l_entree_standard(String commande) {
+        Ecart ecart = ecartDe(commande);
+
+        assertThat(ecart.forme()).isEqualTo("python sur l'entrée standard");
+        assertThat(ecart.fichiers()).isEmpty();
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"grep \"a>b\" docs/f.md", "grep 'si x > 0' docs/f.md",
             "python3 -m outil <<'EOF'\nx > y\nEOF"})
     @DisplayName("conformite-RG-0011 : un > dans une chaîne ou dans le corps d'un heredoc n'est pas une écriture")
