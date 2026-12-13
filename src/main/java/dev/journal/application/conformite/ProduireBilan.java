@@ -14,7 +14,6 @@ import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Action;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
-import dev.journal.domaine.conformite.C2CommitSurRouge;
 import dev.journal.domaine.conformite.CommandeShell;
 import dev.journal.domaine.conformite.CommitDuDepot;
 import dev.journal.domaine.conformite.CommitsDeSession;
@@ -157,7 +156,7 @@ public final class ProduireBilan {
                     .filter(occasion -> periode.contient(occasion.date()))
                     .map(occasion -> situee(occasion, projet, journal)).forEach(occasions::add);
             if (portee.appliquee(Controle.C2, projet)) {
-                C2CommitSurRouge.PAR_DEFAUT.analyser(deLaSession).commitsSansLancement().stream()
+                reglages.c2().analyser(deLaSession).commitsSansLancement().stream()
                         .filter(periode::contient).forEach(commitsSansLancement::add);
             }
         }
@@ -223,7 +222,7 @@ public final class ProduireBilan {
 
     /** Les occasions des contrôles qui portent sur les actions d'une session : C2, C4, C5, C6. */
     private List<Occasion> occasionsDe(List<Action> actions, List<CommitsDeSession.CommitDeSession> commits) {
-        return Stream.of(C2CommitSurRouge.PAR_DEFAUT.occasions(actions), reglages.c4().occasions(actions, commits),
+        return Stream.of(reglages.c2().occasions(actions), reglages.c4().occasions(actions, commits),
                 reglages.c5().occasions(actions), reglages.c6().occasions(actions)).flatMap(List::stream).toList();
     }
 

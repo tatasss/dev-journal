@@ -160,6 +160,8 @@ Reconnaissance (`LancementTests`, motifs par défaut) :
 - `git commit -m "fix: mvnw test en échec"` n'en est pas (message vidé)
 - `cd D:\x && mvnw test | tail -20` en est un
 - une liste de motifs réglée remplace la liste par défaut
+- les motifs sont lus dans `conformite.tests.motifs` (séparés par `\n`), la liste par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
+- les motifs réglés sont appliqués par la production du bilan, à C1 et C2 (`ProduireBilan`) — *ajouté en route*
 
 Issue (`Issue`) :
 

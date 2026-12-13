@@ -2,6 +2,7 @@ package dev.journal.application.conformite;
 
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C1RougeAvantVert;
+import dev.journal.domaine.conformite.C2CommitSurRouge;
 import dev.journal.domaine.conformite.C3FormatDuMessage;
 import dev.journal.domaine.conformite.C4BranchePrincipale;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
@@ -18,7 +19,7 @@ import java.util.Map;
  */
 public record ReglagesConformite(Map<Controle, List<Path>> activations, Map<Controle, List<Path>> exclusions,
                                  int ecartsMax, C5GitAddGlobal c5, C6EcritureParScript c6, C4BranchePrincipale c4,
-                                 C3FormatDuMessage c3, C1RougeAvantVert c1) {
+                                 C3FormatDuMessage c3, C1RougeAvantVert c1, C2CommitSurRouge c2) {
 
     /** Sans réglage : C5 et C6 partout, C1 à C4 nulle part ; 20 écarts listés par contrôle. */
     public static final ReglagesConformite PAR_DEFAUT = new ReglagesConformite(Map.of(), Map.of());
@@ -26,6 +27,13 @@ public record ReglagesConformite(Map<Controle, List<Path>> activations, Map<Cont
     public ReglagesConformite {
         activations = Map.copyOf(activations);
         exclusions = Map.copyOf(exclusions);
+    }
+
+    /** C2 par défaut. */
+    public ReglagesConformite(Map<Controle, List<Path>> activations, Map<Controle, List<Path>> exclusions,
+                              int ecartsMax, C5GitAddGlobal c5, C6EcritureParScript c6, C4BranchePrincipale c4,
+                              C3FormatDuMessage c3, C1RougeAvantVert c1) {
+        this(activations, exclusions, ecartsMax, c5, c6, c4, c3, c1, C2CommitSurRouge.PAR_DEFAUT);
     }
 
     /** C1 par défaut. */

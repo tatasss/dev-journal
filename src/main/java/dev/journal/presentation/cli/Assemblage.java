@@ -14,6 +14,7 @@ import dev.journal.application.recadrages.ProduireReleve;
 import dev.journal.application.recadrages.ReglagesReleve;
 import dev.journal.application.recadrages.ReleveProduit;
 import dev.journal.domaine.conformite.C1RougeAvantVert;
+import dev.journal.domaine.conformite.C2CommitSurRouge;
 import dev.journal.domaine.conformite.C3FormatDuMessage;
 import dev.journal.domaine.conformite.FichiersClasses;
 import dev.journal.domaine.conformite.LancementTests;
@@ -57,6 +58,8 @@ final class Assemblage {
         this.reglagesReleve = new ReglagesReleve(new Marqueurs(configuration.marqueurs()),
                 configuration.motsVides(), configuration.seuilsRepetition(),
                 configuration.limitesExtrait());
+        LancementTests lancements =
+                configuration.motifsTests().map(LancementTests::new).orElse(LancementTests.PAR_DEFAUT);
         this.reglagesConformite =
                 new ReglagesConformite(configuration.projetsActives(), configuration.projetsExclus(),
                         configuration.ecartsMax(),
@@ -71,8 +74,9 @@ final class Assemblage {
                         new C1RougeAvantVert(new FichiersClasses(
                                 configuration.motifsTestC1().orElse(FichiersClasses.MOTIFS_TEST),
                                 configuration.extensionsC1().orElse(FichiersClasses.EXTENSIONS)),
-                                LancementTests.PAR_DEFAUT,
-                                configuration.typesExemptesC1().orElse(C1RougeAvantVert.TYPES_EXEMPTES)));
+                                lancements,
+                                configuration.typesExemptesC1().orElse(C1RougeAvantVert.TYPES_EXEMPTES)),
+                        new C2CommitSurRouge(lancements));
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));

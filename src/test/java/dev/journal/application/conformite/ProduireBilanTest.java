@@ -17,6 +17,7 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C1RougeAvantVert;
+import dev.journal.domaine.conformite.C2CommitSurRouge;
 import dev.journal.domaine.conformite.C3FormatDuMessage;
 import dev.journal.domaine.conformite.FichiersClasses;
 import dev.journal.domaine.conformite.LancementTests;
@@ -401,6 +402,31 @@ class ProduireBilanTest {
 
         assertThat(miseEnForme.recu.occasions(Controle.C1)).extracting(occasion -> occasion.ecart().orElseThrow()
                 .forme()).containsExactly("aucun lancement entre test et code");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : les motifs réglés sont appliqués par la production du bilan, à C1 et C2 (ajouté en route)")
+    void motifs_de_tests_regles() {
+        journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/brouillons")),
+                List.of(prompt(paris(12, 10, 10, 0)), bash(paris(12, 10, 10, 1), "toolu_1", "make check"),
+                        new Echange.ResultatOutil(paris(12, 10, 10, 2), Optional.empty(),
+                                new Position(Path.of("s.jsonl"), 3), "toolu_1",
+                                new Resultat.EchecCommande(1, Optional.empty())),
+                        bash(paris(12, 10, 10, 3), "toolu_2", "git commit -m x"),
+                        reussi(paris(12, 10, 10, 4), "toolu_2")),
+                Set.of(), 0)));
+        LancementTests make = new LancementTests(List.of("\\bmake\\s+check\\b"));
+        ProduireBilan avecMake = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C2, List.of(Path.of("D:/brouillons"))), Map.of(), 20,
+                        C5GitAddGlobal.PAR_DEFAUT, C6EcritureParScript.PAR_DEFAUT, C4BranchePrincipale.PAR_DEFAUT,
+                        C3FormatDuMessage.PAR_DEFAUT, C1RougeAvantVert.PAR_DEFAUT, new C2CommitSurRouge(make)));
+
+        avecMake.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C2)).extracting(Occasion::verdict)
+                .containsExactly(Verdict.ECART);
+        assertThat(miseEnForme.recu.commitsSansLancement()).isZero();
     }
 
     private static HistoriqueCommits historique(Map<Path, List<CommitDuDepot>> commits) {
