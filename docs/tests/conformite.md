@@ -206,6 +206,11 @@ Commits du dépôt (`GitCliCommits`, dépôt temporaire réel) :
 - un message sur plusieurs lignes avec accents est lu entier, en UTF-8
 - la racine de la copie de travail d'un worktree est le worktree lui-même
 
+Dans le bilan :
+
+- les commandes de commit d'une session sont appariées aux commits du dépôt de son projet ; l'écart de C4 cite son commit de session (`ProduireBilan`) — *ajouté en route*
+- un écart de C4 cite le commit de session de sa commande, identifiant court et première ligne ; sans identifiant sinon (`C4BranchePrincipale`, ligne de RG-0013 faite ici) — *ajouté en route*
+
 ## conformite-RG-0012 — Entrées et appels recopiés
 
 Actions (`Actions`) :

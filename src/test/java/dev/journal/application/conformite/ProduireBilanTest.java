@@ -205,6 +205,27 @@ class ProduireBilanTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0005 : les commandes de commit d'une session sont appariées aux commits du dépôt de son projet ; l'écart de C4 cite son commit de session (ajouté en route)")
+    void commit_de_session_cite_par_c4() {
+        depots.add(Path.of("D:/dev/a"));
+        journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/dev/a")),
+                List.of(prompt(paris(12, 10, 10, 0)), bash(paris(12, 10, 10, 5), "toolu_1", "git commit -m x"),
+                        reussi(paris(12, 10, 10, 6), "toolu_1")),
+                Set.of(), 0), Map.of("toolu_1", DetailAppel.AUCUN.avecBranche(Optional.of("master")))));
+        CommitDuDepot commit = new CommitDuDepot("a1b2c3d4", "a1b2c3d", paris(12, 10, 10, 5), paris(12, 10, 10, 5),
+                "feat: a", false, List.of());
+        ProduireBilan avecC4 = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C4, List.of(Path.of("D:/dev/a"))), Map.of()),
+                historique(Map.of(Path.of("D:/dev/a"), List.of(commit))));
+
+        avecC4.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C4)).extracting(occasion -> occasion.ecart().orElseThrow()
+                .commit()).containsExactly(Optional.of(new Ecart.CommitCite(Optional.of("a1b2c3d"), "feat: a")));
+    }
+
+    @Test
     @DisplayName("conformite-RG-0009 : une commande de commit réussie sans commit de session (projet sans dépôt) est une occasion de C4, là où C4 est activé")
     void occasions_de_c4_sans_depot() {
         journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/brouillons")),

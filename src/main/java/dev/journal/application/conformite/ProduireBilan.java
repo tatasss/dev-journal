@@ -149,8 +149,10 @@ public final class ProduireBilan {
         for (JournalSession journal : sessions.journaux()) {
             Optional<Projet> projet = sessions.projet(journal);
             List<Action> deLaSession = actions.de(conformite.get(journal));
-            Stream.concat(occasionsDe(deLaSession).stream(),
-                            occasionsDeC1(journal, projet, deLaSession, portee, commitsDuDepot).stream())
+            List<CommitsDeSession.CommitDeSession> commitsDeSession =
+                    commitsDeSession(projet, deLaSession, portee, commitsDuDepot);
+            Stream.concat(occasionsDe(deLaSession, commitsDeSession).stream(),
+                            occasionsDeC1(journal, projet, deLaSession, portee, commitsDeSession).stream())
                     .filter(occasion -> portee.appliquee(occasion.controle(), projet))
                     .filter(occasion -> periode.contient(occasion.date()))
                     .map(occasion -> situee(occasion, projet, journal)).forEach(occasions::add);
@@ -185,13 +187,14 @@ public final class ProduireBilan {
     }
 
     /**
-     * RG-0006, RG-0005 : C1 porte sur les commits de session d'une session dont le projet l'active ; les commits du
-     * dépôt du projet, lus une fois, sont appariés à ses commandes de commit ; les chemins modifiés sont rapportés à
-     * la racine de sa copie de travail.
+     * RG-0005 : les commits de session d'une session dont le projet active C1 ou C4 ; les commits du dépôt du projet,
+     * lus une fois, sont appariés à ses commandes de commit.
      */
-    private List<Occasion> occasionsDeC1(JournalSession journal, Optional<Projet> projet, List<Action> actions,
-                                         Portee portee, Map<Projet, List<CommitDuDepot>> commitsDuDepot) {
-        if (projet.isEmpty() || !portee.appliquee(Controle.C1, projet)) {
+    private List<CommitsDeSession.CommitDeSession> commitsDeSession(Optional<Projet> projet, List<Action> actions,
+                                                                    Portee portee,
+                                                                    Map<Projet, List<CommitDuDepot>> commitsDuDepot) {
+        if (projet.isEmpty()
+                || !portee.appliquee(Controle.C1, projet) && !portee.appliquee(Controle.C4, projet)) {
             return List.of();
         }
         List<CommitDuDepot> commits = commitsDuDepot.computeIfAbsent(projet.get(),
@@ -201,14 +204,26 @@ public final class ProduireBilan {
                 .map(action -> new CommitsDeSession.CommandeDeCommit(action.appel().id(), action.date(),
                         action.fin(), action.resultat()))
                 .toList();
+        return CommitsDeSession.apparier(commandes, commits);
+    }
+
+    /**
+     * RG-0006 : C1 porte sur les commits de session d'une session dont le projet l'active ; les chemins modifiés sont
+     * rapportés à la racine de sa copie de travail.
+     */
+    private List<Occasion> occasionsDeC1(JournalSession journal, Optional<Projet> projet, List<Action> actions,
+                                         Portee portee, List<CommitsDeSession.CommitDeSession> commitsDeSession) {
+        if (projet.isEmpty() || !portee.appliquee(Controle.C1, projet)) {
+            return List.of();
+        }
         Path repertoire = journal.repertoireLancement().orElseThrow();
-        return reglages.c1().occasions(actions, CommitsDeSession.apparier(commandes, commits),
+        return reglages.c1().occasions(actions, commitsDeSession,
                 historique.racineCopieDeTravail(repertoire).orElse(repertoire));
     }
 
     /** Les occasions des contrôles qui portent sur les actions d'une session : C2, C4, C5, C6. */
-    private List<Occasion> occasionsDe(List<Action> actions) {
-        return Stream.of(C2CommitSurRouge.PAR_DEFAUT.occasions(actions), reglages.c4().occasions(actions),
+    private List<Occasion> occasionsDe(List<Action> actions, List<CommitsDeSession.CommitDeSession> commits) {
+        return Stream.of(C2CommitSurRouge.PAR_DEFAUT.occasions(actions), reglages.c4().occasions(actions, commits),
                 reglages.c5().occasions(actions), reglages.c6().occasions(actions)).flatMap(List::stream).toList();
     }
 
