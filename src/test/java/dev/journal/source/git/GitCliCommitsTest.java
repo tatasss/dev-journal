@@ -42,6 +42,31 @@ class GitCliCommitsTest {
         });
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : les fichiers d'un commit sont ses chemins relatifs à la racine du dépôt ; un merge n'en a pas")
+    void fichiers_d_un_commit() throws Exception {
+        Path depot = creerDepot(dossier.resolve("depot"));
+        commiter(depot, "init", "2026-12-08T10:00:00+01:00", "2026-12-08T10:00:00+01:00");
+        lancerGit(depot, Map.of(), "checkout", "--quiet", "-b", "essai");
+        Files.createDirectories(depot.resolve("src/main/java"));
+        Files.writeString(depot.resolve("src/main/java/Semaine.java"), "class Semaine {}");
+        Files.writeString(depot.resolve("README.md"), "lisez-moi");
+        lancerGit(depot, Map.of(), "add", "src/main/java/Semaine.java", "README.md");
+        commiter(depot, "feat: semaine", "2026-12-08T11:00:00+01:00", "2026-12-08T11:00:00+01:00");
+        lancerGit(depot, Map.of(), "checkout", "--quiet", "-");
+        commiter(depot, "docs: autre", "2026-12-08T12:00:00+01:00", "2026-12-08T12:00:00+01:00");
+        lancerGit(depot, Map.of("GIT_AUTHOR_DATE", "2026-12-08T13:00:00+01:00",
+                "GIT_COMMITTER_DATE", "2026-12-08T13:00:00+01:00"), "merge", "--quiet", "--no-ff", "-m", "Merge", "essai");
+
+        List<CommitDuDepot> commits = git.commits(depot).orElseThrow();
+
+        assertThat(commits).filteredOn(commit -> commit.message().equals("feat: semaine"))
+                .flatExtracting(CommitDuDepot::fichiers)
+                .containsExactlyInAnyOrder("src/main/java/Semaine.java", "README.md");
+        assertThat(commits).filteredOn(CommitDuDepot::merge).hasSize(1).flatExtracting(CommitDuDepot::fichiers)
+                .isEmpty();
+    }
+
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
     private static String commiter(Path depot, String message, String dateAuteur, String dateCommit) throws Exception {
         lancerGit(depot, Map.of("GIT_AUTHOR_DATE", dateAuteur, "GIT_COMMITTER_DATE", dateCommit),

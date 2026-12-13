@@ -20,7 +20,9 @@ public final class GitCliCommits implements HistoriqueCommits {
 
     @Override
     public Optional<List<CommitDuDepot>> commits(Path depot) {
-        return lancer(depot, "-c", "i18n.logOutputEncoding=UTF-8", "log", "--all", FORMAT)
+        // --name-only : fichiers après le dernier champ, un par ligne ; aucun pour un merge (sans -m).
+        return lancer(depot, "-c", "i18n.logOutputEncoding=UTF-8", "-c", "core.quotePath=false",
+                "log", "--all", "--name-only", FORMAT)
                 .map(GitCliCommits::lireCommits);
     }
 
@@ -33,7 +35,8 @@ public final class GitCliCommits implements HistoriqueCommits {
             String[] champs = enregistrement.split("\u001f", 7);
             commits.add(new CommitDuDepot(champs[0], champs[1], OffsetDateTime.parse(champs[2]).toInstant(),
                     OffsetDateTime.parse(champs[3]).toInstant(), champs[5].strip(),
-                    champs[4].strip().split(" ").length > 1, List.of()));
+                    champs[4].strip().split(" ").length > 1,
+                    champs[6].lines().map(String::strip).filter(ligne -> !ligne.isEmpty()).toList()));
         }
         return commits;
     }
