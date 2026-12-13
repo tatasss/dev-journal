@@ -67,4 +67,19 @@ class C1RougeAvantVertTest {
 
         assertThat(verdicts()).containsExactly(Verdict.RESPECT);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0006 : aucun lancement entre le test et le code : « aucun lancement entre test et code »")
+    void aucun_lancement() {
+        edite(TEST);
+        edite(CODE);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(formes()).containsExactly("aucun lancement entre test et code");
+    }
+
+    private List<String> formes() {
+        return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
+                .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
+    }
 }
