@@ -13,16 +13,24 @@ import java.util.Optional;
 
 /** Contenu calculé du bilan de conformité, indépendant de son format (RG-0014). */
 public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
-                    int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions) {
+                    int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions,
+                    int ecartsMax) {
 
     /** Sans réglage de portée : C5 et C6 partout, C1 à C4 nulle part (RG-0002). */
     private static final Portee PORTEE_PAR_DEFAUT = new Portee(Map.of(), Map.of());
 
-    /** RG-0013 : écarts listés par contrôle. */
-    private static final int ECARTS_MAX = 20;
+    /** RG-0013 : écarts listés par contrôle, sans réglage. */
+    public static final int ECARTS_MAX_PAR_DEFAUT = 20;
 
     public Bilan {
         occasions = List.copyOf(occasions);
+    }
+
+    /** Un bilan avec la limite d'écarts par défaut. */
+    public Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
+                 int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions) {
+        this(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees, fichiersIllisibles,
+                portee, occasions, ECARTS_MAX_PAR_DEFAUT);
     }
 
     /** Un bilan avec la portée par défaut. */
@@ -62,14 +70,14 @@ public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses,
                 .sorted(ordre).toList();
     }
 
-    /** RG-0013 : les écarts listés d'un contrôle, les plus récents, au plus 20. */
+    /** RG-0013 : les écarts listés d'un contrôle, les plus récents, au plus {@code ecartsMax}. */
     public List<Occasion> ecartsListes(Controle controle) {
-        return ecarts(controle).stream().limit(ECARTS_MAX).toList();
+        return ecarts(controle).stream().limit(ecartsMax).toList();
     }
 
     /** RG-0013 : le nombre d'écarts d'un contrôle au-delà de la limite, non listés. */
     public int ecartsOmis(Controle controle) {
-        return Math.max(0, ecarts(controle).size() - ECARTS_MAX);
+        return Math.max(0, ecarts(controle).size() - ecartsMax);
     }
 
     /** RG-0003 : les comptes d'un contrôle sur la période. */

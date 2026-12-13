@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -71,5 +72,15 @@ class BilanTest {
         assertThat(bilan.ecartsListes(Controle.C5)).hasSize(20);
         assertThat(bilan.ecartsOmis(Controle.C5)).isEqualTo(5);
         assertThat(new Bilan(QUATRE_SEMAINES, vingtCinq.subList(0, 20)).ecartsOmis(Controle.C5)).isZero();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0013 : une limite réglée remplace 20")
+    void limite_reglee() {
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
+                List.of(ecart(1, "S1", 1), ecart(1, "S1", 2), ecart(1, "S1", 3)), 2);
+
+        assertThat(bilan.ecartsListes(Controle.C5)).hasSize(2);
+        assertThat(bilan.ecartsOmis(Controle.C5)).isEqualTo(1);
     }
 }
