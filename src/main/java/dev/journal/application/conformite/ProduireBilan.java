@@ -13,6 +13,7 @@ import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
 import dev.journal.domaine.conformite.JournalConformite;
 import dev.journal.domaine.conformite.Occasion;
+import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -83,6 +84,9 @@ public final class ProduireBilan {
                 .flatMap(journal -> C5GitAddGlobal.occasions(journal).stream())
                 .filter(occasion -> periode.contient(occasion.date()))
                 .toList();
-        return new Bilan(periode, occasions);
+        // RG-0016 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
+        return new Bilan(periode, sessions.journaux().size(), sessions.projets().size(), sessions.plusAncienPrompt(),
+                sessions.journaux().stream().mapToInt(JournalSession::lignesIgnorees).sum(),
+                lecture.fichiersIllisibles(), occasions);
     }
 }

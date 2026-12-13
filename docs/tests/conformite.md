@@ -53,6 +53,7 @@ Occasions et semaines (`ProduireBilan`) :
 - une occasion est comptée dans la semaine qui contient sa date ; une occasion à l'heure exacte de fin de semaine est dans la semaine suivante
 - sans semaine désignée, la période se termine par la dernière semaine complète (horloge injectée)
 - une date désignée qui n'est pas une fin de semaine est ramenée à la fin de sa semaine
+- le bilan reçoit sessions et projets analysés, plus ancien prompt, lignes ignorées des sessions analysées et fichiers illisibles (ajouté en route)
 
 Commande (`CommandeConformite`) :
 

@@ -43,12 +43,13 @@ class ProduireBilanTest {
             Clock.fixed(LocalDateTime.of(2026, 12, 16, 15, 0).atZone(PARIS).toInstant(), PARIS);
     private final List<JournalConformite> journaux = new ArrayList<>();
     private final List<Path> depots = new ArrayList<>();
+    private int illisibles;
     private final MiseEnFormeEnMemoire miseEnForme = new MiseEnFormeEnMemoire();
     private final DepotEnMemoire depot = new DepotEnMemoire();
     private final RattachementProjet rattachement =
             new RattachementProjet(() -> new LectureSessions(List.of(), 0), new DepotsEnMemoire(depots));
     private final ProduireBilan produireBilan = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
-            () -> new LectureConformite(journaux, 0), rattachement, miseEnForme, depot, Period.ofMonths(3));
+            () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3));
 
     private static Instant paris(int mois, int jour, int heure, int minute) {
         return LocalDateTime.of(2026, mois, jour, heure, minute).atZone(PARIS).toInstant();
@@ -149,6 +150,26 @@ class ProduireBilanTest {
 
         assertThat(produit.supprimes()).isEqualTo(1);
         assertThat(produit.nonSupprimes()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0001 et RG-0016 : le bilan reçoit sessions et projets analysés, plus ancien prompt, lignes ignorées des sessions analysées et fichiers illisibles (ajouté en route)")
+    void chiffres_du_mode_d_emploi() {
+        depots.add(Path.of("D:/dev/claude/dev-journal"));
+        journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/dev/claude/dev-journal")),
+                List.of(prompt(paris(11, 2, 9, 30)), prompt(paris(12, 10, 10, 0))), Set.of(), 2)));
+        journaux.add(new JournalConformite(new JournalSession("S2", Optional.of(Path.of("D:/dev/emploie")),
+                List.of(prompt(paris(10, 1, 10, 0))), Set.of(), 5)));
+        illisibles = 1;
+
+        produireBilan.produire(QUATRE, TREIZE_DECEMBRE);
+
+        Bilan bilan = miseEnForme.recu;
+        assertThat(bilan.sessionsAnalysees()).isEqualTo(1);
+        assertThat(bilan.projetsAnalyses()).isEqualTo(1);
+        assertThat(bilan.plusAncienPrompt()).contains(paris(11, 2, 9, 30));
+        assertThat(bilan.lignesIgnorees()).isEqualTo(2);
+        assertThat(bilan.fichiersIllisibles()).isEqualTo(1);
     }
 
     private static Semaine semaine(int jourDeDecembre) {
