@@ -104,6 +104,12 @@ class C6EcritureParScriptTest {
         assertThat(ecart.fichiers()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0011 : python -c \"…\" donne la forme python -c")
+    void python_c() {
+        assertThat(ecartDe("python -c \"open('a.txt', 'w').write('b')\"").forme()).isEqualTo("python -c");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"grep \"a>b\" docs/f.md", "grep 'si x > 0' docs/f.md",
             "python3 -m outil <<'EOF'\nx > y\nEOF"})

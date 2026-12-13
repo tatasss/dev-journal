@@ -81,8 +81,9 @@ public final class C6EcritureParScript {
         if (enPlace && (programme.equals("sed") || programme.equals("perl"))) {
             return Optional.of(new Forme(programme + " -i", List.of(mots.getLast())));
         }
-        if (PYTHONS.contains(programme) && surEntreeStandard(mots)) {
-            return Optional.of(new Forme("python sur l'entrée standard", List.of()));
+        Optional<Forme> python = PYTHONS.contains(programme) ? formePython(mots) : Optional.empty();
+        if (python.isPresent()) {
+            return python;
         }
         Optional<String> ecrivain = PROGRAMMES_D_ECRITURE.stream().filter(programme::equalsIgnoreCase).findFirst();
         if (ecrivain.isPresent()) {
@@ -95,6 +96,15 @@ public final class C6EcritureParScript {
             }
         }
         return Optional.empty();
+    }
+
+    /** {@code python -c}, ou python sur l'entrée standard ; un script ou un module nommé n'est pas une forme. */
+    private static Optional<Forme> formePython(List<String> mots) {
+        if (mots.contains("-c")) {
+            return Optional.of(new Forme("python -c", List.of()));
+        }
+        return surEntreeStandard(mots) ? Optional.of(new Forme("python sur l'entrée standard", List.of()))
+                : Optional.empty();
     }
 
     /**
