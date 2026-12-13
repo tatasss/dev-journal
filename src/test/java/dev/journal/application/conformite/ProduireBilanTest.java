@@ -15,6 +15,7 @@ import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.C4BranchePrincipale;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
 import dev.journal.domaine.conformite.C6EcritureParScript;
 import dev.journal.domaine.conformite.Controle;
@@ -213,6 +214,26 @@ class ProduireBilanTest {
 
         assertThat(miseEnForme.recu.occasions(Controle.C4)).extracting(Occasion::verdict)
                 .containsExactly(Verdict.ECART);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0009 : la liste de branches réglée de C4 est appliquée (ajouté en route)")
+    void branches_c4_reglees() {
+        journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/brouillons")),
+                List.of(prompt(paris(12, 10, 10, 0)), bash(paris(12, 10, 10, 5), "toolu_1", "git commit -m x"),
+                        new Echange.ResultatOutil(paris(12, 10, 10, 6), Optional.empty(),
+                                new Position(Path.of("s.jsonl"), 3), "toolu_1", new Resultat.Reussi())),
+                Set.of(), 0), Map.of("toolu_1", DetailAppel.AUCUN.avecBranche(Optional.of("master")))));
+        ProduireBilan avecTrunk = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C4, List.of(Path.of("D:/brouillons"))), Map.of(), 20,
+                        C5GitAddGlobal.PAR_DEFAUT, C6EcritureParScript.PAR_DEFAUT,
+                        new C4BranchePrincipale(List.of("trunk"))));
+
+        avecTrunk.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C4)).extracting(Occasion::verdict)
+                .containsExactly(Verdict.RESPECT);
     }
 
     @Test

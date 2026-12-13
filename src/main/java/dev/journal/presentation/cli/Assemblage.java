@@ -12,6 +12,7 @@ import dev.journal.persistance.markdown.MarkdownReleve;
 import dev.journal.application.recadrages.ProduireReleve;
 import dev.journal.application.recadrages.ReglagesReleve;
 import dev.journal.application.recadrages.ReleveProduit;
+import dev.journal.domaine.conformite.C4BranchePrincipale;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
 import dev.journal.domaine.conformite.C6EcritureParScript;
 import dev.journal.domaine.recadrages.Marqueurs;
@@ -57,7 +58,9 @@ final class Assemblage {
                         configuration.argumentsC5().map(C5GitAddGlobal::new).orElse(C5GitAddGlobal.PAR_DEFAUT),
                         new C6EcritureParScript(
                                 configuration.programmesExemptesC6().orElse(C6EcritureParScript.PROGRAMMES_EXEMPTES),
-                                configuration.formesC6().orElse(C6EcritureParScript.FORMES)));
+                                configuration.formesC6().orElse(C6EcritureParScript.FORMES)),
+                        configuration.branchesC4().map(C4BranchePrincipale::new)
+                                .orElse(C4BranchePrincipale.PAR_DEFAUT));
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));

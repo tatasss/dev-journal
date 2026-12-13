@@ -283,6 +283,8 @@ Fichiers affichés :
 - la branche est celle de l'entrée de l'appel, pas celle d'une entrée suivante
 - une liste de branches réglée remplace la liste par défaut
 - une commande réussie qui n'est pas un commit n'est pas une occasion ; `git add f && git commit` l'est — *ajouté en route*
+- la liste est lue dans `conformite.c4.branches`, la liste par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
+- la liste réglée est appliquée par la production du bilan (`ProduireBilan`) — *ajouté en route*
 
 ## conformite-RG-0007 — C2 pas de commit sur un rouge
 
