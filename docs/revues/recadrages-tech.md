@@ -15,7 +15,7 @@ le diff, pour vérifier une RG ou un test cité.
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 4 | 0 | 0 | 0 |
-| mineur | 5 | 4 | 0 | 1 |
+| mineur | 5 | 5 | 0 | 0 |
 
 PIT a laissé 14 mutants non tués dans `domaine` et `application` : 11 sont tués
 par les tests ajoutés (TECH-04) ; 2 sont équivalents et 1 sans couverture
@@ -250,8 +250,16 @@ ea2431e.
   donc le comportement testé est le bon ; c'est la forme simulée qui ne
   correspond pas au mot « reprise ».
 - **Preuve :** non démontré.
-- **Décision :** à discuter, renvoyé par l'utilisateur à la revue
-  fonctionnelle (fidélité des scénarios).
+- **Décision :** accepté par l'utilisateur le 2026-12-13 (voir aussi
+  recadrages-FONC-02). Observé le 2026-12-13 sur les sessions présentes
+  (`docs/session-format.md`) : les 7 liens `resume` désignent la session
+  elle-même ; une reprise continue le même fichier et ne recopie aucune
+  entrée dans une autre session. Un scénario `via: "resume"` qui recopie des
+  entrées serait plus infidèle encore ; le comportement testé (dédoublonnage
+  par `uuid`) est celui des sessions qui recopient réellement (`fork`,
+  `clear`, `launch`). Le mot « reprise » des CA RG-0002-CA-05 et
+  RG-0007-CA-01 reste une imprécision mineure, gardée pour ne pas rouvrir
+  des CA validés.
 - **Décision importante requise :** non
 
 ### recadrages-TECH-13 — Code de sortie négatif lu comme une erreur d'outil

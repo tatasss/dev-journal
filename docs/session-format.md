@@ -81,8 +81,10 @@ heuristiques lexicales ; les reverts viennent de `git log`.
 
 - Une entrée `derived-from` (`sessions[]` : `id` de la session source, `via`)
   relie une session à celle dont elle vient. `via` observés : `launch` (14),
-  `compact` (13), `clear` (11), `resume` (7), `fork` (6). Avec `compact`,
-  `id` est la session elle-même.
+  `compact` (13), `clear` (11), `resume` (7), `fork` (6). Avec `compact` et
+  `resume`, `id` est la session elle-même (`resume` vérifié le 2026-12-13 :
+  7 sur 7) : une session reprise continue le même fichier et ne recopie
+  aucune entrée dans une autre session.
 - Les sessions issues de `fork`, `clear` et `launch` peuvent **recopier** des
   entrées de leur source : même `uuid`, même `timestamp`. 1 462 `uuid` sur
   34 200 apparaissent dans plusieurs fichiers.
