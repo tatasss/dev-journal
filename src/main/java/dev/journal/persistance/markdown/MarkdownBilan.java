@@ -26,7 +26,8 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
         String entete = entete(bilan);
         StringBuilder suite = new StringBuilder("\n## Synthèse\n\n").append(synthese(bilan)).append('\n');
         for (Controle controle : Controle.values()) {
-            suite.append("## ").append(controle).append(' ').append(controle.nom()).append("\n\n");
+            suite.append("## ").append(controle).append(' ').append(controle.nom()).append("\n\n")
+                    .append(section(bilan, controle));
         }
         // Comme recadrages-RG-0015 : la ligne de masquage compte les masques de tout le bilan.
         return entete + ModeDEmploi.masquage(masques(entete + suite)) + suite;
@@ -65,6 +66,23 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
             texte.append(' ').append(caseDu(bilan.taux(controle))).append(" |\n");
         }
         return texte.toString();
+    }
+
+    /** RG-0014 : les chiffres d'un contrôle par semaine et sur la période, puis ses écarts. */
+    private static String section(Bilan bilan, Controle controle) {
+        StringBuilder texte = new StringBuilder("| Semaine | Occasions | Écarts | Indéterminées | Taux |\n"
+                + "| --- | ---: | ---: | ---: | ---: |\n");
+        for (Semaine semaine : bilan.semaines()) {
+            texte.append(ligneDe("au " + semaine.fin().toLocalDate(), bilan.taux(controle, semaine)));
+        }
+        texte.append(ligneDe("Période", bilan.taux(controle))).append("\nÉcarts : aucun.\n\n");
+        return texte.toString();
+    }
+
+    private static String ligneDe(String libelle, Taux taux) {
+        return "| " + libelle + " | " + nombre(taux.occasions()) + " | " + nombre(taux.ecarts()) + " | "
+                + nombre(taux.indeterminees()) + " | "
+                + taux.pourcentage().map(pourcentage -> nombre(pourcentage) + " %").orElse(SANS_OCCASION) + " |\n";
     }
 
     /** RG-0003 : {@code 83 % · 3 / 20 (2)} : taux, écarts / occasions, indéterminées si non nulles. */

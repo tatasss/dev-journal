@@ -84,6 +84,29 @@ class MarkdownBilanTest {
                 + "| 67 % · 1 / 4 (1) | 75 % · 1 / 5 (1) |");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0014 : chaque section de contrôle donne ses chiffres par semaine et sur la période ; sans écart, « Écarts : aucun »")
+    void section_d_un_controle() {
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(
+                occasion(Controle.C4, 8, Verdict.RESPECT), occasion(Controle.C4, 9, Verdict.INDETERMINEE)));
+
+        String texte = markdown.mettreEnForme(bilan);
+
+        assertThat(texte).contains("""
+                ## C4 pas de commit sur la branche principale
+
+                | Semaine | Occasions | Écarts | Indéterminées | Taux |
+                | --- | ---: | ---: | ---: | ---: |
+                | au 2026-11-22 | 0 | 0 | 0 | sans occasion |
+                | au 2026-11-29 | 0 | 0 | 0 | sans occasion |
+                | au 2026-12-06 | 0 | 0 | 0 | sans occasion |
+                | au 2026-12-13 | 2 | 0 | 1 | 100 % |
+                | Période | 2 | 0 | 1 | 100 % |
+
+                Écarts : aucun.
+                """);
+    }
+
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
         return new Occasion(controle, LocalDateTime.of(2026, 12, jourDeDecembre, 10, 0).atZone(PARIS).toInstant(),
                 verdict);
