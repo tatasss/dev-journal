@@ -33,4 +33,12 @@ class C4BranchePrincipaleTest {
         assertThat(verdicts(C4BranchePrincipale.PAR_DEFAUT, commit(Optional.of(branche), new Resultat.Reussi())))
                 .containsExactly(Verdict.ECART);
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"feat/x", "HEAD"})
+    @DisplayName("conformite-RG-0009 : sur feat/x ou HEAD (tête détachée), elle respecte la règle")
+    void commit_hors_de_la_branche_principale(String branche) {
+        assertThat(verdicts(C4BranchePrincipale.PAR_DEFAUT, commit(Optional.of(branche), new Resultat.Reussi())))
+                .containsExactly(Verdict.RESPECT);
+    }
 }
