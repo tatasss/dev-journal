@@ -1,0 +1,40 @@
+package dev.journal.source.config;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.domaine.conformite.Controle;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Les réglages de conformite dans {@code config.properties} (D-0028). */
+class ConfigurationConformiteTest {
+
+    @TempDir
+    Path dossierCentral;
+
+    @Test
+    @DisplayName("conformite-RG-0002 : les chemins des clés conformite.Cn.projets et conformite.Cn.exclus sont lus, séparés par des virgules, / accepté")
+    void projets_actives_et_exclus() throws IOException {
+        ConfigurationProperties configuration = configuration(
+                "conformite.C1.projets=D:/dev/claude/dev-journal, D:/dev/emploie",
+                "conformite.C5.exclus=D:/dev/emploie");
+
+        assertThat(configuration.projetsActives()).isEqualTo(Map.of(Controle.C1,
+                List.of(Path.of("D:/dev/claude/dev-journal"), Path.of("D:/dev/emploie"))));
+        assertThat(configuration.projetsExclus()).isEqualTo(Map.of(Controle.C5, List.of(Path.of("D:/dev/emploie"))));
+        assertThat(configuration.avertissements()).isEmpty();
+    }
+
+    private ConfigurationProperties configuration(String... lignes) throws IOException {
+        Path fichier = dossierCentral.resolve("config.properties");
+        Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
+        return new ConfigurationProperties(fichier);
+    }
+}

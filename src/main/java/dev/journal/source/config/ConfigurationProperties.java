@@ -1,6 +1,7 @@
 package dev.journal.source.config;
 
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.recadrages.InstructionsRepetees;
 import dev.journal.domaine.recadrages.LimitesExtrait;
 import dev.journal.domaine.recadrages.Marqueurs;
@@ -23,8 +24,10 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -128,6 +131,30 @@ public final class ConfigurationProperties {
         return new LimitesExtrait(
                 entier(proprietes, "recadrages.extrait.caracteres", defaut.caracteres(), Integer.MAX_VALUE),
                 entier(proprietes, "recadrages.extrait.outils", defaut.outils(), Integer.MAX_VALUE));
+    }
+
+    /** conformite-RG-0002 : les projets où chaque contrôle est activé ({@code conformite.Cn.projets}). */
+    public Map<Controle, List<Path>> projetsActives() {
+        return cheminsParControle("projets");
+    }
+
+    /** conformite-RG-0002 : les projets où chaque contrôle est désactivé ({@code conformite.Cn.exclus}). */
+    public Map<Controle, List<Path>> projetsExclus() {
+        return cheminsParControle("exclus");
+    }
+
+    /** Les chemins de {@code conformite.Cn.<suffixe>}, séparés par des virgules ; contrôles sans clé absents. */
+    private Map<Controle, List<Path>> cheminsParControle(String suffixe) {
+        Properties proprietes = proprietes();
+        Map<Controle, List<Path>> chemins = new EnumMap<>(Controle.class);
+        for (Controle controle : Controle.values()) {
+            String valeur = proprietes.getProperty("conformite." + controle + "." + suffixe);
+            if (valeur != null) {
+                chemins.put(controle, Arrays.stream(valeur.split(",")).map(String::strip)
+                        .filter(chemin -> !chemin.isEmpty()).map(Path::of).toList());
+            }
+        }
+        return Map.copyOf(chemins);
     }
 
     /** Un entier de 1 à {@code max} ; sinon la valeur par défaut et un avertissement (Q8). */
