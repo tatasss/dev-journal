@@ -373,7 +373,7 @@ inconnu » ou « Refs absent ».
 
 ### conformite-RG-0009 — C4 pas de commit sur la branche principale
 
-**Statut :** validée
+**Statut :** implémentée
 
 Règle mesurée : le travail se fait sur une branche `feat/<nom>`, jamais sur
 la branche principale (D-0013, D-0021, CLAUDE.md règle 8). Cadrage compris :
