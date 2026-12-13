@@ -6,6 +6,8 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class C3FormatDuMessageTest {
 
@@ -32,6 +34,16 @@ class C3FormatDuMessageTest {
     void sans_mention_de_claude() {
         assertThat(verdicts("docs: x", "docs: y\n\nCo-Authored-By: Alice <a@example.invalid>",
                 "docs: z\n\nco-authored-by: claude <noreply@anthropic.com>")).containsExactly(Verdict.RESPECT);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Ajoute x", "feature: x", "feat(x): y", "feat:x", "feat: "})
+    @DisplayName("conformite-RG-0008 : Ajoute x, feature: x, feat(x): y, feat:x, feat: (résumé vide) sont des écarts « type absent ou inconnu »")
+    void type_absent_ou_inconnu(String premiereLigne) {
+        assertThat(C3FormatDuMessage.PAR_DEFAUT.occasions(List.of(commit(premiereLigne
+                + "\n\nRefs: rapportHebdo-RG-0001\n\n" + CLAUDE)))).singleElement()
+                .satisfies(occasion -> assertThat(occasion.ecart().orElseThrow().forme())
+                        .isEqualTo("type absent ou inconnu"));
     }
 
     @Test
