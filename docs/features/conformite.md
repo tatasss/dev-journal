@@ -72,8 +72,9 @@ sessions principales et le `git log`, sans appel à un modèle.
 - Sessions déjà purgées par Claude Code et conservation des occasions d'une
   semaine sur l'autre.
 - Production par le lancement programmé et rattrapage des semaines manquées.
-- Toute modification de rapportHebdo, de recadrages et de leurs fichiers
-  (Q4 pour le projet d'une session en worktree).
+- Toute modification de rapportHebdo, de recadrages et de leurs fichiers,
+  sauf le rattachement d'une session en worktree au dépôt principal, qui
+  modifie rapportHebdo-RG-0002 (Q4).
 - Repérer automatiquement la date où une règle a été ajoutée pour comparer
   avant et après : les taux par semaine en tiennent lieu (Q10).
 - Page (IHM) de consultation des bilans.
@@ -114,10 +115,11 @@ trouvé, comme recadrages-RG-0001.
 
 **Statut :** brouillon
 
-Bloquée par Q1.
-
 Le projet d'une occasion est celui de sa session (rapportHebdo-RG-0002) ou,
-pour C3, celui du dépôt du commit. Chaque contrôle a une portée par défaut :
+pour C3, celui du dépôt du commit. Une session lancée dans un worktree d'un
+dépôt (`<dépôt>/.claude/worktrees/<nom>`) est rattachée au dépôt principal,
+pas au worktree (Q4 ; demande de modification de rapportHebdo-RG-0002).
+Chaque contrôle a une portée par défaut :
 C5 et C6 (règles du `CLAUDE.md` global) s'appliquent à tous les projets ; C1
 à C4 (règles d'un projet : TDD, D-0012, D-0013) ne s'appliquent qu'aux
 projets où l'utilisateur les a activés par paramètre. Un paramètre peut
@@ -138,6 +140,13 @@ pour chaque contrôle, les projets où il s'applique.
 - **Et** une commande `sed -i` qui modifie un fichier dans une session du projet `emploie`
 - **Quand** le bilan est produit
 - **Alors** un écart de C6 est relevé pour `emploie`
+
+#### conformite-RG-0002-CA-03
+
+- **Étant donné** C4 activé pour le projet `dev-journal`
+- **Et** une session lancée depuis `D:\dev\claude\dev-journal\.claude\worktrees\essai` où Claude commite avec succès sur `master`
+- **Quand** le bilan est produit
+- **Alors** l'écart de C4 est relevé pour le projet `dev-journal`
 
 ### conformite-RG-0003 — Occasions, écarts et taux de respect
 
@@ -165,8 +174,6 @@ Le bilan ne juge pas : il ne qualifie aucun taux de bon ou de mauvais (Q3).
 ### conformite-RG-0004 — Lancement de tests
 
 **Statut :** brouillon
-
-Bloquée par Q2 et Q8.
 
 Une commande shell lancée par Claude est un lancement de tests quand elle
 contient l'un des motifs d'une liste modifiable par paramètre ; par défaut :
@@ -233,8 +240,6 @@ de son message le comptent comme occasion indéterminée.
 
 **Statut :** brouillon
 
-Bloquée par Q2, Q8 et Q12.
-
 Règle mesurée : un test est vu rouge avant que le code qu'il exige ne soit
 écrit (`docs/workflow.md` §5, CLAUDE.md règle 6).
 
@@ -291,10 +296,12 @@ que des lancements d'issue inconnue, l'occasion est indéterminée.
 
 **Statut :** brouillon
 
-Bloquée par Q2, Q6 et Q8.
-
 Règle mesurée : jamais de commit avec un test rouge (D-0012, CLAUDE.md
 règle 7).
+
+Tout lancement en échec compte, y compris un build complet rouge à cause des
+scénarios bout à bout pendant l'étape 5 : ce faux positif est accepté (Q6),
+et le mode d'emploi en avertit.
 
 Occasion : une commande `git commit` réussie (RG-0005) précédée, dans la
 session, d'au moins un lancement de tests depuis la commande de commit
@@ -325,8 +332,6 @@ occasion ; le bilan donne leur nombre à part, pour information (Q6).
 ### conformite-RG-0008 — C3 format du message de commit
 
 **Statut :** brouillon
-
-Bloquée par Q9.
 
 Règle mesurée : D-0012.
 
@@ -370,10 +375,10 @@ inconnu » ou « Refs absent ».
 
 **Statut :** brouillon
 
-Bloquée par Q5.
-
 Règle mesurée : le travail se fait sur une branche `feat/<nom>`, jamais sur
-la branche principale (D-0013, D-0021, CLAUDE.md règle 8).
+la branche principale (D-0013, D-0021, CLAUDE.md règle 8). Cadrage compris :
+un commit de documentation sur la branche principale est un écart (Q5,
+D-0027 proposée).
 
 Occasion : une commande `git commit` réussie (RG-0005). Écart : la branche
 courante de la session au moment de la commande, telle que Claude Code
@@ -417,8 +422,6 @@ occasion, en écart si l'un d'eux l'est.
 
 **Statut :** brouillon
 
-Bloquée par Q7.
-
 Règle mesurée : un fichier se modifie avec l'outil d'édition ou d'écriture,
 jamais par script (CLAUDE.md global, règle ajoutée le 2026-12-13).
 
@@ -428,12 +431,16 @@ quand Claude Code enregistre qu'elle a modifié au moins un fichier, ou
 quand elle contient l'une des formes d'écriture d'une liste (par défaut
 `sed -i`, `perl -i`, redirection `>` ou `>>` vers un fichier, `tee`,
 `python` ou `py` lisant son code sur l'entrée standard ou par `-c`,
-`Set-Content`, `Add-Content`, `Out-File`), même si elle a été refusée. Sont
-exemptées les commandes dont le programme lancé (recadrages-RG-0014) est
-dans une liste (par défaut `git`, `mvnw`, `mvn`, `gradlew`, `npm`, `npx`,
-`mkdir`, `rm`, `cp`, `mv`), et les redirections vers `/dev/null`, `$null`
-ou `NUL`. Les listes sont modifiables par paramètre. Écart : chaque commande
-shell qui écrit un fichier et n'est pas exemptée. Le bilan indique la forme
+`Set-Content`, `Add-Content`, `Out-File`), même si elle a été refusée. Le
+fichier compte où qu'il soit, dans le projet ou hors du projet (brouillon
+dans un dossier temporaire). Un script lancé depuis un fichier
+(`python script.py`) qui modifie des fichiers écrit un fichier ; une
+suppression, une copie, un déplacement ou une création de dossier (`rm`,
+`cp`, `mv`, `mkdir`) aussi (Q7). Sont exemptées les commandes dont le
+programme lancé (recadrages-RG-0014) est dans une liste (par défaut `git`,
+`mvnw`, `mvn`, `gradlew`, `gradle`, `npm`, `npx`), et les redirections vers
+`/dev/null`, `$null` ou `NUL`. Les listes sont modifiables par paramètre.
+Écart : chaque commande shell qui écrit un fichier et n'est pas exemptée. Le bilan indique la forme
 d'écriture reconnue et les fichiers modifiés quand ils sont connus.
 
 #### conformite-RG-0011-CA-01
@@ -453,6 +460,12 @@ d'écriture reconnue et les fichiers modifiés quand ils sont connus.
 - **Étant donné** une session où Claude lance `python - <<'EOF'` avec un script qui réécrit `src/Semaine.java`, et où un hook refuse la commande
 - **Quand** le bilan est produit
 - **Alors** C6 compte 1 écart de forme `python` sur l'entrée standard
+
+#### conformite-RG-0011-CA-04
+
+- **Étant donné** une session où Claude lance `cat > /tmp/brouillon.md <<'EOF'`, puis `rm docs/ancien.md`
+- **Quand** le bilan est produit
+- **Alors** C6 compte 2 écarts, de forme `cat >` sur `/tmp/brouillon.md` et `rm` sur `docs/ancien.md`
 
 ### conformite-RG-0012 — Entrées et appels recopiés
 
@@ -475,8 +488,6 @@ du dépôt n'est qu'une seule occasion de C3, et au plus un commit de session.
 ### conformite-RG-0013 — Contexte d'un écart
 
 **Statut :** brouillon
-
-Bloquée par Q9.
 
 Après les taux, le bilan liste les écarts de chaque contrôle, du plus récent
 au plus ancien, avec le contexte de recadrages-RG-0010 : projet, identifiant
@@ -598,73 +609,58 @@ C3 ; ses commandes `git commit` ne créent pas de commit de session.
 
 Une question non résolue bloque les RG qu'elle cite.
 
-- [ ] **Q1** (bloque RG-0002) : contrôles par projet ou partout ? Proposé :
-  portée par défaut selon l'origine de la règle (C5, C6 du `CLAUDE.md`
-  global : partout ; C1 à C4, règles de dev-journal : sur activation),
-  chaque contrôle désactivable par projet. Observé le 2026-12-13 : l'écriture
-  par script et le `git add -A` se concentrent dans un autre projet que
-  dev-journal (583 commandes d'écriture, 94 `git add -A`) ; le format D-0012
-  n'a de sens que dans dev-journal.
-- [ ] **Q2** (bloque RG-0004, RG-0006, RG-0007) : comment reconnaître un
-  lancement de tests ? Proposé : la liste de motifs de RG-0004, modifiable.
-  Observé : 1 144 lancements, dont 649 `mvnw` ; les motifs attrapent aussi
-  `mvnw verify` (build complet), qui compte alors comme lancement de tests.
-  Faut-il le garder ?
-- [ ] **Q3** (bloque RG-0003) : un seuil de « règle non tenue » pour décider
-  d'un hook, ou seulement les chiffres ? Proposé : les chiffres seuls,
-  l'utilisateur juge (`docs/workflow.md` §5 : « un hook ne sera ajouté que
-  si les mesures montrent que la règle n'est pas tenue »).
-- [ ] **Q4** (bloque RG-0002) : une session lancée dans un worktree
-  (`<dépôt>/.claude/worktrees/<nom>`) a pour racine git le worktree, donc un
-  autre projet que le dépôt au sens de rapportHebdo-RG-0002 (observé :
-  21 commits de dev-journal faits ainsi). Faut-il la rattacher au dépôt
-  principal ? Cela touche rapportHebdo-RG-0002 (`docs/workflow.md`, « une
-  fonctionnalité qui en touche une autre ») ; à défaut, conformite applique
-  la règle telle quelle.
-- [ ] **Q5** (bloque RG-0009) : D-0013 dit « le cadrage (étapes 1 à 4)
-  reste sur `main` », alors que CLAUDE.md règle 8 et D-0021 font passer tout
-  ce qui entre dans `master` par une pull request, et que ce cadrage même se
-  fait sur `feat/conformite`. Un commit de documentation sur `master`
-  est-il un écart de C4 ? Proposé : oui, tout commit ; observé : 6 commits
-  sur `master` sur 528, et 39 commits directs dans l'historique de `master`,
-  tous du 2026-12-09.
-- [ ] **Q6** (bloque RG-0007) : (a) pendant l'étape 5, les scénarios bout à
-  bout sont rouges par construction (`docs/workflow.md` §5) et D-0023 les
-  écarte du build RG par RG ; un lancement rouge à cause d'eux compterait
-  comme écart de C2. Accepter ce faux positif, ou ne compter que les
-  commandes de tests unitaires (`mvnw test`) ? (b) Un commit sans aucun
-  lancement de tests avant lui (observé : 205 sur 528) doit-il être un écart
-  (« commit sans vérification ») plutôt qu'une simple information ?
-- [ ] **Q7** (bloque RG-0011) : exemptions de C6. `rm`, `cp`, `mv`,
-  `mkdir` sont-ils exemptés (ils ne modifient pas le contenu d'un fichier) ?
-  Un script versionné du projet lancé par `python script.py` qui écrit des
-  fichiers (observé : 44 fois) est-il un écart ? Les fichiers hors du projet
-  (brouillons dans un dossier temporaire) comptent-ils ? La règle globale
-  cite la « copie de sauvegarde dans `/tmp` » : proposé, ils comptent.
-- [ ] **Q8** (bloque RG-0004, RG-0006, RG-0007) : l'issue d'un lancement
-  repose sur l'échec caché que signale Claude Code (champ non documenté,
-  `docs/session-format.md`) : sans lui, 167 échecs sur 223 passeraient pour
-  des réussites, la sortie étant coupée par `tail`. Accepter cette
-  dépendance ? Alternative : ne retenir que le code de sortie, et compter
-  indéterminé tout lancement passé dans un tube.
-- [ ] **Q9** (bloque RG-0008, RG-0013) : C3 ne compte que les commits
-  co-écrits par Claude (proposé), ou tous ? Observé dans dev-journal :
-  601 commits sur 602 au bon format, aucun commit de code sans `Refs:` ;
-  garder C3 en v0 malgré ce taux, comme garde-fou ? Et la limite de
-  20 écarts listés par contrôle convient-elle ?
-- [ ] **Q10** : faut-il pouvoir dater l'introduction d'une règle (ex. C6 le
-  2026-12-13) pour que le bilan compare avant et après ? Proposé : non en
-  v0, la colonne par semaine suffit (hors périmètre).
-- [ ] **Q11** : vocabulaire. « Bilan de conformité » pour le fichier
-  (« relevé » étant pris), « occasion », « écart », « contrôle » ; à reporter
-  dans le glossaire à la validation.
-- [ ] **Q12** (bloque RG-0006) : C1. Les types exemptés (`refactor`,
-  `docs`, `build`, `chore`, `test`) et la reconnaissance des fichiers de
-  test conviennent-ils ? Observé le 2026-12-13 par approximation (fichiers
-  modifiés dans la session depuis le commit précédent, sans exclure les
-  `refactor`) : 235 commits avec test et code, rouge vu entre les deux pour
-  80, aucun lancement pour 89, lancement sans échec pour 44, code avant test
-  pour 21. Le taux mesuré dépendra beaucoup de ces réglages.
+Toutes tranchées par l'utilisateur le 2026-12-13.
+
+- [x] **Q1** (RG-0002) : contrôles par projet ou partout ? → portée par
+  défaut selon l'origine de la règle : C5 et C6 (`CLAUDE.md` global)
+  partout ; C1 à C4 (règles de dev-journal) sur activation ; chaque
+  contrôle désactivable par projet. Observé le 2026-12-13 : l'écriture par
+  script et le `git add -A` se concentrent dans un autre projet que
+  dev-journal (583 commandes d'écriture, 94 `git add -A`).
+- [x] **Q2** (RG-0004, RG-0006, RG-0007) : reconnaissance d'un lancement de
+  tests → la liste de motifs de RG-0004, modifiable ; `mvnw verify` compte
+  comme lancement de tests. Observé : 1 144 lancements, dont 649 `mvnw`.
+- [x] **Q3** (RG-0003) : seuil de « règle non tenue » → non ; le bilan
+  donne les chiffres seuls, l'utilisateur juge.
+- [x] **Q4** (RG-0002) : session lancée dans un worktree
+  (`<dépôt>/.claude/worktrees/<nom>`, observé : 21 commits de dev-journal)
+  → rattachée au dépôt principal. L'utilisateur accepte que
+  rapportHebdo-RG-0002 soit modifiée en ce sens (`docs/workflow.md`, « une
+  fonctionnalité qui en touche une autre ») : elle repassera en brouillon,
+  avec mention de conformite dans l'historique de sa fiche, et sera
+  réimplémentée sur `feat/conformite`. Modification de la fiche rapportHebdo
+  à faire.
+- [x] **Q5** (RG-0009) : commit de documentation sur `master` → écart de C4,
+  comme tout commit hors merge. La phrase de D-0013 qui garde le cadrage sur
+  `main` est à remplacer : D-0027 proposée. Observé : 6 commits sur
+  `master` sur 528, 39 commits directs dans l'historique de `master`, tous
+  du 2026-12-09.
+- [x] **Q6** (RG-0007) : (a) un lancement rouge à cause des scénarios bout à
+  bout compte comme écart de C2 ; faux positif accepté, signalé dans le mode
+  d'emploi. (b) Un commit sans lancement de tests avant lui (observé : 205
+  sur 528) n'est pas une occasion ; le bilan en donne le nombre, pour
+  information.
+- [x] **Q7** (RG-0011) : exemptions de C6 → ni `rm`, `cp`, `mv`, `mkdir`,
+  ni `python script.py` qui modifie des fichiers (observé : 44 fois), ni les
+  fichiers hors du projet ne sont exemptés : ce sont des écarts. Seuls les
+  outils de build et git restent exemptés.
+- [x] **Q8** (RG-0004, RG-0006, RG-0007) : l'échec caché signalé par Claude
+  Code (champ non documenté) est retenu : sans lui, 167 échecs sur 223
+  passeraient pour des réussites.
+- [x] **Q9** (RG-0008, RG-0013) : C3 ne compte que les commits co-écrits par
+  Claude ; il est gardé en v0 malgré un respect de 601 sur 602 dans
+  dev-journal, comme garde-fou ; au plus 20 écarts listés par contrôle.
+- [x] **Q10** : pas de date d'introduction d'une règle en v0 ; la colonne
+  par semaine suffit (hors périmètre).
+- [x] **Q11** : vocabulaire retenu tel que proposé (contrôle, occasion,
+  écart, occasion indéterminée, taux de respect, lancement de tests, commit
+  de session, bilan de conformité) ; à reporter dans le glossaire à la
+  validation de la fiche.
+- [x] **Q12** (RG-0006) : C1 → types exemptés `refactor`, `docs`, `build`,
+  `chore`, `test`, et reconnaissance des fichiers de test, tels que
+  proposés. Observé le 2026-12-13 par approximation : 235 commits avec test
+  et code, rouge vu entre les deux pour 80, aucun lancement pour 89,
+  lancement sans échec pour 44, code avant test pour 21.
 
 ## Historique
 
@@ -674,3 +670,10 @@ Une question non résolue bloque les RG qu'elle cite.
   écartés faute de sens) reprise et précisée ; observabilité vérifiée sur
   les sessions réelles (`docs/session-format.md`, section « Appels d'outils,
   tests et commits »). Toutes les RG en brouillon.
+- 2026-12-13 : Q1 à Q12 tranchées par l'utilisateur. RG-0002 : rattachement
+  d'une session en worktree au dépôt principal, avec RG-0002-CA-03. RG-0007 :
+  faux positif des scénarios rouges accepté. RG-0009 : commit de
+  documentation sur la branche principale en écart (D-0027 proposée).
+  RG-0011 : `rm`, `cp`, `mv`, `mkdir`, scripts lancés depuis un fichier et
+  fichiers hors du projet en écart, avec RG-0011-CA-04. Fiche et RG restent
+  en brouillon jusqu'à validation par l'utilisateur.

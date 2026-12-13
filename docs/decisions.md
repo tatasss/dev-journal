@@ -452,3 +452,17 @@ Choix proposé :
 Écarté : SonarQube (serveur à faire tourner, hors de portée d'un CLI
 local) ; Checkstyle (style plus que complexité) ; le jeu de règles complet
 de PMD (bruit, conventions contraires au projet).
+
+## D-0027 — Le cadrage se fait aussi sur la branche de la fonctionnalité
+
+**Statut :** proposée
+
+Contexte : D-0013 dit que le cadrage (étapes 1 à 4) reste sur `main`. Depuis
+D-0021, rien n'entre dans `master` sans pull request, et le cadrage de
+conformite se fait sur `feat/conformite`. Le 2026-12-13, en tranchant
+conformite Q5, l'utilisateur a décidé que tout commit sur `master` hors merge
+est un écart (conformite-RG-0009), cadrage compris.
+Choix proposé : toutes les étapes d'une fonctionnalité, cadrage compris, se
+font sur `feat/<nomFonctionnalite>` ; aucun commit direct sur `master`. Remplace
+la phrase de D-0013 sur le cadrage ; le reste de D-0013 est inchangé.
+Écarté : garder le cadrage sur `main`, contraire à D-0021 et à la pratique.
