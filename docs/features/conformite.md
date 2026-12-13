@@ -331,7 +331,7 @@ occasion ; le bilan donne leur nombre à part, pour information (Q6).
 
 ### conformite-RG-0008 — C3 format du message de commit
 
-**Statut :** validée
+**Statut :** implémentée
 
 Règle mesurée : D-0012.
 
