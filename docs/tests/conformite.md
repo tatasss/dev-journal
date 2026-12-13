@@ -345,6 +345,8 @@ Occasion et verdict (`C1RougeAvantVert`) :
 - les écarts d'un contrôle sont listés du plus récent au plus ancien ; à date égale, par session puis par ligne
 - au plus 20 écarts par contrôle, les autres comptés « N écarts omis » ; aucune mention sans omission
 - une limite réglée remplace 20
+- la limite est lue dans `conformite.ecarts.max`, 20 sans clé (`ConfigurationProperties`) — *ajouté en route*
+- la limite réglée est transmise au bilan (`ProduireBilan`) — *ajouté en route*
 - un écart d'une session donne projet, titre et identifiant, date et heure locales, chemin du fichier et ligne
 - C2, C4, C5, C6 citent la commande ; C1, C3, C4 le commit, identifiant court et première ligne ; « sans identifiant » sinon
 - C1 et C2 citent les fichiers et lancements en cause, avec leur issue

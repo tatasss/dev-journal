@@ -44,6 +44,13 @@ class ConfigurationConformiteTest {
         assertThat(configuration.avertissements()).singleElement().asString().contains("conformite.C1.projets");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0013 : la limite d'écarts listés est lue dans conformite.ecarts.max ; 20 sans clé")
+    void limite_d_ecarts() throws IOException {
+        assertThat(configuration("conformite.ecarts.max=5").ecartsMax()).isEqualTo(5);
+        assertThat(configuration("").ecartsMax()).isEqualTo(20);
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

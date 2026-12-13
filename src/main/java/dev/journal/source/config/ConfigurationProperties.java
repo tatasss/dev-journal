@@ -1,6 +1,7 @@
 package dev.journal.source.config;
 
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.recadrages.InstructionsRepetees;
 import dev.journal.domaine.recadrages.LimitesExtrait;
@@ -142,6 +143,11 @@ public final class ConfigurationProperties {
     /** conformite-RG-0002 : les projets où chaque contrôle est désactivé ({@code conformite.Cn.exclus}). */
     public Map<Controle, List<Path>> projetsExclus() {
         return cheminsParControle("exclus");
+    }
+
+    /** conformite-RG-0013 : écarts listés par contrôle ({@code conformite.ecarts.max}, 20 par défaut). */
+    public int ecartsMax() {
+        return entier(proprietes(), "conformite.ecarts.max", Bilan.ECARTS_MAX_PAR_DEFAUT, Integer.MAX_VALUE);
     }
 
     /** Les chemins de {@code conformite.Cn.<suffixe>}, séparés par des virgules ; contrôles sans clé absents. */
