@@ -55,6 +55,30 @@ class C3FormatDuMessageTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0008 : docs: x sans Refs: respecte la règle")
+    void docs_sans_refs() {
+        assertThat(verdicts("docs: x\n\n" + CLAUDE)).containsExactly(Verdict.RESPECT);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0008 : une ligne Refs: n'importe où dans le message compte")
+    void refs_n_importe_ou() {
+        assertThat(verdicts("fix: x\n\n" + CLAUDE + "\nRefs: rapportHebdo-RG-0001",
+                "fix: y\n\ncorps\nRefs: rapportHebdo-RG-0002\nsuite\n\n" + CLAUDE))
+                .containsExactly(Verdict.RESPECT, Verdict.RESPECT);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0008 : deux listes de types réglées remplacent les listes par défaut")
+    void listes_reglees() {
+        C3FormatDuMessage regle = new C3FormatDuMessage(List.of("feat", "perf"), List.of("perf"));
+
+        assertThat(regle.occasions(List.of(commit("perf: x\n\n" + CLAUDE), commit("feat: y\n\n" + CLAUDE),
+                commit("docs: z\n\n" + CLAUDE)))).extracting(Occasion::verdict)
+                .containsExactly(Verdict.ECART, Verdict.RESPECT, Verdict.ECART);
+    }
+
+    @Test
     @DisplayName("conformite-RG-0008 : un commit de merge n'est pas une occasion")
     void merge() {
         CommitDuDepot merge = new CommitDuDepot("abc1234def", "abc1234", AUTEUR, AUTEUR, "Merge branch 'x'\n\n"
