@@ -562,7 +562,7 @@ sans occasion est présent avec la mention « sans occasion ».
 
 ### conformite-RG-0015 — Lancement
 
-**Statut :** validée
+**Statut :** implémentée
 
 Le bilan est produit à la demande de l'utilisateur, seulement. Le lancement
 programmé de rapportHebdo-RG-0012 ne le produit pas, et les semaines passées
