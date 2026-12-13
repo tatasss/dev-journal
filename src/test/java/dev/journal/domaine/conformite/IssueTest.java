@@ -24,4 +24,24 @@ class IssueTest {
         assertThat(Issue.de(reussi, DetailAppel.AUCUN.avecEchecCache())).contains(Issue.EN_ECHEC);
         assertThat(Issue.de(reussi, DetailAppel.AUCUN)).contains(Issue.REUSSIE);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : un refus n'est pas un lancement ; une erreur <tool_use_error> non plus")
+    void refus_et_arret_avant_execution() {
+        Resultat refus = new Resultat.Refus(Resultat.Origine.HOOK, Optional.of("hook"), Optional.empty(),
+                Optional.empty());
+
+        assertThat(Issue.de(Optional.of(refus), DetailAppel.AUCUN)).isEmpty();
+        assertThat(Issue.de(Optional.of(new Resultat.Erreur("Fichier introuvable")),
+                DetailAppel.AUCUN.arreteAvantExecution())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : une erreur sans code de sortie (délai dépassé), une commande interrompue ou sans résultat donnent « inconnue »")
+    void issue_inconnue() {
+        assertThat(Issue.de(Optional.of(new Resultat.Erreur("Command timed out")), DetailAppel.AUCUN))
+                .contains(Issue.INCONNUE);
+        assertThat(Issue.de(Optional.of(new Resultat.Interrompu()), DetailAppel.AUCUN)).contains(Issue.INCONNUE);
+        assertThat(Issue.de(Optional.empty(), DetailAppel.AUCUN)).contains(Issue.INCONNUE);
+    }
 }

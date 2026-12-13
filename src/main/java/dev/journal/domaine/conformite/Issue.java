@@ -14,9 +14,15 @@ public enum Issue {
      * un lancement (refusé ou arrêté avant exécution).
      */
     public static Optional<Issue> de(Optional<Resultat> resultat, DetailAppel detail) {
-        if (resultat.orElse(null) instanceof Resultat.Reussi && !detail.echecCache()) {
-            return Optional.of(REUSSIE);
+        if (resultat.isEmpty()) {
+            return Optional.of(INCONNUE);
         }
-        return Optional.of(EN_ECHEC);
+        return switch (resultat.get()) {
+            case Resultat.Refus refus -> Optional.empty();
+            case Resultat.Erreur erreur -> detail.arretAvantExecution() ? Optional.empty() : Optional.of(INCONNUE);
+            case Resultat.Interrompu interrompu -> Optional.of(INCONNUE);
+            case Resultat.EchecCommande echec -> Optional.of(EN_ECHEC);
+            case Resultat.Reussi reussi -> Optional.of(detail.echecCache() ? EN_ECHEC : REUSSIE);
+        };
     }
 }
