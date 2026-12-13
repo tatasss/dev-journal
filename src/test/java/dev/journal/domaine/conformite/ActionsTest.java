@@ -46,4 +46,18 @@ class ActionsTest {
             assertThat(action.resultat()).contains(new Resultat.Reussi());
         });
     }
+
+    @Test
+    @DisplayName("conformite-RG-0012 : un même id d'appel sous deux ids d'entrée différents ne donne qu'une action, dans la session de la première entrée")
+    void meme_appel_sous_deux_entrees() {
+        JournalConformite a = new JournalConformite(new JournalSession("A", Optional.empty(),
+                List.of(appel("a.jsonl", 3, "u-1", "toolu_1")), Set.of(), 0));
+        JournalConformite b = new JournalConformite(new JournalSession("B", Optional.empty(),
+                List.of(appel("b.jsonl", 3, "u-9", "toolu_1")), Set.of(), 0));
+
+        Actions actions = Actions.de(List.of(a, b));
+
+        assertThat(actions.de(a)).hasSize(1);
+        assertThat(actions.de(b)).isEmpty();
+    }
 }
