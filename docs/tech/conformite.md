@@ -1,6 +1,6 @@
 # conformite — Cadrage technique
 
-**Statut :** brouillon
+**Statut :** validée
 **Fiche fonctionnelle :** [features/conformite.md](../features/conformite.md) (validée)
 **Décisions appliquées :** D-0001 à D-0027 ([decisions.md](../decisions.md)) ;
 D-0028 proposée.
