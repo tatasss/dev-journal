@@ -238,7 +238,7 @@ de son message le comptent comme occasion indéterminée.
 
 ### conformite-RG-0006 — C1 rouge avant vert
 
-**Statut :** validée
+**Statut :** implémentée
 
 Règle mesurée : un test est vu rouge avant que le code qu'il exige ne soit
 écrit (`docs/workflow.md` §5, CLAUDE.md règle 6).
