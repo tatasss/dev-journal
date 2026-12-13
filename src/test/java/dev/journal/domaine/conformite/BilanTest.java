@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -56,5 +57,19 @@ class BilanTest {
         assertThat(bilan.ecarts(Controle.C5)).extracting(occasion -> occasion.ecart().orElseThrow().position()
                 .orElseThrow()).extracting(position -> position.fichier().toString() + ":" + position.ligne())
                 .containsExactly("S1.jsonl:3", "S1.jsonl:4", "S1.jsonl:9", "S2.jsonl:5");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0013 : au plus 20 écarts par contrôle, les autres comptés omis ; aucun omis sans dépassement")
+    void vingt_ecarts_au_plus() {
+        List<Occasion> vingtCinq = new ArrayList<>();
+        for (int ligne = 1; ligne <= 25; ligne++) {
+            vingtCinq.add(ecart(1, "S1", ligne));
+        }
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, vingtCinq);
+
+        assertThat(bilan.ecartsListes(Controle.C5)).hasSize(20);
+        assertThat(bilan.ecartsOmis(Controle.C5)).isEqualTo(5);
+        assertThat(new Bilan(QUATRE_SEMAINES, vingtCinq.subList(0, 20)).ecartsOmis(Controle.C5)).isZero();
     }
 }

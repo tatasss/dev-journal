@@ -18,6 +18,9 @@ public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses,
     /** Sans réglage de portée : C5 et C6 partout, C1 à C4 nulle part (RG-0002). */
     private static final Portee PORTEE_PAR_DEFAUT = new Portee(Map.of(), Map.of());
 
+    /** RG-0013 : écarts listés par contrôle. */
+    private static final int ECARTS_MAX = 20;
+
     public Bilan {
         occasions = List.copyOf(occasions);
     }
@@ -57,6 +60,16 @@ public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses,
                         .map(Position::ligne).orElse(0));
         return occasions(controle).stream().filter(occasion -> occasion.verdict() == Verdict.ECART)
                 .sorted(ordre).toList();
+    }
+
+    /** RG-0013 : les écarts listés d'un contrôle, les plus récents, au plus 20. */
+    public List<Occasion> ecartsListes(Controle controle) {
+        return ecarts(controle).stream().limit(ECARTS_MAX).toList();
+    }
+
+    /** RG-0013 : le nombre d'écarts d'un contrôle au-delà de la limite, non listés. */
+    public int ecartsOmis(Controle controle) {
+        return Math.max(0, ecarts(controle).size() - ECARTS_MAX);
     }
 
     /** RG-0003 : les comptes d'un contrôle sur la période. */
