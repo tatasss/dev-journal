@@ -37,10 +37,14 @@ public final class C1RougeAvantVert {
         if (code < test) {
             return ecart(commit, "code avant test");
         }
-        boolean lancement = IntStream.range(test, code)
-                .anyMatch(i -> lancements.reconnait(actions.get(i).appel().cible().orElse("")));
-        return lancement ? new Occasion(Controle.C1, commit.dateCommit(), Verdict.RESPECT)
-                : ecart(commit, "aucun lancement entre test et code");
+        List<Issue> issues = IntStream.range(test, code).mapToObj(actions::get)
+                .filter(action -> lancements.reconnait(action.appel().cible().orElse("")))
+                .flatMap(action -> Issue.de(action.resultat(), action.detail()).stream()).toList();
+        if (issues.isEmpty()) {
+            return ecart(commit, "aucun lancement entre test et code");
+        }
+        return issues.contains(Issue.EN_ECHEC) ? new Occasion(Controle.C1, commit.dateCommit(), Verdict.RESPECT)
+                : ecart(commit, "lancement sans échec entre test et code");
     }
 
     /** Le rang de la première action qui modifie un fichier de cette sorte. */

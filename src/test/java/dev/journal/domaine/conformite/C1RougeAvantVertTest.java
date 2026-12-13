@@ -89,6 +89,17 @@ class C1RougeAvantVertTest {
         assertThat(formes()).containsExactly("code avant test");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : seulement des lancements réussis entre les deux : « lancement sans échec entre test et code »")
+    void lancement_sans_echec() {
+        edite(TEST);
+        lance(REUSSI);
+        edite(CODE);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(formes()).containsExactly("lancement sans échec entre test et code");
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
