@@ -6,6 +6,11 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Occasion;
+import dev.journal.domaine.conformite.Portee;
+import dev.journal.domaine.Projet;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.Set;
 import dev.journal.domaine.conformite.Verdict;
 import dev.journal.domaine.recadrages.Periode;
 import java.time.LocalDate;
@@ -129,6 +134,28 @@ class MarkdownBilanTest {
         String texte = markdown.mettreEnForme(new Bilan(QUATRE_SEMAINES, occasions));
 
         assertThat(texte).contains("| Période | 1 200 | 0 | 0 | 100 % |", "100 % · 0 / 1 200 |");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : le mode d'emploi donne les projets de chaque contrôle, « tous » pour C5 et C6 sans exclusion, « aucun » pour un contrôle activé nulle part")
+    void projets_de_chaque_controle() {
+        Projet devJournal = new Projet(Path.of("D:/dev/claude/dev-journal"));
+        Projet emploie = new Projet(Path.of("D:/dev/emploie"));
+        Portee portee = new Portee(Map.of(Controle.C1, Set.of(devJournal), Controle.C2, Set.of(devJournal, emploie)),
+                Map.of(Controle.C2, Set.of(emploie), Controle.C5, Set.of(emploie)));
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, portee, List.of());
+
+        List<String> lignes = markdown.mettreEnForme(bilan).lines().toList();
+
+        int controles = lignes.indexOf("Contrôles :");
+        assertThat(controles).isNotNegative();
+        assertThat(lignes.subList(controles + 1, controles + 7)).satisfiesExactly(
+                ligne -> assertThat(ligne).startsWith("- C1 rouge avant vert").endsWith(" Projets : dev-journal."),
+                ligne -> assertThat(ligne).startsWith("- C2 ").endsWith(" Projets : dev-journal."),
+                ligne -> assertThat(ligne).startsWith("- C3 ").endsWith(" Projets : aucun."),
+                ligne -> assertThat(ligne).startsWith("- C4 ").endsWith(" Projets : aucun."),
+                ligne -> assertThat(ligne).startsWith("- C5 ").endsWith(" Projets : tous sauf emploie."),
+                ligne -> assertThat(ligne).startsWith("- C6 ").endsWith(" Projets : tous."));
     }
 
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {

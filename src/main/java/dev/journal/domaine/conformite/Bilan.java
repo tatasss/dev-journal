@@ -6,14 +6,25 @@ import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Contenu calculé du bilan de conformité, indépendant de son format (RG-0014). */
 public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
-                    int lignesIgnorees, int fichiersIllisibles, List<Occasion> occasions) {
+                    int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions) {
+
+    /** Sans réglage de portée : C5 et C6 partout, C1 à C4 nulle part (RG-0002). */
+    private static final Portee PORTEE_PAR_DEFAUT = new Portee(Map.of(), Map.of());
 
     public Bilan {
         occasions = List.copyOf(occasions);
+    }
+
+    /** Un bilan avec la portée par défaut. */
+    public Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
+                 int lignesIgnorees, int fichiersIllisibles, List<Occasion> occasions) {
+        this(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees, fichiersIllisibles,
+                PORTEE_PAR_DEFAUT, occasions);
     }
 
     /** Un bilan sans session analysée. */

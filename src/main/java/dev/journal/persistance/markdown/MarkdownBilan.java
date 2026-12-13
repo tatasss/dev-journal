@@ -32,7 +32,8 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
                     .append(section(bilan, controle));
         }
         // Comme recadrages-RG-0015 : la ligne de masquage compte les masques de tout le bilan.
-        return entete + ModeDEmploi.masquage(masques(entete + suite)) + CASE_DU_TABLEAU + suite;
+        return entete + ModeDEmploi.masquage(masques(entete + suite)) + CASE_DU_TABLEAU
+                + ControlesDuBilan.controles(bilan.portee()) + suite;
     }
 
     /** Le titre, puis la période, les sessions et projets, le plus ancien prompt et la lecture. */
