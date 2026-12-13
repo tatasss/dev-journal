@@ -26,6 +26,9 @@ public final class CommandeShell {
     /** Séparateurs de segments, hors guillemets : {@code &&}, {@code ||}, {@code ;}, {@code |}, fin de ligne. */
     private static final Pattern SEPARATEUR = Pattern.compile("&&|\\|\\||;|\\||\\n");
 
+    /** RG-0005 : le programme git (chemin éventuel, {@code .exe} permis) suivi de la sous-commande {@code commit}. */
+    private static final Pattern COMMIT = Pattern.compile("(^|[\\s/\\\\])git(\\.exe)?\\s+commit(\\s|$)");
+
     private final String texteActif;
     private final List<String> segments;
 
@@ -47,6 +50,11 @@ public final class CommandeShell {
     /** Les segments du texte actif, dans l'ordre, sans blancs autour ; aucun segment vide. */
     public List<String> segments() {
         return segments;
+    }
+
+    /** RG-0005 : un segment {@code git commit …} ou {@code git.exe commit …}. */
+    public boolean estUnCommit() {
+        return segments.stream().anyMatch(segment -> COMMIT.matcher(segment).find());
     }
 
     /** Une chaîne qui contient un blanc devient {@code ""} ; sans blanc, elle garde son contenu, sans guillemets. */

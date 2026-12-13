@@ -44,6 +44,21 @@ class CommandeShellTest {
                 .texteActif()).isEqualTo("git commit -m \"\" && .\\mvnw.cmd test");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"git commit -m \"feat: x\"", "git.exe commit --amend", "D:\\outils\\git.exe commit",
+        "git add x && git commit -F - <<'EOF'\nfeat: x\nEOF"})
+    @DisplayName("conformite-RG-0005 : un segment git commit ou git.exe commit est une commande de commit, même dans une chaîne git add x && git commit -F - <<'EOF'")
+    void commande_de_commit(String commande) {
+        assertThat(CommandeShell.de(commande).estUnCommit()).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"git commit-tree abc", "git log --grep \"git commit\"", "echo git-commit"})
+    @DisplayName("conformite-RG-0005 : git commit-tree et git log --grep \"git commit\" ne sont pas des commandes de commit")
+    void pas_une_commande_de_commit(String commande) {
+        assertThat(CommandeShell.de(commande).estUnCommit()).isFalse();
+    }
+
     @Test
     @DisplayName("conformite-RG-0004 : les segments sont coupés sur &&, ||, ;, | et fin de ligne, pas à l'intérieur des guillemets")
     void segments() {
