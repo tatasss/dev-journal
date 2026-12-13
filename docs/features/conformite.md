@@ -400,7 +400,7 @@ branche n'est pas enregistrée.
 
 ### conformite-RG-0010 — C5 pas de `git add` global
 
-**Statut :** validée
+**Statut :** implémentée
 
 Règle mesurée : `git add` nomme les fichiers un par un (CLAUDE.md global et
 règle 13).
