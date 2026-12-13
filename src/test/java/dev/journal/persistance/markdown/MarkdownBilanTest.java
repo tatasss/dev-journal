@@ -304,6 +304,27 @@ class MarkdownBilanTest {
                         + " caractères) »");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0013 : un écart de C1 affiche sa forme, son commit, puis une ligne Fichiers avec la sorte et la ligne de chacun, et ses lancements (ajouté en route)")
+    void ecart_de_c1() {
+        Path session = Path.of("S1.jsonl");
+        Ecart ecart = new Ecart(Optional.empty(), Optional.of(new Ecart.SessionCitee("S1", "Bilan")),
+                Optional.of(new Position(session, 142)), "code avant test", Optional.empty(),
+                Optional.of(new Ecart.CommitCite(Optional.of("abc1234"), "feat: semaine du forfait")),
+                List.of("src/test/java/SemaineTest.java", "src/main/java/Semaine.java"),
+                List.of(new Ecart.LancementCite("mvnw test", Issue.REUSSIE, new Position(session, 130))),
+                List.of(new Ecart.FichierCite("test", "src/test/java/SemaineTest.java", new Position(session, 120)),
+                        new Ecart.FichierCite("code", "src/main/java/Semaine.java", new Position(session, 98))));
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(Occasion.ecart(Controle.C1,
+                LocalDateTime.of(2026, 12, 8, 10, 15).atZone(PARIS).toInstant(), ecart)));
+
+        assertThat(markdown.mettreEnForme(bilan)).contains(", ligne 142 · code avant test · commit `abc1234`"
+                + " « feat: semaine du forfait »\n"
+                + "  > **Fichiers :** test `src/test/java/SemaineTest.java` (ligne 120) ;"
+                + " code `src/main/java/Semaine.java` (ligne 98)\n"
+                + "  > **Lancements :** `mvnw test` réussi (ligne 130)\n");
+    }
+
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
         return new Occasion(controle, LocalDateTime.of(2026, 12, jourDeDecembre, 10, 0).atZone(PARIS).toInstant(),
                 verdict);

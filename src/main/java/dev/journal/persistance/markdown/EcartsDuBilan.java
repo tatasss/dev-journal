@@ -61,6 +61,10 @@ final class EcartsDuBilan {
                 .toLocalDateTime()));
         occasion.ecart().ifPresent(ecart -> contexte(texte, ecart));
         texte.append('\n');
+        occasion.ecart().filter(ecart -> !ecart.enCause().isEmpty()).ifPresent(ecart -> texte
+                .append("  > **Fichiers :** ").append(String.join(" ; ", ecart.enCause().stream()
+                        .map(fichier -> fichier.sorte() + " `" + cite(fichier.chemin()) + "` (ligne "
+                                + fichier.position().ligne() + ")").toList())).append('\n'));
         occasion.ecart().filter(ecart -> !ecart.lancements().isEmpty()).ifPresent(ecart -> texte
                 .append("  > **Lancements :** ").append(String.join(" ; ", ecart.lancements().stream()
                         .map(this::lancement).toList())).append('\n'));
@@ -93,7 +97,8 @@ final class EcartsDuBilan {
         if (ecart.session().isPresent()) {
             commit(texte, ecart);
         }
-        if (!ecart.fichiers().isEmpty()) {
+        // Des fichiers en cause (C1) ont leur propre ligne ; les autres (C6) restent sur la ligne de l'écart.
+        if (!ecart.fichiers().isEmpty() && ecart.enCause().isEmpty()) {
             texte.append(" · fichiers : ").append(String.join(", ", ecart.fichiers().stream()
                     .map(fichier -> "`" + cite(fichier) + "`").toList()));
         }
