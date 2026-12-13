@@ -207,6 +207,19 @@ class C6EcritureParScriptTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0011 : une forme absente de la liste réglée des formes actives n'est pas reconnue ; les autres le restent (ajouté en route)")
+    void formes_desactivees() {
+        C6EcritureParScript sansRmNiRedirection = new C6EcritureParScript(List.of("git"),
+                List.of("sed -i", "perl -i", "tee", "python -", "python -c", "Set-Content", "Add-Content",
+                        "Out-File", "cp", "mv", "mkdir"));
+
+        assertThat(sansRmNiRedirection.occasions(List.of(shell("rm docs/ancien.md", DetailAppel.AUCUN),
+                shell("echo x > docs/f.md", DetailAppel.AUCUN)))).isEmpty();
+        assertThat(sansRmNiRedirection.occasions(List.of(shell("sed -i 's/a/b/' docs/x.md", DetailAppel.AUCUN))))
+                .extracting(Occasion::verdict).containsExactly(Verdict.ECART);
+    }
+
+    @Test
     @DisplayName("conformite-RG-0011 : les fichiers relevés par Claude Code passent avant les cibles lues dans la commande")
     void releves_avant_cibles() {
         Action sed = shell("sed -i 's/a/b/' docs/x.md", DetailAppel.AUCUN.avecFichiersModifies(

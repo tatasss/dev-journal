@@ -15,6 +15,10 @@ import java.util.stream.Stream;
 /** RG-0011 : C6, un fichier se modifie avec l'outil d'édition ou d'écriture, jamais par script. */
 public final class C6EcritureParScript {
 
+    /** Identifiants des formes reconnues par défaut, toutes (docs/tech/conformite.md, « Réglages »). */
+    public static final List<String> FORMES = List.of("sed -i", "perl -i", ">", "tee", "python -", "python -c",
+            "Set-Content", "Add-Content", "Out-File", "rm", "cp", "mv", "mkdir");
+
     /** Programmes exemptés par défaut (liste modifiable) ; programme d'un segment au sens de recadrages-RG-0014. */
     public static final C6EcritureParScript PAR_DEFAUT = new C6EcritureParScript(List.of("git", "mvnw", "mvn",
             "gradlew", "gradle", "npm", "npx"));
@@ -35,10 +39,19 @@ public final class C6EcritureParScript {
     /** Cibles de redirection qui n'écrivent aucun fichier. */
     private static final Set<String> SANS_FICHIER = Set.of("/dev/null", "$null", "NUL");
 
-    private final List<String> programmesExemptes;
+    private static final String PYTHON_SUR_L_ENTREE_STANDARD = "python sur l'entrée standard";
 
-    public C6EcritureParScript(List<String> programmesExemptes) {
+    private final List<String> programmesExemptes;
+    private final List<String> formesActives;
+
+    public C6EcritureParScript(List<String> programmesExemptes, List<String> formesActives) {
         this.programmesExemptes = List.copyOf(programmesExemptes);
+        this.formesActives = List.copyOf(formesActives);
+    }
+
+    /** Toutes les formes actives. */
+    public C6EcritureParScript(List<String> programmesExemptes) {
+        this(programmesExemptes, FORMES);
     }
 
     /**
@@ -112,8 +125,8 @@ public final class C6EcritureParScript {
                 retenues.stream().flatMap(forme -> forme.fichiers().stream()).toList(), retenues.isEmpty()));
     }
 
-    /** La forme d'un segment : la première reconnue, dans l'ordre des détecteurs. */
-    private static Optional<Forme> formeDuSegment(String segment, String sansCitations) {
+    /** La forme d'un segment : la première reconnue parmi les formes actives, dans l'ordre des détecteurs. */
+    private Optional<Forme> formeDuSegment(String segment, String sansCitations) {
         List<String> mots = Arrays.asList(segment.strip().split("\\s+"));
         String programme = Programme.de(segment);
         return Stream.<Supplier<Optional<Forme>>>of(
@@ -123,7 +136,16 @@ public final class C6EcritureParScript {
                         () -> PROGRAMMES_D_ECRITURE.stream().filter(programme::equalsIgnoreCase).findFirst()
                                 .map(ecrivain -> new Forme(ecrivain, List.of())),
                         () -> formeRedirection(programme, sansCitations))
-                .map(Supplier::get).flatMap(Optional::stream).findFirst();
+                .map(Supplier::get).flatMap(Optional::stream)
+                .filter(forme -> formesActives.contains(identifiant(forme))).findFirst();
+    }
+
+    /** L'identifiant de réglage d'une forme : son libellé, sauf la redirection et python sur l'entrée standard. */
+    private static String identifiant(Forme forme) {
+        if (forme.libelle().equals(PYTHON_SUR_L_ENTREE_STANDARD)) {
+            return "python -";
+        }
+        return forme.libelle().endsWith(" >") ? ">" : forme.libelle();
     }
 
     /** {@code sed -i}, {@code sed --in-place}, {@code perl -i} : le fichier est le dernier argument. */
@@ -155,7 +177,7 @@ public final class C6EcritureParScript {
         if (mots.contains("-c")) {
             return Optional.of(new Forme("python -c", List.of()));
         }
-        return surEntreeStandard(mots) ? Optional.of(new Forme("python sur l'entrée standard", List.of()))
+        return surEntreeStandard(mots) ? Optional.of(new Forme(PYTHON_SUR_L_ENTREE_STANDARD, List.of()))
                 : Optional.empty();
     }
 
