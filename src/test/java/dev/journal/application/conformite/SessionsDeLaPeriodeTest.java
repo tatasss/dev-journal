@@ -6,6 +6,7 @@ import dev.journal.application.RattachementProjet;
 import dev.journal.application.port.HistoriqueGit;
 import dev.journal.application.port.LectureSessions;
 import dev.journal.domaine.Commit;
+import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
@@ -94,6 +95,20 @@ class SessionsDeLaPeriodeTest {
                 .contains(paris(11, 2, 9, 30));
         assertThat(new SessionsDeLaPeriode(List.of(s2), QUATRE_SEMAINES, rattachement).plusAncienPrompt())
                 .isEmpty();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0001 : le nombre de projets compte les projets distincts des sessions analysées")
+    void projets_distincts() {
+        depots.add(Path.of("D:/dev/claude/dev-journal"));
+        JournalSession s1 = journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)));
+        JournalSession s2 = journal("S2", "D:/dev/claude/dev-journal/src", prompt(paris(12, 10, 11, 0)));
+        JournalSession s3 = journal("S3", "D:/dev/emploie", prompt(paris(12, 11, 10, 0)));
+
+        SessionsDeLaPeriode sessions = new SessionsDeLaPeriode(List.of(s1, s2, s3), QUATRE_SEMAINES, rattachement);
+
+        assertThat(sessions.projets()).hasSize(2);
+        assertThat(sessions.projet(s2)).map(Projet::chemin).contains(Path.of("D:/dev/claude/dev-journal"));
     }
 
     private record DepotsEnMemoire(List<Path> racines) implements HistoriqueGit {
