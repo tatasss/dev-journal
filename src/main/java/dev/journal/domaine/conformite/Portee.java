@@ -18,6 +18,7 @@ public record Portee(Map<Controle, Set<Projet>> activations, Map<Controle, Set<P
 
     /** Le contrôle s'applique-t-il aux occasions d'une session de ce projet ? */
     public boolean appliquee(Controle controle, Optional<Projet> projet) {
-        return controle == Controle.C5 || controle == Controle.C6;
+        return controle == Controle.C5 || controle == Controle.C6
+                || projet.filter(activations.getOrDefault(controle, Set.of())::contains).isPresent();
     }
 }
