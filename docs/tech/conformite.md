@@ -405,7 +405,10 @@ peut contenir une virgule. Chemins écrits avec `/` : dans un fichier
 
 Une question non résolue bloque les RG qu'elle cite.
 
-- [ ] **Q-T1** (toutes ; règle 13, hors périmètre de la fiche) : la fiche met
+Toutes tranchées par l'utilisateur le 2026-12-13 : propositions acceptées.
+
+- [x] **Q-T1** (toutes ; règle 13, hors périmètre de la fiche) : tranchée le
+  2026-12-13 → ajouts aux fichiers partagés acceptés (D-0028). Détail : la fiche met
   hors périmètre « toute modification de rapportHebdo, de recadrages et de
   leurs fichiers », sauf rapportHebdo-RG-0002. Ce cadrage ne modifie aucun
   fichier de règle de recadrages, mais touche trois fichiers d'infrastructure
@@ -416,7 +419,9 @@ Une question non résolue bloque les RG qu'elle cite.
   (accordé par Q4). Proposition : accepté, tests existants inchangés et
   verts. Alternative : dupliquer dépôt et lecture de configuration dans
   conformite (~150 lignes en double).
-- [ ] **Q-T2** (RG-0004, RG-0005, RG-0010, RG-0011) : la fiche dit « contient
+- [x] **Q-T2** (RG-0004, RG-0005, RG-0010, RG-0011) : tranchée le 2026-12-13
+  → texte actif et exemption par segment, sans modifier la fiche (RG
+  inchangées). Détail : la fiche dit « contient
   `git commit` », « contient l'un des motifs ». Lu littéralement, un message
   de commit ou un heredoc qui cite `mvnw test` ou `git add -A` serait une
   occasion. Proposition : reconnaître sur le **texte actif** (sans corps de
@@ -425,20 +430,23 @@ Une question non résolue bloque les RG qu'elle cite.
   que le programme de la commande entière (`git`) l'exempterait. Les deux
   précisent la fiche sans changer ses CA ; si tu préfères qu'elles y soient
   écrites, RG-0004, -0005, -0010 et -0011 repassent en brouillon.
-- [ ] **Q-T3** (RG-0005, RG-0012) : un commit dans la fenêtre de deux
+- [x] **Q-T3** (RG-0005, RG-0012) : tranchée le 2026-12-13 → à la première
+  commande dans l'ordre des résultats. Détail : un commit dans la fenêtre de deux
   commandes (deux sessions qui commitent dans la même seconde) ne revient
   qu'à une. Proposition : à la première commande dans l'ordre des résultats.
-- [ ] **Q-T4** (RG-0004) : issue d'un lancement non prévue par la fiche.
+- [x] **Q-T4** (RG-0004) : tranchée le 2026-12-13 → proposition acceptée.
+  Détail : issue d'un lancement non prévue par la fiche.
   Proposition : `hiddenRunFailure` de valeur `other` (2 observés) compte
   comme échec caché ; un résultat `Erreur` sans code de sortie (délai
   dépassé) donne une issue inconnue ; une notification `failed` d'une
   commande en arrière-plan dit un échec.
-- [ ] **Q-T5** (RG-0006) : quand, entre le test et le code, il y a des
+- [x] **Q-T5** (RG-0006) : tranchée le 2026-12-13 → indéterminée. Détail : quand, entre le test et le code, il y a des
   lancements réussis **et** d'issue inconnue, sans échec, la fiche dit écart
   « lancement sans échec » (pas « que des inconnus »), mais RG-0016 dit
   qu'une information manquante rend l'occasion indéterminée. Proposition :
   indéterminée (RG-0016).
-- [ ] **Q-T6** (RG-0011) : une commande exemptée qui écrit (`git checkout`,
+- [x] **Q-T6** (RG-0011) : tranchée le 2026-12-13 → occasion respectée,
+  lecture retenue. Détail : une commande exemptée qui écrit (`git checkout`,
   `mvnw` qui écrit `target/`) est-elle une occasion respectée (lecture
   retenue : « Occasion : … une commande shell qui écrit un fichier »), ou
   pas une occasion ? Le premier choix gonfle le taux de C6 avec des
@@ -447,3 +455,6 @@ Une question non résolue bloque les RG qu'elle cite.
 ## Historique
 
 - 2026-12-13 : création, brouillon.
+- 2026-12-13 : Q-T1 à Q-T6 tranchées par l'utilisateur (propositions
+  acceptées). Cadrage et D-0028 restent en attente de validation par
+  l'utilisateur.
