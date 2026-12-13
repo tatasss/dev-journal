@@ -299,6 +299,8 @@ Fichiers affichés :
 - le nombre de commits sans lancement est donné par semaine et sur la période
 - l'écart garde le dernier lancement, sa commande et son issue
 - un lancement refusé n'est pas un lancement, le précédent reste le dernier — *ajouté en route*
+- les occasions de C2 et les commits sans lancement entrent dans le bilan, là où C2 est activé (`ProduireBilan`) — *ajouté en route*
+- le bilan affiche le nombre de commits sans lancement sous C2, pour information (`MarkdownBilan`) — *ajouté en route*
 
 ## conformite-RG-0008 — C3 format du message de commit
 

@@ -217,6 +217,39 @@ class ProduireBilanTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0007 : les occasions de C2 et les commits sans lancement entrent dans le bilan, là où C2 est activé (ajouté en route)")
+    void occasions_de_c2() {
+        journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/brouillons")),
+                List.of(prompt(paris(12, 10, 10, 0)), bash(paris(12, 10, 10, 1), "toolu_1", "git commit -m x"),
+                        reussi(paris(12, 10, 10, 2), "toolu_1"),
+                        bash(paris(12, 10, 10, 3), "toolu_2", "mvnw test"),
+                        new Echange.ResultatOutil(paris(12, 10, 10, 4), Optional.empty(),
+                                new Position(Path.of("s.jsonl"), 3), "toolu_2",
+                                new Resultat.EchecCommande(1, Optional.empty())),
+                        bash(paris(12, 10, 10, 5), "toolu_3", "git commit -m y"),
+                        reussi(paris(12, 10, 10, 6), "toolu_3")),
+                Set.of(), 0)));
+        journaux.add(new JournalConformite(new JournalSession("S2", Optional.of(Path.of("D:/ailleurs")),
+                List.of(prompt(paris(12, 10, 11, 0)), bash(paris(12, 10, 11, 1), "toolu_4", "git commit -m z"),
+                        reussi(paris(12, 10, 11, 2), "toolu_4")),
+                Set.of(), 0)));
+        ProduireBilan avecC2 = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C2, List.of(Path.of("D:/brouillons"))), Map.of()));
+
+        avecC2.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C2)).extracting(Occasion::verdict)
+                .containsExactly(Verdict.ECART);
+        assertThat(miseEnForme.recu.commitsSansLancement()).isEqualTo(1);
+    }
+
+    private static Echange.ResultatOutil reussi(Instant horodatage, String idAppel) {
+        return new Echange.ResultatOutil(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 3), idAppel,
+                new Resultat.Reussi());
+    }
+
+    @Test
     @DisplayName("conformite-RG-0009 : la liste de branches réglée de C4 est appliquée (ajouté en route)")
     void branches_c4_reglees() {
         journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/brouillons")),

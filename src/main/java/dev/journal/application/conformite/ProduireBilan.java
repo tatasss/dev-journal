@@ -13,6 +13,7 @@ import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Action;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.C2CommitSurRouge;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
@@ -22,8 +23,10 @@ import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -112,22 +115,30 @@ public final class ProduireBilan {
         Actions actions = Actions.de(lecture.journaux());
         Map<JournalSession, JournalConformite> conformite = new IdentityHashMap<>();
         lecture.journaux().forEach(journal -> conformite.put(journal.journal(), journal));
-        List<Occasion> occasions = sessions.journaux().stream()
-                .flatMap(journal -> occasionsDe(actions.de(conformite.get(journal))).stream()
-                        .filter(occasion -> portee.appliquee(occasion.controle(), sessions.projet(journal)))
-                        .map(occasion -> situee(occasion, sessions.projet(journal), journal)))
-                .filter(occasion -> periode.contient(occasion.date()))
-                .toList();
+        List<Occasion> occasions = new ArrayList<>();
+        List<Instant> commitsSansLancement = new ArrayList<>();
+        for (JournalSession journal : sessions.journaux()) {
+            Optional<Projet> projet = sessions.projet(journal);
+            List<Action> deLaSession = actions.de(conformite.get(journal));
+            occasionsDe(deLaSession).stream()
+                    .filter(occasion -> portee.appliquee(occasion.controle(), projet))
+                    .filter(occasion -> periode.contient(occasion.date()))
+                    .map(occasion -> situee(occasion, projet, journal)).forEach(occasions::add);
+            if (portee.appliquee(Controle.C2, projet)) {
+                C2CommitSurRouge.PAR_DEFAUT.analyser(deLaSession).commitsSansLancement().stream()
+                        .filter(periode::contient).forEach(commitsSansLancement::add);
+            }
+        }
         // RG-0016 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
         return new Bilan(periode, sessions.journaux().size(), sessions.projets().size(), sessions.plusAncienPrompt(),
                 sessions.journaux().stream().mapToInt(JournalSession::lignesIgnorees).sum(),
-                lecture.fichiersIllisibles(), portee, occasions, reglages.ecartsMax());
+                lecture.fichiersIllisibles(), portee, occasions, reglages.ecartsMax(), commitsSansLancement);
     }
 
-    /** Les occasions des contrôles qui portent sur les actions d'une session : C4, C5, C6. */
+    /** Les occasions des contrôles qui portent sur les actions d'une session : C2, C4, C5, C6. */
     private List<Occasion> occasionsDe(List<Action> actions) {
-        return Stream.of(reglages.c4().occasions(actions), reglages.c5().occasions(actions),
-                reglages.c6().occasions(actions)).flatMap(List::stream).toList();
+        return Stream.of(C2CommitSurRouge.PAR_DEFAUT.occasions(actions),reglages.c4().occasions(actions),
+                reglages.c5().occasions(actions), reglages.c6().occasions(actions)).flatMap(List::stream).toList();
     }
 
     /** RG-0013 : l'écart d'une session reçoit son projet, l'identifiant et le titre affiché de la session. */
