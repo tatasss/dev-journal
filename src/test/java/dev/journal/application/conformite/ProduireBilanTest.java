@@ -12,6 +12,7 @@ import dev.journal.application.recadrages.port.DepotReleves;
 import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.domaine.Commit;
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.JournalConformite;
@@ -76,6 +77,25 @@ class ProduireBilanTest {
         produireBilan.produire(QUATRE, TREIZE_DECEMBRE);
 
         assertThat(miseEnForme.recu.occasions(Controle.C5)).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0001 : une occasion compte dans la semaine qui contient sa date ; à l'heure exacte de fin de semaine, dans la suivante")
+    void semaine_d_une_occasion() {
+        journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 2, 10, 0)),
+                bash(paris(12, 2, 10, 5), "toolu_1", "git add -A"),
+                bash(paris(12, 6, 11, 0), "toolu_2", "git add -A"));
+
+        produireBilan.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C5, semaine(6))).hasSize(1);
+        assertThat(miseEnForme.recu.occasions(Controle.C5, semaine(13))).hasSize(1);
+        assertThat(miseEnForme.recu.occasions(Controle.C5, semaine(13)).getFirst().date())
+                .isEqualTo(paris(12, 6, 11, 0));
+    }
+
+    private static Semaine semaine(int jourDeDecembre) {
+        return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }
 
     private record DepotsEnMemoire(List<Path> racines) implements HistoriqueGit {
