@@ -5,6 +5,7 @@ import dev.journal.domaine.conformite.DetailAppel;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 /**
  * Le détail de chaque appel d'outil d'un fichier de session, lu à côté de {@link LectureJournal}
@@ -15,17 +16,51 @@ final class LectureDetails {
     private final Map<String, DetailAppel> details = new HashMap<>();
 
     void lire(LectureJsonl.Entree lue) {
-        if (lue.type().equals("assistant")) {
-            Optional<String> branche = Optional.ofNullable(lue.json().get("gitBranch")).map(JsonNode::asText);
-            lue.json().path("message").path("content").forEach(bloc -> {
-                if (bloc.path("type").asText().equals("tool_use")) {
-                    details.put(bloc.path("id").asText(), new DetailAppel(branche));
-                }
-            });
+        JsonNode entree = lue.json();
+        switch (lue.type()) {
+            case "assistant" -> lireAppels(entree);
+            case "user" -> lireResultats(entree);
+            default -> {
+                // Les autres types ne portent pas de détail d'appel.
+            }
         }
     }
 
     Map<String, DetailAppel> details() {
         return details;
+    }
+
+    /** Sur l'entrée du tool_use : la branche et le lancement en arrière-plan demandé. */
+    private void lireAppels(JsonNode entree) {
+        Optional<String> branche = Optional.ofNullable(entree.get("gitBranch")).map(JsonNode::asText);
+        entree.path("message").path("content").forEach(bloc -> {
+            if (bloc.path("type").asText().equals("tool_use")) {
+                boolean enFond = bloc.path("input").path("run_in_background").asBoolean(false);
+                modifier(bloc.path("id").asText(), detail -> {
+                    DetailAppel avecBranche = detail.avecBranche(branche);
+                    return enFond ? avecBranche.enArrierePlan() : avecBranche;
+                });
+            }
+        });
+    }
+
+    /** Sur l'entrée du tool_result : le toolUseResult, s'il est un objet (RG-0016). */
+    private void lireResultats(JsonNode entree) {
+        JsonNode resultat = entree.path("toolUseResult");
+        if (!resultat.isObject()) {
+            return;
+        }
+        entree.path("message").path("content").forEach(bloc -> {
+            if (bloc.path("type").asText().equals("tool_result")) {
+                modifier(bloc.path("tool_use_id").asText(), detail -> {
+                    DetailAppel lu = resultat.has("hiddenRunFailure") ? detail.avecEchecCache() : detail;
+                    return resultat.has("backgroundTaskId") ? lu.enArrierePlan() : lu;
+                });
+            }
+        });
+    }
+
+    private void modifier(String idAppel, UnaryOperator<DetailAppel> modification) {
+        details.put(idAppel, modification.apply(details.getOrDefault(idAppel, DetailAppel.AUCUN)));
     }
 }

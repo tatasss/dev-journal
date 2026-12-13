@@ -59,6 +59,33 @@ class JsonlSourceConformiteTest {
         assertThat(lecture.fichiersIllisibles()).isEqualTo(attendue.fichiersIllisibles());
     }
 
+    @Test
+    @DisplayName("conformite-RG-0004 : hiddenRunFailure, backgroundTaskId et input.run_in_background sont relevés pour leur appel")
+    void echec_cache_et_arriere_plan() throws IOException {
+        ObjectNode enFond = (ObjectNode) JSON.readTree(appelBash("2026-12-10T09:02:00Z", "toolu_2", "mvnw test", "main"));
+        ((ObjectNode) enFond.at("/message/content/0/input")).put("run_in_background", true);
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "teste"),
+                appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test", "main"),
+                avecResultatOutil(resultat("2026-12-10T09:01:02Z", "toolu_1", false, "ok"), "hiddenRunFailure", "tests"),
+                enFond.toString(),
+                appelBash("2026-12-10T09:03:00Z", "toolu_3", "mvnw verify", "main"),
+                avecResultatOutil(resultat("2026-12-10T09:03:01Z", "toolu_3", false, "lancé"), "backgroundTaskId", "b1"));
+
+        JournalConformite journal = lire().journaux().getFirst();
+
+        assertThat(journal.detail("toolu_1").echecCache()).isTrue();
+        assertThat(journal.detail("toolu_1").arrierePlan()).isFalse();
+        assertThat(journal.detail("toolu_2").arrierePlan()).isTrue();
+        assertThat(journal.detail("toolu_2").echecCache()).isFalse();
+        assertThat(journal.detail("toolu_3").arrierePlan()).isTrue();
+    }
+
+    private static String avecResultatOutil(String entree, String champ, String valeur) throws IOException {
+        ObjectNode json = (ObjectNode) JSON.readTree(entree);
+        json.putObject("toolUseResult").put("stdout", "").put(champ, valeur);
+        return json.toString();
+    }
+
     private LectureConformite lire() {
         return new JsonlSourceConformite(dossierSessions).lire();
     }
