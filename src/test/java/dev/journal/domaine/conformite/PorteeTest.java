@@ -33,4 +33,32 @@ class PorteeTest {
         assertThat(portee.appliquee(Controle.C1, EMPLOIE)).isFalse();
         assertThat(portee.appliquee(Controle.C2, DEV_JOURNAL)).isFalse();
     }
+
+    @Test
+    @DisplayName("conformite-RG-0002 : un contrôle désactivé pour un projet ne s'y applique pas, même activé pour lui")
+    void desactivation_l_emporte() {
+        Set<Projet> devJournal = Set.of(DEV_JOURNAL.orElseThrow());
+        Portee portee = new Portee(Map.of(Controle.C1, devJournal), Map.of(Controle.C1, devJournal));
+
+        assertThat(portee.appliquee(Controle.C1, DEV_JOURNAL)).isFalse();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0002 : C5 ou C6 désactivé pour un projet s'applique toujours aux autres")
+    void c5_desactive_pour_un_projet() {
+        Portee portee = new Portee(Map.of(), Map.of(Controle.C5, Set.of(DEV_JOURNAL.orElseThrow())));
+
+        assertThat(portee.appliquee(Controle.C5, DEV_JOURNAL)).isFalse();
+        assertThat(portee.appliquee(Controle.C5, EMPLOIE)).isTrue();
+        assertThat(portee.appliquee(Controle.C6, DEV_JOURNAL)).isTrue();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0002 : une occasion d'une session sans projet n'est comptée que pour C5 et C6")
+    void session_sans_projet() {
+        Portee portee = new Portee(Map.of(Controle.C1, Set.of(DEV_JOURNAL.orElseThrow())), Map.of());
+
+        assertThat(Set.of(Controle.values())).filteredOn(controle -> portee.appliquee(controle, Optional.empty()))
+                .containsExactlyInAnyOrder(Controle.C5, Controle.C6);
+    }
 }
