@@ -14,6 +14,9 @@ public final class CommandeShell {
     /** {@code <<MOT}, {@code <<'MOT'}, {@code <<"MOT"}, {@code <<-MOT} ; groupe 1 : le tiret, groupe 2 : le mot. */
     private static final Pattern HEREDOC = Pattern.compile("<<(-?)\\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?");
 
+    /** Here-string PowerShell : {@code @'} en fin de ligne jusqu'à {@code '@} en début de ligne (ou {@code @"…"@}). */
+    private static final Pattern HERE_STRING = Pattern.compile("@(['\"])\\n.*?\\n\\1@", Pattern.DOTALL);
+
     private final String texteActif;
 
     private CommandeShell(String texteActif) {
@@ -21,7 +24,7 @@ public final class CommandeShell {
     }
 
     public static CommandeShell de(String commande) {
-        return new CommandeShell(sansHeredocs(commande));
+        return new CommandeShell(sansHeredocs(HERE_STRING.matcher(commande).replaceAll("")));
     }
 
     public String texteActif() {

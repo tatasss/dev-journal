@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class CommandeShellTest {
 
@@ -18,5 +19,21 @@ class CommandeShellTest {
         assertThat(CommandeShell.de(commande).texteActif()).isEqualTo(
                 ouverture.equals("<<-EOF") ? "git commit -F - <<-EOF\nEOF\nmvnw verify"
                         : "git commit -F - " + ouverture + "\nmvnw verify");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : un heredoc dont le délimiteur ne revient jamais retire tout ce qui suit")
+    void heredoc_jamais_ferme() {
+        assertThat(CommandeShell.de("cat > a.md <<'EOF'\nmvnw test\ngit add -A").texteActif())
+                .isEqualTo("cat > a.md <<'EOF'");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : une here-string PowerShell @'…'@ ou @\"…\"@ est retirée")
+    void here_string_retiree() {
+        assertThat(CommandeShell.de("git commit -m @'\nfeat: mvnw test\n'@\nmvnw verify").texteActif())
+                .isEqualTo("git commit -m \nmvnw verify");
+        assertThat(CommandeShell.de("Set-Content a.md @\"\ngit add -A\n\"@").texteActif())
+                .isEqualTo("Set-Content a.md ");
     }
 }
