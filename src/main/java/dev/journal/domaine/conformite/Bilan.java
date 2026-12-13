@@ -24,6 +24,24 @@ public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses,
         return occasions.stream().filter(occasion -> occasion.controle() == controle).toList();
     }
 
+    /** RG-0003 : les comptes d'un contrôle sur la période. */
+    public Taux taux(Controle controle) {
+        return taux(occasions(controle));
+    }
+
+    /** RG-0003 : les comptes d'un contrôle dans une semaine. */
+    public Taux taux(Controle controle, Semaine semaine) {
+        return taux(occasions(controle, semaine));
+    }
+
+    private static Taux taux(List<Occasion> occasions) {
+        return new Taux(occasions.size(), compter(occasions, Verdict.ECART), compter(occasions, Verdict.INDETERMINEE));
+    }
+
+    private static long compter(List<Occasion> occasions, Verdict verdict) {
+        return occasions.stream().filter(occasion -> occasion.verdict() == verdict).count();
+    }
+
     /** RG-0001 : les occasions d'un contrôle dans une semaine, celle qui contient leur date. */
     public List<Occasion> occasions(Controle controle, Semaine semaine) {
         return occasions(controle).stream().filter(occasion -> semaine.contient(occasion.date())).toList();
