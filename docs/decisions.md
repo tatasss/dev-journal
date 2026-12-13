@@ -149,6 +149,8 @@ mergée dans `main` après la revue fonctionnelle, par un commit de merge
 (`--no-ff`) pour que la livraison reste visible dans l'historique. Écarté :
 travailler sur `main`, plus simple mais sans diff clair à relire.
 Complétée par D-0021 : ce merge passe par une pull request.
+Remplacée en partie par D-0027 : le cadrage se fait aussi sur la branche de
+la fonctionnalité, plus sur `main`.
 
 ## D-0014 — Mutation testing avec PIT
 

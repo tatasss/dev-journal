@@ -677,3 +677,5 @@ Toutes tranchées par l'utilisateur le 2026-12-13.
   RG-0011 : `rm`, `cp`, `mv`, `mkdir`, scripts lancés depuis un fichier et
   fichiers hors du projet en écart, avec RG-0011-CA-04. Fiche et RG restent
   en brouillon jusqu'à validation par l'utilisateur.
+- 2026-12-13 : fiche et RG-0001 à RG-0016 validées par l'utilisateur.
+  Vocabulaire reporté dans le glossaire de `CONTEXT.md` (Q11).

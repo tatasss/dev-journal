@@ -620,3 +620,4 @@ rapportHebdo-FONC-02.)
   lancée dans un worktree supplémentaire appartient au dépôt principal ; ajout
   de CA-04. Repassée de vérifiée en brouillon avec l'accord de l'utilisateur ;
   sera réimplémentée sur `feat/conformite`, fonctionnalité demandeuse.
+- 2026-12-13 : RG-0002 revalidée par l'utilisateur (worktree, CA-04).
