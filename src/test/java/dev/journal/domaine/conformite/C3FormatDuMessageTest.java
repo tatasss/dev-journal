@@ -1,0 +1,29 @@
+package dev.journal.domaine.conformite;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Instant;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class C3FormatDuMessageTest {
+
+    private static final Instant AUTEUR = Instant.parse("2026-12-08T09:15:00Z");
+    private static final String CLAUDE = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
+
+    private static CommitDuDepot commit(String message) {
+        return new CommitDuDepot("abc1234def", "abc1234", AUTEUR, AUTEUR.plusSeconds(60), message, false, List.of());
+    }
+
+    private static List<Verdict> verdicts(String... messages) {
+        return C3FormatDuMessage.PAR_DEFAUT.occasions(List.of(messages).stream().map(C3FormatDuMessageTest::commit)
+                .toList()).stream().map(Occasion::verdict).toList();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0008 : feat: x avec Refs: rapportHebdo-RG-0001 respecte la règle")
+    void feat_avec_refs() {
+        assertThat(verdicts("feat: x\n\nRefs: rapportHebdo-RG-0001\n\n" + CLAUDE)).containsExactly(Verdict.RESPECT);
+    }
+}
