@@ -49,4 +49,13 @@ class C4BranchePrincipaleTest {
         assertThat(verdicts(C4BranchePrincipale.PAR_DEFAUT, commit(Optional.empty(), new Resultat.Reussi())))
                 .containsExactly(Verdict.INDETERMINEE);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0009 : une commande de commit refusée ou en échec n'est pas une occasion")
+    void commit_non_reussi() {
+        assertThat(verdicts(C4BranchePrincipale.PAR_DEFAUT,
+                commit(Optional.of("master"), new Resultat.Refus(Resultat.Origine.HOOK, Optional.of("h"),
+                        Optional.empty(), Optional.empty())),
+                commit(Optional.of("master"), new Resultat.Erreur("x")))).isEmpty();
+    }
 }

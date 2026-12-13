@@ -1,5 +1,6 @@
 package dev.journal.domaine.conformite;
 
+import dev.journal.domaine.recadrages.Resultat;
 import java.util.List;
 
 /** RG-0009 : C4, pas de commit sur la branche principale. */
@@ -12,7 +13,9 @@ public final class C4BranchePrincipale {
 
     /** Une occasion par commande de commit réussie. */
     public List<Occasion> occasions(List<Action> actions) {
-        return actions.stream().map(C4BranchePrincipale::occasion).toList();
+        return actions.stream()
+                .filter(action -> action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent())
+                .map(C4BranchePrincipale::occasion).toList();
     }
 
     /** RG-0016 : branche non enregistrée, occasion indéterminée. */
