@@ -294,7 +294,7 @@ que des lancements d'issue inconnue, l'occasion est indéterminée.
 
 ### conformite-RG-0007 — C2 pas de commit sur un rouge
 
-**Statut :** validée
+**Statut :** implémentée
 
 Règle mesurée : jamais de commit avec un test rouge (D-0012, CLAUDE.md
 règle 7).
