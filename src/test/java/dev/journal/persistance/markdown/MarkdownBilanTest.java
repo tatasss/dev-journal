@@ -107,6 +107,19 @@ class MarkdownBilanTest {
                 """);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0014 : le mode d'emploi avertit que la détection est mécanique et explique la lecture d'une case")
+    void avertissement_et_lecture_d_une_case() {
+        String texte = markdown.mettreEnForme(new Bilan(QUATRE_SEMAINES, List.of()));
+
+        assertThat(texte).contains("""
+                Lecture : aucune ligne ignorée, aucun fichier illisible.
+                Détection mécanique : faux positifs possibles, à écarter à la lecture.
+                Masquage : aucun secret masqué.
+                Case du tableau : taux de respect · écarts / occasions (indéterminées).
+                """);
+    }
+
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
         return new Occasion(controle, LocalDateTime.of(2026, 12, jourDeDecembre, 10, 0).atZone(PARIS).toInstant(),
                 verdict);

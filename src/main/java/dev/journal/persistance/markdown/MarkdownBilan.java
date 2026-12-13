@@ -20,6 +20,8 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
 
     /** RG-0003 : jamais 0 % ni 100 % sans occasion déterminée. */
     private static final String SANS_OCCASION = "sans occasion";
+    private static final String CASE_DU_TABLEAU =
+            "Case du tableau : taux de respect · écarts / occasions (indéterminées).\n";
 
     @Override
     public String mettreEnForme(Bilan bilan) {
@@ -30,7 +32,7 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
                     .append(section(bilan, controle));
         }
         // Comme recadrages-RG-0015 : la ligne de masquage compte les masques de tout le bilan.
-        return entete + ModeDEmploi.masquage(masques(entete + suite)) + suite;
+        return entete + ModeDEmploi.masquage(masques(entete + suite)) + CASE_DU_TABLEAU + suite;
     }
 
     /** Le titre, puis la période, les sessions et projets, le plus ancien prompt et la lecture. */
@@ -51,7 +53,8 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
                 .orElse("aucun") + ".\n"
                 + "Lecture : " + aucunOuCompte(bilan.lignesIgnorees(), "aucune ligne ignorée", "ligne ignorée",
                 "lignes ignorées") + ", " + aucunOuCompte(bilan.fichiersIllisibles(), "aucun fichier illisible",
-                "fichier illisible", "fichiers illisibles") + ".\n";
+                "fichier illisible", "fichiers illisibles") + ".\n"
+                + "Détection mécanique : faux positifs possibles, à écarter à la lecture.\n";
     }
 
     /** RG-0014 : une ligne par contrôle, une colonne par semaine, puis la période. */
