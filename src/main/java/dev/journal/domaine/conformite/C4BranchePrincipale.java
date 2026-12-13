@@ -15,8 +15,11 @@ public final class C4BranchePrincipale {
         return actions.stream().map(C4BranchePrincipale::occasion).toList();
     }
 
+    /** RG-0016 : branche non enregistrée, occasion indéterminée. */
     private static Occasion occasion(Action action) {
-        boolean principale = action.detail().branche().filter(BRANCHES_PRINCIPALES::contains).isPresent();
-        return new Occasion(Controle.C4, action.date(), principale ? Verdict.ECART : Verdict.RESPECT);
+        Verdict verdict = action.detail().branche()
+                .map(branche -> BRANCHES_PRINCIPALES.contains(branche) ? Verdict.ECART : Verdict.RESPECT)
+                .orElse(Verdict.INDETERMINEE);
+        return new Occasion(Controle.C4, action.date(), verdict);
     }
 }

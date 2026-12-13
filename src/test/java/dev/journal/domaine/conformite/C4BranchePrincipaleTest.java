@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -40,5 +41,12 @@ class C4BranchePrincipaleTest {
     void commit_hors_de_la_branche_principale(String branche) {
         assertThat(verdicts(C4BranchePrincipale.PAR_DEFAUT, commit(Optional.of(branche), new Resultat.Reussi())))
                 .containsExactly(Verdict.RESPECT);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0009 : une branche inconnue donne une occasion indéterminée")
+    void branche_inconnue() {
+        assertThat(verdicts(C4BranchePrincipale.PAR_DEFAUT, commit(Optional.empty(), new Resultat.Reussi())))
+                .containsExactly(Verdict.INDETERMINEE);
     }
 }
