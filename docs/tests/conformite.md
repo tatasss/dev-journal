@@ -1,0 +1,349 @@
+# conformite — tests unitaires
+
+**Statut :** brouillon
+
+Fiche : [features/conformite.md](../features/conformite.md) ·
+cadrage technique : [tech/conformite.md](../tech/conformite.md)
+
+Les sections sont dans l'ordre d'implémentation prévu : d'abord ce qu'il faut
+pour qu'un bilan vide traverse toute la pile (période, fichier, commande,
+lecture, portée, taux), avec le rattachement des worktrees ; puis la lecture
+des commandes (texte actif, lancements de tests, commits de session,
+recopies) ; puis les contrôles du plus simple au plus riche (C5, C6, C4, C2,
+C3, C1) ; enfin le contexte des écarts. Les tests portent sur les règles
+internes ; les CA sont couverts par les scénarios. Tous les jeux de test sont
+synthétiques (règle 12) : commandes, chemins et messages inventés.
+
+Code réutilisé ou touché par ajout (D-0028) : les tests existants de
+`LectureJournal`, `JsonlSourceJournaux`, `GitCliHistorique`,
+`FichiersDepotReleves`, `ConfigurationProperties`, `NombreDeSemaines`,
+`Masquage` et `Texte` ne changent pas et restent verts. Seuls les nouveaux
+comportements sont listés ici.
+
+Scénarios : aucun manquant relevé. Un ajout a déjà été fait à l'étape 3 :
+rapportHebdo-RG-0002-CA-04 dans `rapportHebdo.feature`.
+
+## rapportHebdo-RG-0002 — Projet ciblé (worktree, rouverte par conformite)
+
+Racine du dépôt (`GitCliHistorique.racineDepot`, dépôt temporaire réel) :
+
+- un répertoire du dépôt principal donne la racine du dépôt principal, comme avant
+- la racine d'un worktree créé par `git worktree add` donne la racine du dépôt principal
+- un sous-répertoire d'un worktree donne la racine du dépôt principal
+- un worktree placé hors du dossier du dépôt principal donne aussi la racine du dépôt principal
+- un répertoire hors de tout dépôt ne donne aucune racine, comme avant
+
+Rattachement (`RattachementProjet`, port simulé) :
+
+- deux sessions, l'une dans le dépôt et l'autre dans un de ses worktrees, ont le même projet
+
+## conformite-RG-0001 — Période et sessions analysées
+
+Sessions de la période (`SessionsDeLaPeriode`) :
+
+- une session avec un prompt humain propre dans la période est analysée
+- une session dont aucun prompt humain n'est dans la période n'est pas analysée, même avec des commandes dans la période
+- une session dont les seuls prompts de la période sont recopiés d'une autre n'est pas analysée
+- le plus ancien prompt humain est le plus ancien des sessions analysées, même s'il précède la période ; absent sans session analysée
+- le nombre de projets compte les projets distincts des sessions analysées
+
+Occasions et semaines (`ProduireBilan`) :
+
+- une occasion datée hors de la période n'est pas comptée, même dans une session analysée
+- une occasion est comptée dans la semaine qui contient sa date ; une occasion à l'heure exacte de fin de semaine est dans la semaine suivante
+- sans semaine désignée, la période se termine par la dernière semaine complète (horloge injectée)
+- une date désignée qui n'est pas une fin de semaine est ramenée à la fin de sa semaine
+
+Commande (`CommandeConformite`) :
+
+- `--semaines` illisible ne fait pas échouer la commande : le bilan est produit sur 4 semaines, avertissement affiché
+
+## conformite-RG-0014 — Fichier du bilan
+
+Dépôt (`FichiersDepotReleves` avec sous-dossier) :
+
+- avec le sous-dossier `_conformite`, le bilan est écrit dans `rapports/_conformite/AAAA-MM-JJ-<N>s.md`, chemin rendu
+- le constructeur sans sous-dossier écrit toujours dans `_recadrages`
+- les bilans listés et supprimés sont ceux de `_conformite`, jamais ceux de `_recadrages`
+
+Conservation (`ProduireBilan`) :
+
+- un bilan dont la fin est strictement antérieure à aujourd'hui moins la durée est supprimé ; égal à la limite, il est gardé
+- le bilan qui vient d'être produit n'est jamais supprimé
+- le résultat rend le nombre de bilans supprimés et non supprimés
+
+Bilan (`Bilan`) et mise en forme (`MarkdownBilan`) :
+
+- le fichier commence par le titre puis le mode d'emploi, puis le tableau de synthèse, puis une section par contrôle
+- le mode d'emploi donne la période, les sessions et projets analysés, le plus ancien prompt, les lignes ignorées, les fichiers illisibles et le nombre de masquages
+- le mode d'emploi définit chaque contrôle avec ses réglages en vigueur (ceux de la configuration, pas les défauts) et les projets où il s'applique, « tous » pour C5 et C6 sans exclusion, « aucun » pour un contrôle activé nulle part
+- le mode d'emploi avertit que la détection est mécanique, et que C2 compte un build rouge à cause des scénarios
+- le mode d'emploi explique la lecture d'une case du tableau
+- le tableau a une ligne par contrôle, de C1 à C6, une colonne par semaine dans l'ordre chronologique et une colonne période
+- une case donne taux, écarts et occasions ; les indéterminées entre parenthèses seulement si non nulles
+- une case sans occasion déterminée porte « sans occasion »
+- chaque section de contrôle donne ses chiffres par semaine et sur la période
+- un contrôle sans écart porte « Écarts : aucun »
+- les nombres sont groupés à la française et accordés au singulier (« 1 écart », « 1 bilan supprimé »)
+
+Commande (`CommandeConformite`, `Assemblage`) :
+
+- l'écran affiche les avertissements, puis les bilans supprimés, puis le chemin du bilan en dernière ligne
+- sans bilan supprimé, rien n'est affiché à ce sujet
+
+## conformite-RG-0015 — Lancement
+
+- le lancement programmé n'écrit rien dans `_conformite` (`LancementProgramme` inchangé ; test de `CommandeProgramme`)
+
+## conformite-RG-0016 — Tolérance au format
+
+Lecture (`JsonlSourceConformite`, `LectureDetails`) :
+
+- un fichier est lu une seule fois et donne à la fois le journal et le détail des appels
+- le journal lu est identique à celui que donne `JsonlSourceJournaux` sur le même fichier
+- les lignes ignorées et les fichiers illisibles sont comptés comme par `JsonlSourceJournaux`
+- un `toolUseResult` qui n'est pas un objet (texte) est sans effet sur le détail
+- un champ `bashEditDiff` sans `files` lisible ne donne aucun fichier modifié
+- une notification de tâche sans `tool-use-id` ou sans statut est ignorée
+- une entrée `assistant` sans `gitBranch` donne une branche inconnue
+
+Informations manquantes :
+
+- une commande de commit sans branche connue est une occasion indéterminée de C4
+- un appel de lancement sans résultat a une issue inconnue
+- un projet sans dépôt git n'a aucune occasion de C3 et aucun commit de session
+
+## conformite-RG-0002 — Contrôles appliqués à un projet
+
+Portée (`Portee`) :
+
+- sans réglage, C5 et C6 s'appliquent à tout projet, C1 à C4 à aucun
+- un contrôle C1 à C4 activé pour un projet s'y applique, pas aux autres
+- un contrôle désactivé pour un projet ne s'y applique pas, même activé pour lui (la désactivation l'emporte)
+- C5 ou C6 désactivé pour un projet s'applique toujours aux autres
+- un projet désigné dans les réglages par un sous-répertoire ou un worktree est ramené à sa racine
+- une occasion d'une session sans projet n'est comptée que pour C5 et C6
+
+Réglages (`ConfigurationProperties`) :
+
+- les chemins des clés `conformite.Cn.projets` et `conformite.Cn.exclus` sont lus, séparés par des virgules, `/` accepté sous Windows
+- une clé illisible donne le défaut et un avertissement qui cite la clé
+
+## conformite-RG-0003 — Occasions, écarts et taux de respect
+
+Taux (`Taux`) :
+
+- 20 occasions dont 3 écarts et 2 indéterminées donnent 83 %
+- 0 écart donne 100 % ; aucune occasion déterminée donne « sans occasion », même avec des indéterminées
+- tous en écart donne 0 %
+- l'arrondi se fait à l'unité la plus proche, moitié vers le haut (1 sur 8 respectées : 13 % ; 199 sur 200 : 100 %)
+- les comptes de la période sont la somme de ceux des semaines
+
+## conformite-RG-0004 — Lancement de tests
+
+Texte actif (`CommandeShell`) :
+
+- le corps d'un heredoc `<<'EOF'`, `<<"EOF"`, `<<EOF` ou `<<-EOF` est retiré jusqu'à la ligne du délimiteur ; la ligne d'ouverture reste
+- un heredoc dont le délimiteur ne revient jamais retire tout ce qui suit
+- une here-string PowerShell `@'…'@` ou `@"…"@` est retirée
+- une chaîne entre guillemets qui contient un blanc est vidée ; une chaîne sans blanc garde son contenu sans guillemets
+- les segments sont coupés sur `&&`, `||`, `;`, `|` et fin de ligne, pas à l'intérieur des guillemets
+
+Reconnaissance (`LancementTests`, motifs par défaut) :
+
+- `mvnw test`, `./mvnw verify`, `.\mvnw.cmd test -Dtest=X`, `mvn -q verify` sont des lancements
+- `./mvnw test-compile pitest:mutationCoverage`, `mvnw compile -Dtest=X`, `mvnw package` n'en sont pas
+- `gradlew test`, `pytest`, `python -m unittest`, `npm test`, `npm run test`, `vitest`, `jest`, `go test ./...`, `cargo test`, `dotnet test` en sont
+- `git commit -m "fix: mvnw test en échec"` n'en est pas (message vidé)
+- `cd D:\x && mvnw test | tail -20` en est un
+- une liste de motifs réglée remplace la liste par défaut
+
+Issue (`Issue`) :
+
+- un code de sortie non nul donne « en échec »
+- le code 0 avec un échec caché, de valeur `tests` ou `other`, donne « en échec »
+- le code 0 sans échec caché donne « réussie »
+- un refus n'est pas un lancement ; une erreur `<tool_use_error>` non plus
+- une erreur sans code de sortie (délai dépassé) donne « inconnue »
+- une commande interrompue (notification `killed` ou Échap) donne « inconnue »
+- en arrière-plan : notification `failed` ou code non nul donne « en échec » ; `completed` ou aucune notification donne « inconnue »
+- la dernière notification d'une tâche l'emporte sur les précédentes
+- sans résultat, « inconnue »
+
+Détail lu (`LectureDetails`) :
+
+- `hiddenRunFailure`, `backgroundTaskId` et `input.run_in_background` sont relevés pour leur appel
+- une notification est rattachée à l'appel de son `tool-use-id`, son statut gardé
+
+## conformite-RG-0005 — Commit de session
+
+Reconnaissance (`CommandeShell`) :
+
+- un segment `git commit …` ou `git.exe commit …` est une commande de commit ; `git commit-tree` et `git log --grep "git commit"` ne le sont pas
+- une commande de commit est reconnue dans une chaîne `git add x && git commit -F - <<'EOF'`
+
+Appariement (`CommitsDeSession`) :
+
+- un commit daté entre le début de la commande et son résultat est son commit de session
+- un commit daté une seconde avant le début ou une seconde après le résultat l'est aussi ; deux secondes, non
+- deux commits dans la fenêtre donnent deux commits de session de la même commande
+- une commande réussie sans commit dans sa fenêtre donne un commit de session sans identifiant
+- une commande refusée, en échec ou interrompue ne donne aucun commit de session
+- un commit dans les fenêtres de deux commandes revient à celle dont le résultat est le plus ancien, l'autre restant sans identifiant si elle n'en a pas d'autre (Q-T3)
+- la comparaison se fait sur la date de commit, pas sur la date d'auteur
+- un commit de merge créé par `git commit` est un commit de session
+
+Commits du dépôt (`GitCliCommits`, dépôt temporaire réel) :
+
+- chaque commit donne hash complet et court, date d'auteur, date de commit, message complet, merge ou non
+- les fichiers d'un commit sont ses chemins relatifs à la racine du dépôt ; un merge n'en a pas
+- les commits de toutes les branches sont lus, chacun une fois
+- un répertoire qui n'est pas un dépôt donne un résultat vide, sans erreur
+- un message sur plusieurs lignes avec accents est lu entier, en UTF-8
+- la racine de la copie de travail d'un worktree est le worktree lui-même
+
+## conformite-RG-0012 — Entrées et appels recopiés
+
+Actions (`Actions`) :
+
+- un appel dont l'entrée est recopiée d'une autre session n'est pas une action de la session qui recopie
+- l'appel reste une action de sa session d'origine, avec la position dans son fichier
+- un même id d'appel sous deux ids d'entrée différents ne donne qu'une action, dans la session d'origine de la première entrée
+- un commit du dépôt n'est lu qu'une fois quand deux projets analysés ont le même dépôt (C3)
+
+## conformite-RG-0010 — C5 pas de `git add` global
+
+`C5GitAddGlobal` :
+
+- `git add -A`, `git add --all` et `git add .` sont des écarts
+- `git add src/A.java docs/b.md` respecte la règle
+- `git add -Av` et `git add ./` respectent la règle avec la liste par défaut
+- `git add x && git add -A` est une seule occasion, en écart
+- un `git add` refusé, en erreur ou interrompu est une occasion
+- `git commit -m "pas de git add -A"` n'est pas une occasion
+- un `git add .` dans le corps d'un heredoc n'est pas une occasion
+- une liste d'arguments réglée remplace la liste par défaut
+
+## conformite-RG-0011 — C6 pas de fichier modifié par script
+
+Occasions (`C6EcritureParScript`) :
+
+- chaque appel `Edit` ou `Write` est une occasion respectée, réussi ou non
+- une commande sans forme d'écriture et sans fichier modifié relevé n'est pas une occasion
+- une commande dont Claude Code relève des fichiers modifiés est une occasion, sans forme reconnue
+- une commande refusée avec une forme d'écriture est une occasion
+
+Formes reconnues (`CommandeShell`, `C6EcritureParScript`) :
+
+- `sed -i` et `sed --in-place`, `perl -i` : formes `sed -i`, `perl -i`, fichier = dernier argument
+- `cat > f`, `echo x >> f`, `cat > f <<'EOF'` : forme `<programme> >`, fichier = cible de la redirection
+- `2>&1`, `>&2`, `> /dev/null`, `> $null`, `> NUL`, `2>/dev/null` ne sont pas des écritures
+- un `>` dans une chaîne ou dans le corps d'un heredoc n'est pas une écriture
+- `tee f`, `Set-Content`, `Add-Content`, `Out-File` sont reconnus
+- `python - <<'EOF'`, `python3 -`, `py -`, `cat s.py | python` : forme « python sur l'entrée standard »
+- `python -c "…"` : forme `python -c`
+- `rm`, `cp`, `mv`, `mkdir` : forme du nom de la commande, fichiers = arguments non-options
+- `python script.py` qui modifie des fichiers (relevés par Claude Code) : forme `python`, fichiers relevés
+- plusieurs formes dans une commande : une seule occasion, formes listées dans l'ordre
+
+Exemptions :
+
+- `git checkout -- f` relevé comme modifiant `f` est une occasion respectée
+- `mvnw clean` qui modifie `target/` est une occasion respectée
+- `git add f && sed -i 's/a/b/' g` est un écart de forme `sed -i` (exemption par segment, Q-T2)
+- `cd x && npm install > log.txt` est une occasion respectée (segment exempté)
+- une liste de programmes exemptés réglée remplace la liste par défaut
+
+Fichiers affichés :
+
+- les fichiers relevés par Claude Code passent avant les cibles lues dans la commande
+- une forme sans cible lisible (python sur l'entrée standard) n'affiche aucun fichier
+- un fichier hors du projet (`/tmp/x.md`) est affiché tel quel
+
+## conformite-RG-0009 — C4 pas de commit sur la branche principale
+
+`C4BranchePrincipale` :
+
+- une commande de commit réussie sur `master` ou `main` est un écart
+- sur `feat/x` ou `HEAD` (tête détachée), elle respecte la règle
+- une branche inconnue donne une occasion indéterminée
+- une commande de commit refusée ou en échec n'est pas une occasion
+- une commande de commit réussie sans commit de session (sans identifiant, ou projet sans dépôt) est une occasion
+- la branche est celle de l'entrée de l'appel, pas celle d'une entrée suivante
+- une liste de branches réglée remplace la liste par défaut
+
+## conformite-RG-0007 — C2 pas de commit sur un rouge
+
+`C2CommitSurRouge` :
+
+- dernier lancement en échec avant le commit : écart
+- dernier lancement réussi : respect, même après un lancement en échec
+- dernier lancement d'issue inconnue : indéterminée, même après un lancement réussi
+- aucun lancement depuis le commit précédent : pas d'occasion, compté dans « commits sans lancement »
+- un lancement avant le commit précédent ne compte pas pour le commit suivant
+- un commit refusé ou en échec ne délimite pas la fenêtre du suivant
+- le nombre de commits sans lancement est donné par semaine et sur la période
+- l'écart garde le dernier lancement, sa commande et son issue
+
+## conformite-RG-0008 — C3 format du message de commit
+
+`C3FormatDuMessage` :
+
+- un commit sans ligne `Co-Authored-By:` … `Claude` n'est pas une occasion ; casse ignorée sur la mention
+- un commit de merge n'est pas une occasion
+- un commit dont la date d'auteur est hors de la période n'est pas une occasion, même si sa date de commit y est
+- `feat: x` avec `Refs: rapportHebdo-RG-0001` respecte la règle
+- `Ajoute x`, `feature: x`, `feat(x): y`, `feat:x`, `feat: ` (résumé vide) sont des écarts « type absent ou inconnu »
+- `fix: x` sans ligne `Refs:` est un écart « Refs absent » ; `Refs:` sans identifiant aussi
+- `docs: x` sans `Refs:` respecte la règle
+- une ligne `Refs:` n'importe où dans le message compte
+- deux listes de types réglées remplacent les listes par défaut
+
+## conformite-RG-0006 — C1 rouge avant vert
+
+Fichiers (`FichiersClasses`, défauts) :
+
+- `src/test/java/SemaineTest.java`, `tests/a.py`, `web/__tests__/a.js`, `SemaineIT.java`, `a_test.go`, `a.test.ts`, `a.spec.js`, `test_a.py` sont des tests
+- `src/main/java/Semaine.java`, `Contest.java`, `a.py` sont du code
+- `README.md`, `conformite.feature`, `pom.xml` ne sont ni l'un ni l'autre
+- un chemin Windows est ramené à `/` avant le classement
+- des listes réglées remplacent les listes par défaut
+
+Fichiers modifiés par Claude (`C1RougeAvantVert`) :
+
+- un `Edit` ou `Write` réussi modifie son fichier ; en erreur ou refusé, non
+- un fichier relevé par Claude Code pour une commande shell est modifié
+- les chemins absolus sont comparés aux fichiers du commit relativement à la racine de la copie de travail, casse ignorée
+- dans un worktree, un fichier du worktree correspond au même chemin relatif du commit
+- seules comptent les modifications depuis la commande de commit réussie précédente
+
+Occasion et verdict (`C1RougeAvantVert`) :
+
+- commit de type exempté (`refactor`, `docs`, `build`, `chore`, `test`) : pas d'occasion
+- commit sans type reconnu : non exempté
+- commit sans test ou sans code modifié par Claude : pas d'occasion, même si le commit en contient d'autres
+- commit de session sans identifiant : occasion indéterminée
+- test modifié, lancement en échec, puis code : respect
+- code modifié avant le premier test du commit : « code avant test », même avec un lancement en échec ensuite
+- aucun lancement entre le test et le code : « aucun lancement entre test et code »
+- seulement des lancements réussis entre les deux : « lancement sans échec entre test et code »
+- seulement des lancements d'issue inconnue : indéterminée
+- lancements réussis et d'issue inconnue, sans échec : indéterminée (Q-T5)
+- un lancement en échec avant la première modification du test ne compte pas
+- avec plusieurs tests et codes, les premières modifications de chaque sorte décident
+- deux commits de session d'une même commande sont deux occasions
+- l'écart garde les fichiers en cause et les lancements entre les deux, avec leur issue et leur ligne
+
+## conformite-RG-0013 — Contexte d'un écart
+
+`Ecart`, `Bilan`, `MarkdownBilan` :
+
+- les écarts d'un contrôle sont listés du plus récent au plus ancien ; à date égale, par session puis par ligne
+- au plus 20 écarts par contrôle, les autres comptés « N écarts omis » ; aucune mention sans omission
+- une limite réglée remplace 20
+- un écart d'une session donne projet, titre et identifiant, date et heure locales, chemin du fichier et ligne
+- C2, C4, C5, C6 citent la commande ; C1, C3, C4 le commit, identifiant court et première ligne ; « sans identifiant » sinon
+- C1 et C2 citent les fichiers et lancements en cause, avec leur issue
+- un écart de C3 n'a pas de session : projet, date d'auteur, commit
+- la commande, le message et le titre sont masqués puis tronqués selon les réglages de recadrages ; le nombre de masquages compte dans le mode d'emploi
+- une commande de plusieurs lignes reste sur une ligne, sauts remplacés par « ⏎ »
