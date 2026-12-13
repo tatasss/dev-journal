@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.journal.application.conformite.port.LectureConformite;
+import dev.journal.application.recadrages.port.LectureJournaux;
 import dev.journal.domaine.conformite.JournalConformite;
 import dev.journal.domaine.recadrages.Echange;
 import java.io.IOException;
@@ -39,6 +40,23 @@ class JsonlSourceConformiteTest {
         assertThat(journal.journal().echanges()).filteredOn(Echange.AppelOutil.class::isInstance)
                 .extracting(echange -> ((Echange.AppelOutil) echange).id()).containsExactly("toolu_1");
         assertThat(journal.detail("toolu_1").branche()).hasValue("feat/conformite");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0016 : le journal lu est identique à celui de JsonlSourceJournaux ; lignes ignorées et fichiers illisibles comptés de même")
+    void comme_recadrages() throws IOException {
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "commite"), "{pas du json",
+                appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test", "main"),
+                resultat("2026-12-10T09:01:02Z", "toolu_1", true, "Exit code 1"));
+        Path autre = Files.createDirectories(dossierSessions.resolve("D--dev-emploie"));
+        Files.write(autre.resolve("3f2b8c1e-0000-4000-8000-000000000009.jsonl"), new byte[] {(byte) 0xC3, 0x28});
+
+        LectureConformite lecture = lire();
+        LectureJournaux attendue = new JsonlSourceJournaux(dossierSessions).journaux();
+
+        assertThat(lecture.journaux()).extracting(JournalConformite::journal).isEqualTo(attendue.journaux());
+        assertThat(lecture.journaux().getFirst().journal().lignesIgnorees()).isEqualTo(1);
+        assertThat(lecture.fichiersIllisibles()).isEqualTo(attendue.fichiersIllisibles());
     }
 
     private LectureConformite lire() {
