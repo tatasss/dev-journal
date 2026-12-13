@@ -276,6 +276,26 @@ class ProduireBilanTest {
         });
     }
 
+    @Test
+    @DisplayName("conformite-RG-0012 : un commit du dépôt n'est lu qu'une fois quand deux projets analysés ont le même dépôt (C3)")
+    void meme_depot_deux_projets() {
+        depots.add(Path.of("D:/dev/a"));
+        depots.add(Path.of("D:/dev/b"));
+        journal("S1", "D:/dev/a", prompt(paris(12, 10, 10, 0)));
+        journal("S2", "D:/dev/b", prompt(paris(12, 10, 11, 0)));
+        CommitDuDepot commun = new CommitDuDepot("a1", "a1", paris(12, 10, 10, 5), paris(12, 10, 10, 5),
+                "Ajoute x\n\nCo-Authored-By: Claude <noreply@anthropic.com>", false, List.of());
+        ProduireBilan avecC3 = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C3, List.of(Path.of("D:/dev/a"), Path.of("D:/dev/b"))),
+                        Map.of()),
+                historique(Map.of(Path.of("D:/dev/a"), List.of(commun), Path.of("D:/dev/b"), List.of(commun))));
+
+        avecC3.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C3)).hasSize(1);
+    }
+
     private static HistoriqueCommits historique(Map<Path, List<CommitDuDepot>> commits) {
         return new HistoriqueCommits() {
             @Override

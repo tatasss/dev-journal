@@ -30,6 +30,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -165,9 +167,13 @@ public final class ProduireBilan {
      * reçoit le projet.
      */
     private List<Occasion> occasionsDeC3(Set<Projet> projets, Portee portee, Periode periode) {
+        // RG-0012 : un commit n'est lu qu'une fois quand deux projets ont le même dépôt ; ordre des projets stable.
+        Set<String> dejaLus = new HashSet<>();
         return projets.stream().filter(projet -> portee.appliquee(Controle.C3, Optional.of(projet)))
+                .sorted(Comparator.comparing(projet -> projet.chemin().toString()))
                 .flatMap(projet -> C3FormatDuMessage.PAR_DEFAUT
-                        .occasions(historique.commits(projet.chemin()).orElse(List.of())).stream()
+                        .occasions(historique.commits(projet.chemin()).orElse(List.of()).stream()
+                                .filter(commit -> dejaLus.add(commit.hash())).toList()).stream()
                         .filter(occasion -> periode.contient(occasion.date()))
                         .map(occasion -> new Occasion(occasion.controle(), occasion.date(), occasion.verdict(),
                                 occasion.ecart().map(ecart -> ecart.duProjet(projet)))))
