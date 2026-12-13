@@ -38,6 +38,12 @@ public final class ProduireBilan {
         this.depot = depot;
     }
 
+    /** Produit le bilan dont la dernière semaine est la dernière semaine complète selon l'horloge. */
+    public BilanProduit produire(NombreDeSemaines semaines) {
+        return produire(semaines,
+                Semaine.derniereComplete(horloge.instant(), reglage, horloge.getZone()).fin().toLocalDate());
+    }
+
     /**
      * Produit le bilan dont la dernière semaine est celle désignée par {@code date} (une date quelconque est ramenée
      * à la fin de sa semaine), et renvoie l'emplacement du fichier.

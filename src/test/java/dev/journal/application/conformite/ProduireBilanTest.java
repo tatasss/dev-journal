@@ -94,6 +94,23 @@ class ProduireBilanTest {
                 .isEqualTo(paris(12, 6, 11, 0));
     }
 
+    @Test
+    @DisplayName("conformite-RG-0001 : sans semaine désignée, la période se termine par la dernière semaine complète")
+    void derniere_semaine_complete() {
+        produireBilan.produire(QUATRE);
+
+        assertThat(miseEnForme.recu.periode().fin().toLocalDate()).isEqualTo(TREIZE_DECEMBRE);
+        assertThat(depot.lister()).extracting(ReleveExistant::dateFin).containsExactly(TREIZE_DECEMBRE);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0001 : une date désignée qui n'est pas une fin de semaine est ramenée à la fin de sa semaine")
+    void date_ramenee_a_la_fin_de_sa_semaine() {
+        produireBilan.produire(QUATRE, LocalDate.of(2026, 12, 9));
+
+        assertThat(miseEnForme.recu.periode().fin().toLocalDate()).isEqualTo(TREIZE_DECEMBRE);
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }
