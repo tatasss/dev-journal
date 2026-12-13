@@ -259,6 +259,8 @@ Exemptions :
 - `git add f && sed -i 's/a/b/' g` est un écart de forme `sed -i` (exemption par segment, Q-T2)
 - `cd x && npm install > log.txt` est une occasion respectée (segment exempté)
 - une liste de programmes exemptés réglée remplace la liste par défaut
+- une forme absente de la liste réglée des formes actives n'est pas reconnue ; les autres le restent — *ajouté en route*
+- la liste des formes actives est lue dans `conformite.c6.formes`, toutes sans clé (`ConfigurationProperties`) — *ajouté en route*
 
 Fichiers affichés :
 

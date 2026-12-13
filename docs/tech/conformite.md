@@ -366,6 +366,12 @@ dans `config.properties`, chacun illisible → défaut + avertissement :
   `conformite.c4.branches`, `conformite.c5.arguments`,
   `conformite.c6.formes`, `conformite.c6.programmes-exemptes`,
   `conformite.ecarts.max`.
+`conformite.c6.formes` (choix de l'utilisateur, 2026-12-13) : les formes
+actives, toutes par défaut ; une forme absente de la liste n'est pas
+reconnue. Identifiants : `sed -i`, `perl -i`, `>` (redirection), `tee`,
+`python -` (entrée standard), `python -c`, `Set-Content`, `Add-Content`,
+`Out-File`, `rm`, `cp`, `mv`, `mkdir`. Une écriture relevée par Claude Code
+sans forme reconnue reste une occasion.
 Listes séparées par des virgules, remplaçant la liste par défaut ; motifs de
 tests séparés par des retours à la ligne échappés (`\`) car une expression
 peut contenir une virgule. Chemins écrits avec `/` : dans un fichier
