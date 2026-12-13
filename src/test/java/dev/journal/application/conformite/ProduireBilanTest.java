@@ -16,6 +16,7 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
+import dev.journal.domaine.conformite.C6EcritureParScript;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
@@ -239,6 +240,23 @@ class ProduireBilanTest {
                 .containsExactly(Verdict.RESPECT, Verdict.ECART);
         assertThat(miseEnForme.recu.occasions(Controle.C6).getLast().ecart().orElseThrow().session())
                 .contains(new Ecart.SessionCitee("S1", "S1"));
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0011 : la liste de programmes exemptés réglée de C6 est appliquée (ajouté en route)")
+    void programmes_exemptes_c6_regles() {
+        depots.add(Path.of("D:/dev/claude/dev-journal"));
+        journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 5), "toolu_1", "make docs > build.log"));
+        ProduireBilan avecExemptes = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(), Map.of(), 20, C5GitAddGlobal.PAR_DEFAUT,
+                        new C6EcritureParScript(List.of("make"))));
+
+        avecExemptes.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C6)).extracting(Occasion::verdict)
+                .containsExactly(Verdict.RESPECT);
     }
 
     @Test

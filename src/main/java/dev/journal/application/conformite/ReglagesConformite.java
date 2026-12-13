@@ -2,6 +2,7 @@ package dev.journal.application.conformite;
 
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
+import dev.journal.domaine.conformite.C6EcritureParScript;
 import dev.journal.domaine.conformite.Controle;
 import java.nio.file.Path;
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Map;
  * ramenés à leur projet par {@link ProduireBilan}.
  */
 public record ReglagesConformite(Map<Controle, List<Path>> activations, Map<Controle, List<Path>> exclusions,
-                                 int ecartsMax, C5GitAddGlobal c5) {
+                                 int ecartsMax, C5GitAddGlobal c5, C6EcritureParScript c6) {
 
     /** Sans réglage : C5 et C6 partout, C1 à C4 nulle part ; 20 écarts listés par contrôle. */
     public static final ReglagesConformite PAR_DEFAUT = new ReglagesConformite(Map.of(), Map.of());
@@ -21,6 +22,12 @@ public record ReglagesConformite(Map<Controle, List<Path>> activations, Map<Cont
     public ReglagesConformite {
         activations = Map.copyOf(activations);
         exclusions = Map.copyOf(exclusions);
+    }
+
+    /** C6 par défaut. */
+    public ReglagesConformite(Map<Controle, List<Path>> activations, Map<Controle, List<Path>> exclusions,
+                              int ecartsMax, C5GitAddGlobal c5) {
+        this(activations, exclusions, ecartsMax, c5, C6EcritureParScript.PAR_DEFAUT);
     }
 
     /** Portées et limite réglées, contrôles par défaut. */
