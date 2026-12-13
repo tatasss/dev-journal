@@ -90,14 +90,18 @@ public final class CommandeShell {
             gardees.add(lignes[i]);
             Matcher heredoc = HEREDOC.matcher(lignes[i]);
             if (heredoc.find()) {
-                boolean tiret = !heredoc.group(1).isEmpty();
-                String mot = heredoc.group(2);
-                i++;
-                while (i < lignes.length && !(tiret ? lignes[i].stripLeading() : lignes[i]).equals(mot)) {
-                    i++;
-                }
+                i = finDuCorps(lignes, i + 1, heredoc.group(2), !heredoc.group(1).isEmpty());
             }
         }
         return String.join("\n", gardees);
+    }
+
+    /** L'indice de la ligne du délimiteur à partir de {@code debut} (blancs de tête ignorés avec {@code <<-}). */
+    private static int finDuCorps(String[] lignes, int debut, String mot, boolean tiret) {
+        int i = debut;
+        while (i < lignes.length && !(tiret ? lignes[i].stripLeading() : lignes[i]).equals(mot)) {
+            i++;
+        }
+        return i;
     }
 }

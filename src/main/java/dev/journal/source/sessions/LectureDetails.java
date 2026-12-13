@@ -60,30 +60,37 @@ final class LectureDetails {
     private void lireResultats(JsonNode entree) {
         JsonNode resultat = entree.path("toolUseResult");
         entree.path("message").path("content").forEach(bloc -> {
-            boolean estResultat = bloc.path("type").asText().equals("tool_result");
-            if (estResultat && bloc.path("content").toString().contains(ERREUR_OUTIL)) {
-                modifier(bloc.path("tool_use_id").asText(), DetailAppel::arreteAvantExecution);
-            }
-            if (estResultat && resultat.isObject()) {
-                modifier(bloc.path("tool_use_id").asText(), detail -> {
-                    DetailAppel lu = resultat.has("hiddenRunFailure") ? detail.avecEchecCache() : detail;
-                    lu = resultat.has("backgroundTaskId") ? lu.enArrierePlan() : lu;
-                    return lu.avecFichiersModifies(fichiersModifies(resultat.path("bashEditDiff").path("files")));
-                });
+            if (bloc.path("type").asText().equals("tool_result")) {
+                lireResultat(bloc, resultat);
             }
         });
+    }
+
+    private void lireResultat(JsonNode bloc, JsonNode resultat) {
+        String idAppel = bloc.path("tool_use_id").asText();
+        if (bloc.path("content").toString().contains(ERREUR_OUTIL)) {
+            modifier(idAppel, DetailAppel::arreteAvantExecution);
+        }
+        if (resultat.isObject()) {
+            modifier(idAppel, detail -> {
+                DetailAppel lu = resultat.has("hiddenRunFailure") ? detail.avecEchecCache() : detail;
+                lu = resultat.has("backgroundTaskId") ? lu.enArrierePlan() : lu;
+                return lu.avecFichiersModifies(fichiersModifies(resultat.path("bashEditDiff").path("files")));
+            });
+        }
     }
 
     /** RG-0011 : les chemins de bashEditDiff.files[].filePath ; sans liste lisible, aucun (RG-0016). */
     private static List<Path> fichiersModifies(JsonNode fichiers) {
         List<Path> chemins = new ArrayList<>();
-        if (fichiers.isArray()) {
-            fichiers.forEach(fichier -> {
-                if (fichier.path("filePath").isTextual()) {
-                    chemins.add(Path.of(fichier.path("filePath").asText()));
-                }
-            });
+        if (!fichiers.isArray()) {
+            return chemins;
         }
+        fichiers.forEach(fichier -> {
+            if (fichier.path("filePath").isTextual()) {
+                chemins.add(Path.of(fichier.path("filePath").asText()));
+            }
+        });
         return chemins;
     }
 
