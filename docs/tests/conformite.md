@@ -337,6 +337,8 @@ Fichiers modifiés par Claude (`C1RougeAvantVert`) :
 - dans un worktree, un fichier du worktree correspond au même chemin relatif du commit
 - un fichier hors de la copie de travail ne compte pas — *ajouté en route*
 - C1 porte sur les commits de session des sessions où il est activé, avec la racine de leur copie de travail ; l'écart est situé dans sa session (`ProduireBilan`) — *ajouté en route*
+- types exemptés, extensions et motifs de test sont lus dans `conformite.c1.types-exemptes`, `conformite.c1.extensions` et `conformite.c1.motifs-test` (motifs séparés par `\n`), les listes par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
+- les listes réglées sont appliquées par la production du bilan (`ProduireBilan`) — *ajouté en route*
 - seules comptent les modifications depuis la commande de commit réussie précédente
 
 Occasion et verdict (`C1RougeAvantVert`) :

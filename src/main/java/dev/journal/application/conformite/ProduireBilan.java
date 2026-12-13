@@ -14,7 +14,6 @@ import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Action;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
-import dev.journal.domaine.conformite.C1RougeAvantVert;
 import dev.journal.domaine.conformite.C2CommitSurRouge;
 import dev.journal.domaine.conformite.CommandeShell;
 import dev.journal.domaine.conformite.CommitDuDepot;
@@ -203,7 +202,7 @@ public final class ProduireBilan {
                         action.fin(), action.resultat()))
                 .toList();
         Path repertoire = journal.repertoireLancement().orElseThrow();
-        return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, CommitsDeSession.apparier(commandes, commits),
+        return reglages.c1().occasions(actions, CommitsDeSession.apparier(commandes, commits),
                 historique.racineCopieDeTravail(repertoire).orElse(repertoire));
     }
 

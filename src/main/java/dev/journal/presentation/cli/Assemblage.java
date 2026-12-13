@@ -13,7 +13,10 @@ import dev.journal.persistance.markdown.MarkdownReleve;
 import dev.journal.application.recadrages.ProduireReleve;
 import dev.journal.application.recadrages.ReglagesReleve;
 import dev.journal.application.recadrages.ReleveProduit;
+import dev.journal.domaine.conformite.C1RougeAvantVert;
 import dev.journal.domaine.conformite.C3FormatDuMessage;
+import dev.journal.domaine.conformite.FichiersClasses;
+import dev.journal.domaine.conformite.LancementTests;
 import dev.journal.domaine.conformite.C4BranchePrincipale;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
 import dev.journal.domaine.conformite.C6EcritureParScript;
@@ -64,7 +67,12 @@ final class Assemblage {
                         configuration.branchesC4().map(C4BranchePrincipale::new)
                                 .orElse(C4BranchePrincipale.PAR_DEFAUT),
                         new C3FormatDuMessage(configuration.typesC3().orElse(C3FormatDuMessage.TYPES),
-                                configuration.typesRefsC3().orElse(C3FormatDuMessage.TYPES_REFS)));
+                                configuration.typesRefsC3().orElse(C3FormatDuMessage.TYPES_REFS)),
+                        new C1RougeAvantVert(new FichiersClasses(
+                                configuration.motifsTestC1().orElse(FichiersClasses.MOTIFS_TEST),
+                                configuration.extensionsC1().orElse(FichiersClasses.EXTENSIONS)),
+                                LancementTests.PAR_DEFAUT,
+                                configuration.typesExemptesC1().orElse(C1RougeAvantVert.TYPES_EXEMPTES)));
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));

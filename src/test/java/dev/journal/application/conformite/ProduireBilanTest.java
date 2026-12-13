@@ -16,7 +16,10 @@ import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.C1RougeAvantVert;
 import dev.journal.domaine.conformite.C3FormatDuMessage;
+import dev.journal.domaine.conformite.FichiersClasses;
+import dev.journal.domaine.conformite.LancementTests;
 import dev.journal.domaine.conformite.C4BranchePrincipale;
 import dev.journal.domaine.conformite.CommitDuDepot;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
@@ -345,6 +348,38 @@ class ProduireBilanTest {
             assertThat(occasion.ecart().orElseThrow().forme()).isEqualTo("aucun lancement entre test et code");
             assertThat(occasion.ecart().orElseThrow().session()).map(Ecart.SessionCitee::id).contains("S1");
         });
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0006 : les listes réglées de C1 sont appliquées (ajouté en route)")
+    void listes_c1_reglees() {
+        depots.add(Path.of("D:/dev/a"));
+        journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/dev/a")),
+                List.of(prompt(paris(12, 10, 10, 0)),
+                        new Echange.AppelOutil(paris(12, 10, 10, 1), Optional.empty(),
+                                new Position(Path.of("s.jsonl"), 2), "toolu_1", "Write", "D:/dev/a/spec/a.rb"),
+                        reussi(paris(12, 10, 10, 1), "toolu_1"),
+                        new Echange.AppelOutil(paris(12, 10, 10, 2), Optional.empty(),
+                                new Position(Path.of("s.jsonl"), 4), "toolu_2", "Edit", "D:/dev/a/lib/a.rb"),
+                        reussi(paris(12, 10, 10, 2), "toolu_2"),
+                        bash(paris(12, 10, 10, 3), "toolu_3", "git commit -m x"),
+                        reussi(paris(12, 10, 10, 4), "toolu_3")),
+                Set.of(), 0)));
+        CommitDuDepot commit = new CommitDuDepot("a1b2c3d", "a1b2c3d", paris(12, 10, 10, 3), paris(12, 10, 10, 3),
+                "feat: a", false, List.of("spec/a.rb", "lib/a.rb"));
+        ProduireBilan avecC1 = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C1, List.of(Path.of("D:/dev/a"))), Map.of(), 20,
+                        C5GitAddGlobal.PAR_DEFAUT, C6EcritureParScript.PAR_DEFAUT, C4BranchePrincipale.PAR_DEFAUT,
+                        C3FormatDuMessage.PAR_DEFAUT, new C1RougeAvantVert(
+                                new FichiersClasses(List.of("^spec/"), List.of(".rb")), LancementTests.PAR_DEFAUT,
+                                List.of())),
+                historique(Map.of(Path.of("D:/dev/a"), List.of(commit))));
+
+        avecC1.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C1)).extracting(occasion -> occasion.ecart().orElseThrow()
+                .forme()).containsExactly("aucun lancement entre test et code");
     }
 
     private static HistoriqueCommits historique(Map<Path, List<CommitDuDepot>> commits) {

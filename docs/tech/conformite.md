@@ -377,6 +377,11 @@ tests séparés par des retours à la ligne échappés (`\`) car une expression
 peut contenir une virgule. Chemins écrits avec `/` : dans un fichier
 `.properties`, `\` est un caractère d'échappement (`D:\dev` y devient
 `D:dev`) ; le mode d'emploi du réglage le dit.
+Motifs écrits concrètement (implémentation de RG-0006, 2026-12-13) : un
+motif par ligne de la valeur, chaque ligne du fichier sauf la dernière finie
+par `\n\` (`\n` sépare les motifs, `\` continue la valeur sur la ligne
+suivante) ; une barre oblique inverse d'une expression est doublée
+(`_it\\.rb$`).
 
 **Performance.** Une lecture des sessions (~400 Mo, ~3 s). Par dépôt : un
 `git log --all --name-only` (dev-journal : ~600 commits) et deux
