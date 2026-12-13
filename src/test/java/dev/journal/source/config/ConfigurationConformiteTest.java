@@ -32,6 +32,18 @@ class ConfigurationConformiteTest {
         assertThat(configuration.avertissements()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0002 : une clé illisible donne le défaut et un avertissement qui cite la clé")
+    void cle_illisible() throws IOException {
+        ConfigurationProperties configuration = configuration(
+                "conformite.C1.projets=D:/dev/claude/dev-journal, D:/dev/<emploie>",
+                "conformite.C2.projets=D:/dev/claude/dev-journal");
+
+        assertThat(configuration.projetsActives()).isEqualTo(Map.of(Controle.C2,
+                List.of(Path.of("D:/dev/claude/dev-journal"))));
+        assertThat(configuration.avertissements()).singleElement().asString().contains("conformite.C1.projets");
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

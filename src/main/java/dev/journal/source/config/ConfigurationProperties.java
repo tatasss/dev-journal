@@ -15,6 +15,7 @@ import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -148,10 +149,16 @@ public final class ConfigurationProperties {
         Properties proprietes = proprietes();
         Map<Controle, List<Path>> chemins = new EnumMap<>(Controle.class);
         for (Controle controle : Controle.values()) {
-            String valeur = proprietes.getProperty("conformite." + controle + "." + suffixe);
+            String cle = "conformite." + controle + "." + suffixe;
+            String valeur = proprietes.getProperty(cle);
             if (valeur != null) {
-                chemins.put(controle, Arrays.stream(valeur.split(",")).map(String::strip)
-                        .filter(chemin -> !chemin.isEmpty()).map(Path::of).toList());
+                try {
+                    chemins.put(controle, Arrays.stream(valeur.split(",")).map(String::strip)
+                            .filter(chemin -> !chemin.isEmpty()).map(Path::of).toList());
+                } catch (InvalidPathException e) {
+                    // Q8 : clé illisible, valeur par défaut (aucun projet) et avertissement.
+                    avertissements.add(avertissement(cle, valeur.strip(), "(aucun projet)"));
+                }
             }
         }
         return Map.copyOf(chemins);
