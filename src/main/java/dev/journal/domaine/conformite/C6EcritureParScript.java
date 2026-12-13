@@ -1,5 +1,7 @@
 package dev.journal.domaine.conformite;
 
+import dev.journal.domaine.recadrages.Programme;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -14,9 +16,13 @@ public final class C6EcritureParScript {
     private C6EcritureParScript() {
     }
 
+    /** Une forme d'écriture reconnue dans un segment, et le fichier qu'elle vise. */
+    private record Forme(String libelle, List<String> fichiers) {
+    }
+
     /**
      * Un appel de l'outil d'édition ou d'écriture est une occasion respectée, quel que soit son résultat ; une
-     * commande dont Claude Code relève des fichiers modifiés est un écart.
+     * commande qui écrit un fichier (forme reconnue, ou fichiers modifiés relevés par Claude Code) est un écart.
      */
     public List<Occasion> occasions(List<Action> actions) {
         return actions.stream()
@@ -28,8 +34,32 @@ public final class C6EcritureParScript {
         if (OUTILS_D_ECRITURE.contains(action.appel().nom())) {
             return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.RESPECT));
         }
+        Optional<String> commande = action.appel().cible();
+        Optional<Forme> forme = commande.flatMap(C6EcritureParScript::forme);
+        if (forme.isPresent()) {
+            return Optional.of(Occasion.ecart(Controle.C6, action.date(), new Ecart(Optional.empty(),
+                    Optional.empty(), Optional.of(action.appel().position()), forme.get().libelle(), commande,
+                    Optional.empty(), forme.get().fichiers(), List.of())));
+        }
         if (!action.detail().fichiersModifies().isEmpty()) {
             return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.ECART));
+        }
+        return Optional.empty();
+    }
+
+    /** La première forme d'écriture reconnue dans les segments du texte actif. */
+    private static Optional<Forme> forme(String commande) {
+        return CommandeShell.de(commande).segments().stream().map(C6EcritureParScript::formeDuSegment)
+                .flatMap(Optional::stream).findFirst();
+    }
+
+    /** {@code sed -i}, {@code sed --in-place}, {@code perl -i} : le fichier est le dernier argument. */
+    private static Optional<Forme> formeDuSegment(String segment) {
+        List<String> mots = Arrays.asList(segment.strip().split("\\s+"));
+        String programme = Programme.de(segment);
+        boolean enPlace = mots.stream().anyMatch(mot -> mot.equals("-i") || mot.equals("--in-place"));
+        if (enPlace && (programme.equals("sed") || programme.equals("perl"))) {
+            return Optional.of(new Forme(programme + " -i", List.of(mots.getLast())));
         }
         return Optional.empty();
     }

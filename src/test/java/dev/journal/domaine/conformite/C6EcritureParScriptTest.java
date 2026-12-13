@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class C6EcritureParScriptTest {
 
@@ -38,6 +40,24 @@ class C6EcritureParScriptTest {
         return new Action("S1", new Echange.AppelOutil(DIX_HEURES, Optional.empty(),
                 new Position(Path.of("s.jsonl"), 3), "toolu_1", "Bash", commande),
                 Optional.of(new Resultat.Reussi()), Optional.of(DIX_HEURES.plusSeconds(1)), detail);
+    }
+
+    private static Ecart ecartDe(String commande) {
+        return C6EcritureParScript.PAR_DEFAUT.occasions(List.of(shell(commande, DetailAppel.AUCUN))).stream()
+                .map(Occasion::ecart).flatMap(Optional::stream).findFirst().orElseThrow();
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "sed -i 's/a/b/' docs/x.md | sed -i | docs/x.md",
+            "sed --in-place 's/a/b/' docs/x.md | sed -i | docs/x.md",
+            "perl -i -pe 's/a/b/' docs/x.md | perl -i | docs/x.md"})
+    @DisplayName("conformite-RG-0011 : sed -i, sed --in-place et perl -i donnent les formes sed -i et perl -i, fichier = dernier argument")
+    void sed_et_perl(String commande, String forme, String fichier) {
+        Ecart ecart = ecartDe(commande);
+
+        assertThat(ecart.forme()).isEqualTo(forme);
+        assertThat(ecart.fichiers()).containsExactly(fichier);
     }
 
     @Test
