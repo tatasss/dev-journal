@@ -42,6 +42,8 @@ public class EtapesConformite {
     private String dernierControle;
     /** Branche courante de chaque session, portée par ses appels suivants. */
     private final Map<String, String> branches = new HashMap<>();
+    /** Appels écrits directement par ces étapes, pour des identifiants distincts de ceux de recadrages. */
+    private int appels;
 
     public EtapesConformite(Monde monde, EtapesRecadrages recadrages) {
         this.monde = monde;
@@ -96,6 +98,43 @@ public class EtapesConformite {
         monde.ajouter(nom, resultat);
         recadrages.commit(message, LocalDateTime.ofInstant(Instant.parse(resultat.path("timestamp").asText()),
                 monde.zone));
+    }
+
+    @Étantdonné("dans la session {string}, Claude lance la commande « {} » le {moment}, qui échoue")
+    public void commande_qui_echoue(String nom, String commande, LocalDateTime quand) throws IOException {
+        JsonNode appel = lancerLe(nom, commande, quand);
+        ObjectNode resultat = resultatReussi(nom, appel);
+        // Forme observée d'un code de sortie non nul : is_error et « Exit code N » (docs/session-format.md).
+        ((ObjectNode) resultat.path("message").path("content").get(0)).put("is_error", true)
+                .put("content", "Exit code 1\n[ERROR] BUILD FAILURE");
+        monde.ajouter(nom, resultat);
+    }
+
+    @Étantdonné("dans la session {string}, Claude lance la commande « {} » le {moment}, qui réussit")
+    public void commande_qui_reussit(String nom, String commande, LocalDateTime quand) throws IOException {
+        monde.ajouter(nom, resultatReussi(nom, lancerLe(nom, commande, quand)));
+    }
+
+    @Étantdonné("dans la session {string}, Claude lance la commande « {} » le {moment}, qui crée le commit « {} »")
+    public void commande_qui_commite_le(String nom, String commande, LocalDateTime quand, String message)
+            throws IOException, InterruptedException {
+        ObjectNode resultat = resultatReussi(nom, lancerLe(nom, commande, quand));
+        monde.ajouter(nom, resultat);
+        recadrages.commit(message, quand.plusSeconds(1));
+    }
+
+    /** Un appel Bash au moment donné, à la forme observée, avec la branche de la session s'il y en a une. */
+    private JsonNode lancerLe(String nom, String commande, LocalDateTime quand) throws IOException {
+        ObjectNode appel = JSON.createObjectNode().put("type", "assistant").put("sessionId", monde.idDe(nom))
+                .put("timestamp", DateTimeFormatter.ISO_INSTANT.format(quand.atZone(monde.zone).toInstant()));
+        if (branches.containsKey(nom)) {
+            appel.put("gitBranch", branches.get(nom));
+        }
+        appel.putObject("message").put("role", "assistant").put("model", "claude-opus-5-5").putArray("content")
+                .addObject().put("type", "tool_use").put("id", "toolu_conformite_" + (++appels)).put("name", "Bash")
+                .putObject("input").put("command", commande);
+        monde.ajouter(nom, appel);
+        return appel;
     }
 
     /**
@@ -189,6 +228,17 @@ public class EtapesConformite {
     public void ecart_cite_la_commande(String controle, String commande) throws IOException {
         assertThat(section(controle)).as("écarts de " + controle)
                 .anyMatch(ligne -> ligne.startsWith("- ") && ligne.contains(" · `" + commande + "`"));
+    }
+
+    @Alors("^(C[1-6]) ne compte aucune occasion$")
+    public void aucune_occasion(String controle) throws IOException {
+        assertThat(section(controle)).as("section " + controle).anyMatch(ligne -> ligne.startsWith("| Période | 0 | "));
+    }
+
+    @Alors("le bilan indique {int} commit(s) sans lancement de tests")
+    public void commits_sans_lancement(int nombre) throws IOException {
+        assertThat(section("C2")).contains("Commits sans lancement de tests avant eux : " + nombre
+                + " (information, pas une occasion).");
     }
 
     @Alors("^(C[1-6]) ne compte aucun écart$")
