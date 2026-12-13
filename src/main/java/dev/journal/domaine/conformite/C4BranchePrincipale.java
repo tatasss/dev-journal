@@ -14,6 +14,8 @@ public final class C4BranchePrincipale {
     /** Une occasion par commande de commit réussie. */
     public List<Occasion> occasions(List<Action> actions) {
         return actions.stream()
+                .filter(action -> action.appel().cible().map(CommandeShell::de).filter(CommandeShell::estUnCommit)
+                        .isPresent())
                 .filter(action -> action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent())
                 .map(C4BranchePrincipale::occasion).toList();
     }

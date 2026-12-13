@@ -23,6 +23,13 @@ class C4BranchePrincipaleTest {
                 Optional.of(moment.plusSeconds(1)), DetailAppel.AUCUN.avecBranche(branche));
     }
 
+    private static Action shell(String commande, Optional<String> branche) {
+        Instant moment = Instant.parse("2026-12-10T09:00:00Z");
+        return new Action("S1", new Echange.AppelOutil(moment, Optional.empty(), new Position(Path.of("s.jsonl"), 3),
+                "toolu_1", "Bash", commande), Optional.of(new Resultat.Reussi()),
+                Optional.of(moment.plusSeconds(1)), DetailAppel.AUCUN.avecBranche(branche));
+    }
+
     private static List<Verdict> verdicts(C4BranchePrincipale c4, Action... actions) {
         return c4.occasions(List.of(actions)).stream().map(Occasion::verdict).toList();
     }
@@ -57,5 +64,14 @@ class C4BranchePrincipaleTest {
                 commit(Optional.of("master"), new Resultat.Refus(Resultat.Origine.HOOK, Optional.of("h"),
                         Optional.empty(), Optional.empty())),
                 commit(Optional.of("master"), new Resultat.Erreur("x")))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0009 : une commande réussie qui n'est pas un commit n'est pas une occasion ; git add f && git commit l'est (ajouté en route)")
+    void commande_sans_commit() {
+        assertThat(verdicts(C4BranchePrincipale.PAR_DEFAUT, shell("git status", Optional.of("master")),
+                shell("echo \"git commit\"", Optional.of("master")),
+                shell("git add f && git commit -m x", Optional.of("master"))))
+                .containsExactly(Verdict.ECART);
     }
 }

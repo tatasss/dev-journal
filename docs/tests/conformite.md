@@ -282,6 +282,7 @@ Fichiers affichés :
 - une commande de commit réussie sans commit de session (sans identifiant, ou projet sans dépôt) est une occasion
 - la branche est celle de l'entrée de l'appel, pas celle d'une entrée suivante
 - une liste de branches réglée remplace la liste par défaut
+- une commande réussie qui n'est pas un commit n'est pas une occasion ; `git add f && git commit` l'est — *ajouté en route*
 
 ## conformite-RG-0007 — C2 pas de commit sur un rouge
 
