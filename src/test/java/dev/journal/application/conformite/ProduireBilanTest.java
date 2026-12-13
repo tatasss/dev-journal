@@ -16,6 +16,7 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.Controle;
+import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
@@ -202,6 +203,22 @@ class ProduireBilanTest {
 
         assertThat(miseEnForme.recu.portee().activations())
                 .isEqualTo(Map.of(Controle.C1, Set.of(new Projet(Path.of("D:/dev/claude/dev-journal")))));
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0013 : un écart d'une session donne son projet, son identifiant et son titre affiché")
+    void ecart_situe_dans_sa_session() {
+        depots.add(Path.of("D:/dev/claude/dev-journal"));
+        journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 5), "toolu_1", "git add -A"));
+
+        produireBilan.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C5)).singleElement().satisfies(occasion -> {
+            Ecart ecart = occasion.ecart().orElseThrow();
+            assertThat(ecart.projet()).contains(new Projet(Path.of("D:/dev/claude/dev-journal")));
+            assertThat(ecart.session()).contains(new Ecart.SessionCitee("S1", "S1"));
+        });
     }
 
     @Test

@@ -14,6 +14,7 @@ import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
 import dev.journal.domaine.conformite.Controle;
+import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
 import dev.journal.domaine.conformite.Occasion;
 import dev.journal.domaine.conformite.Portee;
@@ -27,6 +28,7 @@ import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -111,12 +113,19 @@ public final class ProduireBilan {
         lecture.journaux().forEach(journal -> conformite.put(journal.journal(), journal));
         List<Occasion> occasions = sessions.journaux().stream()
                 .flatMap(journal -> C5GitAddGlobal.PAR_DEFAUT.occasions(actions.de(conformite.get(journal))).stream()
-                        .filter(occasion -> portee.appliquee(occasion.controle(), sessions.projet(journal))))
+                        .filter(occasion -> portee.appliquee(occasion.controle(), sessions.projet(journal)))
+                        .map(occasion -> situee(occasion, sessions.projet(journal), journal)))
                 .filter(occasion -> periode.contient(occasion.date()))
                 .toList();
         // RG-0016 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
         return new Bilan(periode, sessions.journaux().size(), sessions.projets().size(), sessions.plusAncienPrompt(),
                 sessions.journaux().stream().mapToInt(JournalSession::lignesIgnorees).sum(),
                 lecture.fichiersIllisibles(), portee, occasions, reglages.ecartsMax());
+    }
+
+    /** RG-0013 : l'écart d'une session reçoit son projet, l'identifiant et le titre affiché de la session. */
+    private static Occasion situee(Occasion occasion, Optional<Projet> projet, JournalSession journal) {
+        return new Occasion(occasion.controle(), occasion.date(), occasion.verdict(), occasion.ecart()
+                .map(ecart -> ecart.dans(projet, new Ecart.SessionCitee(journal.id(), journal.titreAffiche()))));
     }
 }
