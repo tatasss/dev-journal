@@ -62,4 +62,14 @@ class C2CommitSurRougeTest {
 
         assertThat(verdicts()).containsExactly(Verdict.INDETERMINEE);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0007 : un lancement avant le commit précédent ne compte pas pour le commit suivant")
+    void lancement_avant_le_commit_precedent() {
+        commande("mvnw test", ECHEC);
+        commande("git commit -m \"feat: x\"", REUSSI);
+        commande("git commit -m \"feat: y\"", REUSSI);
+
+        assertThat(verdicts()).containsExactly(Verdict.ECART);
+    }
 }

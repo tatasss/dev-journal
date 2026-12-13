@@ -23,8 +23,10 @@ public final class C2CommitSurRouge {
             String commande = action.appel().cible().orElse("");
             if (lancements.reconnait(commande)) {
                 derniere = Issue.de(action.resultat(), action.detail());
-            } else if (derniere.isPresent() && CommandeShell.de(commande).estUnCommit()) {
-                occasions.add(new Occasion(Controle.C2, action.date(), verdict(derniere.get())));
+            } else if (CommandeShell.de(commande).estUnCommit()) {
+                derniere.ifPresent(issue -> occasions.add(new Occasion(Controle.C2, action.date(), verdict(issue))));
+                // La fenêtre du commit suivant commence après celui-ci.
+                derniere = Optional.empty();
             }
         }
         return occasions;
