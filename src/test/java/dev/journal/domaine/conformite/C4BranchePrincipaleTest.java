@@ -62,6 +62,23 @@ class C4BranchePrincipaleTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0013 : un écart de C4 cite le commit de session de sa commande, identifiant court et première ligne ; sans identifiant sinon")
+    void ecart_cite_le_commit() {
+        Action commit = commit(Optional.of("master"), new Resultat.Reussi());
+        CommitDuDepot duDepot = new CommitDuDepot("abc1234def", "abc1234", commit.date(), commit.date(),
+                "feat: semaine\n\nRefs: x", false, List.of());
+
+        assertThat(C4BranchePrincipale.PAR_DEFAUT.occasions(List.of(commit),
+                List.of(new CommitsDeSession.CommitDeSession("toolu_1", Optional.of(duDepot)))))
+                .extracting(occasion -> occasion.ecart().orElseThrow().commit())
+                .containsExactly(Optional.of(new Ecart.CommitCite(Optional.of("abc1234"), "feat: semaine")));
+        assertThat(C4BranchePrincipale.PAR_DEFAUT.occasions(List.of(commit),
+                List.of(new CommitsDeSession.CommitDeSession("toolu_1", Optional.empty()))))
+                .extracting(occasion -> occasion.ecart().orElseThrow().commit())
+                .containsExactly(Optional.of(new Ecart.CommitCite(Optional.empty(), "")));
+    }
+
+    @Test
     @DisplayName("conformite-RG-0009 : une liste de branches réglée remplace la liste par défaut")
     void branches_reglees() {
         C4BranchePrincipale trunk = new C4BranchePrincipale(List.of("trunk"));
