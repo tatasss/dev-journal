@@ -55,8 +55,9 @@ final class Assemblage {
                 new ReglagesConformite(configuration.projetsActives(), configuration.projetsExclus(),
                         configuration.ecartsMax(),
                         configuration.argumentsC5().map(C5GitAddGlobal::new).orElse(C5GitAddGlobal.PAR_DEFAUT),
-                        configuration.programmesExemptesC6().map(C6EcritureParScript::new)
-                                .orElse(C6EcritureParScript.PAR_DEFAUT));
+                        new C6EcritureParScript(
+                                configuration.programmesExemptesC6().orElse(C6EcritureParScript.PROGRAMMES_EXEMPTES),
+                                configuration.formesC6().orElse(C6EcritureParScript.FORMES)));
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));

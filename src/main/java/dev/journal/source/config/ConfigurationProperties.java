@@ -156,6 +156,11 @@ public final class ConfigurationProperties {
         return liste("conformite.c6.programmes-exemptes");
     }
 
+    /** conformite-RG-0011 : les formes actives de C6 ({@code conformite.c6.formes}) ; vide sans clé. */
+    public Optional<List<String>> formesC6() {
+        return liste("conformite.c6.formes");
+    }
+
     /** Une liste séparée par des virgules, éléments vides ignorés ; vide sans clé. */
     private Optional<List<String>> liste(String cle) {
         return Optional.ofNullable(proprietes().getProperty(cle))

@@ -20,8 +20,10 @@ public final class C6EcritureParScript {
             "Set-Content", "Add-Content", "Out-File", "rm", "cp", "mv", "mkdir");
 
     /** Programmes exemptés par défaut (liste modifiable) ; programme d'un segment au sens de recadrages-RG-0014. */
-    public static final C6EcritureParScript PAR_DEFAUT = new C6EcritureParScript(List.of("git", "mvnw", "mvn",
-            "gradlew", "gradle", "npm", "npx"));
+    public static final List<String> PROGRAMMES_EXEMPTES = List.of("git", "mvnw", "mvn", "gradlew", "gradle", "npm",
+            "npx");
+
+    public static final C6EcritureParScript PAR_DEFAUT = new C6EcritureParScript(PROGRAMMES_EXEMPTES);
 
     private static final Set<String> OUTILS_D_ECRITURE = Set.of("Edit", "Write");
 

@@ -66,6 +66,14 @@ class ConfigurationConformiteTest {
         assertThat(configuration("").programmesExemptesC6()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0011 : les formes actives de C6 sont lues dans conformite.c6.formes ; toutes sans clé (ajouté en route)")
+    void formes_de_c6() throws IOException {
+        assertThat(configuration("conformite.c6.formes=sed -i, >, rm").formesC6())
+                .contains(List.of("sed -i", ">", "rm"));
+        assertThat(configuration("").formesC6()).isEmpty();
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
