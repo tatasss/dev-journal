@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /** RG-0011 : C6, un fichier se modifie avec l'outil d'édition ou d'écriture, jamais par script. */
 public final class C6EcritureParScript {
@@ -57,19 +58,25 @@ public final class C6EcritureParScript {
 
     /** La première forme d'écriture reconnue dans les segments du texte actif. */
     private static Optional<Forme> forme(String commande) {
-        return CommandeShell.de(commande).segments().stream().map(C6EcritureParScript::formeDuSegment)
+        CommandeShell shell = CommandeShell.de(commande);
+        List<String> segments = shell.segments();
+        return IntStream.range(0, segments.size())
+                .mapToObj(i -> formeDuSegment(segments.get(i), shell.segmentsSansCitations().get(i)))
                 .flatMap(Optional::stream).findFirst();
     }
 
-    /** {@code sed -i}, {@code sed --in-place}, {@code perl -i} : le fichier est le dernier argument. */
-    private static Optional<Forme> formeDuSegment(String segment) {
+    /**
+     * {@code sed -i}, {@code sed --in-place}, {@code perl -i} : le fichier est le dernier argument. Une redirection
+     * se cherche hors des chaînes citées.
+     */
+    private static Optional<Forme> formeDuSegment(String segment, String sansCitations) {
         List<String> mots = Arrays.asList(segment.strip().split("\\s+"));
         String programme = Programme.de(segment);
         boolean enPlace = mots.stream().anyMatch(mot -> mot.equals("-i") || mot.equals("--in-place"));
         if (enPlace && (programme.equals("sed") || programme.equals("perl"))) {
             return Optional.of(new Forme(programme + " -i", List.of(mots.getLast())));
         }
-        Matcher redirection = REDIRECTION.matcher(segment);
+        Matcher redirection = REDIRECTION.matcher(sansCitations);
         while (redirection.find()) {
             if (!SANS_FICHIER.contains(redirection.group(1))) {
                 return Optional.of(new Forme(programme + " >", List.of(redirection.group(1))));

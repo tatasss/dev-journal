@@ -31,16 +31,34 @@ public final class CommandeShell {
 
     private final String texteActif;
     private final List<String> segments;
+    private final List<String> segmentsSansCitations;
 
-    private CommandeShell(String texteActif, List<String> segments) {
+    private CommandeShell(String texteActif, List<String> segments, List<String> segmentsSansCitations) {
         this.texteActif = texteActif;
         this.segments = List.copyOf(segments);
+        this.segmentsSansCitations = List.copyOf(segmentsSansCitations);
     }
 
     public static CommandeShell de(String commande) {
         String sansCorps = sansHeredocs(HERE_STRING.matcher(commande).replaceAll(""));
-        return new CommandeShell(sansChaines(sansCorps), decouper(sansCorps).stream().map(CommandeShell::sansChaines)
-                .map(String::strip).filter(segment -> !segment.isEmpty()).toList());
+        List<String> segments = new ArrayList<>();
+        List<String> sansCitations = new ArrayList<>();
+        for (String brut : decouper(sansCorps)) {
+            String segment = sansChaines(brut).strip();
+            if (!segment.isEmpty()) {
+                segments.add(segment);
+                sansCitations.add(CHAINE.matcher(brut).replaceAll("\"\"").strip());
+            }
+        }
+        return new CommandeShell(sansChaines(sansCorps), segments, sansCitations);
+    }
+
+    /**
+     * RG-0011 : les mêmes segments, dans le même ordre, où toute chaîne entre guillemets est vidée : un {@code >}
+     * cité n'y est plus.
+     */
+    public List<String> segmentsSansCitations() {
+        return segmentsSansCitations;
     }
 
     public String texteActif() {

@@ -82,6 +82,14 @@ class C6EcritureParScriptTest {
         assertThat(C6EcritureParScript.PAR_DEFAUT.occasions(List.of(shell(commande, DetailAppel.AUCUN)))).isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"grep \"a>b\" docs/f.md", "grep 'si x > 0' docs/f.md",
+            "python3 -m outil <<'EOF'\nx > y\nEOF"})
+    @DisplayName("conformite-RG-0011 : un > dans une chaîne ou dans le corps d'un heredoc n'est pas une écriture")
+    void chevron_cite(String commande) {
+        assertThat(C6EcritureParScript.PAR_DEFAUT.occasions(List.of(shell(commande, DetailAppel.AUCUN)))).isEmpty();
+    }
+
     @Test
     @DisplayName("conformite-RG-0011 : une commande dont Claude Code relève des fichiers modifiés est une occasion, sans forme reconnue")
     void fichiers_releves_sans_forme() {
