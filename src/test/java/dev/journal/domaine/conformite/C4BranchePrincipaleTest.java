@@ -51,6 +51,16 @@ class C4BranchePrincipaleTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0009 : une liste de branches réglée remplace la liste par défaut")
+    void branches_reglees() {
+        C4BranchePrincipale trunk = new C4BranchePrincipale(List.of("trunk"));
+
+        assertThat(verdicts(trunk, commit(Optional.of("trunk"), new Resultat.Reussi()),
+                commit(Optional.of("master"), new Resultat.Reussi())))
+                .containsExactly(Verdict.ECART, Verdict.RESPECT);
+    }
+
+    @Test
     @DisplayName("conformite-RG-0009 : une branche inconnue donne une occasion indéterminée")
     void branche_inconnue() {
         assertThat(verdicts(C4BranchePrincipale.PAR_DEFAUT, commit(Optional.empty(), new Resultat.Reussi())))

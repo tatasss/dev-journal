@@ -7,9 +7,13 @@ import java.util.List;
 public final class C4BranchePrincipale {
 
     /** Branches principales par défaut (liste modifiable). */
-    public static final C4BranchePrincipale PAR_DEFAUT = new C4BranchePrincipale();
+    public static final C4BranchePrincipale PAR_DEFAUT = new C4BranchePrincipale(List.of("master", "main"));
 
-    private static final List<String> BRANCHES_PRINCIPALES = List.of("master", "main");
+    private final List<String> branchesPrincipales;
+
+    public C4BranchePrincipale(List<String> branchesPrincipales) {
+        this.branchesPrincipales = List.copyOf(branchesPrincipales);
+    }
 
     /** Une occasion par commande de commit réussie. */
     public List<Occasion> occasions(List<Action> actions) {
@@ -17,13 +21,13 @@ public final class C4BranchePrincipale {
                 .filter(action -> action.appel().cible().map(CommandeShell::de).filter(CommandeShell::estUnCommit)
                         .isPresent())
                 .filter(action -> action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent())
-                .map(C4BranchePrincipale::occasion).toList();
+                .map(this::occasion).toList();
     }
 
     /** RG-0016 : branche non enregistrée, occasion indéterminée. */
-    private static Occasion occasion(Action action) {
+    private Occasion occasion(Action action) {
         Verdict verdict = action.detail().branche()
-                .map(branche -> BRANCHES_PRINCIPALES.contains(branche) ? Verdict.ECART : Verdict.RESPECT)
+                .map(branche -> branchesPrincipales.contains(branche) ? Verdict.ECART : Verdict.RESPECT)
                 .orElse(Verdict.INDETERMINEE);
         return new Occasion(Controle.C4, action.date(), verdict);
     }
