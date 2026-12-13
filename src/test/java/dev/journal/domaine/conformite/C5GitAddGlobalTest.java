@@ -67,6 +67,17 @@ class C5GitAddGlobalTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0013 : un écart de C5 cite la commande, à la position de l'appel")
+    void ecart_cite_la_commande() {
+        assertThat(C5GitAddGlobal.PAR_DEFAUT.occasions(List.of(shell("git add -A && git commit", new Resultat.Reussi()))))
+                .singleElement().satisfies(occasion -> {
+                    Ecart ecart = occasion.ecart().orElseThrow();
+                    assertThat(ecart.commande()).contains("git add -A && git commit");
+                    assertThat(ecart.position()).contains(new Position(Path.of("s.jsonl"), 3));
+                });
+    }
+
+    @Test
     @DisplayName("conformite-RG-0010 : une liste d'arguments réglée remplace la liste par défaut")
     void arguments_regles() {
         C5GitAddGlobal regle = new C5GitAddGlobal(List.of("-u"));

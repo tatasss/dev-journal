@@ -26,10 +26,17 @@ public final class C5GitAddGlobal {
         return actions.stream()
                 .filter(action -> action.appel().cible().isPresent())
                 .filter(action -> segmentsGitAdd(action.appel().cible().orElseThrow()).findAny().isPresent())
-                .map(action -> new Occasion(Controle.C5, action.date(),
-                        segmentsGitAdd(action.appel().cible().orElseThrow()).anyMatch(this::global)
-                                ? Verdict.ECART : Verdict.RESPECT))
+                .map(this::occasion)
                 .toList();
+    }
+
+    /** RG-0013 : un écart cite la commande, à la position de l'appel. */
+    private Occasion occasion(Action action) {
+        String commande = action.appel().cible().orElseThrow();
+        return segmentsGitAdd(commande).anyMatch(this::global)
+                ? Occasion.ecart(Controle.C5, action.date(),
+                        Ecart.surCommande(action.appel().position(), "", commande))
+                : new Occasion(Controle.C5, action.date(), Verdict.RESPECT);
     }
 
     private static Stream<String> segmentsGitAdd(String commande) {
