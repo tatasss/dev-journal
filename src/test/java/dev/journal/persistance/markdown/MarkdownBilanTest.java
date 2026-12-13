@@ -6,8 +6,10 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.recadrages.Periode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,5 +31,24 @@ class MarkdownBilanTest {
                 "## Mode d'emploi", "## Synthèse", "## C1 rouge avant vert", "## C2 pas de commit sur un rouge",
                 "## C3 format du message de commit", "## C4 pas de commit sur la branche principale",
                 "## C5 pas de git add global", "## C6 pas de fichier modifié par script");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : le mode d'emploi donne la période, sessions et projets, plus ancien prompt, lecture et masquages")
+    void mode_d_emploi() {
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, 12, 3,
+                Optional.of(LocalDateTime.of(2026, 11, 19, 9, 30).atZone(PARIS).toInstant()), 2, 0, List.of());
+
+        String texte = markdown.mettreEnForme(bilan);
+
+        assertThat(texte).contains("""
+                ## Mode d'emploi
+
+                Ce bilan compte, pour chaque contrôle, les occasions où une règle s'applique et les écarts. Il ne juge pas.
+                Période : du 2026-11-15 11:00 au 2026-12-13 11:00. 12 sessions, 3 projets.
+                Plus ancien prompt humain trouvé : 2026-11-19 09:30.
+                Lecture : 2 lignes ignorées, aucun fichier illisible.
+                """);
+        assertThat(texte).contains("Masquage : aucun secret masqué.\n");
     }
 }
