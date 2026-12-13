@@ -1,0 +1,36 @@
+package dev.journal.domaine.conformite;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.Resultat;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class C4BranchePrincipaleTest {
+
+    private static Action commit(Optional<String> branche, Resultat resultat) {
+        Instant moment = Instant.parse("2026-12-10T09:00:00Z");
+        return new Action("S1", new Echange.AppelOutil(moment, Optional.empty(), new Position(Path.of("s.jsonl"), 3),
+                "toolu_1", "Bash", "git commit -m \"feat: semaine\""), Optional.of(resultat),
+                Optional.of(moment.plusSeconds(1)), DetailAppel.AUCUN.avecBranche(branche));
+    }
+
+    private static List<Verdict> verdicts(C4BranchePrincipale c4, Action... actions) {
+        return c4.occasions(List.of(actions)).stream().map(Occasion::verdict).toList();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"master", "main"})
+    @DisplayName("conformite-RG-0009 : une commande de commit réussie sur master ou main est un écart")
+    void commit_sur_la_branche_principale(String branche) {
+        assertThat(verdicts(C4BranchePrincipale.PAR_DEFAUT, commit(Optional.of(branche), new Resultat.Reussi())))
+                .containsExactly(Verdict.ECART);
+    }
+}
