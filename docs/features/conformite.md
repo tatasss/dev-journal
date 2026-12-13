@@ -487,7 +487,7 @@ du dépôt n'est qu'une seule occasion de C3, et au plus un commit de session.
 
 ### conformite-RG-0013 — Contexte d'un écart
 
-**Statut :** validée
+**Statut :** implémentée
 
 Après les taux, le bilan liste les écarts de chaque contrôle, du plus récent
 au plus ancien, avec le contexte de recadrages-RG-0010 : projet, identifiant
