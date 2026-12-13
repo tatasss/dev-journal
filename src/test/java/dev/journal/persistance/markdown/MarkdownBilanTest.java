@@ -120,6 +120,17 @@ class MarkdownBilanTest {
                 """);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0014 : les nombres sont groupés à la française")
+    void nombres_groupes() {
+        List<Occasion> occasions = java.util.stream.IntStream.range(0, 1200)
+                .mapToObj(i -> occasion(Controle.C5, 8, Verdict.RESPECT)).toList();
+
+        String texte = markdown.mettreEnForme(new Bilan(QUATRE_SEMAINES, occasions));
+
+        assertThat(texte).contains("| Période | 1 200 | 0 | 0 | 100 % |", "100 % · 0 / 1 200 |");
+    }
+
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
         return new Occasion(controle, LocalDateTime.of(2026, 12, jourDeDecembre, 10, 0).atZone(PARIS).toInstant(),
                 verdict);
