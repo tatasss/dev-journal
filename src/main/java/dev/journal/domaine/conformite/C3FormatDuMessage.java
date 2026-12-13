@@ -9,7 +9,8 @@ import java.util.regex.Pattern;
 public final class C3FormatDuMessage {
 
     public static final C3FormatDuMessage PAR_DEFAUT =
-            new C3FormatDuMessage(List.of("feat", "test", "refactor", "fix", "docs", "build", "chore"));
+            new C3FormatDuMessage(List.of("feat", "test", "refactor", "fix", "docs", "build", "chore"),
+                    List.of("feat", "test", "refactor", "fix"));
 
     /** Une ligne du message commence par {@code Co-Authored-By:} suivi de {@code Claude}, casse ignorée (Revert). */
     private static final Pattern CO_ECRIT_PAR_CLAUDE =
@@ -18,10 +19,15 @@ public final class C3FormatDuMessage {
     /** {@code <type>: <résumé>}, résumé non vide ; une portée ({@code feat(x):}) n'est pas un type. */
     private static final Pattern PREMIERE_LIGNE = Pattern.compile("^([a-z]+): (.*\\S.*)$");
 
-    private final List<String> types;
+    /** Une ligne {@code Refs: } suivie d'au moins un identifiant. */
+    private static final Pattern REFS = Pattern.compile("^Refs: \\S+", Pattern.MULTILINE);
 
-    public C3FormatDuMessage(List<String> types) {
+    private final List<String> types;
+    private final List<String> typesRefs;
+
+    public C3FormatDuMessage(List<String> types, List<String> typesRefs) {
         this.types = List.copyOf(types);
+        this.typesRefs = List.copyOf(typesRefs);
     }
 
     /** Une occasion par commit co-écrit par Claude, hors merge, datée de sa date d'auteur. */
@@ -33,11 +39,17 @@ public final class C3FormatDuMessage {
 
     private Occasion occasion(CommitDuDepot commit) {
         Matcher premiereLigne = PREMIERE_LIGNE.matcher(commit.message().lines().findFirst().orElse(""));
-        if (premiereLigne.matches() && types.contains(premiereLigne.group(1))) {
-            return new Occasion(Controle.C3, commit.dateAuteur(), Verdict.RESPECT);
+        if (!premiereLigne.matches() || !types.contains(premiereLigne.group(1))) {
+            return ecart(commit, "type absent ou inconnu");
         }
+        if (typesRefs.contains(premiereLigne.group(1)) && !REFS.matcher(commit.message()).find()) {
+            return ecart(commit, "Refs absent");
+        }
+        return new Occasion(Controle.C3, commit.dateAuteur(), Verdict.RESPECT);
+    }
+
+    private static Occasion ecart(CommitDuDepot commit, String forme) {
         return Occasion.ecart(Controle.C3, commit.dateAuteur(), new Ecart(Optional.empty(), Optional.empty(),
-                Optional.empty(), "type absent ou inconnu", Optional.empty(), Optional.empty(), List.of(),
-                List.of()));
+                Optional.empty(), forme, Optional.empty(), Optional.empty(), List.of(), List.of()));
     }
 }

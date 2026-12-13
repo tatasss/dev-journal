@@ -46,6 +46,14 @@ class C3FormatDuMessageTest {
                         .isEqualTo("type absent ou inconnu"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"fix: x\n\n", "fix: x\n\nRefs:\n\n", "fix: x\n\nRefs: \n\n"})
+    @DisplayName("conformite-RG-0008 : fix: x sans ligne Refs: est un écart « Refs absent » ; Refs: sans identifiant aussi")
+    void refs_absent(String debut) {
+        assertThat(C3FormatDuMessage.PAR_DEFAUT.occasions(List.of(commit(debut + CLAUDE)))).singleElement()
+                .satisfies(occasion -> assertThat(occasion.ecart().orElseThrow().forme()).isEqualTo("Refs absent"));
+    }
+
     @Test
     @DisplayName("conformite-RG-0008 : un commit de merge n'est pas une occasion")
     void merge() {
