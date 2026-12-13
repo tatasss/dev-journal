@@ -46,6 +46,28 @@ class CommitsDeSessionTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0005 : deux commits dans la fenêtre donnent deux commits de session de la même commande")
+    void deux_commits() {
+        assertThat(CommitsDeSession.apparier(List.of(commande("toolu_1", DEBUT, FIN)),
+                List.of(commit("aaa1111aaa", DEBUT.plusSeconds(1)), commit("bbb2222bbb", DEBUT.plusSeconds(2)))))
+                .extracting(CommitsDeSession.CommitDeSession::idAppel).containsExactly("toolu_1", "toolu_1");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0005 : une commande refusée, en échec ou interrompue ne donne aucun commit de session")
+    void commande_non_reussie() {
+        List<Resultat> resultats = List.of(
+                new Resultat.Refus(Resultat.Origine.HOOK, Optional.of("hook"), Optional.empty(), Optional.empty()),
+                new Resultat.EchecCommande(1, Optional.empty()), new Resultat.Interrompu());
+
+        for (Resultat resultat : resultats) {
+            assertThat(CommitsDeSession.apparier(List.of(new CommitsDeSession.CommandeDeCommit("toolu_1", DEBUT,
+                    Optional.of(FIN), Optional.of(resultat))), List.of(commit("aaa1111aaa", DEBUT.plusSeconds(1)))))
+                    .as(resultat.toString()).isEmpty();
+        }
+    }
+
+    @Test
     @DisplayName("conformite-RG-0005 : une commande réussie sans commit dans sa fenêtre donne un commit de session sans identifiant")
     void sans_commit_dans_la_fenetre() {
         assertThat(CommitsDeSession.apparier(List.of(commande("toolu_1", DEBUT, FIN)),

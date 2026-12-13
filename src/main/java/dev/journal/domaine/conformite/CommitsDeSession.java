@@ -30,6 +30,9 @@ public final class CommitsDeSession {
     public static List<CommitDeSession> apparier(List<CommandeDeCommit> commandes, List<CommitDuDepot> commits) {
         List<CommitDeSession> apparies = new ArrayList<>();
         for (CommandeDeCommit commande : commandes) {
+            if (!(commande.resultat().orElse(null) instanceof Resultat.Reussi)) {
+                continue;
+            }
             List<CommitDuDepot> dansLaFenetre = commits.stream()
                     .filter(commit -> !commit.dateCommit().isBefore(commande.debut().minus(TOLERANCE))
                             && !commit.dateCommit().isAfter(commande.fin().orElseThrow().plus(TOLERANCE)))
