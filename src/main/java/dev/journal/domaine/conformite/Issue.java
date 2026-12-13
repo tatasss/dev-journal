@@ -14,6 +14,9 @@ public enum Issue {
      * un lancement (refusé ou arrêté avant exécution).
      */
     public static Optional<Issue> de(Optional<Resultat> resultat, DetailAppel detail) {
+        if (resultat.orElse(null) instanceof Resultat.Reussi && !detail.echecCache()) {
+            return Optional.of(REUSSIE);
+        }
         return Optional.of(EN_ECHEC);
     }
 }

@@ -15,4 +15,13 @@ class IssueTest {
         assertThat(Issue.de(Optional.of(new Resultat.EchecCommande(1, Optional.empty())), DetailAppel.AUCUN))
                 .contains(Issue.EN_ECHEC);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : le code 0 avec un échec caché donne « en échec » ; sans échec caché, « réussie »")
+    void code_zero() {
+        Optional<Resultat> reussi = Optional.of(new Resultat.Reussi());
+
+        assertThat(Issue.de(reussi, DetailAppel.AUCUN.avecEchecCache())).contains(Issue.EN_ECHEC);
+        assertThat(Issue.de(reussi, DetailAppel.AUCUN)).contains(Issue.REUSSIE);
+    }
 }
