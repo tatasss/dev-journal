@@ -227,6 +227,18 @@ class C1RougeAvantVertTest {
         assertThat(verdicts()).containsExactly(Verdict.RESPECT);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : commit de session sans identifiant : occasion indéterminée")
+    void sans_identifiant() {
+        edite(TEST);
+        Action commit = action("Bash", "git commit -m x", REUSSI, DetailAppel.AUCUN);
+        commits.add(new CommitsDeSession.CommitDeSession(commit.appel().id(), Optional.empty()));
+
+        assertThat(C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE))
+                .extracting(Occasion::verdict, Occasion::date)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(Verdict.INDETERMINEE, commit.date()));
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();

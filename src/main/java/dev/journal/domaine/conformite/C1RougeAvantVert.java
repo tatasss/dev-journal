@@ -2,6 +2,7 @@ package dev.journal.domaine.conformite;
 
 import dev.journal.domaine.recadrages.Resultat;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -39,10 +40,20 @@ public final class C1RougeAvantVert {
      */
     public List<Occasion> occasions(List<Action> actions, List<CommitsDeSession.CommitDeSession> commits,
                                     Path racine) {
-        return commits.stream().filter(commit -> !exempte(commit.commit().orElseThrow()))
-                .flatMap(commit -> occasion(fenetre(actions, commit.idAppel()), commit.commit().orElseThrow(),
-                        racine).stream())
-                .toList();
+        return commits.stream().flatMap(commit -> occasion(actions, commit, racine).stream()).toList();
+    }
+
+    /** Un commit de session sans identifiant est une occasion indéterminée, datée de sa commande. */
+    private Optional<Occasion> occasion(List<Action> actions, CommitsDeSession.CommitDeSession commit,
+                                        Path racine) {
+        if (commit.commit().isEmpty()) {
+            Instant date = actions.stream().filter(action -> action.appel().id().equals(commit.idAppel()))
+                    .findFirst().orElseThrow().date();
+            return Optional.of(new Occasion(Controle.C1, date, Verdict.INDETERMINEE));
+        }
+        CommitDuDepot duDepot = commit.commit().get();
+        return exempte(duDepot) ? Optional.empty()
+                : occasion(fenetre(actions, commit.idAppel()), duDepot, racine);
     }
 
     /**
