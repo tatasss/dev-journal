@@ -8,6 +8,7 @@ import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.recadrages.LimitesExtrait;
 import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.conformite.Issue;
 import dev.journal.domaine.conformite.Occasion;
 import dev.journal.domaine.conformite.Portee;
 import dev.journal.domaine.Projet;
@@ -221,6 +222,20 @@ class MarkdownBilanTest {
         Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(ecartC5("git add -A\r\ngit commit -m x\ngit log", 7)));
 
         assertThat(sectionC5(bilan, markdown)).contains(" · `git add -A⏎git commit -m x⏎git log`\n");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0013 : un écart de C2 cite le lancement en cause, avec son issue et sa ligne")
+    void ecart_de_c2_cite_le_lancement() {
+        Ecart ecart = new Ecart(Optional.empty(), Optional.of(new Ecart.SessionCitee("S1", "Bilan")),
+                Optional.of(new Position(Path.of("S1.jsonl"), 9)), "", Optional.of("git commit -m x"),
+                Optional.empty(), List.of(), List.of(new Ecart.LancementCite("mvnw test", Issue.EN_ECHEC,
+                        new Position(Path.of("S1.jsonl"), 7))));
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(Occasion.ecart(Controle.C2,
+                LocalDateTime.of(2026, 12, 8, 10, 12).atZone(PARIS).toInstant(), ecart)));
+
+        assertThat(markdown.mettreEnForme(bilan)).contains("· `git commit -m x`\n"
+                + "  > **Lancements :** `mvnw test` en échec (ligne 7)\n");
     }
 
     @Test

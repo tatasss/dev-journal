@@ -60,7 +60,21 @@ final class EcartsDuBilan {
         StringBuilder texte = new StringBuilder("- ").append(Textes.moment(occasion.date().atZone(zone)
                 .toLocalDateTime()));
         occasion.ecart().ifPresent(ecart -> contexte(texte, ecart));
-        return texte.append('\n').toString();
+        texte.append('\n');
+        occasion.ecart().filter(ecart -> !ecart.lancements().isEmpty()).ifPresent(ecart -> texte
+                .append("  > **Lancements :** ").append(String.join(" ; ", ecart.lancements().stream()
+                        .map(this::lancement).toList())).append('\n'));
+        return texte.toString();
+    }
+
+    /** Un lancement cité : sa commande, son issue, sa ligne dans le fichier de la session. */
+    private String lancement(Ecart.LancementCite lancement) {
+        String issue = switch (lancement.issue()) {
+            case EN_ECHEC -> "en échec";
+            case REUSSIE -> "réussi";
+            case INCONNUE -> "d'issue inconnue";
+        };
+        return "`" + cite(lancement.commande()) + "` " + issue + " (ligne " + lancement.position().ligne() + ")";
     }
 
     private void contexte(StringBuilder texte, Ecart ecart) {
