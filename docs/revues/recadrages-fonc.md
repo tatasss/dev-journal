@@ -16,7 +16,10 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 1 | 0 | 0 | 0 |
-| mineur | 3 | 3 | 0 | 0 |
+| mineur | 3 | 5 | 0 | 0 |
+
+Complément du 2026-12-13 (`master` @ 636c2b4) : seconde recette réelle,
+après le merge ; FONC-08 et FONC-09.
 
 ## Constats
 
@@ -192,6 +195,45 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
   l'utilisateur le 2026-12-10 (PMD dans `verify`, `pmd-regles.xml`).
 - **Décision importante requise :** oui (D-0026), prise.
 
+### recadrages-FONC-08 — Erreurs d'outils à parties variables : un motif par occurrence
+
+- **Gravité :** mineur
+- **Catégorie :** resultat-inutile
+- **Localisation :** RG-0009 (erreurs regroupées sur la première ligne du
+  message, sans neutralisation, Q8)
+- **Constat :** relevé du 2026-12-13 : 46 erreurs d'outils donnent
+  36 motifs, dont 30 à une seule occurrence. Les erreurs des outils de
+  navigateur portent des parties variables dans leur première ligne
+  (coordonnées de clic, `ref_N`, identifiant de groupe d'onglets, durée,
+  URL) : quatre « Failed to query tabs: No group with id: <n> » forment
+  quatre motifs, de même pour « ref not found or stale: ref_<n> ». Q8 avait
+  mesuré le 2026-12-09 que neutraliser nombres et chemins ne regroupait
+  presque rien ; la mesure portait sur l'ensemble des erreurs, pas sur ces
+  outils, apparus depuis. Une partie de ces erreurs vient aussi de
+  l'application elle-même (`wrap_up` refusé), sans lien avec un écart de
+  Claude.
+- **Preuve :** non démontré (données réelles, règle 12).
+- **Décision :** accepté par l'utilisateur le 2026-12-13 : le bruit est
+  gardé, le lecteur rapproche lui-même ces motifs ; Q8 et RG-0009
+  inchangées.
+- **Décision importante requise :** oui (tranchée) → rouvrir Q8 et RG-0009,
+  ou accepter le bruit.
+
+### recadrages-FONC-09 — Revert affiché « 0 session »
+
+- **Gravité :** mineur
+- **Catégorie :** lisibilite
+- **Localisation :** relevé, titres des reverts et ligne « Reverts » de la
+  synthèse (RG-0008, RG-0009, RG-0011)
+- **Constat :** un revert vient du `git log`, pas d'une session : son motif
+  est titré « 1 occurrence, 0 session, 1 semaine » et la synthèse indique
+  0 session. Exact, mais se lit comme une anomalie.
+- **Preuve :** non démontré.
+- **Décision :** accepté par l'utilisateur le 2026-12-13 ; RG-0011
+  inchangée.
+- **Décision importante requise :** oui, mineure (tranchée) → forme
+  d'affichage.
+
 ## Fidélité des scénarios (revue fonctionnelle)
 
 Les 43 CA ont chacun leur scénario, de même sens et avec les mêmes données
@@ -250,3 +292,34 @@ dans le dossier central de l'utilisateur ; rien n'en est recopié ici.
 Jugement de l'utilisateur, le 2026-12-10 : relevé accepté après la
 correction de FONC-04 et les décisions ci-dessus ; RG-0001 à RG-0015 passées
 à `vérifiée` par l'utilisateur (« Oui, toutes vérifiées »).
+
+### Seconde recette, 2026-12-13 : usage du relevé
+
+Lancée à la demande de l'utilisateur après le merge (`master` @ 636c2b4),
+sans option : mêmes 4 semaines se terminant le 6 décembre, mêmes
+58 sessions et 5 projets, synthèse identique à la relance du 2026-12-10.
+Les sessions de dev-journal, presque toutes de la semaine se terminant le
+13 décembre, ne sont pas encore dans la période. Cette fois, le relevé a été
+lu par Claude pour en tirer des propositions, ce qui est son usage
+(FONC-01 de rapportHebdo).
+
+- Propositions tirées, à la décision de l'utilisateur, hors dev-journal :
+  ne pas tenter `git push` ni `git add -A`, bloqués par un hook (refus
+  `block-dangerous-git` : 11 occurrences, 8 sessions, 3 semaines) ;
+  modifier les fichiers par l'outil d'édition, pas par script `python -`,
+  `sed -i` ou heredoc (commandes en échec `python` et `cat`, deux refus du
+  classifieur sur des copies de sauvegarde) ; sous Windows, appeler le
+  Python de l'environnement virtuel ou `py`, pas `python` (code de
+  sortie 49).
+- Jugement : le relevé permet de dégager des règles ; le résultat attendu
+  par FONC-01 est atteint pour les refus et les commandes en échec.
+- Toujours présents, déjà jugés le 2026-12-10 : faux positifs des
+  marqueurs (environ 10 recadrages par le texte sur 14, surtout « arrêter »
+  pour clore une session ; réglable par `recadrages.marqueurs`), tests
+  rouges du TDD parmi les commandes en échec (voulu, Q4), noms de
+  programme mal lus pour certaines formes de shell (FONC-05).
+- Nouveaux constats : FONC-08, FONC-09.
+- Limite observée : le relevé ne montre un écart aux règles d'un projet
+  (un `git add -A`, par exemple) que lorsqu'un hook ou l'utilisateur
+  l'arrête ; mesurer le respect des règles elles-mêmes sort du périmètre de
+  recadrages.
