@@ -10,6 +10,7 @@ import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
+import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
 import dev.journal.domaine.conformite.Controle;
@@ -23,6 +24,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.EnumMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -103,8 +105,12 @@ public final class ProduireBilan {
         SessionsDeLaPeriode sessions = new SessionsDeLaPeriode(
                 lecture.journaux().stream().map(JournalConformite::journal).toList(), periode, rattachement);
         Portee portee = portee();
+        // RG-0012 : actions calculées sur toutes les sessions lues, pour écarter les appels recopiés.
+        Actions actions = Actions.de(lecture.journaux());
+        Map<JournalSession, JournalConformite> conformite = new IdentityHashMap<>();
+        lecture.journaux().forEach(journal -> conformite.put(journal.journal(), journal));
         List<Occasion> occasions = sessions.journaux().stream()
-                .flatMap(journal -> C5GitAddGlobal.occasions(journal).stream()
+                .flatMap(journal -> C5GitAddGlobal.PAR_DEFAUT.occasions(actions.de(conformite.get(journal))).stream()
                         .filter(occasion -> portee.appliquee(occasion.controle(), sessions.projet(journal))))
                 .filter(occasion -> periode.contient(occasion.date()))
                 .toList();
