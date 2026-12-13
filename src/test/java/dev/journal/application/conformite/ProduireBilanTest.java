@@ -24,6 +24,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +48,7 @@ class ProduireBilanTest {
     private final RattachementProjet rattachement =
             new RattachementProjet(() -> new LectureSessions(List.of(), 0), new DepotsEnMemoire(depots));
     private final ProduireBilan produireBilan = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
-            () -> new LectureConformite(journaux, 0), rattachement, miseEnForme, depot);
+            () -> new LectureConformite(journaux, 0), rattachement, miseEnForme, depot, Period.ofMonths(3));
 
     private static Instant paris(int mois, int jour, int heure, int minute) {
         return LocalDateTime.of(2026, mois, jour, heure, minute).atZone(PARIS).toInstant();
@@ -109,6 +110,19 @@ class ProduireBilanTest {
         produireBilan.produire(QUATRE, LocalDate.of(2026, 12, 9));
 
         assertThat(miseEnForme.recu.periode().fin().toLocalDate()).isEqualTo(TREIZE_DECEMBRE);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : un bilan dont la fin est strictement antérieure à aujourd'hui moins la durée est supprimé ; égal à la limite, il est gardé")
+    void conservation() {
+        depot.bilans.add(new ReleveExistant(LocalDate.of(2026, 9, 13), 4));
+        depot.bilans.add(new ReleveExistant(LocalDate.of(2026, 9, 16), 4));
+
+        BilanProduit produit = produireBilan.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(depot.lister()).containsExactly(new ReleveExistant(LocalDate.of(2026, 9, 16), 4),
+                new ReleveExistant(TREIZE_DECEMBRE, 4));
+        assertThat(produit.supprimes()).isEqualTo(1);
     }
 
     private static Semaine semaine(int jourDeDecembre) {

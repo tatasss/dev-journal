@@ -69,7 +69,8 @@ final class Assemblage {
     ProduireBilan produireBilan() {
         return new ProduireBilan(environnement.horloge(), reglage,
                 new JsonlSourceConformite(environnement.dossierSessions()), rattachement, new MarkdownBilan(),
-                new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports"), "_conformite"));
+                new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports"), "_conformite"),
+                conservation);
     }
 
     /** conformite-RG-0014 : le chemin du bilan, en dernière ligne. */

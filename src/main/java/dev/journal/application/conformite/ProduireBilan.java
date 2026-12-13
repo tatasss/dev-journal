@@ -6,6 +6,7 @@ import dev.journal.application.conformite.port.MiseEnFormeBilan;
 import dev.journal.application.conformite.port.SourceConformite;
 import dev.journal.application.recadrages.NombreDeSemaines;
 import dev.journal.application.recadrages.port.DepotReleves;
+import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
@@ -16,6 +17,7 @@ import dev.journal.domaine.recadrages.Periode;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 
 /** Produit le bilan de conformité, tous projets, sur plusieurs semaines. */
@@ -27,15 +29,17 @@ public final class ProduireBilan {
     private final RattachementProjet rattachement;
     private final MiseEnFormeBilan miseEnForme;
     private final DepotReleves depot;
+    private final Period conservation;
 
     public ProduireBilan(Clock horloge, ReglageReset reglage, SourceConformite source, RattachementProjet rattachement,
-                         MiseEnFormeBilan miseEnForme, DepotReleves depot) {
+                         MiseEnFormeBilan miseEnForme, DepotReleves depot, Period conservation) {
         this.horloge = horloge;
         this.reglage = reglage;
         this.source = source;
         this.rattachement = rattachement;
         this.miseEnForme = miseEnForme;
         this.depot = depot;
+        this.conservation = conservation;
     }
 
     /** Produit le bilan dont la dernière semaine est la dernière semaine complète selon l'horloge. */
@@ -52,7 +56,22 @@ public final class ProduireBilan {
         LocalDate dateFin = Semaine.designeePar(date, reglage, horloge.getZone()).fin().toLocalDate();
         Periode periode = Periode.seTerminantLe(dateFin, semaines.valeur(), reglage, horloge.getZone());
         Path fichier = depot.ecrire(dateFin, semaines.valeur(), miseEnForme.mettreEnForme(bilan(periode)));
-        return new BilanProduit(fichier);
+        return appliquerConservation(fichier, new ReleveExistant(dateFin, semaines.valeur()));
+    }
+
+    /**
+     * RG-0014 : supprime les bilans dont la fin précède aujourd'hui moins la durée de conservation, sauf celui qui
+     * vient d'être produit.
+     */
+    private BilanProduit appliquerConservation(Path fichier, ReleveExistant produit) {
+        LocalDate limite = LocalDate.now(horloge).minus(conservation);
+        List<ReleveExistant> perimes = depot.lister().stream()
+                .filter(ancien -> !ancien.equals(produit) && ancien.dateFin().isBefore(limite)).toList();
+        int supprimes = 0;
+        for (ReleveExistant perime : perimes) {
+            supprimes += depot.supprimer(perime) ? 1 : 0;
+        }
+        return new BilanProduit(fichier, supprimes, perimes.size() - supprimes);
     }
 
     /** RG-0001 : seules les occasions datées dans la période, dans les sessions analysées, comptent. */
