@@ -18,6 +18,9 @@ public final class C6EcritureParScript {
     /** Redirection {@code >} ou {@code >>} ; groupe 1 : sa cible. */
     private static final Pattern REDIRECTION = Pattern.compile(">>?\\s*([^\\s<>&|]+)");
 
+    /** Cibles de redirection qui n'écrivent aucun fichier. */
+    private static final Set<String> SANS_FICHIER = Set.of("/dev/null", "$null", "NUL");
+
     private C6EcritureParScript() {
     }
 
@@ -67,8 +70,10 @@ public final class C6EcritureParScript {
             return Optional.of(new Forme(programme + " -i", List.of(mots.getLast())));
         }
         Matcher redirection = REDIRECTION.matcher(segment);
-        if (redirection.find()) {
-            return Optional.of(new Forme(programme + " >", List.of(redirection.group(1))));
+        while (redirection.find()) {
+            if (!SANS_FICHIER.contains(redirection.group(1))) {
+                return Optional.of(new Forme(programme + " >", List.of(redirection.group(1))));
+            }
         }
         return Optional.empty();
     }

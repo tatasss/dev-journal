@@ -13,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class C6EcritureParScriptTest {
 
@@ -71,6 +72,14 @@ class C6EcritureParScriptTest {
 
         assertThat(ecart.forme()).isEqualTo(forme);
         assertThat(ecart.fichiers()).containsExactly(fichier);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ls 2>&1", "echo erreur >&2", "ls > /dev/null", "ls > $null", "ls > NUL",
+            "ls 2>/dev/null"})
+    @DisplayName("conformite-RG-0011 : 2>&1, >&2, > /dev/null, > $null, > NUL, 2>/dev/null ne sont pas des écritures")
+    void redirections_sans_ecriture(String commande) {
+        assertThat(C6EcritureParScript.PAR_DEFAUT.occasions(List.of(shell(commande, DetailAppel.AUCUN)))).isEmpty();
     }
 
     @Test
