@@ -263,6 +263,21 @@ class C1RougeAvantVertTest {
         assertThat(verdicts()).containsExactly(Verdict.RESPECT);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : deux commits de session d'une même commande sont deux occasions")
+    void deux_commits_d_une_commande() {
+        edite(TEST);
+        lance(ECHEC);
+        edite(CODE);
+        commite("feat: semaine", TEST, CODE);
+        CommitsDeSession.CommitDeSession premier = commits.getFirst();
+        commits.add(new CommitsDeSession.CommitDeSession(premier.idAppel(), Optional.of(new CommitDuDepot(
+                "def5678abc", "def5678", premier.commit().orElseThrow().dateCommit(),
+                premier.commit().orElseThrow().dateCommit(), "fix: x", false, List.of(TEST, CODE)))));
+
+        assertThat(verdicts()).containsExactly(Verdict.RESPECT, Verdict.RESPECT);
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
