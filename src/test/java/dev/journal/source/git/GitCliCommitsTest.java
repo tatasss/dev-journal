@@ -1,0 +1,76 @@
+package dev.journal.source.git;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.domaine.conformite.CommitDuDepot;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Dépôts temporaires réels, commits synthétiques (D-0009). */
+class GitCliCommitsTest {
+
+    @TempDir
+    Path dossier;
+
+    private final GitCliCommits git = new GitCliCommits();
+
+    @Test
+    @DisplayName("conformite-RG-0005 : chaque commit donne hash complet et court, date d'auteur, date de commit, message complet, merge ou non")
+    void champs_d_un_commit() throws Exception {
+        Path depot = creerDepot(dossier.resolve("depot"));
+        String hash = commiter(depot, "feat: semaine\n\nCorps.\n\nRefs: conformite-RG-0005",
+                "2026-12-08T10:00:00+01:00", "2026-12-09T11:30:00+01:00");
+
+        List<CommitDuDepot> commits = git.commits(depot).orElseThrow();
+
+        assertThat(commits).singleElement().satisfies(commit -> {
+            assertThat(commit.hash()).isEqualTo(hash);
+            assertThat(hash).startsWith(commit.hashCourt());
+            assertThat(commit.dateAuteur()).isEqualTo(Instant.parse("2026-12-08T09:00:00Z"));
+            assertThat(commit.dateCommit()).isEqualTo(Instant.parse("2026-12-09T10:30:00Z"));
+            assertThat(commit.message()).isEqualTo("feat: semaine\n\nCorps.\n\nRefs: conformite-RG-0005");
+            assertThat(commit.merge()).isFalse();
+        });
+    }
+
+    /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
+    private static String commiter(Path depot, String message, String dateAuteur, String dateCommit) throws Exception {
+        lancerGit(depot, Map.of("GIT_AUTHOR_DATE", dateAuteur, "GIT_COMMITTER_DATE", dateCommit),
+                "commit", "--quiet", "--allow-empty", "-m", message);
+        return lancerGit(depot, Map.of(), "rev-parse", "HEAD");
+    }
+
+    /** Lance git dans le dépôt, sans dépendre de la configuration de la machine ; renvoie sa sortie. */
+    private static String lancerGit(Path depot, Map<String, String> environnement, String... arguments)
+            throws Exception {
+        List<String> commande = new ArrayList<>(List.of("git", "-C", depot.toString(),
+                "-c", "user.name=Testeur", "-c", "user.email=testeur@example.invalid",
+                "-c", "commit.gpgsign=false", "-c", "i18n.commitEncoding=UTF-8"));
+        commande.addAll(List.of(arguments));
+        ProcessBuilder constructeur = new ProcessBuilder(commande).redirectErrorStream(true);
+        constructeur.environment().putAll(environnement);
+        Process processus = constructeur.start();
+        String sortie = new String(processus.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
+        assertThat(processus.waitFor()).as("git %s : %s", String.join(" ", arguments), sortie).isZero();
+        return sortie;
+    }
+
+    private static Path creerDepot(Path repertoire) throws IOException, InterruptedException {
+        Files.createDirectories(repertoire);
+        Process init = new ProcessBuilder("git", "init", "--quiet", repertoire.toString())
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .start();
+        assertThat(init.waitFor()).as("git init").isZero();
+        return repertoire;
+    }
+}
