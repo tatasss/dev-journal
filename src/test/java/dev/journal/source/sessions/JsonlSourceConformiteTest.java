@@ -1,0 +1,83 @@
+package dev.journal.source.sessions;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.journal.application.conformite.port.LectureConformite;
+import dev.journal.domaine.conformite.JournalConformite;
+import dev.journal.domaine.recadrages.Echange;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Fichiers JSONL synthétiques, jamais copiés de vraies sessions (D-0009). */
+class JsonlSourceConformiteTest {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final String ID = "3f2b8c1e-0000-4000-8000-000000000001";
+    private static final String CWD = "D:\\dev\\claude\\dev-journal";
+
+    @TempDir
+    Path dossierSessions;
+
+    @Test
+    @DisplayName("conformite-RG-0016 : un fichier est lu une seule fois et donne à la fois le journal et le détail des appels")
+    void journal_et_detail() throws IOException {
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "commite"),
+                appelBash("2026-12-10T09:01:00Z", "toolu_1", "git commit -m \"feat: x\"", "feat/conformite"),
+                resultat("2026-12-10T09:01:02Z", "toolu_1", false, "ok"));
+
+        JournalConformite journal = lire().journaux().getFirst();
+
+        assertThat(journal.journal().echanges()).filteredOn(Echange.AppelOutil.class::isInstance)
+                .extracting(echange -> ((Echange.AppelOutil) echange).id()).containsExactly("toolu_1");
+        assertThat(journal.detail("toolu_1").branche()).hasValue("feat/conformite");
+    }
+
+    private LectureConformite lire() {
+        return new JsonlSourceConformite(dossierSessions).lire();
+    }
+
+    private Path ecrireSession(String... lignes) throws IOException {
+        Path dossier = Files.createDirectories(dossierSessions.resolve("D--dev-claude-dev-journal"));
+        return Files.write(dossier.resolve(ID + ".jsonl"), Arrays.asList(lignes), StandardCharsets.UTF_8);
+    }
+
+    private static String promptHumain(String horodatage, String texte) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "user").put("cwd", CWD).put("timestamp", horodatage);
+        entree.putObject("origin").put("kind", "human");
+        entree.putObject("message").put("role", "user").put("content", texte);
+        return entree.toString();
+    }
+
+    private static String appelBash(String horodatage, String id, String commande, String branche) {
+        ObjectNode entree = assistant(horodatage).put("gitBranch", branche);
+        ((ArrayNode) entree.get("message").get("content")).addObject().put("type", "tool_use").put("id", id)
+                .put("name", "Bash").putObject("input").put("command", commande);
+        return entree.toString();
+    }
+
+    private static String resultat(String horodatage, String idAppel, boolean erreur, String texte) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "user").put("cwd", CWD).put("timestamp", horodatage);
+        entree.putObject("message").put("role", "user").putArray("content").addObject().put("type", "tool_result")
+                .put("tool_use_id", idAppel).put("is_error", erreur).put("content", texte);
+        return entree.toString();
+    }
+
+    private static ObjectNode assistant(String horodatage) {
+        ObjectNode entree = JSON.createObjectNode().put("type", "assistant").put("cwd", CWD).put("timestamp", horodatage);
+        entree.putObject("message").put("role", "assistant").put("model", "claude-opus-5-5").putArray("content");
+        return entree;
+    }
+
+    private static String entree(String type) {
+        return JSON.createObjectNode().put("type", type).put("cwd", CWD).toString();
+    }
+}

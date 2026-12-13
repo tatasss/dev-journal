@@ -9,7 +9,8 @@ import java.util.Optional;
 
 /**
  * Sessions principales lues pour le bilan de conformité (docs/tech/conformite.md, « Lecture ») : le journal
- * d'échanges de recadrages, par {@link LectureJournal} inchangée (D-0028).
+ * d'échanges de recadrages, par {@link LectureJournal} inchangée (D-0028), et le détail des appels, par
+ * {@link LectureDetails}, dans un seul parcours du fichier.
  */
 public final class JsonlSourceConformite implements SourceConformite {
 
@@ -28,8 +29,13 @@ public final class JsonlSourceConformite implements SourceConformite {
     /** Le journal du fichier ; vide si le fichier ne peut pas être lu du tout (RG-0016). */
     private static Optional<JournalConformite> lire(Path fichier) {
         LectureJournal lecture = new LectureJournal(fichier);
+        LectureDetails details = new LectureDetails();
         try {
-            return Optional.of(new JournalConformite(lecture.journal(LectureJsonl.parcourir(fichier, lecture::lire))));
+            int ignorees = LectureJsonl.parcourir(fichier, lue -> {
+                lecture.lire(lue);
+                details.lire(lue);
+            });
+            return Optional.of(new JournalConformite(lecture.journal(ignorees), details.details()));
         } catch (IOException e) {
             // RG-0016 : fichier verrouillé ou interdit, sauté sans faire échouer la lecture des autres.
             return Optional.empty();
