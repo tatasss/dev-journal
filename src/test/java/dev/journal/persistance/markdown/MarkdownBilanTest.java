@@ -225,6 +225,20 @@ class MarkdownBilanTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0013 : un écart de C3 n'a pas de session : projet, date d'auteur, commit, puis sa forme")
+    void ecart_de_c3() {
+        Ecart ecart = new Ecart(Optional.empty(), Optional.empty(), Optional.empty(), "type absent ou inconnu",
+                Optional.empty(), Optional.of(new Ecart.CommitCite(Optional.of("abc1234"),
+                        "Ajoute le calcul de la semaine")), List.of(), List.of())
+                .duProjet(new Projet(Path.of("D:/dev/claude/dev-journal")));
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(Occasion.ecart(Controle.C3,
+                LocalDateTime.of(2026, 12, 8, 10, 15).atZone(PARIS).toInstant(), ecart)));
+
+        assertThat(markdown.mettreEnForme(bilan)).contains("\n- 2026-12-08 10:15 · dev-journal · commit `abc1234`"
+                + " « Ajoute le calcul de la semaine » · type absent ou inconnu\n");
+    }
+
+    @Test
     @DisplayName("conformite-RG-0013 : un écart de C2 cite le lancement en cause, avec son issue et sa ligne")
     void ecart_de_c2_cite_le_lancement() {
         Ecart ecart = new Ecart(Optional.empty(), Optional.of(new Ecart.SessionCitee("S1", "Bilan")),

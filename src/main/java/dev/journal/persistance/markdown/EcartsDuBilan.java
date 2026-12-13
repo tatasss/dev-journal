@@ -82,6 +82,8 @@ final class EcartsDuBilan {
         ecart.session().ifPresent(session -> texte.append(" · ").append(cite(session.titre())).append(" (`")
                 .append(session.id()).append("`)"));
         ecart.position().ifPresent(position -> texte.append(" · ").append(position(position)));
+        ecart.commit().flatMap(commit -> commit.hashCourt().map(hash -> " · commit `" + hash + "` « "
+                + cite(commit.premiereLigne()) + " »")).ifPresent(texte::append);
         if (!ecart.forme().isEmpty()) {
             texte.append(" · ").append(ecart.forme());
         }
