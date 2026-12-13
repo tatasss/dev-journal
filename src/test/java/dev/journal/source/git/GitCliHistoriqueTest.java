@@ -46,6 +46,29 @@ class GitCliHistoriqueTest {
     }
 
     @Test
+    @DisplayName("RG-0002 : un sous-répertoire d'un worktree a pour racine celle du dépôt principal")
+    void sous_repertoire_d_un_worktree() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        commiter(depot, "init", "2026-12-08T10:00:00+01:00");
+        Path worktree = depot.resolve(".claude").resolve("worktrees").resolve("essai");
+        lancerGit(depot, "worktree", "add", "--quiet", "-b", "essai", worktree.toString());
+        Path sousRepertoire = Files.createDirectories(worktree.resolve("src"));
+
+        assertThat(git.racineDepot(sousRepertoire)).isEqualTo(Optional.of(depot.toRealPath()));
+    }
+
+    @Test
+    @DisplayName("RG-0002 : un worktree placé hors du dossier du dépôt a pour racine celle du dépôt principal")
+    void worktree_hors_du_depot() throws Exception {
+        Path depot = creerDepot(racine.resolve("depot"));
+        commiter(depot, "init", "2026-12-08T10:00:00+01:00");
+        Path worktree = racine.resolve("ailleurs").resolve("essai");
+        lancerGit(depot, "worktree", "add", "--quiet", "-b", "essai", worktree.toString());
+
+        assertThat(git.racineDepot(worktree)).isEqualTo(Optional.of(depot.toRealPath()));
+    }
+
+    @Test
     @DisplayName("RG-0002 : un répertoire hors de tout dépôt n'a pas de racine")
     void repertoire_hors_depot() throws IOException {
         Path horsDepot = Files.createDirectories(racine.resolve("claude"));
