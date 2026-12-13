@@ -1,0 +1,69 @@
+package dev.journal.application.conformite;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.application.RattachementProjet;
+import dev.journal.application.port.HistoriqueGit;
+import dev.journal.application.port.LectureSessions;
+import dev.journal.domaine.Commit;
+import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.Periode;
+import dev.journal.domaine.recadrages.Position;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class SessionsDeLaPeriodeTest {
+
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+    private static final Periode QUATRE_SEMAINES =
+            Periode.seTerminantLe(LocalDate.of(2026, 12, 13), 4, ReglageReset.PAR_DEFAUT, PARIS);
+
+    private final List<Path> depots = new ArrayList<>();
+    private final RattachementProjet rattachement =
+            new RattachementProjet(() -> new LectureSessions(List.of(), 0), new DepotsEnMemoire(depots));
+
+    private static Instant paris(int mois, int jour, int heure, int minute) {
+        return LocalDateTime.of(2026, mois, jour, heure, minute).atZone(PARIS).toInstant();
+    }
+
+    private static Echange.Prompt prompt(Instant horodatage) {
+        return new Echange.Prompt(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 1), "texte");
+    }
+
+    private static JournalSession journal(String id, String repertoire, Echange... echanges) {
+        return new JournalSession(id, Optional.of(Path.of(repertoire)), List.of(echanges), Set.of(), 0);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0001 : une session avec un prompt humain propre dans la période est analysée")
+    void session_de_la_periode() {
+        JournalSession s1 = journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)));
+
+        SessionsDeLaPeriode sessions = new SessionsDeLaPeriode(List.of(s1), QUATRE_SEMAINES, rattachement);
+
+        assertThat(sessions.journaux()).containsExactly(s1);
+    }
+
+    private record DepotsEnMemoire(List<Path> racines) implements HistoriqueGit {
+        @Override
+        public Optional<Path> racineDepot(Path repertoire) {
+            return racines.stream().filter(repertoire::startsWith).findFirst();
+        }
+
+        @Override
+        public Optional<List<Commit>> commits(Path depot) {
+            return Optional.of(List.of());
+        }
+    }
+}
