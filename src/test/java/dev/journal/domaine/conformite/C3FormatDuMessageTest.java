@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -76,6 +77,18 @@ class C3FormatDuMessageTest {
         assertThat(regle.occasions(List.of(commit("perf: x\n\n" + CLAUDE), commit("feat: y\n\n" + CLAUDE),
                 commit("docs: z\n\n" + CLAUDE)))).extracting(Occasion::verdict)
                 .containsExactly(Verdict.ECART, Verdict.RESPECT, Verdict.ECART);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0013 : un écart de C3 n'a pas de session ; il cite le commit, identifiant court et première ligne")
+    void ecart_cite_le_commit() {
+        assertThat(C3FormatDuMessage.PAR_DEFAUT.occasions(List.of(commit("Ajoute x\n\ncorps\n\n" + CLAUDE))))
+                .singleElement().satisfies(occasion -> {
+                    Ecart ecart = occasion.ecart().orElseThrow();
+                    assertThat(ecart.session()).isEmpty();
+                    assertThat(ecart.commit()).contains(new Ecart.CommitCite(Optional.of("abc1234"), "Ajoute x"));
+                    assertThat(occasion.date()).isEqualTo(AUTEUR);
+                });
     }
 
     @Test

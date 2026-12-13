@@ -48,8 +48,11 @@ public final class C3FormatDuMessage {
         return new Occasion(Controle.C3, commit.dateAuteur(), Verdict.RESPECT);
     }
 
+    /** RG-0013 : un écart de C3 n'a pas de session ; il cite le commit. */
     private static Occasion ecart(CommitDuDepot commit, String forme) {
+        Ecart.CommitCite cite = new Ecart.CommitCite(Optional.of(commit.hashCourt()),
+                commit.message().lines().findFirst().orElse(""));
         return Occasion.ecart(Controle.C3, commit.dateAuteur(), new Ecart(Optional.empty(), Optional.empty(),
-                Optional.empty(), forme, Optional.empty(), Optional.empty(), List.of(), List.of()));
+                Optional.empty(), forme, Optional.empty(), Optional.of(cite), List.of(), List.of()));
     }
 }
