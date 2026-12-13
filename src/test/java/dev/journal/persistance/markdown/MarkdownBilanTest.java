@@ -215,6 +215,14 @@ class MarkdownBilanTest {
                 .contains("Masquage : 2 secrets masqués.\n");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0013 : une commande de plusieurs lignes reste sur une ligne, sauts remplacés par « ⏎ »")
+    void commande_sur_une_ligne() {
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(ecartC5("git add -A\r\ngit commit -m x\ngit log", 7)));
+
+        assertThat(sectionC5(bilan, markdown)).contains(" · `git add -A⏎git commit -m x⏎git log`\n");
+    }
+
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
         return new Occasion(controle, LocalDateTime.of(2026, 12, jourDeDecembre, 10, 0).atZone(PARIS).toInstant(),
                 verdict);

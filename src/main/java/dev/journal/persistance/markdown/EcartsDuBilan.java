@@ -71,12 +71,16 @@ final class EcartsDuBilan {
         ecart.commande().ifPresent(commande -> texte.append(" · `").append(cite(commande)).append('`'));
     }
 
-    /** Comme recadrages (RG-0010, RG-0015) : masqué, puis tronqué à la limite, la troncature signalée. */
+    /**
+     * Comme recadrages (RG-0010, RG-0015, TECH-07) : masqué, puis tronqué à la limite, la troncature signalée, et sur
+     * une seule ligne, chaque saut remplacé par « ⏎ ».
+     */
     private String cite(String texte) {
         Citation citation = Citation.de(texte, limites.caracteres());
-        return citation.tronque()
+        String extrait = citation.tronque()
                 ? citation.extrait() + " … (tronqué, sur " + compte(citation.longueurOrigine(), "caractère") + ")"
                 : citation.extrait();
+        return extrait.replaceAll("\\R", "⏎");
     }
 
     private String projet(Optional<Projet> projet) {
