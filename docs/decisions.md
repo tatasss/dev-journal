@@ -468,3 +468,34 @@ Choix proposé : toutes les étapes d'une fonctionnalité, cadrage compris, se
 font sur `feat/<nomFonctionnalite>` ; aucun commit direct sur `master`. Remplace
 la phrase de D-0013 sur le cadrage ; le reste de D-0013 est inchangé.
 Écarté : garder le cadrage sur `main`, contraire à D-0021 et à la pratique.
+
+## D-0028 — conformite : sous-packages, lecture des sessions à côté de celle de recadrages, deux nouveaux ports
+
+**Statut :** proposée
+
+Contexte : conformite (`docs/tech/conformite.md`) a besoin de presque tout ce
+que recadrages lit d'une session (appels d'outils, résultats, refus,
+positions, entrées reprises), plus quelques champs que recadrages ignore
+(`gitBranch`, `toolUseResult.hiddenRunFailure`, `bashEditDiff`,
+`backgroundTaskId`, statut des notifications de tâche) ; et des commits avec
+leur date de commit et leurs fichiers. La fiche met hors périmètre toute
+modification de rapportHebdo, de recadrages et de leurs fichiers, sauf
+rapportHebdo-RG-0002.
+Choix proposé :
+- sous-packages `conformite` dans `domaine`, `application` (et `port`),
+  comme D-0022 ;
+- la lecture de recadrages (`LectureJournal`, `JournalSession`, `Echange`,
+  `Resultat`) est réutilisée **sans modification** ; une lecture propre à
+  conformite (`LectureDetails`), dans le même passage sur chaque fichier
+  (`JsonlSourceConformite`), relève les champs manquants par id d'appel ;
+- deux nouveaux ports : `SourceConformite` (journaux + détails) et
+  `HistoriqueCommits` (commits avec date de commit, message et fichiers ;
+  racine de la copie de travail), adaptateur `GitCliCommits` ;
+- ajouts sans changement de comportement à trois fichiers d'infrastructure
+  partagés : `FichiersDepotReleves` (sous-dossier en paramètre),
+  `ConfigurationProperties` (clés `conformite.*`), `Assemblage`/`DevJournal`
+  (commande `conformite`) ; leurs tests existants restent inchangés et verts.
+Écarté : enrichir `Echange` et `Resultat` de recadrages (change ses records
+et ses tests) ; ajouter les commits détaillés à `HistoriqueGit` (port de
+rapportHebdo) ; dupliquer le dépôt des relevés et la lecture de la
+configuration (~150 lignes en double, deux tolérances qui divergeraient).
