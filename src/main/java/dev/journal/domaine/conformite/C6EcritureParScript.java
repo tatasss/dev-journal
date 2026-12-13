@@ -19,6 +19,9 @@ public final class C6EcritureParScript {
     /** Redirection {@code >} ou {@code >>} ; groupe 1 : sa cible. */
     private static final Pattern REDIRECTION = Pattern.compile(">>?\\s*([^\\s<>&|]+)");
 
+    /** Programmes qui écrivent un fichier, la forme étant leur nom (casse ignorée, comme PowerShell). */
+    private static final List<String> PROGRAMMES_D_ECRITURE = List.of("tee", "Set-Content", "Add-Content", "Out-File");
+
     /** Cibles de redirection qui n'écrivent aucun fichier. */
     private static final Set<String> SANS_FICHIER = Set.of("/dev/null", "$null", "NUL");
 
@@ -75,6 +78,10 @@ public final class C6EcritureParScript {
         boolean enPlace = mots.stream().anyMatch(mot -> mot.equals("-i") || mot.equals("--in-place"));
         if (enPlace && (programme.equals("sed") || programme.equals("perl"))) {
             return Optional.of(new Forme(programme + " -i", List.of(mots.getLast())));
+        }
+        Optional<String> ecrivain = PROGRAMMES_D_ECRITURE.stream().filter(programme::equalsIgnoreCase).findFirst();
+        if (ecrivain.isPresent()) {
+            return Optional.of(new Forme(ecrivain.get(), List.of()));
         }
         Matcher redirection = REDIRECTION.matcher(sansCitations);
         while (redirection.find()) {

@@ -83,6 +83,17 @@ class C6EcritureParScriptTest {
     }
 
     @ParameterizedTest
+    @CsvSource(delimiter = '#', value = {
+            "ls | tee docs/liste.txt # tee",
+            "Set-Content -Path docs/f.md -Value x # Set-Content",
+            "Add-Content docs/f.md x # Add-Content",
+            "Get-Date | Out-File docs/date.txt # Out-File"})
+    @DisplayName("conformite-RG-0011 : tee, Set-Content, Add-Content et Out-File sont reconnus")
+    void tee_et_cmdlets(String commande, String forme) {
+        assertThat(ecartDe(commande).forme()).isEqualTo(forme);
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"grep \"a>b\" docs/f.md", "grep 'si x > 0' docs/f.md",
             "python3 -m outil <<'EOF'\nx > y\nEOF"})
     @DisplayName("conformite-RG-0011 : un > dans une chaîne ou dans le corps d'un heredoc n'est pas une écriture")
