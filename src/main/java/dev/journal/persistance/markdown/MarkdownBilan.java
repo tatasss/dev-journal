@@ -79,7 +79,8 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
         for (Semaine semaine : bilan.semaines()) {
             texte.append(ligneDe("au " + semaine.fin().toLocalDate(), bilan.taux(controle, semaine)));
         }
-        texte.append(ligneDe("Période", bilan.taux(controle))).append("\nÉcarts : aucun.\n\n");
+        texte.append(ligneDe("Période", bilan.taux(controle))).append('\n')
+                .append(EcartsDuBilan.de(bilan).ecarts(bilan, controle));
         return texte.toString();
     }
 

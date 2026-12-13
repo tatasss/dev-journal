@@ -1,0 +1,71 @@
+package dev.journal.persistance.markdown;
+
+import static dev.journal.persistance.markdown.Nombres.nombre;
+
+import dev.journal.domaine.Projet;
+import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.Controle;
+import dev.journal.domaine.conformite.Ecart;
+import dev.journal.domaine.conformite.Occasion;
+import dev.journal.domaine.recadrages.NomsDesProjets;
+import dev.journal.domaine.recadrages.Position;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/** conformite-RG-0013 : les écarts listés d'un contrôle, avec leur contexte. */
+final class EcartsDuBilan {
+
+    private final ZoneId zone;
+    private final Map<Projet, String> noms;
+
+    private EcartsDuBilan(ZoneId zone, Map<Projet, String> noms) {
+        this.zone = zone;
+        this.noms = noms;
+    }
+
+    /** Les noms de projets sont ceux de tous les écarts du bilan, pour distinguer les homonymes. */
+    static EcartsDuBilan de(Bilan bilan) {
+        Set<Projet> projets = bilan.occasions().stream().flatMap(occasion -> occasion.ecart().stream())
+                .flatMap(ecart -> ecart.projet().stream()).collect(Collectors.toSet());
+        return new EcartsDuBilan(bilan.periode().fin().getZone(), NomsDesProjets.de(projets));
+    }
+
+    /** « Écarts : aucun. » ou la liste des écarts du contrôle. */
+    String ecarts(Bilan bilan, Controle controle) {
+        List<Occasion> ecarts = bilan.ecartsListes(controle);
+        if (ecarts.isEmpty()) {
+            return "Écarts : aucun.\n\n";
+        }
+        StringBuilder texte = new StringBuilder("Écarts (").append(nombre(bilan.ecarts(controle).size()))
+                .append(") :\n\n");
+        ecarts.forEach(occasion -> texte.append(ligne(occasion)));
+        return texte.append('\n').toString();
+    }
+
+    private String ligne(Occasion occasion) {
+        StringBuilder texte = new StringBuilder("- ").append(Textes.moment(occasion.date().atZone(zone)
+                .toLocalDateTime()));
+        occasion.ecart().ifPresent(ecart -> contexte(texte, ecart));
+        return texte.append('\n').toString();
+    }
+
+    private void contexte(StringBuilder texte, Ecart ecart) {
+        texte.append(" · ").append(projet(ecart.projet()));
+        ecart.session().ifPresent(session -> texte.append(" · ").append(session.titre()).append(" (`")
+                .append(session.id()).append("`)"));
+        ecart.position().ifPresent(position -> texte.append(" · ").append(position(position)));
+        ecart.commande().ifPresent(commande -> texte.append(" · `").append(commande).append('`'));
+    }
+
+    private String projet(Optional<Projet> projet) {
+        return projet.map(noms::get).orElse(Textes.INCONNU);
+    }
+
+    private static String position(Position position) {
+        return "`" + position.fichier() + "`, ligne " + position.ligne();
+    }
+}

@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.Controle;
+import dev.journal.domaine.conformite.Ecart;
+import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.conformite.Occasion;
 import dev.journal.domaine.conformite.Portee;
 import dev.journal.domaine.Projet;
@@ -156,6 +158,31 @@ class MarkdownBilanTest {
                 ligne -> assertThat(ligne).startsWith("- C4 ").endsWith(" Projets : aucun."),
                 ligne -> assertThat(ligne).startsWith("- C5 ").endsWith(" Projets : tous sauf emploie."),
                 ligne -> assertThat(ligne).startsWith("- C6 ").endsWith(" Projets : tous."));
+    }
+
+    private static Occasion ecartC5(String commande, int ligne) {
+        Ecart ecart = Ecart.surCommande(new Position(Path.of("sessions/S1.jsonl"), ligne), "", commande)
+                .dans(Optional.of(new Projet(Path.of("D:/dev/claude/dev-journal"))),
+                        new Ecart.SessionCitee("S1", "Bilan hebdo"));
+        return Occasion.ecart(Controle.C5, LocalDateTime.of(2026, 12, 8, 10, 12).atZone(PARIS).toInstant(), ecart);
+    }
+
+    private static String sectionC5(Bilan bilan, MarkdownBilan mise) {
+        String texte = mise.mettreEnForme(bilan);
+        return texte.substring(texte.indexOf("## C5 "), texte.indexOf("## C6 "));
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0013 : un écart d'une session donne date et heure locales, projet, titre et identifiant, fichier et ligne ; C5 cite la commande")
+    void ecart_d_une_session() {
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(ecartC5("git add -A && git commit -m \"feat: semaine\"", 7)));
+
+        assertThat(sectionC5(bilan, markdown)).endsWith("""
+                Écarts (1) :
+
+                - 2026-12-08 10:12 · dev-journal · Bilan hebdo (`S1`) · `%s`, ligne 7 · `git add -A && git commit -m "feat: semaine"`
+
+                """.formatted(Path.of("sessions/S1.jsonl")));
     }
 
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
