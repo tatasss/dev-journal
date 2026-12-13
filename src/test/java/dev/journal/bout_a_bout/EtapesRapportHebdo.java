@@ -254,6 +254,15 @@ public class EtapesRapportHebdo {
         depotGit = depot;
     }
 
+    @Étantdonné("{string} est un worktree de ce dépôt")
+    public void worktree_de_ce_depot(String repertoire) throws IOException, InterruptedException {
+        // git worktree add demande un premier commit, antérieur à la semaine ; le dossier du worktree ne doit pas exister.
+        commiterGit(LocalDateTime.of(2026, 11, 2, 10, 0), "commit", "--quiet", "--allow-empty", "-m", "Premier commit");
+        Path worktree = monde.transposer(repertoire);
+        assertThat(git(depotGit, "worktree", "add", "--quiet", "-b", "essai", worktree.toString()))
+                .as("git worktree add").isZero();
+    }
+
     @Étantdonné("{string} n'est pas un dépôt git")
     public void n_est_pas_un_depot_git(String repertoire) throws IOException, InterruptedException {
         dans_aucun_depot_git(repertoire);
