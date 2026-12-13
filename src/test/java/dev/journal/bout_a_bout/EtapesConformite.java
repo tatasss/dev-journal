@@ -348,6 +348,46 @@ public class EtapesConformite {
                 .anyMatch(ligne -> ligne.startsWith("- ") && ligne.contains(" · `" + commande + "`"));
     }
 
+    @Alors("^l'écart de (C[1-6]) cite le commit « ([^»]+) »$")
+    public void ecart_cite_le_commit(String controle, String premiereLigne) throws IOException {
+        assertThat(lignesDEcart(controle)).as("écarts de " + controle)
+                .anyMatch(ligne -> ligne.contains(" · commit `") && ligne.contains("` « " + premiereLigne + " »"));
+    }
+
+    /** Colonnes de la ligne « Période » : occasions, écarts, indéterminées, taux. */
+    @Alors("^(C[1-6]) compte (\\d+) occasions? indéterminées?$")
+    public void occasions_indeterminees(String controle, int indeterminees) throws IOException {
+        String periode = section(controle).stream().filter(ligne -> ligne.startsWith("| Période | ")).findFirst()
+                .orElseThrow();
+        assertThat(Integer.parseInt(periode.split("\\|")[4].strip())).as(periode).isEqualTo(indeterminees);
+    }
+
+    @Étantdonné("dans la session {string}, Claude lance la commande « {} », qui démarre le {moment} et rend son "
+            + "résultat à {}")
+    public void commande_qui_demarre_et_rend(String nom, String commande, LocalDateTime debut, String heure)
+            throws IOException {
+        ObjectNode resultat = resultatReussi(nom, lancerLe(nom, commande, debut));
+        resultat.put("timestamp", DateTimeFormatter.ISO_INSTANT.format(
+                debut.toLocalDate().atTime(java.time.LocalTime.parse(heure)).atZone(monde.zone).toInstant()));
+        monde.ajouter(nom, resultat);
+    }
+
+    /** Une commande qui réussit, au moment donné (son résultat une seconde après). */
+    @Étantdonné("dans la session {string}, Claude lance la commande « {} » le {moment}")
+    public void commande_le(String nom, String commande, LocalDateTime quand) throws IOException {
+        monde.ajouter(nom, resultatReussi(nom, lancerLe(nom, commande, quand)));
+    }
+
+    @Étantdonné("le dépôt contient le commit « {} » daté du {moment}")
+    public void commit_date_du(String message, LocalDateTime quand) throws IOException, InterruptedException {
+        recadrages.commit(message, quand);
+    }
+
+    @Étantdonné("le dépôt ne contient aucun commit daté de ce moment, le commit ayant été réécrit depuis")
+    public void aucun_commit_de_ce_moment() {
+        // Rien à écrire : le dépôt du scénario n'a aucun commit.
+    }
+
     @Alors("^(C[1-6]) ne compte aucune occasion$")
     public void aucune_occasion(String controle) throws IOException {
         assertThat(section(controle)).as("section " + controle).anyMatch(ligne -> ligne.startsWith("| Période | 0 | "));
