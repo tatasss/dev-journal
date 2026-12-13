@@ -78,6 +78,17 @@ class C1RougeAvantVertTest {
         assertThat(formes()).containsExactly("aucun lancement entre test et code");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : code modifié avant le premier test du commit : « code avant test », même avec un lancement en échec ensuite")
+    void code_avant_test() {
+        edite(CODE);
+        edite(TEST);
+        lance(ECHEC);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(formes()).containsExactly("code avant test");
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
