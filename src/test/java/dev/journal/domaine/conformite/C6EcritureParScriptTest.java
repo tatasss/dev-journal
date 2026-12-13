@@ -33,4 +33,20 @@ class C6EcritureParScriptTest {
         assertThat(C6EcritureParScript.PAR_DEFAUT.occasions(actions)).extracting(Occasion::verdict)
                 .containsExactly(Verdict.RESPECT, Verdict.RESPECT, Verdict.RESPECT);
     }
+
+    private static Action shell(String commande, DetailAppel detail) {
+        return new Action("S1", new Echange.AppelOutil(DIX_HEURES, Optional.empty(),
+                new Position(Path.of("s.jsonl"), 3), "toolu_1", "Bash", commande),
+                Optional.of(new Resultat.Reussi()), Optional.of(DIX_HEURES.plusSeconds(1)), detail);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0011 : une commande dont Claude Code relève des fichiers modifiés est une occasion, sans forme reconnue")
+    void fichiers_releves_sans_forme() {
+        Action script = shell("python outils/renomme.py",
+                DetailAppel.AUCUN.avecFichiersModifies(List.of(Path.of("src/Semaine.java"))));
+
+        assertThat(C6EcritureParScript.PAR_DEFAUT.occasions(List.of(script))).extracting(Occasion::verdict)
+                .containsExactly(Verdict.ECART);
+    }
 }
