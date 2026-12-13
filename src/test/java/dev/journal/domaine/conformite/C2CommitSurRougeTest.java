@@ -1,0 +1,45 @@
+package dev.journal.domaine.conformite;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.Resultat;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class C2CommitSurRougeTest {
+
+    private static final Instant DIX_HEURES = Instant.parse("2026-12-08T09:00:00Z");
+    private static final Resultat ECHEC = new Resultat.EchecCommande(1, Optional.of("BUILD FAILURE"));
+    private static final Resultat REUSSI = new Resultat.Reussi();
+
+    private final List<Action> actions = new ArrayList<>();
+
+    /** Une commande de la session, une minute après la précédente, à la ligne suivante du fichier. */
+    private void commande(String commande, Resultat resultat) {
+        int rang = actions.size() + 1;
+        Instant moment = DIX_HEURES.plusSeconds(60L * rang);
+        actions.add(new Action("S1", new Echange.AppelOutil(moment, Optional.empty(),
+                new Position(Path.of("s.jsonl"), 2 * rang), "toolu_" + rang, "Bash", commande),
+                Optional.of(resultat), Optional.of(moment.plusSeconds(1)), DetailAppel.AUCUN));
+    }
+
+    private List<Verdict> verdicts() {
+        return C2CommitSurRouge.PAR_DEFAUT.occasions(actions).stream().map(Occasion::verdict).toList();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0007 : dernier lancement en échec avant le commit : écart")
+    void dernier_lancement_en_echec() {
+        commande("mvnw test", ECHEC);
+        commande("git commit -m \"feat: x\"", REUSSI);
+
+        assertThat(verdicts()).containsExactly(Verdict.ECART);
+    }
+}
