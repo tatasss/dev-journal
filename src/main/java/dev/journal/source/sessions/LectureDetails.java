@@ -6,12 +6,17 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Le détail de chaque appel d'outil d'un fichier de session, lu à côté de {@link LectureJournal}
  * (docs/tech/conformite.md, « Lecture »).
  */
 final class LectureDetails {
+
+    private static final Pattern NOTIFICATION =
+            Pattern.compile("<tool-use-id>([^<]+)</tool-use-id>.*<status>([^<]+)</status>", Pattern.DOTALL);
 
     private final Map<String, DetailAppel> details = new HashMap<>();
 
@@ -20,6 +25,7 @@ final class LectureDetails {
         switch (lue.type()) {
             case "assistant" -> lireAppels(entree);
             case "user" -> lireResultats(entree);
+            case "queue-operation" -> lireNotification(entree.path("content").asText());
             default -> {
                 // Les autres types ne portent pas de détail d'appel.
             }
@@ -58,6 +64,14 @@ final class LectureDetails {
                 });
             }
         });
+    }
+
+    /** Une notification de fin de tâche : son statut, pour l'appel de son tool-use-id (docs/session-format.md). */
+    private void lireNotification(String contenu) {
+        Matcher notification = NOTIFICATION.matcher(contenu);
+        if (notification.find()) {
+            modifier(notification.group(1), detail -> detail.avecFinDeTache(notification.group(2)));
+        }
     }
 
     private void modifier(String idAppel, UnaryOperator<DetailAppel> modification) {

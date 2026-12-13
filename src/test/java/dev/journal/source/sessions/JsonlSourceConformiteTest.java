@@ -80,6 +80,29 @@ class JsonlSourceConformiteTest {
         assertThat(journal.detail("toolu_3").arrierePlan()).isTrue();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0004 : une notification est rattachée à l'appel de son tool-use-id, son statut gardé ; la dernière l'emporte")
+    void notification_de_fin_de_tache() throws IOException {
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "teste"),
+                appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test", "main"),
+                notification("toolu_1", "completed"), notification("toolu_1", "failed"),
+                appelBash("2026-12-10T09:02:00Z", "toolu_2", "mvnw test", "main"),
+                notification("toolu_2", "completed"));
+
+        JournalConformite journal = lire().journaux().getFirst();
+
+        assertThat(journal.detail("toolu_1").finDeTache()).hasValue("failed");
+        assertThat(journal.detail("toolu_2").finDeTache()).hasValue("completed");
+    }
+
+    /** Notification de fin de tâche, forme observée (docs/session-format.md). */
+    private static String notification(String idAppel, String statut) {
+        return JSON.createObjectNode().put("type", "queue-operation").put("operation", "enqueue")
+                .put("timestamp", "2026-12-10T09:03:01Z").put("content", "<task-notification>\n<task-id>b1</task-id>\n"
+                        + "<tool-use-id>" + idAppel + "</tool-use-id>\n<status>" + statut + "</status>\n"
+                        + "</task-notification>").toString();
+    }
+
     private static String avecResultatOutil(String entree, String champ, String valeur) throws IOException {
         ObjectNode json = (ObjectNode) JSON.readTree(entree);
         json.putObject("toolUseResult").put("stdout", "").put(champ, valeur);
