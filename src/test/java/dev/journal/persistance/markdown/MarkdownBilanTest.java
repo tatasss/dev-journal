@@ -290,6 +290,20 @@ class MarkdownBilanTest {
         assertThat(markdown.mettreEnForme(bilan)).contains(", ligne 9 · `git commit -m x` · commit sans identifiant\n");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0013 : la première ligne du message de commit est masquée puis tronquée selon les réglages de recadrages")
+    void message_masque_puis_tronque() {
+        Ecart ecart = new Ecart(Optional.empty(), Optional.empty(), Optional.empty(), "Refs absent",
+                Optional.empty(), Optional.of(new Ecart.CommitCite(Optional.of("abc1234"),
+                        "fix: retire token=abc du fichier de configuration")), List.of(), List.of());
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(Occasion.ecart(Controle.C3,
+                LocalDateTime.of(2026, 12, 8, 10, 15).atZone(PARIS).toInstant(), ecart)));
+
+        assertThat(new MarkdownBilan(new LimitesExtrait(40, 10)).mettreEnForme(bilan))
+                .contains(" · commit `abc1234` « fix: retire token=[secret masqué] du fic … (tronqué, sur 49"
+                        + " caractères) »");
+    }
+
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
         return new Occasion(controle, LocalDateTime.of(2026, 12, jourDeDecembre, 10, 0).atZone(PARIS).toInstant(),
                 verdict);
