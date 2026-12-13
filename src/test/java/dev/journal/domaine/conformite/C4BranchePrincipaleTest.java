@@ -51,6 +51,17 @@ class C4BranchePrincipaleTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0013 : un écart de C4 cite la commande, à la position de l'appel")
+    void ecart_cite_la_commande() {
+        assertThat(C4BranchePrincipale.PAR_DEFAUT.occasions(List.of(commit(Optional.of("master"),
+                new Resultat.Reussi())))).singleElement().satisfies(occasion -> {
+                    Ecart ecart = occasion.ecart().orElseThrow();
+                    assertThat(ecart.commande()).contains("git commit -m \"feat: semaine\"");
+                    assertThat(ecart.position()).contains(new Position(Path.of("s.jsonl"), 3));
+                });
+    }
+
+    @Test
     @DisplayName("conformite-RG-0009 : une liste de branches réglée remplace la liste par défaut")
     void branches_reglees() {
         C4BranchePrincipale trunk = new C4BranchePrincipale(List.of("trunk"));
