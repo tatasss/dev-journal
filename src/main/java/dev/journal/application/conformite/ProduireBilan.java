@@ -14,8 +14,11 @@ import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Action;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.C1RougeAvantVert;
 import dev.journal.domaine.conformite.C2CommitSurRouge;
+import dev.journal.domaine.conformite.CommandeShell;
 import dev.journal.domaine.conformite.CommitDuDepot;
+import dev.journal.domaine.conformite.CommitsDeSession;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
@@ -30,6 +33,7 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.EnumMap;
 import java.util.IdentityHashMap;
@@ -142,10 +146,12 @@ public final class ProduireBilan {
         lecture.journaux().forEach(journal -> conformite.put(journal.journal(), journal));
         List<Occasion> occasions = new ArrayList<>();
         List<Instant> commitsSansLancement = new ArrayList<>();
+        Map<Projet, List<CommitDuDepot>> commitsDuDepot = new HashMap<>();
         for (JournalSession journal : sessions.journaux()) {
             Optional<Projet> projet = sessions.projet(journal);
             List<Action> deLaSession = actions.de(conformite.get(journal));
-            occasionsDe(deLaSession).stream()
+            Stream.concat(occasionsDe(deLaSession).stream(),
+                            occasionsDeC1(journal, projet, deLaSession, portee, commitsDuDepot).stream())
                     .filter(occasion -> portee.appliquee(occasion.controle(), projet))
                     .filter(occasion -> periode.contient(occasion.date()))
                     .map(occasion -> situee(occasion, projet, journal)).forEach(occasions::add);
@@ -177,6 +183,28 @@ public final class ProduireBilan {
                         .map(occasion -> new Occasion(occasion.controle(), occasion.date(), occasion.verdict(),
                                 occasion.ecart().map(ecart -> ecart.duProjet(projet)))))
                 .toList();
+    }
+
+    /**
+     * RG-0006, RG-0005 : C1 porte sur les commits de session d'une session dont le projet l'active ; les commits du
+     * dépôt du projet, lus une fois, sont appariés à ses commandes de commit ; les chemins modifiés sont rapportés à
+     * la racine de sa copie de travail.
+     */
+    private List<Occasion> occasionsDeC1(JournalSession journal, Optional<Projet> projet, List<Action> actions,
+                                         Portee portee, Map<Projet, List<CommitDuDepot>> commitsDuDepot) {
+        if (projet.isEmpty() || !portee.appliquee(Controle.C1, projet)) {
+            return List.of();
+        }
+        List<CommitDuDepot> commits = commitsDuDepot.computeIfAbsent(projet.get(),
+                leProjet -> historique.commits(leProjet.chemin()).orElse(List.of()));
+        List<CommitsDeSession.CommandeDeCommit> commandes = actions.stream()
+                .filter(action -> CommandeShell.de(action.appel().cible().orElse("")).estUnCommit())
+                .map(action -> new CommitsDeSession.CommandeDeCommit(action.appel().id(), action.date(),
+                        action.fin(), action.resultat()))
+                .toList();
+        Path repertoire = journal.repertoireLancement().orElseThrow();
+        return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, CommitsDeSession.apparier(commandes, commits),
+                historique.racineCopieDeTravail(repertoire).orElse(repertoire));
     }
 
     /** Les occasions des contrôles qui portent sur les actions d'une session : C2, C4, C5, C6. */

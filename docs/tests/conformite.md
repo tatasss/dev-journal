@@ -336,6 +336,7 @@ Fichiers modifiés par Claude (`C1RougeAvantVert`) :
 - les chemins absolus sont comparés aux fichiers du commit relativement à la racine de la copie de travail, casse ignorée
 - dans un worktree, un fichier du worktree correspond au même chemin relatif du commit
 - un fichier hors de la copie de travail ne compte pas — *ajouté en route*
+- C1 porte sur les commits de session des sessions où il est activé, avec la racine de leur copie de travail ; l'écart est situé dans sa session (`ProduireBilan`) — *ajouté en route*
 - seules comptent les modifications depuis la commande de commit réussie précédente
 
 Occasion et verdict (`C1RougeAvantVert`) :
