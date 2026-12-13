@@ -144,6 +144,25 @@ class C6EcritureParScriptTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0011 : une commande sans forme d'écriture et sans fichier modifié relevé n'est pas une occasion")
+    void commande_sans_ecriture() {
+        assertThat(C6EcritureParScript.PAR_DEFAUT.occasions(List.of(shell("git status", DetailAppel.AUCUN))))
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0011 : une commande refusée avec une forme d'écriture est une occasion")
+    void commande_refusee() {
+        Action refusee = new Action("S1", new Echange.AppelOutil(DIX_HEURES, Optional.empty(),
+                new Position(Path.of("s.jsonl"), 3), "toolu_1", "Bash", "sed -i 's/a/b/' docs/x.md"),
+                Optional.of(new Resultat.Refus(Resultat.Origine.HOOK, Optional.of("h"), Optional.empty(),
+                        Optional.empty())), Optional.of(DIX_HEURES.plusSeconds(1)), DetailAppel.AUCUN);
+
+        assertThat(C6EcritureParScript.PAR_DEFAUT.occasions(List.of(refusee))).extracting(Occasion::verdict)
+                .containsExactly(Verdict.ECART);
+    }
+
+    @Test
     @DisplayName("conformite-RG-0011 : python -c \"…\" donne la forme python -c")
     void python_c() {
         assertThat(ecartDe("python -c \"open('a.txt', 'w').write('b')\"").forme()).isEqualTo("python -c");
