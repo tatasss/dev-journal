@@ -94,6 +94,22 @@ class ConfigurationConformiteTest {
         assertThat(configuration("").typesRefsC3()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : types exemptés, extensions et motifs de test de C1 sont lus dans conformite.c1.types-exemptes, conformite.c1.extensions et conformite.c1.motifs-test, les motifs séparés par des retours à la ligne ; les listes par défaut sans clé (ajouté en route)")
+    void listes_de_c1() throws IOException {
+        ConfigurationProperties reglee = configuration("conformite.c1.types-exemptes=docs, chore",
+                "conformite.c1.extensions=.rb, .ex",
+                "conformite.c1.motifs-test=^spec/, ou non\\n\\",
+                "    _it\\\\.rb$");
+
+        assertThat(reglee.typesExemptesC1()).contains(List.of("docs", "chore"));
+        assertThat(reglee.extensionsC1()).contains(List.of(".rb", ".ex"));
+        assertThat(reglee.motifsTestC1()).contains(List.of("^spec/, ou non", "_it\\.rb$"));
+        assertThat(configuration("").typesExemptesC1()).isEmpty();
+        assertThat(configuration("").extensionsC1()).isEmpty();
+        assertThat(configuration("").motifsTestC1()).isEmpty();
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

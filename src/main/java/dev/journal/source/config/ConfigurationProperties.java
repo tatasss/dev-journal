@@ -176,6 +176,25 @@ public final class ConfigurationProperties {
         return liste("conformite.c6.formes");
     }
 
+    /** conformite-RG-0006 : les types de commit exemptés de C1 ({@code conformite.c1.types-exemptes}). */
+    public Optional<List<String>> typesExemptesC1() {
+        return liste("conformite.c1.types-exemptes");
+    }
+
+    /** conformite-RG-0006 : les extensions des fichiers de code ({@code conformite.c1.extensions}). */
+    public Optional<List<String>> extensionsC1() {
+        return liste("conformite.c1.extensions");
+    }
+
+    /**
+     * conformite-RG-0006 : les motifs des fichiers de test ({@code conformite.c1.motifs-test}), séparés par des
+     * retours à la ligne ({@code \n}) car une expression peut contenir une virgule ; vide sans clé.
+     */
+    public Optional<List<String>> motifsTestC1() {
+        return Optional.ofNullable(proprietes().getProperty("conformite.c1.motifs-test"))
+                .map(valeur -> valeur.lines().map(String::strip).filter(motif -> !motif.isEmpty()).toList());
+    }
+
     /** Une liste séparée par des virgules, éléments vides ignorés ; vide sans clé. */
     private Optional<List<String>> liste(String cle) {
         return Optional.ofNullable(proprietes().getProperty(cle))
