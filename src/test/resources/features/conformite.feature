@@ -1,5 +1,5 @@
 # language: fr
-# Statut : brouillon
+# Statut : validée
 # Fiche fonctionnelle : docs/features/conformite.md
 
 Fonctionnalité: Bilan de conformité
