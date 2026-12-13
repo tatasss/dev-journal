@@ -33,7 +33,11 @@ public final class C2CommitSurRouge {
         for (Action action : actions) {
             String commande = action.appel().cible().orElse("");
             if (lancements.reconnait(commande)) {
-                derniere = Issue.de(action.resultat(), action.detail());
+                // RG-0004 : un appel refusé ou arrêté avant exécution n'est pas un lancement.
+                Optional<Issue> issue = Issue.de(action.resultat(), action.detail());
+                if (issue.isPresent()) {
+                    derniere = issue;
+                }
             } else if (CommandeShell.de(commande).estUnCommit()
                     && action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent()) {
                 derniere.ifPresentOrElse(

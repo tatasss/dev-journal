@@ -77,6 +77,17 @@ class C2CommitSurRougeTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0007 : un lancement refusé n'est pas un lancement, le précédent reste le dernier (ajouté en route)")
+    void lancement_refuse() {
+        commande("mvnw test", ECHEC);
+        commande("mvnw test", new Resultat.Refus(Resultat.Origine.HOOK, Optional.of("h"), Optional.empty(),
+                Optional.empty()));
+        commande("git commit -m \"feat: x\"", REUSSI);
+
+        assertThat(verdicts()).containsExactly(Verdict.ECART);
+    }
+
+    @Test
     @DisplayName("conformite-RG-0007 : un lancement avant le commit précédent ne compte pas pour le commit suivant")
     void lancement_avant_le_commit_precedent() {
         commande("mvnw test", ECHEC);

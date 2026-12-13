@@ -298,6 +298,7 @@ Fichiers affichés :
 - un commit refusé ou en échec ne délimite pas la fenêtre du suivant
 - le nombre de commits sans lancement est donné par semaine et sur la période
 - l'écart garde le dernier lancement, sa commande et son issue
+- un lancement refusé n'est pas un lancement, le précédent reste le dernier — *ajouté en route*
 
 ## conformite-RG-0008 — C3 format du message de commit
 
