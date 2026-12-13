@@ -137,6 +137,21 @@ class JsonlSourceConformiteTest {
                 .put("timestamp", "2026-12-10T09:03:01Z").put("content", contenu).toString();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0004 : un résultat <tool_use_error> marque l'appel arrêté avant exécution ; une autre erreur non (ajouté en route)")
+    void arret_avant_execution() throws IOException {
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "teste"),
+                appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test", "main"),
+                resultat("2026-12-10T09:01:01Z", "toolu_1", true, "<tool_use_error>Invalid</tool_use_error>"),
+                appelBash("2026-12-10T09:02:00Z", "toolu_2", "mvnw test", "main"),
+                resultat("2026-12-10T09:04:00Z", "toolu_2", true, "Command timed out after 2m"));
+
+        JournalConformite journal = lire().journaux().getFirst();
+
+        assertThat(journal.detail("toolu_1").arretAvantExecution()).isTrue();
+        assertThat(journal.detail("toolu_2").arretAvantExecution()).isFalse();
+    }
+
     /** Notification de fin de tâche, forme observée (docs/session-format.md). */
     private static String notification(String idAppel, String statut) {
         return JSON.createObjectNode().put("type", "queue-operation").put("operation", "enqueue")

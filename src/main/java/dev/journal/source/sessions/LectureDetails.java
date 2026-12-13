@@ -21,6 +21,9 @@ final class LectureDetails {
     private static final Pattern NOTIFICATION =
             Pattern.compile("<tool-use-id>([^<]+)</tool-use-id>.*<status>([^<]+)</status>", Pattern.DOTALL);
 
+    /** RG-0004 : marqueur d'un appel que l'outil a refusé avant de l'exécuter (docs/session-format.md). */
+    private static final String ERREUR_OUTIL = "<tool_use_error>";
+
     private final Map<String, DetailAppel> details = new HashMap<>();
 
     void lire(LectureJsonl.Entree lue) {
@@ -53,14 +56,15 @@ final class LectureDetails {
         });
     }
 
-    /** Sur l'entrée du tool_result : le toolUseResult, s'il est un objet (RG-0016). */
+    /** Sur l'entrée du tool_result : l'arrêt avant exécution, puis le toolUseResult, s'il est un objet (RG-0016). */
     private void lireResultats(JsonNode entree) {
         JsonNode resultat = entree.path("toolUseResult");
-        if (!resultat.isObject()) {
-            return;
-        }
         entree.path("message").path("content").forEach(bloc -> {
-            if (bloc.path("type").asText().equals("tool_result")) {
+            boolean estResultat = bloc.path("type").asText().equals("tool_result");
+            if (estResultat && bloc.path("content").toString().contains(ERREUR_OUTIL)) {
+                modifier(bloc.path("tool_use_id").asText(), DetailAppel::arreteAvantExecution);
+            }
+            if (estResultat && resultat.isObject()) {
                 modifier(bloc.path("tool_use_id").asText(), detail -> {
                     DetailAppel lu = resultat.has("hiddenRunFailure") ? detail.avecEchecCache() : detail;
                     lu = resultat.has("backgroundTaskId") ? lu.enArrierePlan() : lu;

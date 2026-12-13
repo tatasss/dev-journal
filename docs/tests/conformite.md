@@ -177,6 +177,7 @@ Détail lu (`LectureDetails`) :
 
 - `hiddenRunFailure`, `backgroundTaskId` et `input.run_in_background` sont relevés pour leur appel
 - une notification est rattachée à l'appel de son `tool-use-id`, son statut gardé
+- un résultat `<tool_use_error>` marque l'appel arrêté avant exécution ; une autre erreur non (ajouté en route : `LectureResultat`, inchangée, retire ce marqueur du message)
 
 ## conformite-RG-0005 — Commit de session
 
