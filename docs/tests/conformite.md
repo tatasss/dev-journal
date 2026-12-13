@@ -104,6 +104,7 @@ Lecture (`JsonlSourceConformite`, `LectureDetails`) :
 - le journal lu est identique à celui que donne `JsonlSourceJournaux` sur le même fichier
 - les lignes ignorées et les fichiers illisibles sont comptés comme par `JsonlSourceJournaux`
 - un `toolUseResult` qui n'est pas un objet (texte) est sans effet sur le détail
+- `bashEditDiff.files[].filePath` donne les fichiers modifiés par la commande (ajouté en route : cas nominal)
 - un champ `bashEditDiff` sans `files` lisible ne donne aucun fichier modifié
 - une notification de tâche sans `tool-use-id` ou sans statut est ignorée
 - une entrée `assistant` sans `gitBranch` donne une branche inconnue

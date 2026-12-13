@@ -111,6 +111,27 @@ class JsonlSourceConformiteTest {
         assertThat(lire().journaux().getFirst().detail("toolu_1")).isEqualTo(DetailAppel.AUCUN);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0011 et RG-0016 : bashEditDiff.files[].filePath donne les fichiers modifiés ; sans files lisible, aucun (ajouté en route : cas nominal)")
+    void fichiers_modifies() throws IOException {
+        ObjectNode avecFichiers = (ObjectNode) JSON.readTree(resultat("2026-12-10T09:01:02Z", "toolu_1", false, "ok"));
+        ArrayNode fichiers = avecFichiers.putObject("toolUseResult").putObject("bashEditDiff").putArray("files");
+        fichiers.addObject().put("filePath", "D:\\dev\\claude\\dev-journal\\src\\Semaine.java");
+        fichiers.addObject().put("filePath", "D:\\dev\\claude\\dev-journal\\README.md");
+        ObjectNode sansFichiers = (ObjectNode) JSON.readTree(resultat("2026-12-10T09:02:02Z", "toolu_2", false, "ok"));
+        sansFichiers.putObject("toolUseResult").putObject("bashEditDiff").put("files", "illisible");
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "modifie"),
+                appelBash("2026-12-10T09:01:00Z", "toolu_1", "sed -i s/a/b/ src/Semaine.java README.md", "main"),
+                avecFichiers.toString(),
+                appelBash("2026-12-10T09:02:00Z", "toolu_2", "sed -i s/a/b/ x", "main"), sansFichiers.toString());
+
+        JournalConformite journal = lire().journaux().getFirst();
+
+        assertThat(journal.detail("toolu_1").fichiersModifies()).containsExactly(
+                Path.of("D:\\dev\\claude\\dev-journal\\src\\Semaine.java"), Path.of("D:\\dev\\claude\\dev-journal\\README.md"));
+        assertThat(journal.detail("toolu_2").fichiersModifies()).isEmpty();
+    }
+
     private static String notificationBrute(String contenu) {
         return JSON.createObjectNode().put("type", "queue-operation").put("operation", "enqueue")
                 .put("timestamp", "2026-12-10T09:03:01Z").put("content", contenu).toString();

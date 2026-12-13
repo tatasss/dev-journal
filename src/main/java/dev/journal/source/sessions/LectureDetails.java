@@ -2,7 +2,10 @@ package dev.journal.source.sessions;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import dev.journal.domaine.conformite.DetailAppel;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
@@ -60,10 +63,24 @@ final class LectureDetails {
             if (bloc.path("type").asText().equals("tool_result")) {
                 modifier(bloc.path("tool_use_id").asText(), detail -> {
                     DetailAppel lu = resultat.has("hiddenRunFailure") ? detail.avecEchecCache() : detail;
-                    return resultat.has("backgroundTaskId") ? lu.enArrierePlan() : lu;
+                    lu = resultat.has("backgroundTaskId") ? lu.enArrierePlan() : lu;
+                    return lu.avecFichiersModifies(fichiersModifies(resultat.path("bashEditDiff").path("files")));
                 });
             }
         });
+    }
+
+    /** RG-0011 : les chemins de bashEditDiff.files[].filePath ; sans liste lisible, aucun (RG-0016). */
+    private static List<Path> fichiersModifies(JsonNode fichiers) {
+        List<Path> chemins = new ArrayList<>();
+        if (fichiers.isArray()) {
+            fichiers.forEach(fichier -> {
+                if (fichier.path("filePath").isTextual()) {
+                    chemins.add(Path.of(fichier.path("filePath").asText()));
+                }
+            });
+        }
+        return chemins;
     }
 
     /** Une notification de fin de tâche : son statut, pour l'appel de son tool-use-id (docs/session-format.md). */
