@@ -67,6 +67,26 @@ class GitCliCommitsTest {
                 .isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0005 : les commits de toutes les branches sont lus, chacun une fois ; message multiligne accentué lu entier en UTF-8")
+    void toutes_branches_et_utf8() throws Exception {
+        Path depot = creerDepot(dossier.resolve("depot"));
+        commiter(depot, "init", "2026-12-08T10:00:00+01:00", "2026-12-08T10:00:00+01:00");
+        lancerGit(depot, Map.of(), "checkout", "--quiet", "-b", "essai");
+        commiter(depot, "feat: créer la journée\n\nÉté, déjà.", "2026-12-08T11:00:00+01:00",
+                "2026-12-08T11:00:00+01:00");
+        lancerGit(depot, Map.of(), "checkout", "--quiet", "-");
+
+        assertThat(git.commits(depot).orElseThrow()).extracting(CommitDuDepot::message)
+                .containsExactlyInAnyOrder("init", "feat: créer la journée\n\nÉté, déjà.");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0005 : un répertoire qui n'est pas un dépôt donne un résultat vide, sans erreur")
+    void pas_un_depot() throws IOException {
+        assertThat(git.commits(Files.createDirectories(dossier.resolve("vide")))).isEmpty();
+    }
+
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */
     private static String commiter(Path depot, String message, String dateAuteur, String dateCommit) throws Exception {
         lancerGit(depot, Map.of("GIT_AUTHOR_DATE", dateAuteur, "GIT_COMMITTER_DATE", dateCommit),
