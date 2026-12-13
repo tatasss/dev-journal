@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.Controle;
+import dev.journal.domaine.conformite.Occasion;
+import dev.journal.domaine.conformite.Verdict;
 import dev.journal.domaine.recadrages.Periode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -65,5 +68,24 @@ class MarkdownBilanTest {
                 | C1 rouge avant vert |""");
         assertThat(texte.lines().filter(ligne -> ligne.matches("\\| C\\d .*")).map(ligne -> ligne.substring(0, 4)))
                 .containsExactly("| C1", "| C2", "| C3", "| C4", "| C5", "| C6");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : une case donne taux, écarts et occasions, les indéterminées entre parenthèses si non nulles ; « sans occasion » sinon")
+    void cases_du_tableau() {
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(
+                occasion(Controle.C2, 8, Verdict.ECART), occasion(Controle.C2, 9, Verdict.RESPECT),
+                occasion(Controle.C2, 10, Verdict.RESPECT), occasion(Controle.C2, 11, Verdict.INDETERMINEE),
+                occasion(Controle.C2, 1, Verdict.RESPECT)));
+
+        String texte = markdown.mettreEnForme(bilan);
+
+        assertThat(texte).contains("| C2 pas de commit sur un rouge | sans occasion | sans occasion | 100 % · 0 / 1 "
+                + "| 67 % · 1 / 4 (1) | 75 % · 1 / 5 (1) |");
+    }
+
+    private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
+        return new Occasion(controle, LocalDateTime.of(2026, 12, jourDeDecembre, 10, 0).atZone(PARIS).toInstant(),
+                verdict);
     }
 }

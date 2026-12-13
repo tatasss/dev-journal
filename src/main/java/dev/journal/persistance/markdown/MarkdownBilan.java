@@ -2,10 +2,12 @@ package dev.journal.persistance.markdown;
 
 import static dev.journal.persistance.markdown.Nombres.aucunOuCompte;
 import static dev.journal.persistance.markdown.Nombres.compte;
+import static dev.journal.persistance.markdown.Nombres.nombre;
 
 import dev.journal.application.conformite.port.MiseEnFormeBilan;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.Controle;
+import dev.journal.domaine.conformite.Taux;
 import dev.journal.domaine.recadrages.Masquage;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.Semaine;
@@ -15,6 +17,9 @@ import java.util.List;
 
 /** conformite-RG-0014 : le bilan de conformité en markdown (format : docs/tech/conformite.md). */
 public final class MarkdownBilan implements MiseEnFormeBilan {
+
+    /** RG-0003 : jamais 0 % ni 100 % sans occasion déterminée. */
+    private static final String SANS_OCCASION = "sans occasion";
 
     @Override
     public String mettreEnForme(Bilan bilan) {
@@ -55,10 +60,19 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
         semaines.forEach(semaine -> texte.append(" S. au ").append(semaine.fin().toLocalDate()).append(" |"));
         texte.append(" Période |\n|").append(" --- |".repeat(semaines.size() + 2)).append('\n');
         for (Controle controle : Controle.values()) {
-            texte.append("| ").append(controle).append(' ').append(controle.nom()).append(" |")
-                    .append("  |".repeat(semaines.size() + 1)).append('\n');
+            texte.append("| ").append(controle).append(' ').append(controle.nom()).append(" |");
+            semaines.forEach(semaine -> texte.append(' ').append(caseDu(bilan.taux(controle, semaine))).append(" |"));
+            texte.append(' ').append(caseDu(bilan.taux(controle))).append(" |\n");
         }
         return texte.toString();
+    }
+
+    /** RG-0003 : {@code 83 % · 3 / 20 (2)} : taux, écarts / occasions, indéterminées si non nulles. */
+    private static String caseDu(Taux taux) {
+        return taux.pourcentage().map(pourcentage -> nombre(pourcentage) + " % · " + nombre(taux.ecarts()) + " / "
+                        + nombre(taux.occasions())
+                        + (taux.indeterminees() > 0 ? " (" + nombre(taux.indeterminees()) + ")" : ""))
+                .orElse(SANS_OCCASION);
     }
 
     private static long masques(String texte) {
