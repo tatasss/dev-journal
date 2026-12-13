@@ -9,6 +9,7 @@ import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** RG-0006 : C1, rouge avant vert. */
 public final class C1RougeAvantVert {
@@ -101,18 +102,20 @@ public final class C1RougeAvantVert {
     /** Le rang de la première action qui modifie un fichier de cette sorte. */
     private static OptionalInt premiere(List<Action> actions, Path racine, Predicate<String> sorte) {
         return IntStream.range(0, actions.size())
-                .filter(i -> modifie(actions.get(i), racine).filter(sorte).isPresent()).findFirst();
+                .filter(i -> modifies(actions.get(i), racine).anyMatch(sorte)).findFirst();
     }
 
-    /** Le chemin, relatif à la racine, du fichier qu'une action modifie par l'outil d'édition ou d'écriture. */
-    private static Optional<String> modifie(Action action, Path racine) {
+    /**
+     * Les chemins, relatifs à la racine, des fichiers qu'une action modifie : par l'outil d'édition ou d'écriture
+     * réussi, ou relevés par Claude Code pour une commande shell.
+     */
+    private static Stream<String> modifies(Action action, Path racine) {
         String outil = action.appel().nom();
         boolean reussi = action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent();
-        if (!reussi || !outil.equals("Edit") && !outil.equals("Write")) {
-            return Optional.empty();
-        }
-        return action.appel().cible()
-                .map(cible -> racine.relativize(Path.of(cible)).toString().replace('\\', '/'));
+        Stream<Path> parOutil = reussi && (outil.equals("Edit") || outil.equals("Write"))
+                ? action.appel().cible().map(Path::of).stream() : Stream.empty();
+        return Stream.concat(parOutil, action.detail().fichiersModifies().stream())
+                .map(chemin -> racine.relativize(chemin).toString().replace('\\', '/'));
     }
 
     private static Occasion ecart(CommitDuDepot commit, String forme) {

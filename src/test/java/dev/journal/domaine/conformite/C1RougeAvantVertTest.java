@@ -168,6 +168,18 @@ class C1RougeAvantVertTest {
         assertThat(formes()).containsExactly("code avant test");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : un fichier relevé par Claude Code pour une commande shell est modifié")
+    void modifie_par_commande_shell() {
+        action("Bash", "sed -i s/a/b/ x", REUSSI,
+                DetailAppel.AUCUN.avecFichiersModifies(List.of(RACINE.resolve(CODE))));
+        edite(TEST);
+        lance(ECHEC);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(formes()).containsExactly("code avant test");
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
