@@ -24,6 +24,9 @@ public final class C6EcritureParScript {
 
     private static final Set<String> PYTHONS = Set.of("python", "python3", "py");
 
+    /** Q7 : suppression, copie, déplacement, création de dossier ; fichiers = arguments non-options. */
+    private static final Set<String> MANIPULATIONS = Set.of("rm", "cp", "mv", "mkdir");
+
     /** Cibles de redirection qui n'écrivent aucun fichier. */
     private static final Set<String> SANS_FICHIER = Set.of("/dev/null", "$null", "NUL");
 
@@ -84,6 +87,10 @@ public final class C6EcritureParScript {
         Optional<Forme> python = PYTHONS.contains(programme) ? formePython(mots) : Optional.empty();
         if (python.isPresent()) {
             return python;
+        }
+        if (MANIPULATIONS.contains(programme)) {
+            return Optional.of(new Forme(programme, mots.subList(1, mots.size()).stream()
+                    .filter(mot -> !mot.startsWith("-")).toList()));
         }
         Optional<String> ecrivain = PROGRAMMES_D_ECRITURE.stream().filter(programme::equalsIgnoreCase).findFirst();
         if (ecrivain.isPresent()) {

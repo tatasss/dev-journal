@@ -104,6 +104,21 @@ class C6EcritureParScriptTest {
         assertThat(ecart.fichiers()).isEmpty();
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '#', value = {
+            "rm docs/ancien.md # rm # docs/ancien.md",
+            "rm -rf build/tmp docs/x # rm # build/tmp,docs/x",
+            "cp -r a.md b.md # cp # a.md,b.md",
+            "mv a.md b.md # mv # a.md,b.md",
+            "mkdir -p docs/revues # mkdir # docs/revues"})
+    @DisplayName("conformite-RG-0011 : rm, cp, mv, mkdir : forme du nom de la commande, fichiers = arguments non-options")
+    void rm_cp_mv_mkdir(String commande, String forme, String fichiers) {
+        Ecart ecart = ecartDe(commande);
+
+        assertThat(ecart.forme()).isEqualTo(forme);
+        assertThat(ecart.fichiers()).containsExactly(fichiers.split(","));
+    }
+
     @Test
     @DisplayName("conformite-RG-0011 : python -c \"…\" donne la forme python -c")
     void python_c() {
