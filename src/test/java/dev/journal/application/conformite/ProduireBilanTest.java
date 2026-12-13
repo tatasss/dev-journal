@@ -125,6 +125,32 @@ class ProduireBilanTest {
         assertThat(produit.supprimes()).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0014 : le bilan qui vient d'être produit n'est jamais supprimé ; le résultat compte les bilans non supprimés")
+    void bilan_produit_garde_et_non_supprimes() {
+        depot.bilans.add(new ReleveExistant(LocalDate.of(2026, 8, 30), 4));
+        depot.verrouilles.add(new ReleveExistant(LocalDate.of(2026, 8, 30), 4));
+
+        BilanProduit produit = produireBilan.produire(QUATRE, LocalDate.of(2026, 8, 30));
+
+        assertThat(depot.lister()).containsExactly(new ReleveExistant(LocalDate.of(2026, 8, 30), 4));
+        assertThat(produit.supprimes()).isZero();
+        assertThat(produit.nonSupprimes()).isZero();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : le résultat rend le nombre de bilans supprimés et non supprimés")
+    void supprimes_et_non_supprimes() {
+        depot.bilans.add(new ReleveExistant(LocalDate.of(2026, 8, 23), 4));
+        depot.bilans.add(new ReleveExistant(LocalDate.of(2026, 8, 30), 8));
+        depot.verrouilles.add(new ReleveExistant(LocalDate.of(2026, 8, 30), 8));
+
+        BilanProduit produit = produireBilan.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(produit.supprimes()).isEqualTo(1);
+        assertThat(produit.nonSupprimes()).isEqualTo(1);
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }
@@ -153,6 +179,7 @@ class ProduireBilanTest {
 
     private static final class DepotEnMemoire implements DepotReleves {
         private final List<ReleveExistant> bilans = new ArrayList<>();
+        private final List<ReleveExistant> verrouilles = new ArrayList<>();
 
         @Override
         public Path ecrire(LocalDate dateFin, int semaines, String contenu) {
@@ -170,7 +197,7 @@ class ProduireBilanTest {
 
         @Override
         public boolean supprimer(ReleveExistant bilan) {
-            return bilans.remove(bilan);
+            return !verrouilles.contains(bilan) && bilans.remove(bilan);
         }
     }
 }
