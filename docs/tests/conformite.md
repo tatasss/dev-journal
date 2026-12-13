@@ -335,6 +335,7 @@ Fichiers modifiés par Claude (`C1RougeAvantVert`) :
 - un fichier relevé par Claude Code pour une commande shell est modifié
 - les chemins absolus sont comparés aux fichiers du commit relativement à la racine de la copie de travail, casse ignorée
 - dans un worktree, un fichier du worktree correspond au même chemin relatif du commit
+- un fichier hors de la copie de travail ne compte pas — *ajouté en route*
 - seules comptent les modifications depuis la commande de commit réussie précédente
 
 Occasion et verdict (`C1RougeAvantVert`) :

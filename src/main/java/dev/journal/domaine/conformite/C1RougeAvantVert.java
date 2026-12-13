@@ -121,6 +121,7 @@ public final class C1RougeAvantVert {
         Stream<Path> parOutil = reussi && (outil.equals("Edit") || outil.equals("Write"))
                 ? action.appel().cible().map(Path::of).stream() : Stream.empty();
         return Stream.concat(parOutil, action.detail().fichiersModifies().stream())
+                .filter(chemin -> chemin.startsWith(racine))
                 .map(chemin -> racine.relativize(chemin).toString().replace('\\', '/'));
     }
 

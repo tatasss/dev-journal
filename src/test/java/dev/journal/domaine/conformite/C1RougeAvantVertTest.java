@@ -191,6 +191,29 @@ class C1RougeAvantVertTest {
         assertThat(formes()).containsExactly("code avant test");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : dans un worktree, un fichier du worktree correspond au même chemin relatif du commit")
+    void worktree() {
+        Path worktree = RACINE.resolve(".claude/worktrees/w");
+        action("Edit", worktree.resolve(CODE).toString(), REUSSI, DetailAppel.AUCUN);
+        action("Write", worktree.resolve(TEST).toString(), REUSSI, DetailAppel.AUCUN);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, worktree))
+                .extracting(occasion -> occasion.ecart().orElseThrow().forme()).containsExactly("code avant test");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0006 : un fichier hors de la copie de travail ne compte pas")
+    void hors_de_la_copie() {
+        action("Edit", "C:/ailleurs/src/main/java/Semaine.java", REUSSI, DetailAppel.AUCUN);
+        edite(TEST);
+        edite(CODE);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(formes()).containsExactly("aucun lancement entre test et code");
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
