@@ -51,4 +51,19 @@ class MarkdownBilanTest {
                 """);
         assertThat(texte).contains("Masquage : aucun secret masqué.\n");
     }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : le tableau a une ligne par contrôle, une colonne par semaine dans l'ordre chronologique et une colonne période")
+    void tableau_de_synthese() {
+        String texte = markdown.mettreEnForme(new Bilan(QUATRE_SEMAINES, List.of()));
+
+        assertThat(texte).contains("""
+                ## Synthèse
+
+                | Contrôle | S. au 2026-11-22 | S. au 2026-11-29 | S. au 2026-12-06 | S. au 2026-12-13 | Période |
+                | --- | --- | --- | --- | --- | --- |
+                | C1 rouge avant vert |""");
+        assertThat(texte.lines().filter(ligne -> ligne.matches("\\| C\\d .*")).map(ligne -> ligne.substring(0, 4)))
+                .containsExactly("| C1", "| C2", "| C3", "| C4", "| C5", "| C6");
+    }
 }

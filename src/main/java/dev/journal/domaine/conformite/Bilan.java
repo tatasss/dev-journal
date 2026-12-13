@@ -3,6 +3,8 @@ package dev.journal.domaine.conformite;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.recadrages.Periode;
 import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +19,15 @@ public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses,
     /** Un bilan sans session analysée. */
     public Bilan(Periode periode, List<Occasion> occasions) {
         this(periode, 0, 0, Optional.empty(), 0, 0, occasions);
+    }
+
+    /** Les semaines de la période, dans l'ordre chronologique. */
+    public List<Semaine> semaines() {
+        List<Semaine> semaines = new ArrayList<>();
+        for (ZonedDateTime debut = periode.debut(); debut.isBefore(periode.fin()); debut = debut.plusWeeks(1)) {
+            semaines.add(new Semaine(debut, debut.plusWeeks(1)));
+        }
+        return semaines;
     }
 
     /** Les occasions d'un contrôle. */

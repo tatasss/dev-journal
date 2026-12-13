@@ -8,8 +8,10 @@ import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.recadrages.Masquage;
 import dev.journal.domaine.recadrages.Periode;
+import dev.journal.domaine.Semaine;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 /** conformite-RG-0014 : le bilan de conformité en markdown (format : docs/tech/conformite.md). */
 public final class MarkdownBilan implements MiseEnFormeBilan {
@@ -17,7 +19,7 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
     @Override
     public String mettreEnForme(Bilan bilan) {
         String entete = entete(bilan);
-        StringBuilder suite = new StringBuilder("\n## Synthèse\n\n");
+        StringBuilder suite = new StringBuilder("\n## Synthèse\n\n").append(synthese(bilan)).append('\n');
         for (Controle controle : Controle.values()) {
             suite.append("## ").append(controle).append(' ').append(controle.nom()).append("\n\n");
         }
@@ -44,6 +46,19 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
                 + "Lecture : " + aucunOuCompte(bilan.lignesIgnorees(), "aucune ligne ignorée", "ligne ignorée",
                 "lignes ignorées") + ", " + aucunOuCompte(bilan.fichiersIllisibles(), "aucun fichier illisible",
                 "fichier illisible", "fichiers illisibles") + ".\n";
+    }
+
+    /** RG-0014 : une ligne par contrôle, une colonne par semaine, puis la période. */
+    private static String synthese(Bilan bilan) {
+        List<Semaine> semaines = bilan.semaines();
+        StringBuilder texte = new StringBuilder("| Contrôle |");
+        semaines.forEach(semaine -> texte.append(" S. au ").append(semaine.fin().toLocalDate()).append(" |"));
+        texte.append(" Période |\n|").append(" --- |".repeat(semaines.size() + 2)).append('\n');
+        for (Controle controle : Controle.values()) {
+            texte.append("| ").append(controle).append(' ').append(controle.nom()).append(" |")
+                    .append("  |".repeat(semaines.size() + 1)).append('\n');
+        }
+        return texte.toString();
     }
 
     private static long masques(String texte) {
