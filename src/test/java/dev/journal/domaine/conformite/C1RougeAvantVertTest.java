@@ -111,6 +111,18 @@ class C1RougeAvantVertTest {
         assertThat(verdicts()).containsExactly(Verdict.INDETERMINEE);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : lancements réussis et d'issue inconnue, sans échec : indéterminée (Q-T5)")
+    void reussis_et_inconnus() {
+        edite(TEST);
+        lance(REUSSI);
+        lance(new Resultat.Interrompu());
+        edite(CODE);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(verdicts()).containsExactly(Verdict.INDETERMINEE);
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
