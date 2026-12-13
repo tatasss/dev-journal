@@ -1,5 +1,6 @@
 package dev.journal.persistance.markdown;
 
+import static dev.journal.persistance.markdown.Nombres.compte;
 import static dev.journal.persistance.markdown.Nombres.nombre;
 
 import dev.journal.domaine.Projet;
@@ -43,7 +44,12 @@ final class EcartsDuBilan {
         StringBuilder texte = new StringBuilder("Écarts (").append(nombre(bilan.ecarts(controle).size()))
                 .append(") :\n\n");
         ecarts.forEach(occasion -> texte.append(ligne(occasion)));
-        return texte.append('\n').toString();
+        texte.append('\n');
+        int omis = bilan.ecartsOmis(controle);
+        if (omis > 0) {
+            texte.append(compte(omis, "écart")).append(" omis.\n\n");
+        }
+        return texte.toString();
     }
 
     private String ligne(Occasion occasion) {

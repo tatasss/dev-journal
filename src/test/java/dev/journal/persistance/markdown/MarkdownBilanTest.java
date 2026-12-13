@@ -185,6 +185,19 @@ class MarkdownBilanTest {
                 """.formatted(Path.of("sessions/S1.jsonl")));
     }
 
+    @Test
+    @DisplayName("conformite-RG-0013 : au-delà de la limite, les écarts omis sont comptés ; aucune mention sans omission")
+    void ecarts_omis() {
+        Bilan troisPourDeux = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
+                List.of(ecartC5("git add -A", 1), ecartC5("git add -A", 2), ecartC5("git add -A", 3)), 2);
+        Bilan deuxPourDeux = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
+                List.of(ecartC5("git add -A", 1), ecartC5("git add -A", 2)), 2);
+
+        assertThat(sectionC5(troisPourDeux, markdown)).startsWith("## C5 ").contains("Écarts (3) :")
+                .endsWith(", ligne 2 · `git add -A`\n\n1 écart omis.\n\n");
+        assertThat(sectionC5(deuxPourDeux, markdown)).doesNotContain("omis");
+    }
+
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
         return new Occasion(controle, LocalDateTime.of(2026, 12, jourDeDecembre, 10, 0).atZone(PARIS).toInstant(),
                 verdict);
