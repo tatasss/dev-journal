@@ -26,4 +26,11 @@ class C3FormatDuMessageTest {
     void feat_avec_refs() {
         assertThat(verdicts("feat: x\n\nRefs: rapportHebdo-RG-0001\n\n" + CLAUDE)).containsExactly(Verdict.RESPECT);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0008 : un commit sans ligne Co-Authored-By … Claude n'est pas une occasion ; casse ignorée sur la mention")
+    void sans_mention_de_claude() {
+        assertThat(verdicts("docs: x", "docs: y\n\nCo-Authored-By: Alice <a@example.invalid>",
+                "docs: z\n\nco-authored-by: claude <noreply@anthropic.com>")).containsExactly(Verdict.RESPECT);
+    }
 }
