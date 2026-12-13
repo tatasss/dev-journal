@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.domaine.conformite.CommitDuDepot;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -85,6 +86,28 @@ class GitCliCommitsTest {
     @DisplayName("conformite-RG-0005 : un répertoire qui n'est pas un dépôt donne un résultat vide, sans erreur")
     void pas_un_depot() throws IOException {
         assertThat(git.commits(Files.createDirectories(dossier.resolve("vide")))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0006 : la racine de la copie de travail d'un worktree est le worktree lui-même")
+    void racine_de_la_copie_de_travail() throws Exception {
+        Path depot = creerDepot(dossier.resolve("depot"));
+        commiter(depot, "init", "2026-12-08T10:00:00+01:00", "2026-12-08T10:00:00+01:00");
+        Path worktree = dossier.resolve("depot").resolve(".claude").resolve("worktrees").resolve("essai");
+        lancerGit(depot, Map.of(), "worktree", "add", "--quiet", "-b", "essai", worktree.toString());
+        Files.createDirectories(worktree.resolve("src"));
+
+        assertThat(git.racineCopieDeTravail(worktree.resolve("src")).map(GitCliCommitsTest::reel))
+                .contains(worktree.toRealPath());
+        assertThat(git.racineCopieDeTravail(depot).map(GitCliCommitsTest::reel)).contains(depot.toRealPath());
+    }
+
+    private static Path reel(Path chemin) {
+        try {
+            return chemin.toRealPath();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** Commit vide d'identité et de dates fixées ; renvoie son hash complet. */

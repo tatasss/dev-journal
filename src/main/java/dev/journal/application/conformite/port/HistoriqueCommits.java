@@ -10,4 +10,7 @@ public interface HistoriqueCommits {
 
     /** Tous les commits du dépôt, toutes branches, chacun une fois ; vide si ce n'est pas un dépôt lisible. */
     Optional<List<CommitDuDepot>> commits(Path depot);
+
+    /** RG-0006 : la racine de la copie de travail d'un répertoire (un worktree est sa propre racine). */
+    Optional<Path> racineCopieDeTravail(Path repertoire);
 }

@@ -26,6 +26,13 @@ public final class GitCliCommits implements HistoriqueCommits {
                 .map(GitCliCommits::lireCommits);
     }
 
+    /** {@code git rev-parse --show-toplevel} : la copie de travail elle-même, worktree compris. */
+    @Override
+    public Optional<Path> racineCopieDeTravail(Path repertoire) {
+        return lancer(repertoire, "rev-parse", "--show-toplevel").map(String::strip).filter(sortie -> !sortie.isEmpty())
+                .map(Path::of);
+    }
+
     private static List<CommitDuDepot> lireCommits(String sortie) {
         List<CommitDuDepot> commits = new ArrayList<>();
         for (String enregistrement : sortie.split("\u001e")) {
