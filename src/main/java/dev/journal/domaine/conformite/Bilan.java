@@ -14,7 +14,7 @@ import java.util.Optional;
 /** Contenu calculé du bilan de conformité, indépendant de son format (RG-0014). */
 public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
                     int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions,
-                    int ecartsMax) {
+                    int ecartsMax, List<Instant> datesCommitsSansLancement) {
 
     /** Sans réglage de portée : C5 et C6 partout, C1 à C4 nulle part (RG-0002). */
     private static final Portee PORTEE_PAR_DEFAUT = new Portee(Map.of(), Map.of());
@@ -24,6 +24,25 @@ public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses,
 
     public Bilan {
         occasions = List.copyOf(occasions);
+        datesCommitsSansLancement = List.copyOf(datesCommitsSansLancement);
+    }
+
+    /** Un bilan sans commit sans lancement de tests. */
+    public Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
+                 int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions,
+                 int ecartsMax) {
+        this(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees, fichiersIllisibles,
+                portee, occasions, ecartsMax, List.of());
+    }
+
+    /** RG-0007 : les commandes de commit réussies sans lancement de tests avant elles, sur la période (Q6). */
+    public long commitsSansLancement() {
+        return datesCommitsSansLancement.size();
+    }
+
+    /** RG-0007 : les mêmes, dans une semaine. */
+    public long commitsSansLancement(Semaine semaine) {
+        return datesCommitsSansLancement.stream().filter(semaine::contient).count();
     }
 
     /** Un bilan avec la limite d'écarts par défaut. */

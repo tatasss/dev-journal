@@ -43,6 +43,17 @@ class BilanTest {
         assertThat(bilan.taux(Controle.C2)).isEqualTo(new Taux(4, 1, 1));
     }
 
+    @Test
+    @DisplayName("conformite-RG-0007 : le nombre de commits sans lancement est donné par semaine et sur la période")
+    void commits_sans_lancement() {
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
+                List.of(), Bilan.ECARTS_MAX_PAR_DEFAUT, List.of(decembre(1), decembre(2), decembre(9)));
+
+        assertThat(bilan.commitsSansLancement(Semaine.seTerminantLe(LocalDate.of(2026, 12, 6),
+                ReglageReset.PAR_DEFAUT, PARIS))).isEqualTo(2);
+        assertThat(bilan.commitsSansLancement()).isEqualTo(3);
+    }
+
     private static Occasion ecart(int jour, String session, int ligne) {
         Ecart ecart = Ecart.surCommande(new Position(Path.of(session + ".jsonl"), ligne), "", "git add -A")
                 .dans(Optional.empty(), new Ecart.SessionCitee(session, "titre"));
