@@ -5,7 +5,10 @@ import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.recadrages.Reprises;
+import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * conformite-RG-0001 : les sessions qui ont un prompt humain propre dans la période, comme recadrages-RG-0001 (règle
@@ -27,6 +30,12 @@ final class SessionsDeLaPeriode {
 
     List<JournalSession> journaux() {
         return journaux;
+    }
+
+    /** RG-0001 : le plus ancien prompt humain des sessions analysées, pour voir si la période est couverte. */
+    Optional<Instant> plusAncienPrompt() {
+        return journaux.stream().flatMap(journal -> journal.prompts().stream()).map(Echange.Prompt::horodatage)
+                .min(Comparator.naturalOrder());
     }
 
     private boolean propreDansLaPeriode(JournalSession journal, Echange.Prompt prompt) {

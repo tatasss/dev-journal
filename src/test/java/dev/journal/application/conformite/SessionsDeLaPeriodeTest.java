@@ -83,6 +83,19 @@ class SessionsDeLaPeriodeTest {
         assertThat(sessions.journaux()).containsExactly(a);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0001 : le plus ancien prompt humain est celui des sessions analysées, même avant la période ; absent sans session")
+    void plus_ancien_prompt() {
+        JournalSession s1 = journal("S1", "D:/dev/claude/dev-journal", prompt(paris(11, 2, 9, 30)),
+                prompt(paris(12, 10, 10, 0)));
+        JournalSession s2 = journal("S2", "D:/dev/emploie", prompt(paris(10, 1, 10, 0)));
+
+        assertThat(new SessionsDeLaPeriode(List.of(s1, s2), QUATRE_SEMAINES, rattachement).plusAncienPrompt())
+                .contains(paris(11, 2, 9, 30));
+        assertThat(new SessionsDeLaPeriode(List.of(s2), QUATRE_SEMAINES, rattachement).plusAncienPrompt())
+                .isEmpty();
+    }
+
     private record DepotsEnMemoire(List<Path> racines) implements HistoriqueGit {
         @Override
         public Optional<Path> racineDepot(Path repertoire) {
