@@ -30,8 +30,10 @@ public final class FichiersClasses {
         this.extensions = List.copyOf(extensions);
     }
 
+    /** Un chemin Windows est ramené à {@code /} avant le classement. */
     public boolean estTest(String chemin) {
-        return motifsTest.stream().anyMatch(motif -> motif.matcher(chemin).find());
+        String avecBarres = chemin.replace('\\', '/');
+        return motifsTest.stream().anyMatch(motif -> motif.matcher(avecBarres).find());
     }
 
     public boolean estCode(String chemin) {
