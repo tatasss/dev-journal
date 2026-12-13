@@ -162,6 +162,18 @@ class C6EcritureParScriptTest {
                 .containsExactly(Verdict.ECART);
     }
 
+    private static List<Verdict> verdicts(Action action) {
+        return C6EcritureParScript.PAR_DEFAUT.occasions(List.of(action)).stream().map(Occasion::verdict).toList();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0011 : git checkout -- f relevé comme modifiant f est une occasion respectée")
+    void git_checkout_exempte() {
+        assertThat(verdicts(shell("git checkout -- src/Semaine.java",
+                DetailAppel.AUCUN.avecFichiersModifies(List.of(Path.of("src/Semaine.java"))))))
+                .containsExactly(Verdict.RESPECT);
+    }
+
     @Test
     @DisplayName("conformite-RG-0011 : python -c \"…\" donne la forme python -c")
     void python_c() {

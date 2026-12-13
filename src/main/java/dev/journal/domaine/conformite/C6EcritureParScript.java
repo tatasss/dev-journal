@@ -25,6 +25,10 @@ public final class C6EcritureParScript {
 
     private static final Set<String> PYTHONS = Set.of("python", "python3", "py");
 
+    /** Programmes exemptés par défaut (recadrages-RG-0014 pour le programme d'un segment). */
+    private static final Set<String> PROGRAMMES_EXEMPTES = Set.of("git", "mvnw", "mvn", "gradlew", "gradle", "npm",
+            "npx");
+
     /** Q7 : suppression, copie, déplacement, création de dossier ; fichiers = arguments non-options. */
     private static final Set<String> MANIPULATIONS = Set.of("rm", "cp", "mv", "mkdir");
 
@@ -54,10 +58,15 @@ public final class C6EcritureParScript {
         }
         Optional<String> commande = action.appel().cible();
         List<Path> releves = action.detail().fichiersModifies();
-        Optional<Forme> forme = commande.flatMap(C6EcritureParScript::forme)
-                .or(() -> releves.isEmpty() ? Optional.empty()
-                        : Optional.of(new Forme(Programme.de(commande.orElse("")),
-                                releves.stream().map(Path::toString).toList())));
+        Optional<Forme> forme = commande.flatMap(C6EcritureParScript::forme);
+        if (forme.isEmpty() && !releves.isEmpty()) {
+            String programme = Programme.de(commande.orElse(""));
+            // Q-T6 : une écriture relevée d'un programme exempté est une occasion respectée.
+            if (PROGRAMMES_EXEMPTES.contains(programme)) {
+                return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.RESPECT));
+            }
+            forme = Optional.of(new Forme(programme, releves.stream().map(Path::toString).toList()));
+        }
         return forme.map(trouvee -> Occasion.ecart(Controle.C6, action.date(), new Ecart(Optional.empty(),
                 Optional.empty(), Optional.of(action.appel().position()), trouvee.libelle(), commande,
                 Optional.empty(), trouvee.fichiers(), List.of())));
