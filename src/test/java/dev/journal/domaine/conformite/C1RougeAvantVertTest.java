@@ -180,6 +180,17 @@ class C1RougeAvantVertTest {
         assertThat(formes()).containsExactly("code avant test");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : les chemins absolus sont comparés aux fichiers du commit relativement à la racine de la copie de travail, casse ignorée")
+    void fichiers_du_commit() {
+        edite("src/test/java/AutreTest.java");
+        edite(CODE);
+        edite("SRC/test/java/SemaineTest.java");
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(formes()).containsExactly("code avant test");
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();

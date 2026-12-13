@@ -72,12 +72,18 @@ public final class C1RougeAvantVert {
      * l'une ou l'autre, pas d'occasion.
      */
     private Optional<Occasion> occasion(List<Action> actions, CommitDuDepot commit, Path racine) {
-        OptionalInt premierTest = premiere(actions, racine, fichiers::estTest);
-        OptionalInt premierCode = premiere(actions, racine, fichiers::estCode);
+        OptionalInt premierTest = premiere(actions, racine, duCommit(commit, fichiers::estTest));
+        OptionalInt premierCode = premiere(actions, racine, duCommit(commit, fichiers::estCode));
         if (premierTest.isEmpty() || premierCode.isEmpty()) {
             return Optional.empty();
         }
         return Optional.of(verdict(actions, commit, premierTest.getAsInt(), premierCode.getAsInt()));
+    }
+
+    /** Un chemin modifié par Claude qui est, casse ignorée, un fichier du commit de cette sorte. */
+    private static Predicate<String> duCommit(CommitDuDepot commit, Predicate<String> sorte) {
+        return chemin -> commit.fichiers().stream()
+                .anyMatch(fichier -> fichier.equalsIgnoreCase(chemin) && sorte.test(fichier));
     }
 
     private Occasion verdict(List<Action> actions, CommitDuDepot commit, int test, int code) {
