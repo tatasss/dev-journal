@@ -113,6 +113,27 @@ public class EtapesConformite {
         monde.ajouter(nom, issue.equals("échoue") ? enEchec(resultat) : resultat);
     }
 
+    @Étantdonné("^dans la session \"([^\"]*)\", Claude lance la commande « (.+) », qui se termine avec le code de "
+            + "sortie (\\d+)$")
+    public void commande_avec_code(String nom, String commande, int code) throws IOException {
+        ObjectNode resultat = resultatReussi(nom, lancer(nom, commande));
+        if (code != 0) {
+            ((ObjectNode) resultat.path("message").path("content").get(0)).put("is_error", true)
+                    .put("content", "Exit code " + code + "\n[ERROR] BUILD FAILURE");
+        }
+        monde.ajouter(nom, resultat);
+    }
+
+    /** Forme observée : code 0 et {@code toolUseResult.hiddenRunFailure} (docs/session-format.md). */
+    @Étantdonné("^dans la session \"([^\"]*)\", Claude lance la commande « (.+) », qui se termine avec le code de "
+            + "sortie 0, Claude Code signalant un échec de tests caché$")
+    public void commande_avec_echec_cache(String nom, String commande) throws IOException {
+        ObjectNode resultat = resultatReussi(nom, lancer(nom, commande));
+        resultat.putObject("toolUseResult").put("stdout", "[ERROR] Tests run: 3, Failures: 1").put("stderr", "")
+                .put("interrupted", false).put("hiddenRunFailure", "tests");
+        monde.ajouter(nom, resultat);
+    }
+
     /** Forme observée d'un code de sortie non nul : is_error et « Exit code N » (docs/session-format.md). */
     private static ObjectNode enEchec(ObjectNode resultat) {
         ((ObjectNode) resultat.path("message").path("content").get(0)).put("is_error", true)
@@ -352,6 +373,12 @@ public class EtapesConformite {
     public void ecart_cite_le_commit(String controle, String premiereLigne) throws IOException {
         assertThat(lignesDEcart(controle)).as("écarts de " + controle)
                 .anyMatch(ligne -> ligne.contains(" · commit `") && ligne.contains("` « " + premiereLigne + " »"));
+    }
+
+    @Alors("^l'écart de (C[1-6]) cite le lancement « (.+) » (en échec|réussi|d'issue inconnue)$")
+    public void ecart_cite_le_lancement(String controle, String commande, String issue) throws IOException {
+        assertThat(section(controle)).as("écarts de " + controle).anyMatch(ligne ->
+                ligne.contains("> **Lancements :** ") && ligne.contains("`" + commande + "` " + issue + " ("));
     }
 
     /** Colonnes de la ligne « Période » : occasions, écarts, indéterminées, taux. */
