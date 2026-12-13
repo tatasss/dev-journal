@@ -11,7 +11,10 @@ public final class LancementTests {
 
     /** Motifs par défaut (docs/tech/conformite.md, « Lancement de tests »). */
     public static final LancementTests PAR_DEFAUT = new LancementTests(List.of(
-            "(^|[\\s/\\\\])mvnw?(\\.cmd)?\\s(.*\\s)?(test|verify)(\\s|$)"));
+            "(^|[\\s/\\\\])mvnw?(\\.cmd)?\\s(.*\\s)?(test|verify)(\\s|$)",
+            "(^|[\\s/\\\\])gradlew?(\\.bat)?\\s(.*\\s)?test(\\s|$)",
+            "\\bpytest\\b", "\\bpython3?\\s+-m\\s+unittest\\b", "\\bnpm\\s+(run\\s+)?test\\b", "\\bvitest\\b",
+            "\\bjest\\b", "\\bgo\\s+test\\b", "\\bcargo\\s+test\\b", "\\bdotnet\\s+test\\b"));
 
     private final List<Pattern> motifs;
 
