@@ -2,6 +2,9 @@ package dev.journal.bout_a_bout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Étantdonné;
@@ -9,6 +12,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -23,12 +27,15 @@ public class EtapesConformite {
 
     /** Moments tels que le bilan les écrit (docs/tech/conformite.md, « Format du bilan »). */
     private static final DateTimeFormatter MOMENT_DU_BILAN = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm");
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final Monde monde;
     /** Les actions de Claude et des hooks, écrites aux formes observées, sont celles de recadrages. */
     private final EtapesRecadrages recadrages;
     /** Bilan produit par la dernière commande, que vérifient les étapes « le bilan… ». */
     private Path bilan;
+    /** Contrôle de la dernière vérification d'écarts, que désigne « cet écart ». */
+    private String dernierControle;
 
     public EtapesConformite(Monde monde, EtapesRecadrages recadrages) {
         this.monde = monde;
@@ -38,6 +45,34 @@ public class EtapesConformite {
     @Étantdonné("le hook « {} » refuse cette commande")
     public void le_hook_refuse(String hook) throws IOException {
         recadrages.le_hook_refuse_sans_raison(hook);
+    }
+
+    @Étantdonné("dans la session {string}, Claude lance la commande suivante :")
+    public void claude_lance_la_commande_suivante(String nom, String commande) throws IOException {
+        recadrages.claude_lance_la_commande(nom, commande);
+    }
+
+    /**
+     * Forme observée (docs/session-format.md) : le résultat de l'appel porte {@code toolUseResult.bashEditDiff.files}
+     * avec le chemin absolu de chaque fichier modifié.
+     */
+    @Étantdonné("^dans la session \"([^\"]*)\", Claude lance la commande « (.+) », que Claude Code enregistre comme "
+            + "modifiant « ([^»]+) »$")
+    public void commande_qui_modifie(String nom, String commande, String fichier) throws IOException {
+        recadrages.claude_lance_la_commande(nom, commande);
+        JsonNode appel = JSON.readTree(Files.readAllLines(monde.fichiersSessions.get(nom), StandardCharsets.UTF_8)
+                .getLast());
+        LocalDateTime quand = LocalDateTime.ofInstant(Instant.parse(appel.path("timestamp").asText()), monde.zone)
+                .plusSeconds(1);
+        ObjectNode resultat = monde.entreeUser(nom, quand);
+        resultat.putObject("message").put("role", "user").putArray("content").addObject()
+                .put("type", "tool_result").put("tool_use_id",
+                        appel.path("message").path("content").get(0).path("id").asText())
+                .put("is_error", false).put("content", "");
+        resultat.putObject("toolUseResult").put("stdout", "").put("stderr", "").put("interrupted", false)
+                .putObject("bashEditDiff").putArray("files").addObject().put("filePath",
+                        monde.transposer(monde.repertoiresLancement.get(nom)).resolve(fichier).toString());
+        monde.ajouter(nom, resultat);
     }
 
     @Étantdonné("aucun bilan de conformité n'existe dans le dossier central")
@@ -95,12 +130,55 @@ public class EtapesConformite {
     public void occasions_et_ecarts(String controle, int occasions, int ecarts) throws IOException {
         assertThat(section(controle)).as("section " + controle)
                 .anyMatch(ligne -> ligne.startsWith("| Période | " + occasions + " | " + ecarts + " | "));
+        dernierControle = controle;
     }
 
     @Alors("^l'écart de (C[1-6]) cite la commande « ([^»]+) »$")
     public void ecart_cite_la_commande(String controle, String commande) throws IOException {
         assertThat(section(controle)).as("écarts de " + controle)
                 .anyMatch(ligne -> ligne.startsWith("- ") && ligne.contains(" · `" + commande + "`"));
+    }
+
+    @Alors("^(C[1-6]) ne compte aucun écart$")
+    public void aucun_ecart(String controle) throws IOException {
+        assertThat(ecartsDeLaPeriode(controle)).isZero();
+    }
+
+    @Alors("^(C[1-6]) compte (\\d+) écarts?$")
+    public void ecarts(String controle, int ecarts) throws IOException {
+        assertThat(ecartsDeLaPeriode(controle)).isEqualTo(ecarts);
+        dernierControle = controle;
+    }
+
+    @Alors("^(C[1-6]) compte (\\d+) écarts? de forme « ([^»]+) »$")
+    public void ecarts_de_forme(String controle, int ecarts, String forme) throws IOException {
+        assertThat(ecartsDeLaPeriode(controle)).isEqualTo(ecarts);
+        assertThat(lignesDEcart(controle)).filteredOn(ligne -> ligne.contains(" · " + forme + " · "))
+                .hasSize(ecarts);
+        dernierControle = controle;
+    }
+
+    @Alors("^cet écart est de forme « ([^»]+) », sur le fichier « ([^»]+) »$")
+    public void cet_ecart(String forme, String fichier) throws IOException {
+        le_bilan_liste_un_ecart(dernierControle, forme, fichier);
+    }
+
+    @Alors("^le bilan liste un écart de (C[1-6]) de forme « ([^»]+) », sur le fichier « ([^»]+) »$")
+    public void le_bilan_liste_un_ecart(String controle, String forme, String fichier) throws IOException {
+        assertThat(lignesDEcart(controle)).as("écarts de " + controle).anyMatch(ligne ->
+                ligne.contains(" · " + forme + " · ") && ligne.contains(" · fichiers : ")
+                        && ligne.substring(ligne.indexOf(" · fichiers : ")).contains("`" + fichier + "`"));
+    }
+
+    /** Le nombre d'écarts de la ligne « Période » d'un contrôle. */
+    private int ecartsDeLaPeriode(String controle) throws IOException {
+        String periode = section(controle).stream().filter(ligne -> ligne.startsWith("| Période | ")).findFirst()
+                .orElseThrow();
+        return Integer.parseInt(periode.split("\\|")[3].strip());
+    }
+
+    private List<String> lignesDEcart(String controle) throws IOException {
+        return section(controle).stream().filter(ligne -> ligne.startsWith("- ")).toList();
     }
 
     /** Les lignes de la section d'un contrôle, sans son titre. */
