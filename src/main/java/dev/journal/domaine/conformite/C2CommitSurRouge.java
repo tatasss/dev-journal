@@ -1,6 +1,7 @@
 package dev.journal.domaine.conformite;
 
 import dev.journal.domaine.recadrages.Resultat;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -16,9 +17,18 @@ public final class C2CommitSurRouge {
         this.lancements = lancements;
     }
 
-    /** Une occasion par commande de commit précédée d'un lancement de tests ; le dernier donne le verdict. */
+    /** Les occasions de C2 et les dates des commandes de commit réussies sans lancement de tests avant elles (Q6). */
+    public record Analyse(List<Occasion> occasions, List<Instant> commitsSansLancement) {
+    }
+
     public List<Occasion> occasions(List<Action> actions) {
+        return analyser(actions).occasions();
+    }
+
+    /** Une occasion par commande de commit précédée d'un lancement de tests ; le dernier donne le verdict. */
+    public Analyse analyser(List<Action> actions) {
         List<Occasion> occasions = new ArrayList<>();
+        List<Instant> sansLancement = new ArrayList<>();
         Optional<Issue> derniere = Optional.empty();
         for (Action action : actions) {
             String commande = action.appel().cible().orElse("");
@@ -26,12 +36,14 @@ public final class C2CommitSurRouge {
                 derniere = Issue.de(action.resultat(), action.detail());
             } else if (CommandeShell.de(commande).estUnCommit()
                     && action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent()) {
-                derniere.ifPresent(issue -> occasions.add(new Occasion(Controle.C2, action.date(), verdict(issue))));
+                derniere.ifPresentOrElse(
+                        issue -> occasions.add(new Occasion(Controle.C2, action.date(), verdict(issue))),
+                        () -> sansLancement.add(action.date()));
                 // La fenêtre du commit suivant commence après celui-ci.
                 derniere = Optional.empty();
             }
         }
-        return occasions;
+        return new Analyse(occasions, sansLancement);
     }
 
     private static Verdict verdict(Issue issue) {

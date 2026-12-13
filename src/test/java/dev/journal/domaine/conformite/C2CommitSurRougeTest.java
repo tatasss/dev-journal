@@ -64,6 +64,19 @@ class C2CommitSurRougeTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0007 : aucun lancement depuis le commit précédent : pas d'occasion, compté dans « commits sans lancement »")
+    void commit_sans_lancement() {
+        commande("mvnw test", REUSSI);
+        commande("git commit -m \"feat: x\"", REUSSI);
+        commande("git commit -m \"feat: y\"", REUSSI);
+
+        C2CommitSurRouge.Analyse analyse = C2CommitSurRouge.PAR_DEFAUT.analyser(actions);
+
+        assertThat(analyse.occasions()).hasSize(1);
+        assertThat(analyse.commitsSansLancement()).containsExactly(actions.getLast().date());
+    }
+
+    @Test
     @DisplayName("conformite-RG-0007 : un lancement avant le commit précédent ne compte pas pour le commit suivant")
     void lancement_avant_le_commit_precedent() {
         commande("mvnw test", ECHEC);
