@@ -29,32 +29,37 @@ public final class C2CommitSurRouge {
     public Analyse analyser(List<Action> actions) {
         List<Occasion> occasions = new ArrayList<>();
         List<Instant> sansLancement = new ArrayList<>();
-        Optional<Issue> derniere = Optional.empty();
+        Optional<Ecart.LancementCite> dernier = Optional.empty();
         for (Action action : actions) {
             String commande = action.appel().cible().orElse("");
             if (lancements.reconnait(commande)) {
-                // RG-0004 : un appel refusé ou arrêté avant exécution n'est pas un lancement.
-                Optional<Issue> issue = Issue.de(action.resultat(), action.detail());
-                if (issue.isPresent()) {
-                    derniere = issue;
-                }
+                Optional<Ecart.LancementCite> lancement = lancement(action, commande);
+                dernier = lancement.isPresent() ? lancement : dernier;
             } else if (CommandeShell.de(commande).estUnCommit()
                     && action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent()) {
-                derniere.ifPresentOrElse(
-                        issue -> occasions.add(new Occasion(Controle.C2, action.date(), verdict(issue))),
+                dernier.ifPresentOrElse(lancement -> occasions.add(occasion(action, commande, lancement)),
                         () -> sansLancement.add(action.date()));
                 // La fenêtre du commit suivant commence après celui-ci.
-                derniere = Optional.empty();
+                dernier = Optional.empty();
             }
         }
         return new Analyse(occasions, sansLancement);
     }
 
-    private static Verdict verdict(Issue issue) {
-        return switch (issue) {
-            case EN_ECHEC -> Verdict.ECART;
-            case REUSSIE -> Verdict.RESPECT;
-            case INCONNUE -> Verdict.INDETERMINEE;
+    /** RG-0004 : un appel refusé ou arrêté avant exécution n'est pas un lancement. */
+    private static Optional<Ecart.LancementCite> lancement(Action action, String commande) {
+        return Issue.de(action.resultat(), action.detail())
+                .map(issue -> new Ecart.LancementCite(commande, issue, action.appel().position()));
+    }
+
+    /** RG-0013 : l'écart cite la commande de commit et le dernier lancement, avec son issue. */
+    private static Occasion occasion(Action commit, String commande, Ecart.LancementCite lancement) {
+        return switch (lancement.issue()) {
+            case EN_ECHEC -> Occasion.ecart(Controle.C2, commit.date(),
+                    new Ecart(Optional.empty(), Optional.empty(), Optional.of(commit.appel().position()), "",
+                            Optional.of(commande), Optional.empty(), List.of(), List.of(lancement)));
+            case REUSSIE -> new Occasion(Controle.C2, commit.date(), Verdict.RESPECT);
+            case INCONNUE -> new Occasion(Controle.C2, commit.date(), Verdict.INDETERMINEE);
         };
     }
 }

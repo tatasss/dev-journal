@@ -44,6 +44,22 @@ class C2CommitSurRougeTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0007 : l'écart garde le dernier lancement, sa commande et son issue ; il cite la commande de commit")
+    void ecart_garde_le_dernier_lancement() {
+        commande("mvnw test", REUSSI);
+        commande("mvnw verify", ECHEC);
+        commande("git commit -m \"feat: x\"", REUSSI);
+
+        assertThat(C2CommitSurRouge.PAR_DEFAUT.occasions(actions)).singleElement().satisfies(occasion -> {
+            Ecart ecart = occasion.ecart().orElseThrow();
+            assertThat(ecart.commande()).contains("git commit -m \"feat: x\"");
+            assertThat(ecart.position()).contains(new Position(Path.of("s.jsonl"), 6));
+            assertThat(ecart.lancements()).containsExactly(
+                    new Ecart.LancementCite("mvnw verify", Issue.EN_ECHEC, new Position(Path.of("s.jsonl"), 4)));
+        });
+    }
+
+    @Test
     @DisplayName("conformite-RG-0007 : dernier lancement réussi : respect, même après un lancement en échec")
     void dernier_lancement_reussi() {
         commande("mvnw test", ECHEC);
