@@ -94,6 +94,11 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
         }
         texte.append(ligneDe("Période", bilan.taux(controle))).append('\n')
                 .append(EcartsDuBilan.de(bilan, limites).ecarts(bilan, controle));
+        if (controle == Controle.C2) {
+            // RG-0007, Q6 : pour information, pas une occasion.
+            texte.append("Commits sans lancement de tests avant eux : ").append(nombre(bilan.commitsSansLancement()))
+                    .append(" (information, pas une occasion).\n\n");
+        }
         return texte.toString();
     }
 

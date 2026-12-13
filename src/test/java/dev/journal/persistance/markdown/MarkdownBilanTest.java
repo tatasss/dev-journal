@@ -224,6 +224,19 @@ class MarkdownBilanTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0007 : le bilan affiche le nombre de commits sans lancement sous C2, pour information (ajouté en route)")
+    void commits_sans_lancement() {
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
+                List.of(), Bilan.ECARTS_MAX_PAR_DEFAUT,
+                List.of(LocalDateTime.of(2026, 12, 8, 10, 12).atZone(PARIS).toInstant()));
+
+        String texte = markdown.mettreEnForme(bilan);
+
+        assertThat(texte.substring(texte.indexOf("## C2"), texte.indexOf("## C3")))
+                .contains("\nCommits sans lancement de tests avant eux : 1 (information, pas une occasion).\n");
+    }
+
+    @Test
     @DisplayName("conformite-RG-0011 : un écart de C6 affiche sa forme et ses fichiers (ajouté en route)")
     void ecart_de_c6() {
         Ecart ecart = new Ecart(Optional.empty(), Optional.of(new Ecart.SessionCitee("S1", "Bilan")),
