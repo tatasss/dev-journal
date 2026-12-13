@@ -210,7 +210,7 @@ L'issue d'un lancement est :
 
 ### conformite-RG-0005 — Commit de session
 
-**Statut :** validée
+**Statut :** implémentée
 
 Une commande shell de Claude qui contient `git commit` et se termine avec le
 code 0 crée des commits de session : chaque commit du dépôt du projet
