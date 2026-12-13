@@ -65,7 +65,7 @@ défaut est utilisée et un avertissement est affiché à l'écran (Q8).
 
 ### rapportHebdo-RG-0002 — Projet ciblé
 
-**Statut :** brouillon
+**Statut :** validée
 
 Un rapport porte sur un seul projet. Le projet d'une session est le répertoire
 depuis lequel elle a été lancée, ramené à la racine du dépôt git qui le

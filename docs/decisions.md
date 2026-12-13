@@ -455,7 +455,7 @@ de PMD (bruit, conventions contraires au projet).
 
 ## D-0027 — Le cadrage se fait aussi sur la branche de la fonctionnalité
 
-**Statut :** proposée
+**Statut :** retenue
 
 Contexte : D-0013 dit que le cadrage (étapes 1 à 4) reste sur `main`. Depuis
 D-0021, rien n'entre dans `master` sans pull request, et le cadrage de
