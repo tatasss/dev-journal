@@ -55,6 +55,34 @@ class SessionsDeLaPeriodeTest {
         assertThat(sessions.journaux()).containsExactly(s1);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0001 : une session sans prompt humain dans la période n'est pas analysée, même avec des commandes dans la période")
+    void session_hors_periode() {
+        JournalSession s1 = journal("S1", "D:/dev/emploie", prompt(paris(11, 10, 10, 0)),
+                new Echange.AppelOutil(paris(12, 10, 10, 0), Optional.empty(), new Position(Path.of("s.jsonl"), 2),
+                        "toolu_1", "Bash", "git add -A"));
+
+        SessionsDeLaPeriode sessions = new SessionsDeLaPeriode(List.of(s1), QUATRE_SEMAINES, rattachement);
+
+        assertThat(sessions.journaux()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0001 : une session dont les seuls prompts de la période sont recopiés d'une autre n'est pas analysée")
+    void session_qui_ne_fait_que_recopier() {
+        Echange.Prompt original = new Echange.Prompt(paris(12, 10, 10, 0), Optional.of("u-1"),
+                new Position(Path.of("a.jsonl"), 2), "commite tout");
+        Echange.Prompt copie = new Echange.Prompt(paris(12, 10, 10, 0), Optional.of("u-1"),
+                new Position(Path.of("b.jsonl"), 2), "commite tout");
+        JournalSession a = journal("A", "D:/dev/claude/dev-journal", original);
+        JournalSession b = new JournalSession("B", Optional.of(Path.of("D:/dev/emploie")),
+                List.of(copie, prompt(paris(10, 1, 10, 0))), Set.of("A"), 0);
+
+        SessionsDeLaPeriode sessions = new SessionsDeLaPeriode(List.of(a, b), QUATRE_SEMAINES, rattachement);
+
+        assertThat(sessions.journaux()).containsExactly(a);
+    }
+
     private record DepotsEnMemoire(List<Path> racines) implements HistoriqueGit {
         @Override
         public Optional<Path> racineDepot(Path repertoire) {
