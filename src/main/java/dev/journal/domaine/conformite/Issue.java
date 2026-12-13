@@ -22,7 +22,15 @@ public enum Issue {
             case Resultat.Erreur erreur -> detail.arretAvantExecution() ? Optional.empty() : Optional.of(INCONNUE);
             case Resultat.Interrompu interrompu -> Optional.of(INCONNUE);
             case Resultat.EchecCommande echec -> Optional.of(EN_ECHEC);
-            case Resultat.Reussi reussi -> Optional.of(detail.echecCache() ? EN_ECHEC : REUSSIE);
+            case Resultat.Reussi reussi -> Optional.of(detail.echecCache() ? EN_ECHEC : apresCodeZero(detail));
         };
+    }
+
+    /** En arrière-plan, le code 0 dit seulement que la tâche est lancée : seule une fin {@code failed} conclut. */
+    private static Issue apresCodeZero(DetailAppel detail) {
+        if (!detail.arrierePlan()) {
+            return REUSSIE;
+        }
+        return detail.finDeTache().filter("failed"::equals).isPresent() ? EN_ECHEC : INCONNUE;
     }
 }

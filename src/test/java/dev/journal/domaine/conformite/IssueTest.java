@@ -44,4 +44,17 @@ class IssueTest {
         assertThat(Issue.de(Optional.of(new Resultat.Interrompu()), DetailAppel.AUCUN)).contains(Issue.INCONNUE);
         assertThat(Issue.de(Optional.empty(), DetailAppel.AUCUN)).contains(Issue.INCONNUE);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : en arrière-plan, notification failed ou code non nul donne « en échec » ; completed ou aucune notification, « inconnue »")
+    void arriere_plan() {
+        DetailAppel enFond = DetailAppel.AUCUN.enArrierePlan();
+        Optional<Resultat> lance = Optional.of(new Resultat.Reussi());
+
+        assertThat(Issue.de(lance, enFond.avecFinDeTache("failed"))).contains(Issue.EN_ECHEC);
+        assertThat(Issue.de(Optional.of(new Resultat.EchecCommande(1, Optional.empty())), enFond))
+                .contains(Issue.EN_ECHEC);
+        assertThat(Issue.de(lance, enFond.avecFinDeTache("completed"))).contains(Issue.INCONNUE);
+        assertThat(Issue.de(lance, enFond)).contains(Issue.INCONNUE);
+    }
 }
