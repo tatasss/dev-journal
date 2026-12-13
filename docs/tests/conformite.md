@@ -1,6 +1,6 @@
 # conformite — tests unitaires
 
-**Statut :** brouillon
+**Statut :** validée
 
 Fiche : [features/conformite.md](../features/conformite.md) ·
 cadrage technique : [tech/conformite.md](../tech/conformite.md)
