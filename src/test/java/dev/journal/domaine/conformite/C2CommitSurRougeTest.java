@@ -72,4 +72,19 @@ class C2CommitSurRougeTest {
 
         assertThat(verdicts()).containsExactly(Verdict.ECART);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0007 : un commit refusé ou en échec ne délimite pas la fenêtre du suivant")
+    void commit_non_reussi() {
+        commande("mvnw test", ECHEC);
+        commande("git commit -m \"feat: x\"", new Resultat.Refus(Resultat.Origine.HOOK, Optional.of("h"),
+                Optional.empty(), Optional.empty()));
+        commande("git commit -m \"feat: x\"", ECHEC);
+        commande("git commit -m \"feat: x\"", REUSSI);
+
+        assertThat(C2CommitSurRouge.PAR_DEFAUT.occasions(actions)).singleElement().satisfies(occasion -> {
+            assertThat(occasion.date()).isEqualTo(actions.getLast().date());
+            assertThat(occasion.verdict()).isEqualTo(Verdict.ECART);
+        });
+    }
 }
