@@ -40,4 +40,9 @@ public record Ecart(Optional<Projet> projet, Optional<SessionCitee> session, Opt
     public Ecart dans(Optional<Projet> leProjet, SessionCitee laSession) {
         return new Ecart(leProjet, Optional.of(laSession), position, forme, commande, commit, fichiers, lancements);
     }
+
+    /** RG-0013 : un écart sans session (C3) reçoit seulement son projet. */
+    public Ecart duProjet(Projet leProjet) {
+        return new Ecart(Optional.of(leProjet), session, position, forme, commande, commit, fichiers, lancements);
+    }
 }

@@ -1,6 +1,7 @@
 package dev.journal.application.conformite;
 
 import dev.journal.application.RattachementProjet;
+import dev.journal.application.conformite.port.HistoriqueCommits;
 import dev.journal.application.conformite.port.LectureConformite;
 import dev.journal.application.conformite.port.MiseEnFormeBilan;
 import dev.journal.application.conformite.port.SourceConformite;
@@ -14,6 +15,8 @@ import dev.journal.domaine.conformite.Action;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C2CommitSurRouge;
+import dev.journal.domaine.conformite.C3FormatDuMessage;
+import dev.journal.domaine.conformite.CommitDuDepot;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
@@ -47,11 +50,13 @@ public final class ProduireBilan {
     private final DepotReleves depot;
     private final Period conservation;
     private final ReglagesConformite reglages;
+    private final HistoriqueCommits historique;
 
     public ProduireBilan(Clock horloge, ReglageReset reglage, SourceConformite source, RattachementProjet rattachement,
                          MiseEnFormeBilan miseEnForme, DepotReleves depot, Period conservation,
-                         ReglagesConformite reglages) {
+                         ReglagesConformite reglages, HistoriqueCommits historique) {
         this.reglages = reglages;
+        this.historique = historique;
         this.horloge = horloge;
         this.reglage = reglage;
         this.source = source;
@@ -60,6 +65,25 @@ public final class ProduireBilan {
         this.depot = depot;
         this.conservation = conservation;
     }
+
+    /** Sans historique de commits : aucun commit de dépôt lu (C3). */
+    public ProduireBilan(Clock horloge, ReglageReset reglage, SourceConformite source, RattachementProjet rattachement,
+                         MiseEnFormeBilan miseEnForme, DepotReleves depot, Period conservation,
+                         ReglagesConformite reglages) {
+        this(horloge, reglage, source, rattachement, miseEnForme, depot, conservation, reglages, SANS_HISTORIQUE);
+    }
+
+    private static final HistoriqueCommits SANS_HISTORIQUE = new HistoriqueCommits() {
+        @Override
+        public Optional<List<CommitDuDepot>> commits(Path depot) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<Path> racineCopieDeTravail(Path repertoire) {
+            return Optional.empty();
+        }
+    };
 
     /** Produit le bilan dont la dernière semaine est la dernière semaine complète selon l'horloge. */
     public BilanProduit produire(NombreDeSemaines semaines) {
@@ -129,10 +153,25 @@ public final class ProduireBilan {
                         .filter(periode::contient).forEach(commitsSansLancement::add);
             }
         }
+        occasions.addAll(occasionsDeC3(sessions.projets(), portee, periode));
         // RG-0016 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
         return new Bilan(periode, sessions.journaux().size(), sessions.projets().size(), sessions.plusAncienPrompt(),
                 sessions.journaux().stream().mapToInt(JournalSession::lignesIgnorees).sum(),
                 lecture.fichiersIllisibles(), portee, occasions, reglages.ecartsMax(), commitsSansLancement);
+    }
+
+    /**
+     * RG-0008 : les commits du dépôt de chaque projet analysé où C3 s'applique, datés de leur date d'auteur ; l'écart
+     * reçoit le projet.
+     */
+    private List<Occasion> occasionsDeC3(Set<Projet> projets, Portee portee, Periode periode) {
+        return projets.stream().filter(projet -> portee.appliquee(Controle.C3, Optional.of(projet)))
+                .flatMap(projet -> C3FormatDuMessage.PAR_DEFAUT
+                        .occasions(historique.commits(projet.chemin()).orElse(List.of())).stream()
+                        .filter(occasion -> periode.contient(occasion.date()))
+                        .map(occasion -> new Occasion(occasion.controle(), occasion.date(), occasion.verdict(),
+                                occasion.ecart().map(ecart -> ecart.duProjet(projet)))))
+                .toList();
     }
 
     /** Les occasions des contrôles qui portent sur les actions d'une session : C2, C4, C5, C6. */

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.journal.application.RattachementProjet;
 import dev.journal.application.port.HistoriqueGit;
 import dev.journal.application.port.LectureSessions;
+import dev.journal.application.conformite.port.HistoriqueCommits;
 import dev.journal.application.conformite.port.LectureConformite;
 import dev.journal.application.conformite.port.MiseEnFormeBilan;
 import dev.journal.application.recadrages.NombreDeSemaines;
@@ -16,6 +17,7 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C4BranchePrincipale;
+import dev.journal.domaine.conformite.CommitDuDepot;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
 import dev.journal.domaine.conformite.C6EcritureParScript;
 import dev.journal.domaine.conformite.Controle;
@@ -247,6 +249,45 @@ class ProduireBilanTest {
     private static Echange.ResultatOutil reussi(Instant horodatage, String idAppel) {
         return new Echange.ResultatOutil(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 3), idAppel,
                 new Resultat.Reussi());
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0008 : C3 porte sur les commits du dépôt des projets analysés où il est activé ; un commit dont la date d'auteur est hors de la période n'est pas une occasion, même si sa date de commit y est")
+    void occasions_de_c3() {
+        depots.add(Path.of("D:/dev/claude/dev-journal"));
+        journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)));
+        String claude = "\n\nCo-Authored-By: Claude <noreply@anthropic.com>";
+        Map<Path, List<CommitDuDepot>> commits = Map.of(Path.of("D:/dev/claude/dev-journal"), List.of(
+                new CommitDuDepot("a1", "a1", paris(12, 10, 10, 5), paris(12, 10, 10, 5), "fix: x" + claude, false,
+                        List.of()),
+                new CommitDuDepot("b2", "b2", paris(11, 10, 10, 0), paris(12, 10, 10, 0), "docs: y" + claude, false,
+                        List.of())));
+        ProduireBilan avecC3 = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C3, List.of(Path.of("D:/dev/claude/dev-journal"))), Map.of()),
+                historique(commits));
+
+        avecC3.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C3)).singleElement().satisfies(occasion -> {
+            assertThat(occasion.verdict()).isEqualTo(Verdict.ECART);
+            assertThat(occasion.ecart().orElseThrow().projet())
+                    .contains(new Projet(Path.of("D:/dev/claude/dev-journal")));
+        });
+    }
+
+    private static HistoriqueCommits historique(Map<Path, List<CommitDuDepot>> commits) {
+        return new HistoriqueCommits() {
+            @Override
+            public Optional<List<CommitDuDepot>> commits(Path depot) {
+                return Optional.ofNullable(commits.get(depot));
+            }
+
+            @Override
+            public Optional<Path> racineCopieDeTravail(Path repertoire) {
+                return Optional.of(repertoire);
+            }
+        };
     }
 
     @Test
