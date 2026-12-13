@@ -3,6 +3,7 @@ package dev.journal.presentation.cli;
 import dev.journal.source.config.ConfigurationProperties;
 import dev.journal.persistance.fichiers.FichierJournalEchecs;
 import dev.journal.persistance.fichiers.FichiersDepotRapports;
+import dev.journal.source.git.GitCliCommits;
 import dev.journal.source.git.GitCliHistorique;
 import dev.journal.persistance.markdown.MarkdownMiseEnForme;
 import dev.journal.source.sessions.JsonlSourceJournaux;
@@ -85,7 +86,7 @@ final class Assemblage {
                 new JsonlSourceConformite(environnement.dossierSessions()), rattachement,
                 new MarkdownBilan(reglagesReleve.limites()),
                 new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports"), "_conformite"),
-                conservation, reglagesConformite);
+                conservation, reglagesConformite, new GitCliCommits());
     }
 
     /** conformite-RG-0014 : les bilans supprimés, puis le chemin du bilan, en dernière ligne. */
