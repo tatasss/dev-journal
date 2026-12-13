@@ -16,7 +16,7 @@ de rapportHebdo qu'elle réutilise), `docs/session-format.md`,
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 1 | 0 | 0 | 0 |
-| mineur | 3 | 3 | 0 | 2 |
+| mineur | 3 | 5 | 0 | 0 |
 
 Complément du 2026-12-13 (`master` @ 636c2b4) : seconde recette réelle,
 après le merge ; FONC-08 et FONC-09.
@@ -213,10 +213,11 @@ après le merge ; FONC-08 et FONC-09.
   l'application elle-même (`wrap_up` refusé), sans lien avec un écart de
   Claude.
 - **Preuve :** non démontré (données réelles, règle 12).
-- **Décision :** à discuter.
-- **Décision importante requise :** oui → rouvrir Q8 et RG-0009 (qui
-  repasserait en `brouillon`), ou accepter le bruit ; le lecteur rapproche
-  lui-même ces motifs.
+- **Décision :** accepté par l'utilisateur le 2026-12-13 : le bruit est
+  gardé, le lecteur rapproche lui-même ces motifs ; Q8 et RG-0009
+  inchangées.
+- **Décision importante requise :** oui (tranchée) → rouvrir Q8 et RG-0009,
+  ou accepter le bruit.
 
 ### recadrages-FONC-09 — Revert affiché « 0 session »
 
@@ -228,9 +229,10 @@ après le merge ; FONC-08 et FONC-09.
   est titré « 1 occurrence, 0 session, 1 semaine » et la synthèse indique
   0 session. Exact, mais se lit comme une anomalie.
 - **Preuve :** non démontré.
-- **Décision :** à discuter (omettre le compte des sessions pour les
-  reverts change l'affichage décrit par RG-0011).
-- **Décision importante requise :** oui, mineure → forme d'affichage.
+- **Décision :** accepté par l'utilisateur le 2026-12-13 ; RG-0011
+  inchangée.
+- **Décision importante requise :** oui, mineure (tranchée) → forme
+  d'affichage.
 
 ## Fidélité des scénarios (revue fonctionnelle)
 
