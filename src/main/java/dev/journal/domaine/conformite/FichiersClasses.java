@@ -16,12 +16,18 @@ public final class FichiersClasses {
             "(^|/)[^/]*(_test|\\.test|\\.spec)\\.[^/]*$",
             "(^|/)test_[^/]*$");
 
-    public static final FichiersClasses PAR_DEFAUT = new FichiersClasses(MOTIFS_TEST);
+    /** Extensions des fichiers de code par défaut (liste modifiable). */
+    public static final List<String> EXTENSIONS =
+            List.of(".java", ".kt", ".py", ".ts", ".tsx", ".js", ".jsx", ".go", ".rs", ".cs");
+
+    public static final FichiersClasses PAR_DEFAUT = new FichiersClasses(MOTIFS_TEST, EXTENSIONS);
 
     private final List<Pattern> motifsTest;
+    private final List<String> extensions;
 
-    public FichiersClasses(List<String> motifsTest) {
+    public FichiersClasses(List<String> motifsTest, List<String> extensions) {
         this.motifsTest = motifsTest.stream().map(Pattern::compile).toList();
+        this.extensions = List.copyOf(extensions);
     }
 
     public boolean estTest(String chemin) {
@@ -29,6 +35,6 @@ public final class FichiersClasses {
     }
 
     public boolean estCode(String chemin) {
-        return !estTest(chemin);
+        return !estTest(chemin) && extensions.stream().anyMatch(chemin::endsWith);
     }
 }

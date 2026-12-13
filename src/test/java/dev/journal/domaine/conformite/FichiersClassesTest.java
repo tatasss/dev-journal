@@ -16,4 +16,20 @@ class FichiersClassesTest {
         assertThat(FichiersClasses.PAR_DEFAUT.estTest(chemin)).isTrue();
         assertThat(FichiersClasses.PAR_DEFAUT.estCode(chemin)).isFalse();
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"src/main/java/Semaine.java", "Contest.java", "a.py"})
+    @DisplayName("conformite-RG-0006 : src/main/java/Semaine.java, Contest.java, a.py sont du code")
+    void code(String chemin) {
+        assertThat(FichiersClasses.PAR_DEFAUT.estCode(chemin)).isTrue();
+        assertThat(FichiersClasses.PAR_DEFAUT.estTest(chemin)).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"README.md", "conformite.feature", "pom.xml"})
+    @DisplayName("conformite-RG-0006 : README.md, conformite.feature, pom.xml ne sont ni l'un ni l'autre")
+    void ni_l_un_ni_l_autre(String chemin) {
+        assertThat(FichiersClasses.PAR_DEFAUT.estCode(chemin)).isFalse();
+        assertThat(FichiersClasses.PAR_DEFAUT.estTest(chemin)).isFalse();
+    }
 }
