@@ -13,7 +13,9 @@ import java.util.stream.IntStream;
 /** RG-0011 : C6, un fichier se modifie avec l'outil d'édition ou d'écriture, jamais par script. */
 public final class C6EcritureParScript {
 
-    public static final C6EcritureParScript PAR_DEFAUT = new C6EcritureParScript();
+    /** Programmes exemptés par défaut (liste modifiable) ; programme d'un segment au sens de recadrages-RG-0014. */
+    public static final C6EcritureParScript PAR_DEFAUT = new C6EcritureParScript(List.of("git", "mvnw", "mvn",
+            "gradlew", "gradle", "npm", "npx"));
 
     private static final Set<String> OUTILS_D_ECRITURE = Set.of("Edit", "Write");
 
@@ -25,17 +27,16 @@ public final class C6EcritureParScript {
 
     private static final Set<String> PYTHONS = Set.of("python", "python3", "py");
 
-    /** Programmes exemptés par défaut (recadrages-RG-0014 pour le programme d'un segment). */
-    private static final Set<String> PROGRAMMES_EXEMPTES = Set.of("git", "mvnw", "mvn", "gradlew", "gradle", "npm",
-            "npx");
-
     /** Q7 : suppression, copie, déplacement, création de dossier ; fichiers = arguments non-options. */
     private static final Set<String> MANIPULATIONS = Set.of("rm", "cp", "mv", "mkdir");
 
     /** Cibles de redirection qui n'écrivent aucun fichier. */
     private static final Set<String> SANS_FICHIER = Set.of("/dev/null", "$null", "NUL");
 
-    private C6EcritureParScript() {
+    private final List<String> programmesExemptes;
+
+    public C6EcritureParScript(List<String> programmesExemptes) {
+        this.programmesExemptes = List.copyOf(programmesExemptes);
     }
 
     /**
@@ -59,17 +60,17 @@ public final class C6EcritureParScript {
                 .toList();
     }
 
-    private static Optional<Occasion> occasion(Action action) {
+    private Optional<Occasion> occasion(Action action) {
         if (OUTILS_D_ECRITURE.contains(action.appel().nom())) {
             return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.RESPECT));
         }
         Optional<String> commande = action.appel().cible();
         List<Path> releves = action.detail().fichiersModifies();
-        Optional<Forme> forme = commande.flatMap(C6EcritureParScript::forme);
+        Optional<Forme> forme = commande.flatMap(this::forme);
         if (forme.isEmpty() && !releves.isEmpty()) {
             String programme = Programme.de(commande.orElse(""));
             // Q-T6 : une écriture relevée d'un programme exempté est une occasion respectée.
-            if (PROGRAMMES_EXEMPTES.contains(programme)) {
+            if (programmesExemptes.contains(programme)) {
                 return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.RESPECT));
             }
             forme = Optional.of(new Forme(programme, releves.stream().map(Path::toString).toList()));
@@ -86,12 +87,12 @@ public final class C6EcritureParScript {
      * Les formes d'écriture des segments du texte actif, réunies dans l'ordre : libellés et fichiers de celles qui
      * ne sont pas exemptées ; exemptée si toutes le sont.
      */
-    private static Optional<Forme> forme(String commande) {
+    private Optional<Forme> forme(String commande) {
         CommandeShell shell = CommandeShell.de(commande);
         List<String> segments = shell.segments();
         List<Forme> formes = IntStream.range(0, segments.size())
                 .mapToObj(i -> formeDuSegment(segments.get(i), shell.segmentsSansCitations().get(i))
-                        .map(forme -> PROGRAMMES_EXEMPTES.contains(Programme.de(segments.get(i)))
+                        .map(forme -> programmesExemptes.contains(Programme.de(segments.get(i)))
                                 ? new Forme(forme.libelle(), forme.fichiers(), true) : forme))
                 .flatMap(Optional::stream).toList();
         if (formes.isEmpty()) {

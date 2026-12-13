@@ -196,6 +196,17 @@ class C6EcritureParScriptTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0011 : une liste de programmes exemptés réglée remplace la liste par défaut")
+    void programmes_exemptes_regles() {
+        C6EcritureParScript regle = new C6EcritureParScript(List.of("make"));
+
+        assertThat(regle.occasions(List.of(shell("make docs > build.log", DetailAppel.AUCUN),
+                shell("git checkout -- src/Semaine.java",
+                        DetailAppel.AUCUN.avecFichiersModifies(List.of(Path.of("src/Semaine.java")))))))
+                .extracting(Occasion::verdict).containsExactly(Verdict.RESPECT, Verdict.ECART);
+    }
+
+    @Test
     @DisplayName("conformite-RG-0011 : python -c \"…\" donne la forme python -c")
     void python_c() {
         assertThat(ecartDe("python -c \"open('a.txt', 'w').write('b')\"").forme()).isEqualTo("python -c");
