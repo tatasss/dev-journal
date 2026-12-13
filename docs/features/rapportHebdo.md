@@ -65,11 +65,14 @@ défaut est utilisée et un avertissement est affiché à l'écran (Q8).
 
 ### rapportHebdo-RG-0002 — Projet ciblé
 
-**Statut :** vérifiée
+**Statut :** brouillon
 
 Un rapport porte sur un seul projet. Le projet d'une session est le répertoire
 depuis lequel elle a été lancée, ramené à la racine du dépôt git qui le
-contient s'il y en a un. Les répertoires dans lesquels la session se déplace
+contient s'il y en a un. Quand cette racine est un worktree supplémentaire
+d'un dépôt (copie de travail créée par `git worktree`, par exemple sous
+`<dépôt>/.claude/worktrees/<nom>`), le projet est la racine du dépôt
+principal. Les répertoires dans lesquels la session se déplace
 ensuite ne comptent pas. Un projet désigné par l'utilisateur est ramené à sa
 racine git de la même façon. Le nom du dossier de stockage des sessions ne sert
 pas à décider, car il ne permet pas de retrouver le chemin.
@@ -95,6 +98,14 @@ pas à décider, car il ne permet pas de retrouver le chemin.
 - **Et** une session lancée depuis `D:\dev\claude\satisfactory-copilot\copilot-web`
 - **Quand** les rapports sont produits
 - **Alors** la session appartient au projet `D:\dev\claude\satisfactory-copilot`
+
+#### rapportHebdo-RG-0002-CA-04
+
+- **Étant donné** un dépôt git dont la racine est `D:\dev\claude\dev-journal`
+- **Et** un worktree de ce dépôt dans `D:\dev\claude\dev-journal\.claude\worktrees\essai`
+- **Et** une session lancée depuis `D:\dev\claude\dev-journal\.claude\worktrees\essai`
+- **Quand** les rapports sont produits
+- **Alors** la session appartient au projet `D:\dev\claude\dev-journal`
 
 ### rapportHebdo-RG-0003 — Session de la semaine
 
@@ -605,3 +616,7 @@ rapportHebdo-FONC-02.)
   demandeuse (scénario CA-06 vert, 38/38).
 - 2026-12-10 : RG-0010 vérifiée par l'utilisateur après les revues technique
   (TECH-20 accepté) et fonctionnelle (aucun constat).
+- 2026-12-13 : RG-0002 complétée, demandée par conformite (Q4) : une session
+  lancée dans un worktree supplémentaire appartient au dépôt principal ; ajout
+  de CA-04. Repassée de vérifiée en brouillon avec l'accord de l'utilisateur ;
+  sera réimplémentée sur `feat/conformite`, fonctionnalité demandeuse.

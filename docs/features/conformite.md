@@ -628,8 +628,8 @@ Toutes tranchées par l'utilisateur le 2026-12-13.
   rapportHebdo-RG-0002 soit modifiée en ce sens (`docs/workflow.md`, « une
   fonctionnalité qui en touche une autre ») : elle repassera en brouillon,
   avec mention de conformite dans l'historique de sa fiche, et sera
-  réimplémentée sur `feat/conformite`. Modification de la fiche rapportHebdo
-  à faire.
+  réimplémentée sur `feat/conformite`. Fiche rapportHebdo modifiée le
+  2026-12-13 (RG-0002 en brouillon, CA-04 ajouté).
 - [x] **Q5** (RG-0009) : commit de documentation sur `master` → écart de C4,
   comme tout commit hors merge. La phrase de D-0013 qui garde le cadrage sur
   `main` est à remplacer : D-0027 proposée. Observé : 6 commits sur
