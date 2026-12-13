@@ -191,7 +191,17 @@ public final class ConfigurationProperties {
      * retours à la ligne ({@code \n}) car une expression peut contenir une virgule ; vide sans clé.
      */
     public Optional<List<String>> motifsTestC1() {
-        return Optional.ofNullable(proprietes().getProperty("conformite.c1.motifs-test"))
+        return motifs("conformite.c1.motifs-test");
+    }
+
+    /** conformite-RG-0004 : les motifs de lancement de tests ({@code conformite.tests.motifs}), un par ligne. */
+    public Optional<List<String>> motifsTests() {
+        return motifs("conformite.tests.motifs");
+    }
+
+    /** Des expressions séparées par des retours à la ligne, lignes vides ignorées ; vide sans clé. */
+    private Optional<List<String>> motifs(String cle) {
+        return Optional.ofNullable(proprietes().getProperty(cle))
                 .map(valeur -> valeur.lines().map(String::strip).filter(motif -> !motif.isEmpty()).toList());
     }
 

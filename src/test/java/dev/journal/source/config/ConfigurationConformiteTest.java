@@ -110,6 +110,14 @@ class ConfigurationConformiteTest {
         assertThat(configuration("").motifsTestC1()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0004 : les motifs de lancement de tests sont lus dans conformite.tests.motifs, séparés par des retours à la ligne ; la liste par défaut sans clé (ajouté en route)")
+    void motifs_de_tests() throws IOException {
+        assertThat(configuration("conformite.tests.motifs=\\\\bmake\\\\s+check\\\\b\\n\\", "    \\\\bctest\\\\b")
+                .motifsTests()).contains(List.of("\\bmake\\s+check\\b", "\\bctest\\b"));
+        assertThat(configuration("").motifsTests()).isEmpty();
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
