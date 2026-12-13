@@ -2,10 +2,8 @@ package dev.journal.domaine.conformite;
 
 import dev.journal.domaine.recadrages.Resultat;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -43,26 +41,28 @@ public final class C1RougeAvantVert {
         return commits.stream().flatMap(commit -> occasion(actions, commit, racine).stream()).toList();
     }
 
-    /** Un commit de session sans identifiant est une occasion indéterminée, datée de sa commande. */
+    /**
+     * Une occasion est datée de sa commande de commit ; un commit de session sans identifiant est une occasion
+     * indéterminée.
+     */
     private Optional<Occasion> occasion(List<Action> actions, CommitsDeSession.CommitDeSession commit,
                                         Path racine) {
+        int rang = IntStream.range(0, actions.size())
+                .filter(i -> actions.get(i).appel().id().equals(commit.idAppel())).findFirst().orElseThrow();
+        Action commande = actions.get(rang);
         if (commit.commit().isEmpty()) {
-            Instant date = actions.stream().filter(action -> action.appel().id().equals(commit.idAppel()))
-                    .findFirst().orElseThrow().date();
-            return Optional.of(new Occasion(Controle.C1, date, Verdict.INDETERMINEE));
+            return Optional.of(new Occasion(Controle.C1, commande.date(), Verdict.INDETERMINEE));
         }
         CommitDuDepot duDepot = commit.commit().get();
         return exempte(duDepot) ? Optional.empty()
-                : occasion(fenetre(actions, commit.idAppel()), duDepot, racine);
+                : occasion(fenetre(actions, rang), commande, duDepot, racine);
     }
 
     /**
      * Fenêtre d'une commande de commit : les actions après la commande de commit réussie précédente (ou depuis le
      * début de la session) et avant elle (docs/tech/conformite.md, « Fenêtre d'une commande de commit »).
      */
-    private static List<Action> fenetre(List<Action> actions, String idCommande) {
-        int fin = IntStream.range(0, actions.size())
-                .filter(i -> actions.get(i).appel().id().equals(idCommande)).findFirst().orElse(actions.size());
+    private static List<Action> fenetre(List<Action> actions, int fin) {
         int debut = IntStream.range(0, fin).filter(i -> commitReussi(actions.get(i))).map(i -> i + 1).max()
                 .orElse(0);
         return actions.subList(debut, fin);
@@ -82,44 +82,69 @@ public final class C1RougeAvantVert {
      * T : première modification d'un test ; K : celle du premier code (docs/tech/conformite.md, « C1 ») ; sans
      * l'une ou l'autre, pas d'occasion.
      */
-    private Optional<Occasion> occasion(List<Action> actions, CommitDuDepot commit, Path racine) {
-        OptionalInt premierTest = premiere(actions, racine, duCommit(commit, fichiers::estTest));
-        OptionalInt premierCode = premiere(actions, racine, duCommit(commit, fichiers::estCode));
-        if (premierTest.isEmpty() || premierCode.isEmpty()) {
+    private Optional<Occasion> occasion(List<Action> fenetre, Action commande, CommitDuDepot commit,
+                                        Path racine) {
+        Optional<Modification> test = premiere(fenetre, racine, commit, fichiers::estTest);
+        Optional<Modification> code = premiere(fenetre, racine, commit, fichiers::estCode);
+        if (test.isEmpty() || code.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(verdict(actions, commit, premierTest.getAsInt(), premierCode.getAsInt()));
+        return Optional.of(verdict(fenetre, new EnCause(commande, commit, test.get(), code.get())));
     }
 
-    /** Un chemin modifié par Claude qui est, casse ignorée, un fichier du commit de cette sorte. */
-    private static Predicate<String> duCommit(CommitDuDepot commit, Predicate<String> sorte) {
-        return chemin -> commit.fichiers().stream()
-                .anyMatch(fichier -> fichier.equalsIgnoreCase(chemin) && sorte.test(fichier));
-    }
+    /** Ce que cite un écart : la commande de commit, son commit, et les premières modifications de test et de code. */
+    private record EnCause(Action commande, CommitDuDepot commit, Modification test, Modification code) {
 
-    private Occasion verdict(List<Action> actions, CommitDuDepot commit, int test, int code) {
-        if (code < test) {
-            return ecart(commit, "code avant test");
+        Occasion ecart(String forme, List<Ecart.LancementCite> entre) {
+            Ecart.CommitCite cite = new Ecart.CommitCite(Optional.of(commit.hashCourt()),
+                    commit.message().lines().findFirst().orElse(""));
+            return Occasion.ecart(Controle.C1, commande.date(), new Ecart(Optional.empty(), Optional.empty(),
+                    Optional.of(commande.appel().position()), forme, Optional.empty(), Optional.of(cite),
+                    List.of(test.fichier(), code.fichier()), entre));
         }
-        List<Issue> issues = IntStream.range(test, code).mapToObj(actions::get)
-                .filter(action -> lancements.reconnait(action.appel().cible().orElse("")))
-                .flatMap(action -> Issue.de(action.resultat(), action.detail()).stream()).toList();
+
+        Occasion sans(Verdict verdict) {
+            return new Occasion(Controle.C1, commande.date(), verdict);
+        }
+    }
+
+    /** La première modification d'un fichier du commit d'une sorte : son rang dans la fenêtre, le fichier. */
+    private record Modification(int rang, String fichier) {
+    }
+
+    private Occasion verdict(List<Action> fenetre, EnCause enCause) {
+        if (enCause.code().rang() < enCause.test().rang()) {
+            return enCause.ecart("code avant test", List.of());
+        }
+        List<Ecart.LancementCite> entre = fenetre.subList(enCause.test().rang(), enCause.code().rang()).stream()
+                .filter(action -> lancements.reconnait(cible(action)))
+                .flatMap(action -> Issue.de(action.resultat(), action.detail()).stream()
+                        .map(issue -> new Ecart.LancementCite(cible(action), issue, action.appel().position())))
+                .toList();
+        List<Issue> issues = entre.stream().map(Ecart.LancementCite::issue).toList();
         if (issues.isEmpty()) {
-            return ecart(commit, "aucun lancement entre test et code");
+            return enCause.ecart("aucun lancement entre test et code", entre);
         }
         if (issues.contains(Issue.EN_ECHEC)) {
-            return new Occasion(Controle.C1, commit.dateCommit(), Verdict.RESPECT);
+            return enCause.sans(Verdict.RESPECT);
         }
         // Q-T5, RG-0016 : un lancement d'issue inconnue pourrait être l'échec.
-        return issues.contains(Issue.INCONNUE)
-                ? new Occasion(Controle.C1, commit.dateCommit(), Verdict.INDETERMINEE)
-                : ecart(commit, "lancement sans échec entre test et code");
+        return issues.contains(Issue.INCONNUE) ? enCause.sans(Verdict.INDETERMINEE)
+                : enCause.ecart("lancement sans échec entre test et code", entre);
     }
 
-    /** Le rang de la première action qui modifie un fichier de cette sorte. */
-    private static OptionalInt premiere(List<Action> actions, Path racine, Predicate<String> sorte) {
-        return IntStream.range(0, actions.size())
-                .filter(i -> modifies(actions.get(i), racine).anyMatch(sorte)).findFirst();
+    private static String cible(Action action) {
+        return action.appel().cible().orElse("");
+    }
+
+    /** La première action qui modifie un fichier du commit de cette sorte, chemins comparés casse ignorée. */
+    private static Optional<Modification> premiere(List<Action> actions, Path racine, CommitDuDepot commit,
+                                                   Predicate<String> sorte) {
+        return IntStream.range(0, actions.size()).boxed()
+                .flatMap(i -> modifies(actions.get(i), racine)
+                        .flatMap(chemin -> commit.fichiers().stream().filter(chemin::equalsIgnoreCase))
+                        .filter(sorte).map(fichier -> new Modification(i, fichier)))
+                .findFirst();
     }
 
     /**
@@ -134,10 +159,5 @@ public final class C1RougeAvantVert {
         return Stream.concat(parOutil, action.detail().fichiersModifies().stream())
                 .filter(chemin -> chemin.startsWith(racine))
                 .map(chemin -> racine.relativize(chemin).toString().replace('\\', '/'));
-    }
-
-    private static Occasion ecart(CommitDuDepot commit, String forme) {
-        return Occasion.ecart(Controle.C1, commit.dateCommit(), new Ecart(Optional.empty(), Optional.empty(),
-                Optional.empty(), forme, Optional.empty(), Optional.empty(), List.of(), List.of()));
     }
 }

@@ -278,6 +278,27 @@ class C1RougeAvantVertTest {
         assertThat(verdicts()).containsExactly(Verdict.RESPECT, Verdict.RESPECT);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : l'écart garde les fichiers en cause et les lancements entre les deux, avec leur issue et leur ligne")
+    void contenu_de_l_ecart() {
+        edite(TEST);
+        lance(REUSSI);
+        Action lancement = actions.getLast();
+        edite(CODE);
+        commite("feat: semaine du forfait\n\nRefs: x", TEST, CODE, "README.md");
+        Action commit = actions.getLast();
+
+        Ecart ecart = C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).getFirst().ecart()
+                .orElseThrow();
+
+        assertThat(ecart.position()).contains(commit.appel().position());
+        assertThat(ecart.commit()).contains(new Ecart.CommitCite(Optional.of("abc1234"), "feat: semaine du forfait"));
+        assertThat(ecart.fichiers()).containsExactly(TEST, CODE);
+        assertThat(ecart.lancements()).containsExactly(
+                new Ecart.LancementCite("mvnw test", Issue.REUSSIE, lancement.appel().position()));
+        assertThat(ecart.commande()).isEmpty();
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
