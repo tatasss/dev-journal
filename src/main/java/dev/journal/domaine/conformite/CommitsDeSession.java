@@ -4,8 +4,11 @@ import dev.journal.domaine.recadrages.Resultat;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * RG-0005 : apparie les commandes de commit de Claude aux commits du dépôt, par la date de commit
@@ -27,16 +30,24 @@ public final class CommitsDeSession {
     private CommitsDeSession() {
     }
 
+    /**
+     * Q-T3 : les commandes réussies sont traitées dans l'ordre de leur résultat ; chacune prend les commits de sa
+     * fenêtre qui ne sont pas déjà pris.
+     */
     public static List<CommitDeSession> apparier(List<CommandeDeCommit> commandes, List<CommitDuDepot> commits) {
         List<CommitDeSession> apparies = new ArrayList<>();
-        for (CommandeDeCommit commande : commandes) {
-            if (!(commande.resultat().orElse(null) instanceof Resultat.Reussi)) {
-                continue;
-            }
+        Set<CommitDuDepot> pris = new HashSet<>();
+        List<CommandeDeCommit> reussies = commandes.stream()
+                .filter(commande -> commande.resultat().orElse(null) instanceof Resultat.Reussi)
+                .sorted(Comparator.comparing(commande -> commande.fin().orElseThrow()))
+                .toList();
+        for (CommandeDeCommit commande : reussies) {
             List<CommitDuDepot> dansLaFenetre = commits.stream()
+                    .filter(commit -> !pris.contains(commit))
                     .filter(commit -> !commit.dateCommit().isBefore(commande.debut().minus(TOLERANCE))
                             && !commit.dateCommit().isAfter(commande.fin().orElseThrow().plus(TOLERANCE)))
                     .toList();
+            pris.addAll(dansLaFenetre);
             if (dansLaFenetre.isEmpty()) {
                 apparies.add(new CommitDeSession(commande.idAppel(), Optional.empty()));
             }

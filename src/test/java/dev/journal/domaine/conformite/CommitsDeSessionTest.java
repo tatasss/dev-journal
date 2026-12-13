@@ -68,6 +68,31 @@ class CommitsDeSessionTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0005 : un commit dans les fenêtres de deux commandes revient à celle dont le résultat est le plus ancien, l'autre restant sans identifiant (Q-T3)")
+    void commit_dans_deux_fenetres() {
+        CommitDuDepot commit = commit("aaa1111aaa", DEBUT.plusSeconds(2));
+        CommitsDeSession.CommandeDeCommit longue = commande("toolu_long", DEBUT, FIN.plusSeconds(30));
+        CommitsDeSession.CommandeDeCommit courte = commande("toolu_court", DEBUT.plusSeconds(1), FIN);
+
+        assertThat(CommitsDeSession.apparier(List.of(longue, courte), List.of(commit))).containsExactlyInAnyOrder(
+                new CommitsDeSession.CommitDeSession("toolu_court", Optional.of(commit)),
+                new CommitsDeSession.CommitDeSession("toolu_long", Optional.empty()));
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0005 : un commit de merge créé par git commit est un commit de session ; la comparaison se fait sur la date de commit, pas sur la date d'auteur")
+    void merge_et_date_de_commit() {
+        CommitDuDepot merge = new CommitDuDepot("eee5555eee", "eee5555", DEBUT.minusSeconds(86400),
+                DEBUT.plusSeconds(1), "Merge branch 'x'", true, List.of());
+        CommitDuDepot auteurDansLaFenetre = new CommitDuDepot("fff6666fff", "fff6666", DEBUT.plusSeconds(1),
+                DEBUT.minusSeconds(86400), "feat: rebasé", false, List.of());
+
+        assertThat(CommitsDeSession.apparier(List.of(commande("toolu_1", DEBUT, FIN)),
+                List.of(merge, auteurDansLaFenetre)))
+                .containsExactly(new CommitsDeSession.CommitDeSession("toolu_1", Optional.of(merge)));
+    }
+
+    @Test
     @DisplayName("conformite-RG-0005 : une commande réussie sans commit dans sa fenêtre donne un commit de session sans identifiant")
     void sans_commit_dans_la_fenetre() {
         assertThat(CommitsDeSession.apparier(List.of(commande("toolu_1", DEBUT, FIN)),
