@@ -60,6 +60,16 @@ class CommandeConformiteTest {
                 .isEqualTo("1 bilan supprimé");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0015 : le lancement programmé n'écrit rien dans _conformite")
+    void programme_sans_bilan() {
+        Path central = racine.resolve("central");
+
+        lancer(central, "programme");
+
+        assertThat(central.resolve("rapports").resolve("_conformite")).doesNotExist();
+    }
+
     private List<String> lancer(Path dossierCentral, String... args) {
         ByteArrayOutputStream ecran = new ByteArrayOutputStream();
         Environnement environnement = new Environnement(
