@@ -239,6 +239,30 @@ class C1RougeAvantVertTest {
                 .containsExactly(org.assertj.core.groups.Tuple.tuple(Verdict.INDETERMINEE, commit.date()));
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : un lancement en échec avant la première modification du test ne compte pas")
+    void echec_avant_le_test() {
+        lance(ECHEC);
+        edite(TEST);
+        edite(CODE);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(formes()).containsExactly("aucun lancement entre test et code");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0006 : avec plusieurs tests et codes, les premières modifications de chaque sorte décident")
+    void premieres_de_chaque_sorte() {
+        edite(TEST);
+        lance(ECHEC);
+        edite(CODE);
+        edite("src/test/java/AutreTest.java");
+        edite("src/main/java/Autre.java");
+        commite("feat: semaine", TEST, CODE, "src/test/java/AutreTest.java", "src/main/java/Autre.java");
+
+        assertThat(verdicts()).containsExactly(Verdict.RESPECT);
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
