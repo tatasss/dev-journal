@@ -120,6 +120,18 @@ class C6EcritureParScriptTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0011 : python script.py qui modifie des fichiers relevés par Claude Code : forme python, fichiers relevés")
+    void script_aux_fichiers_releves() {
+        Action script = shell("python outils/renomme.py",
+                DetailAppel.AUCUN.avecFichiersModifies(List.of(Path.of("src/Semaine.java"))));
+
+        Ecart ecart = C6EcritureParScript.PAR_DEFAUT.occasions(List.of(script)).getFirst().ecart().orElseThrow();
+
+        assertThat(ecart.forme()).isEqualTo("python");
+        assertThat(ecart.fichiers()).containsExactly(Path.of("src/Semaine.java").toString());
+    }
+
+    @Test
     @DisplayName("conformite-RG-0011 : python -c \"…\" donne la forme python -c")
     void python_c() {
         assertThat(ecartDe("python -c \"open('a.txt', 'w').write('b')\"").forme()).isEqualTo("python -c");

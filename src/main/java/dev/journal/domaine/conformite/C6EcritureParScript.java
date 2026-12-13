@@ -1,6 +1,7 @@
 package dev.journal.domaine.conformite;
 
 import dev.journal.domaine.recadrages.Programme;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -52,16 +53,14 @@ public final class C6EcritureParScript {
             return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.RESPECT));
         }
         Optional<String> commande = action.appel().cible();
-        Optional<Forme> forme = commande.flatMap(C6EcritureParScript::forme);
-        if (forme.isPresent()) {
-            return Optional.of(Occasion.ecart(Controle.C6, action.date(), new Ecart(Optional.empty(),
-                    Optional.empty(), Optional.of(action.appel().position()), forme.get().libelle(), commande,
-                    Optional.empty(), forme.get().fichiers(), List.of())));
-        }
-        if (!action.detail().fichiersModifies().isEmpty()) {
-            return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.ECART));
-        }
-        return Optional.empty();
+        List<Path> releves = action.detail().fichiersModifies();
+        Optional<Forme> forme = commande.flatMap(C6EcritureParScript::forme)
+                .or(() -> releves.isEmpty() ? Optional.empty()
+                        : Optional.of(new Forme(Programme.de(commande.orElse("")),
+                                releves.stream().map(Path::toString).toList())));
+        return forme.map(trouvee -> Occasion.ecart(Controle.C6, action.date(), new Ecart(Optional.empty(),
+                Optional.empty(), Optional.of(action.appel().position()), trouvee.libelle(), commande,
+                Optional.empty(), trouvee.fichiers(), List.of())));
     }
 
     /** La première forme d'écriture reconnue dans les segments du texte actif. */
