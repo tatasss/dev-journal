@@ -3,6 +3,8 @@ package dev.journal.presentation.cli;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -30,6 +32,32 @@ class CommandeConformiteTest {
 
         assertThat(lignes.getFirst()).contains("quatre", "4 semaines");
         assertThat(lignes.getLast()).endsWith("2026-12-13-4s.md");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : l'écran affiche les bilans supprimés, puis le chemin du bilan en dernière ligne")
+    void bilans_supprimes_puis_chemin() throws IOException {
+        Path central = racine.resolve("central");
+        Path dossier = Files.createDirectories(central.resolve("rapports").resolve("_conformite"));
+        Files.writeString(dossier.resolve("2026-08-30-4s.md"), "ancien");
+        Files.writeString(dossier.resolve("2026-08-23-4s.md"), "ancien");
+
+        List<String> lignes = lancer(central, "conformite", "--semaine", "2026-12-13");
+
+        assertThat(lignes).hasSize(2);
+        assertThat(lignes.getFirst()).isEqualTo("2 bilans supprimés");
+        assertThat(lignes.getLast()).endsWith("2026-12-13-4s.md");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : sans bilan supprimé, rien n'est affiché à ce sujet ; « 1 bilan supprimé » au singulier")
+    void un_ou_aucun_bilan_supprime() throws IOException {
+        Path central = racine.resolve("central");
+        assertThat(lancer(central, "conformite", "--semaine", "2026-12-13")).hasSize(1);
+
+        Files.writeString(central.resolve("rapports").resolve("_conformite").resolve("2026-08-30-4s.md"), "ancien");
+        assertThat(lancer(central, "conformite", "--semaine", "2026-12-13").getFirst())
+                .isEqualTo("1 bilan supprimé");
     }
 
     private List<String> lancer(Path dossierCentral, String... args) {

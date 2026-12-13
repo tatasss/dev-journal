@@ -73,8 +73,13 @@ final class Assemblage {
                 conservation);
     }
 
-    /** conformite-RG-0014 : le chemin du bilan, en dernière ligne. */
+    /** conformite-RG-0014 : les bilans supprimés, puis le chemin du bilan, en dernière ligne. */
     void afficher(BilanProduit produit) {
+        if (produit.supprimes() == 1) {
+            environnement.sortie().println("1 bilan supprimé");
+        } else if (produit.supprimes() > 1) {
+            environnement.sortie().println(produit.supprimes() + " bilans supprimés");
+        }
         environnement.sortie().println(produit.fichier().toAbsolutePath());
     }
 
