@@ -1,6 +1,7 @@
 package dev.journal.domaine.conformite;
 
 import dev.journal.domaine.recadrages.Resultat;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +21,9 @@ public final class CommitsDeSession {
     public record CommitDeSession(String idAppel, Optional<CommitDuDepot> commit) {
     }
 
+    /** Les horodatages des sessions et les dates git n'ont pas la même précision : une seconde de marge. */
+    private static final Duration TOLERANCE = Duration.ofSeconds(1);
+
     private CommitsDeSession() {
     }
 
@@ -27,8 +31,8 @@ public final class CommitsDeSession {
         List<CommitDeSession> apparies = new ArrayList<>();
         for (CommandeDeCommit commande : commandes) {
             commits.stream()
-                    .filter(commit -> !commit.dateCommit().isBefore(commande.debut())
-                            && !commit.dateCommit().isAfter(commande.fin().orElseThrow()))
+                    .filter(commit -> !commit.dateCommit().isBefore(commande.debut().minus(TOLERANCE))
+                            && !commit.dateCommit().isAfter(commande.fin().orElseThrow().plus(TOLERANCE)))
                     .forEach(commit -> apparies.add(new CommitDeSession(commande.idAppel(), Optional.of(commit))));
         }
         return apparies;

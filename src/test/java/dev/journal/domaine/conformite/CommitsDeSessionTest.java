@@ -31,4 +31,17 @@ class CommitsDeSessionTest {
         assertThat(CommitsDeSession.apparier(List.of(commande("toolu_1", DEBUT, FIN)), List.of(commit)))
                 .containsExactly(new CommitsDeSession.CommitDeSession("toolu_1", Optional.of(commit)));
     }
+
+    @Test
+    @DisplayName("conformite-RG-0005 : un commit daté une seconde avant le début ou une seconde après le résultat l'est aussi ; deux secondes, non")
+    void tolerance_d_une_seconde() {
+        CommitDuDepot avant = commit("aaa1111aaa", DEBUT.minusSeconds(1));
+        CommitDuDepot apres = commit("bbb2222bbb", FIN.plusSeconds(1));
+        CommitDuDepot tropTot = commit("ccc3333ccc", DEBUT.minusSeconds(2));
+        CommitDuDepot tropTard = commit("ddd4444ddd", FIN.plusSeconds(2));
+
+        assertThat(CommitsDeSession.apparier(List.of(commande("toolu_1", DEBUT, FIN)),
+                List.of(tropTot, avant, apres, tropTard)))
+                .extracting(apparie -> apparie.commit().orElseThrow().hash()).containsExactly("aaa1111aaa", "bbb2222bbb");
+    }
 }
