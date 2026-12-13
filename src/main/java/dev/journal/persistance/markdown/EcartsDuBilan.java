@@ -82,16 +82,27 @@ final class EcartsDuBilan {
         ecart.session().ifPresent(session -> texte.append(" · ").append(cite(session.titre())).append(" (`")
                 .append(session.id()).append("`)"));
         ecart.position().ifPresent(position -> texte.append(" · ").append(position(position)));
-        ecart.commit().flatMap(commit -> commit.hashCourt().map(hash -> " · commit `" + hash + "` « "
-                + cite(commit.premiereLigne()) + " »")).ifPresent(texte::append);
+        // Un écart sans session (C3) donne son commit d'abord ; celui d'une session, après forme et commande.
+        if (ecart.session().isEmpty()) {
+            commit(texte, ecart);
+        }
         if (!ecart.forme().isEmpty()) {
             texte.append(" · ").append(ecart.forme());
         }
         ecart.commande().ifPresent(commande -> texte.append(" · `").append(cite(commande)).append('`'));
+        if (ecart.session().isPresent()) {
+            commit(texte, ecart);
+        }
         if (!ecart.fichiers().isEmpty()) {
             texte.append(" · fichiers : ").append(String.join(", ", ecart.fichiers().stream()
                     .map(fichier -> "`" + cite(fichier) + "`").toList()));
         }
+    }
+
+    /** Le commit cité : identifiant court et première ligne, ou « sans identifiant ». */
+    private void commit(StringBuilder texte, Ecart ecart) {
+        ecart.commit().ifPresent(commit -> texte.append(" · commit ").append(commit.hashCourt()
+                .map(hash -> "`" + hash + "` « " + cite(commit.premiereLigne()) + " »").orElse("sans identifiant")));
     }
 
     /**

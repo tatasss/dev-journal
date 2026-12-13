@@ -278,6 +278,18 @@ class MarkdownBilanTest {
                 + " · fichiers : `docs/x.md`\n");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0013 : un commit cité sans identifiant s'affiche « commit sans identifiant »")
+    void commit_sans_identifiant() {
+        Ecart ecart = new Ecart(Optional.empty(), Optional.of(new Ecart.SessionCitee("S1", "Bilan")),
+                Optional.of(new Position(Path.of("S1.jsonl"), 9)), "", Optional.of("git commit -m x"),
+                Optional.of(new Ecart.CommitCite(Optional.empty(), "")), List.of(), List.of());
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(Occasion.ecart(Controle.C4,
+                LocalDateTime.of(2026, 12, 8, 10, 12).atZone(PARIS).toInstant(), ecart)));
+
+        assertThat(markdown.mettreEnForme(bilan)).contains(", ligne 9 · `git commit -m x` · commit sans identifiant\n");
+    }
+
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {
         return new Occasion(controle, LocalDateTime.of(2026, 12, jourDeDecembre, 10, 0).atZone(PARIS).toInstant(),
                 verdict);
