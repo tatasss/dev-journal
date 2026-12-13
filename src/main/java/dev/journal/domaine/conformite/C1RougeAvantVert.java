@@ -1,5 +1,6 @@
 package dev.journal.domaine.conformite;
 
+import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.recadrages.Resultat;
 import java.nio.file.Path;
 import java.util.List;
@@ -100,7 +101,9 @@ public final class C1RougeAvantVert {
                     commit.message().lines().findFirst().orElse(""));
             return Occasion.ecart(Controle.C1, commande.date(), new Ecart(Optional.empty(), Optional.empty(),
                     Optional.of(commande.appel().position()), forme, Optional.empty(), Optional.of(cite),
-                    List.of(test.fichier(), code.fichier()), entre));
+                    List.of(test.fichier(), code.fichier()), entre,
+                    List.of(new Ecart.FichierCite("test", test.fichier(), test.position()),
+                            new Ecart.FichierCite("code", code.fichier(), code.position()))));
         }
 
         Occasion sans(Verdict verdict) {
@@ -108,8 +111,11 @@ public final class C1RougeAvantVert {
         }
     }
 
-    /** La première modification d'un fichier du commit d'une sorte : son rang dans la fenêtre, le fichier. */
-    private record Modification(int rang, String fichier) {
+    /**
+     * La première modification d'un fichier du commit d'une sorte : son rang dans la fenêtre, le fichier, la position
+     * de l'appel.
+     */
+    private record Modification(int rang, String fichier, Position position) {
     }
 
     private Occasion verdict(List<Action> fenetre, EnCause enCause) {
@@ -143,7 +149,8 @@ public final class C1RougeAvantVert {
         return IntStream.range(0, actions.size()).boxed()
                 .flatMap(i -> modifies(actions.get(i), racine)
                         .flatMap(chemin -> commit.fichiers().stream().filter(chemin::equalsIgnoreCase))
-                        .filter(sorte).map(fichier -> new Modification(i, fichier)))
+                        .filter(sorte)
+                        .map(fichier -> new Modification(i, fichier, actions.get(i).appel().position())))
                 .findFirst();
     }
 

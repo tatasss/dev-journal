@@ -11,7 +11,18 @@ import java.util.Optional;
  */
 public record Ecart(Optional<Projet> projet, Optional<SessionCitee> session, Optional<Position> position,
                     String forme, Optional<String> commande, Optional<CommitCite> commit, List<String> fichiers,
-                    List<LancementCite> lancements) {
+                    List<LancementCite> lancements, List<FichierCite> enCause) {
+
+    /** C1 : un fichier en cause, sa sorte (« test » ou « code ») et la position de sa première modification. */
+    public record FichierCite(String sorte, String chemin, Position position) {
+    }
+
+    /** Sans fichier en cause avec sa position. */
+    public Ecart(Optional<Projet> projet, Optional<SessionCitee> session, Optional<Position> position, String forme,
+                 Optional<String> commande, Optional<CommitCite> commit, List<String> fichiers,
+                 List<LancementCite> lancements) {
+        this(projet, session, position, forme, commande, commit, fichiers, lancements, List.of());
+    }
 
     /** La session d'un écart : son identifiant et son titre affiché. */
     public record SessionCitee(String id, String titre) {
@@ -28,6 +39,7 @@ public record Ecart(Optional<Projet> projet, Optional<SessionCitee> session, Opt
     public Ecart {
         fichiers = List.copyOf(fichiers);
         lancements = List.copyOf(lancements);
+        enCause = List.copyOf(enCause);
     }
 
     /** Un écart sur une commande, à une position, avec sa forme. */
@@ -38,11 +50,13 @@ public record Ecart(Optional<Projet> projet, Optional<SessionCitee> session, Opt
 
     /** Le même écart, dans le projet et la session donnés. */
     public Ecart dans(Optional<Projet> leProjet, SessionCitee laSession) {
-        return new Ecart(leProjet, Optional.of(laSession), position, forme, commande, commit, fichiers, lancements);
+        return new Ecart(leProjet, Optional.of(laSession), position, forme, commande, commit, fichiers, lancements,
+                enCause);
     }
 
     /** RG-0013 : un écart sans session (C3) reçoit seulement son projet. */
     public Ecart duProjet(Projet leProjet) {
-        return new Ecart(Optional.of(leProjet), session, position, forme, commande, commit, fichiers, lancements);
+        return new Ecart(Optional.of(leProjet), session, position, forme, commande, commit, fichiers, lancements,
+                enCause);
     }
 }

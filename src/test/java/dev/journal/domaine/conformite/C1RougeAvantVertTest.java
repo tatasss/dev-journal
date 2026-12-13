@@ -299,6 +299,21 @@ class C1RougeAvantVertTest {
         assertThat(ecart.commande()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0013 : l'écart de C1 cite chaque fichier en cause avec sa sorte et la ligne de sa première modification (ajouté en route)")
+    void fichiers_en_cause_avec_leur_ligne() {
+        edite(CODE);
+        Action code = actions.getLast();
+        edite(TEST);
+        Action test = actions.getLast();
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).getFirst().ecart().orElseThrow()
+                .enCause()).containsExactly(
+                        new Ecart.FichierCite("test", TEST, test.appel().position()),
+                        new Ecart.FichierCite("code", CODE, code.appel().position()));
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();

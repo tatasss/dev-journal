@@ -377,6 +377,10 @@ Occasion et verdict (`C1RougeAvantVert`) :
 - un écart d'une session donne projet, titre et identifiant, date et heure locales, chemin du fichier et ligne
 - C2, C4, C5, C6 citent la commande ; C1, C3, C4 le commit, identifiant court et première ligne ; « sans identifiant » sinon
 - C1 et C2 citent les fichiers et lancements en cause, avec leur issue
+- l'écart de C1 cite chaque fichier en cause avec sa sorte et la ligne de sa première modification (`C1RougeAvantVert`) — *ajouté en route*
+- un écart de C1 affiche sa forme, son commit, puis une ligne « Fichiers : test `…` (ligne N) ; code `…` (ligne M) » et ses lancements (`MarkdownBilan`) — *ajouté en route*
+- un commit cité sans identifiant s'affiche « commit sans identifiant » (`MarkdownBilan`) — *ajouté en route*
+- la première ligne du message de commit est masquée puis tronquée (`MarkdownBilan`) — *ajouté en route*
 - un écart de C3 n'a pas de session : projet, date d'auteur, commit
 - la commande, le message et le titre sont masqués puis tronqués selon les réglages de recadrages ; le nombre de masquages compte dans le mode d'emploi
 - une commande de plusieurs lignes reste sur une ligne, sauts remplacés par « ⏎ »
