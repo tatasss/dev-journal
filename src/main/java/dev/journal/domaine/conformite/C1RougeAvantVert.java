@@ -1,5 +1,6 @@
 package dev.journal.domaine.conformite;
 
+import dev.journal.domaine.recadrages.Resultat;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -37,8 +38,27 @@ public final class C1RougeAvantVert {
      */
     public List<Occasion> occasions(List<Action> actions, List<CommitsDeSession.CommitDeSession> commits,
                                     Path racine) {
-        return commits.stream().map(commit -> commit.commit().orElseThrow()).filter(commit -> !exempte(commit))
-                .map(commit -> occasion(actions, commit, racine)).toList();
+        return commits.stream().filter(commit -> !exempte(commit.commit().orElseThrow()))
+                .flatMap(commit -> occasion(fenetre(actions, commit.idAppel()), commit.commit().orElseThrow(),
+                        racine).stream())
+                .toList();
+    }
+
+    /**
+     * Fenêtre d'une commande de commit : les actions après la commande de commit réussie précédente (ou depuis le
+     * début de la session) et avant elle (docs/tech/conformite.md, « Fenêtre d'une commande de commit »).
+     */
+    private static List<Action> fenetre(List<Action> actions, String idCommande) {
+        int fin = IntStream.range(0, actions.size())
+                .filter(i -> actions.get(i).appel().id().equals(idCommande)).findFirst().orElse(actions.size());
+        int debut = IntStream.range(0, fin).filter(i -> commitReussi(actions.get(i))).map(i -> i + 1).max()
+                .orElse(0);
+        return actions.subList(debut, fin);
+    }
+
+    private static boolean commitReussi(Action action) {
+        return CommandeShell.de(action.appel().cible().orElse("")).estUnCommit()
+                && action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent();
     }
 
     private boolean exempte(CommitDuDepot commit) {
@@ -46,10 +66,20 @@ public final class C1RougeAvantVert {
         return type.matches() && typesExemptes.contains(type.group(1));
     }
 
-    /** T : première modification d'un test ; K : celle du premier code (docs/tech/conformite.md, « C1 »). */
-    private Occasion occasion(List<Action> actions, CommitDuDepot commit, Path racine) {
-        int test = premiere(actions, racine, fichiers::estTest).orElseThrow();
-        int code = premiere(actions, racine, fichiers::estCode).orElseThrow();
+    /**
+     * T : première modification d'un test ; K : celle du premier code (docs/tech/conformite.md, « C1 ») ; sans
+     * l'une ou l'autre, pas d'occasion.
+     */
+    private Optional<Occasion> occasion(List<Action> actions, CommitDuDepot commit, Path racine) {
+        OptionalInt premierTest = premiere(actions, racine, fichiers::estTest);
+        OptionalInt premierCode = premiere(actions, racine, fichiers::estCode);
+        if (premierTest.isEmpty() || premierCode.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(verdict(actions, commit, premierTest.getAsInt(), premierCode.getAsInt()));
+    }
+
+    private Occasion verdict(List<Action> actions, CommitDuDepot commit, int test, int code) {
         if (code < test) {
             return ecart(commit, "code avant test");
         }

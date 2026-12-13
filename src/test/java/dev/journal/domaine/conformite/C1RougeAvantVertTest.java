@@ -146,6 +146,17 @@ class C1RougeAvantVertTest {
         assertThat(formes()).containsExactly("aucun lancement entre test et code");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : commit sans test ou sans code modifié par Claude : pas d'occasion, même si le commit en contient d'autres")
+    void sans_test_ou_sans_code() {
+        edite(TEST);
+        commite("feat: x", TEST, CODE);
+        edite(CODE);
+        commite("feat: y", TEST, CODE);
+
+        assertThat(verdicts()).isEmpty();
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
