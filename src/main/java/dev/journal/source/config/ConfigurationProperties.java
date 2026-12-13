@@ -30,6 +30,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -143,6 +144,13 @@ public final class ConfigurationProperties {
     /** conformite-RG-0002 : les projets où chaque contrôle est désactivé ({@code conformite.Cn.exclus}). */
     public Map<Controle, List<Path>> projetsExclus() {
         return cheminsParControle("exclus");
+    }
+
+    /** conformite-RG-0010 : les arguments qui ajoutent tout ({@code conformite.c5.arguments}) ; vide sans clé. */
+    public Optional<List<String>> argumentsC5() {
+        return Optional.ofNullable(proprietes().getProperty("conformite.c5.arguments"))
+                .map(valeur -> Arrays.stream(valeur.split(",")).map(String::strip)
+                        .filter(argument -> !argument.isEmpty()).toList());
     }
 
     /** conformite-RG-0013 : écarts listés par contrôle ({@code conformite.ecarts.max}, 20 par défaut). */

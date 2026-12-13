@@ -51,6 +51,13 @@ class ConfigurationConformiteTest {
         assertThat(configuration("").ecartsMax()).isEqualTo(20);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0010 : les arguments de git add global sont lus dans conformite.c5.arguments ; la liste par défaut sans clé")
+    void arguments_de_c5() throws IOException {
+        assertThat(configuration("conformite.c5.arguments=-A, -u").argumentsC5()).contains(List.of("-A", "-u"));
+        assertThat(configuration("").argumentsC5()).isEmpty();
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

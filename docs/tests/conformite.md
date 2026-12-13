@@ -227,6 +227,8 @@ Actions (`Actions`) :
 - `git commit -m "pas de git add -A"` n'est pas une occasion
 - un `git add .` dans le corps d'un heredoc n'est pas une occasion
 - une liste d'arguments réglée remplace la liste par défaut
+- la liste est lue dans `conformite.c5.arguments`, la liste par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
+- la liste réglée est appliquée par la production du bilan (`ProduireBilan`) — *ajouté en route*
 
 ## conformite-RG-0011 — C6 pas de fichier modifié par script
 
