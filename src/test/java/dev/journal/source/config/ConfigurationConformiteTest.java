@@ -58,6 +58,14 @@ class ConfigurationConformiteTest {
         assertThat(configuration("").argumentsC5()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0011 : les programmes exemptés de C6 sont lus dans conformite.c6.programmes-exemptes ; la liste par défaut sans clé")
+    void programmes_exemptes_de_c6() throws IOException {
+        assertThat(configuration("conformite.c6.programmes-exemptes=git, make").programmesExemptesC6())
+                .contains(List.of("git", "make"));
+        assertThat(configuration("").programmesExemptesC6()).isEmpty();
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

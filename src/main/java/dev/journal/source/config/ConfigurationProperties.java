@@ -148,9 +148,19 @@ public final class ConfigurationProperties {
 
     /** conformite-RG-0010 : les arguments qui ajoutent tout ({@code conformite.c5.arguments}) ; vide sans clé. */
     public Optional<List<String>> argumentsC5() {
-        return Optional.ofNullable(proprietes().getProperty("conformite.c5.arguments"))
+        return liste("conformite.c5.arguments");
+    }
+
+    /** conformite-RG-0011 : les programmes exemptés de C6 ({@code conformite.c6.programmes-exemptes}) ; vide sans clé. */
+    public Optional<List<String>> programmesExemptesC6() {
+        return liste("conformite.c6.programmes-exemptes");
+    }
+
+    /** Une liste séparée par des virgules, éléments vides ignorés ; vide sans clé. */
+    private Optional<List<String>> liste(String cle) {
+        return Optional.ofNullable(proprietes().getProperty(cle))
                 .map(valeur -> Arrays.stream(valeur.split(",")).map(String::strip)
-                        .filter(argument -> !argument.isEmpty()).toList());
+                        .filter(element -> !element.isEmpty()).toList());
     }
 
     /** conformite-RG-0013 : écarts listés par contrôle ({@code conformite.ecarts.max}, 20 par défaut). */
