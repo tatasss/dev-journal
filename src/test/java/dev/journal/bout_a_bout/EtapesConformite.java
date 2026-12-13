@@ -255,7 +255,7 @@ public class EtapesConformite {
     @Alors("^(C[1-6]) compte (\\d+) écarts? de forme « ([^»]+) »$")
     public void ecarts_de_forme(String controle, int ecarts, String forme) throws IOException {
         assertThat(ecartsDeLaPeriode(controle)).isEqualTo(ecarts);
-        assertThat(lignesDEcart(controle)).filteredOn(ligne -> ligne.contains(" · " + forme + " · "))
+        assertThat(lignesDEcart(controle)).filteredOn(ligne -> deForme(ligne, forme))
                 .hasSize(ecarts);
         dernierControle = controle;
     }
@@ -268,8 +268,25 @@ public class EtapesConformite {
     @Alors("^le bilan liste un écart de (C[1-6]) de forme « ([^»]+) », sur le fichier « ([^»]+) »$")
     public void le_bilan_liste_un_ecart(String controle, String forme, String fichier) throws IOException {
         assertThat(lignesDEcart(controle)).as("écarts de " + controle).anyMatch(ligne ->
-                ligne.contains(" · " + forme + " · ") && ligne.contains(" · fichiers : ")
+                deForme(ligne, forme) && ligne.contains(" · fichiers : ")
                         && ligne.substring(ligne.indexOf(" · fichiers : ")).contains("`" + fichier + "`"));
+    }
+
+    @Alors("^cet écart de forme « ([^»]+) » cite le commit « ([^»]+) »$")
+    public void cet_ecart_cite_le_commit(String forme, String premiereLigne) throws IOException {
+        assertThat(lignesDEcart(dernierControle)).as("écarts de " + dernierControle)
+                .anyMatch(ligne -> deForme(ligne, forme) && ligne.contains("` « " + premiereLigne + " »"));
+    }
+
+    /** La forme est un élément de la ligne d'écart : entre deux « · », ou le dernier. */
+    private static boolean deForme(String ligne, String forme) {
+        return ligne.contains(" · " + forme + " · ") || ligne.endsWith(" · " + forme);
+    }
+
+    @Étantdonné("le dépôt contient un commit co-écrit par Claude du {moment}, de message :")
+    public void commit_co_ecrit_de_message(LocalDateTime quand, String message)
+            throws IOException, InterruptedException {
+        recadrages.commit_co_ecrit(message, quand);
     }
 
     /** Le nombre d'écarts de la ligne « Période » d'un contrôle. */
