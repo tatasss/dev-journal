@@ -42,4 +42,14 @@ class C2CommitSurRougeTest {
 
         assertThat(verdicts()).containsExactly(Verdict.ECART);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0007 : dernier lancement réussi : respect, même après un lancement en échec")
+    void dernier_lancement_reussi() {
+        commande("mvnw test", ECHEC);
+        commande("mvnw test", REUSSI);
+        commande("git commit -m \"feat: x\"", REUSSI);
+
+        assertThat(verdicts()).containsExactly(Verdict.RESPECT);
+    }
 }

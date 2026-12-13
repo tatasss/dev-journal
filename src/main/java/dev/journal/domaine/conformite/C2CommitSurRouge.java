@@ -2,6 +2,7 @@ package dev.journal.domaine.conformite;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** RG-0007 : C2, pas de commit sur un rouge. */
 public final class C2CommitSurRouge {
@@ -14,16 +15,17 @@ public final class C2CommitSurRouge {
         this.lancements = lancements;
     }
 
-    /** Une occasion par commande de commit précédée d'un lancement de tests. */
+    /** Une occasion par commande de commit précédée d'un lancement de tests ; le dernier donne le verdict. */
     public List<Occasion> occasions(List<Action> actions) {
         List<Occasion> occasions = new ArrayList<>();
-        boolean lancement = false;
+        Optional<Issue> derniere = Optional.empty();
         for (Action action : actions) {
             String commande = action.appel().cible().orElse("");
             if (lancements.reconnait(commande)) {
-                lancement = true;
-            } else if (lancement && CommandeShell.de(commande).estUnCommit()) {
-                occasions.add(new Occasion(Controle.C2, action.date(), Verdict.ECART));
+                derniere = Issue.de(action.resultat(), action.detail());
+            } else if (derniere.isPresent() && CommandeShell.de(commande).estUnCommit()) {
+                occasions.add(new Occasion(Controle.C2, action.date(),
+                        derniere.get() == Issue.EN_ECHEC ? Verdict.ECART : Verdict.RESPECT));
             }
         }
         return occasions;
