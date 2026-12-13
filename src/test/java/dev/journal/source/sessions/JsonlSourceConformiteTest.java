@@ -44,6 +44,20 @@ class JsonlSourceConformiteTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0009 : la branche est celle de l'entrée de l'appel, pas celle d'une entrée suivante")
+    void branche_de_l_entree_de_l_appel() throws IOException {
+        ObjectNode resultatSurMaster = (ObjectNode) JSON.readTree(
+                resultat("2026-12-10T09:01:02Z", "toolu_1", false, "ok"));
+        resultatSurMaster.put("gitBranch", "master");
+        ecrireSession(promptHumain("2026-12-10T09:00:00Z", "commite"),
+                appelBash("2026-12-10T09:01:00Z", "toolu_1", "git commit -m \"feat: x\"", "feat/conformite"),
+                resultatSurMaster.toString(),
+                appelBash("2026-12-10T09:02:00Z", "toolu_2", "git status", "master"));
+
+        assertThat(lire().journaux().getFirst().detail("toolu_1").branche()).hasValue("feat/conformite");
+    }
+
+    @Test
     @DisplayName("conformite-RG-0016 : le journal lu est identique à celui de JsonlSourceJournaux ; lignes ignorées et fichiers illisibles comptés de même")
     void comme_recadrages() throws IOException {
         ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "commite"), "{pas du json",
