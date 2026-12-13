@@ -297,7 +297,7 @@ scénarios et `LivraisonIT` (phase `verify`).
 
 ## D-0021 — Tout merge dans `master` passe par une pull request
 
-**Statut :** proposée
+**Statut :** retenue (par l'utilisateur, le 2026-12-13)
 
 Contexte : D-0013 dit seulement que la branche est mergée par un commit de
 merge (`--no-ff`). Le merge de `feat/recadrages` (RG-0013, `d46cf9d`) a été
