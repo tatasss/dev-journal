@@ -1,5 +1,6 @@
 {
   "enabledPlugins": {
+    "sixth-sense@inline": false,
     "sixth-sense@synced": false,
     "ultrapowers-dev@synced": false,
     "java-backend-skills@synced": false,
