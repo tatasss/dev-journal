@@ -1,0 +1,125 @@
+package dev.journal.application.conformite;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.application.RattachementProjet;
+import dev.journal.application.port.HistoriqueGit;
+import dev.journal.application.port.LectureSessions;
+import dev.journal.application.conformite.port.LectureConformite;
+import dev.journal.application.conformite.port.MiseEnFormeBilan;
+import dev.journal.application.recadrages.NombreDeSemaines;
+import dev.journal.application.recadrages.port.DepotReleves;
+import dev.journal.application.recadrages.port.ReleveExistant;
+import dev.journal.domaine.Commit;
+import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.Controle;
+import dev.journal.domaine.conformite.JournalConformite;
+import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.Position;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class ProduireBilanTest {
+
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+    private static final LocalDate TREIZE_DECEMBRE = LocalDate.of(2026, 12, 13);
+    private static final NombreDeSemaines QUATRE = NombreDeSemaines.lire(null);
+
+    private final Clock mercrediSeizeDecembre =
+            Clock.fixed(LocalDateTime.of(2026, 12, 16, 15, 0).atZone(PARIS).toInstant(), PARIS);
+    private final List<JournalConformite> journaux = new ArrayList<>();
+    private final List<Path> depots = new ArrayList<>();
+    private final MiseEnFormeEnMemoire miseEnForme = new MiseEnFormeEnMemoire();
+    private final DepotEnMemoire depot = new DepotEnMemoire();
+    private final RattachementProjet rattachement =
+            new RattachementProjet(() -> new LectureSessions(List.of(), 0), new DepotsEnMemoire(depots));
+    private final ProduireBilan produireBilan = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+            () -> new LectureConformite(journaux, 0), rattachement, miseEnForme, depot);
+
+    private static Instant paris(int mois, int jour, int heure, int minute) {
+        return LocalDateTime.of(2026, mois, jour, heure, minute).atZone(PARIS).toInstant();
+    }
+
+    private static Echange.Prompt prompt(Instant horodatage) {
+        return new Echange.Prompt(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 1), "texte");
+    }
+
+    private static Echange.AppelOutil bash(Instant horodatage, String id, String commande) {
+        return new Echange.AppelOutil(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 2), id, "Bash",
+                commande);
+    }
+
+    private void journal(String id, String repertoire, Echange... echanges) {
+        journaux.add(new JournalConformite(
+                new JournalSession(id, Optional.of(Path.of(repertoire)), List.of(echanges), Set.of(), 0)));
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0001 : une occasion datée hors de la période n'est pas comptée, même dans une session analysée")
+    void occasion_hors_periode() {
+        journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(11, 10, 10, 0), "toolu_1", "git add -A"),
+                bash(paris(12, 10, 10, 5), "toolu_2", "git add -A"));
+
+        produireBilan.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C5)).hasSize(1);
+    }
+
+    private record DepotsEnMemoire(List<Path> racines) implements HistoriqueGit {
+        @Override
+        public Optional<Path> racineDepot(Path repertoire) {
+            return racines.stream().filter(repertoire::startsWith).findFirst();
+        }
+
+        @Override
+        public Optional<List<Commit>> commits(Path depot) {
+            return Optional.of(List.of());
+        }
+    }
+
+    private static final class MiseEnFormeEnMemoire implements MiseEnFormeBilan {
+        private Bilan recu;
+
+        @Override
+        public String mettreEnForme(Bilan bilan) {
+            recu = bilan;
+            return "bilan";
+        }
+    }
+
+    private static final class DepotEnMemoire implements DepotReleves {
+        private final List<ReleveExistant> bilans = new ArrayList<>();
+
+        @Override
+        public Path ecrire(LocalDate dateFin, int semaines, String contenu) {
+            ReleveExistant ecrit = new ReleveExistant(dateFin, semaines);
+            if (!bilans.contains(ecrit)) {
+                bilans.add(ecrit);
+            }
+            return Path.of(dateFin + "-" + semaines + "s.md");
+        }
+
+        @Override
+        public List<ReleveExistant> lister() {
+            return List.copyOf(bilans);
+        }
+
+        @Override
+        public boolean supprimer(ReleveExistant bilan) {
+            return bilans.remove(bilan);
+        }
+    }
+}
