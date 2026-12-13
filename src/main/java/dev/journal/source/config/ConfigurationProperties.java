@@ -156,6 +156,16 @@ public final class ConfigurationProperties {
         return liste("conformite.c6.programmes-exemptes");
     }
 
+    /** conformite-RG-0008 : les types reconnus de C3 ({@code conformite.c3.types}) ; vide sans clé. */
+    public Optional<List<String>> typesC3() {
+        return liste("conformite.c3.types");
+    }
+
+    /** conformite-RG-0008 : les types de C3 qui demandent une ligne Refs ({@code conformite.c3.types-refs}). */
+    public Optional<List<String>> typesRefsC3() {
+        return liste("conformite.c3.types-refs");
+    }
+
     /** conformite-RG-0009 : les branches principales de C4 ({@code conformite.c4.branches}) ; vide sans clé. */
     public Optional<List<String>> branchesC4() {
         return liste("conformite.c4.branches");

@@ -82,6 +82,18 @@ class ConfigurationConformiteTest {
         assertThat(configuration("").branchesC4()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0008 : les deux listes de types de C3 sont lues dans conformite.c3.types et conformite.c3.types-refs ; les listes par défaut sans clé (ajouté en route)")
+    void types_de_c3() throws IOException {
+        ConfigurationProperties reglee = configuration("conformite.c3.types=feat, perf",
+                "conformite.c3.types-refs=perf");
+
+        assertThat(reglee.typesC3()).contains(List.of("feat", "perf"));
+        assertThat(reglee.typesRefsC3()).contains(List.of("perf"));
+        assertThat(configuration("").typesC3()).isEmpty();
+        assertThat(configuration("").typesRefsC3()).isEmpty();
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
