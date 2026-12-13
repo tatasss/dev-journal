@@ -12,11 +12,15 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
@@ -36,6 +40,8 @@ public class EtapesConformite {
     private Path bilan;
     /** Contrôle de la dernière vérification d'écarts, que désigne « cet écart ». */
     private String dernierControle;
+    /** Branche courante de chaque session, portée par ses appels suivants. */
+    private final Map<String, String> branches = new HashMap<>();
 
     public EtapesConformite(Monde monde, EtapesRecadrages recadrages) {
         this.monde = monde;
@@ -59,9 +65,58 @@ public class EtapesConformite {
     @Étantdonné("^dans la session \"([^\"]*)\", Claude lance la commande « (.+) », que Claude Code enregistre comme "
             + "modifiant « ([^»]+) »$")
     public void commande_qui_modifie(String nom, String commande, String fichier) throws IOException {
+        JsonNode appel = lancer(nom, commande);
+        ObjectNode resultat = resultatReussi(nom, appel);
+        resultat.putObject("toolUseResult").put("stdout", "").put("stderr", "").put("interrupted", false)
+                .putObject("bashEditDiff").putArray("files").addObject().put("filePath",
+                        monde.transposer(monde.repertoiresLancement.get(nom)).resolve(fichier).toString());
+        monde.ajouter(nom, resultat);
+    }
+
+    @Étantdonné("^(C[1-6]) est activé pour le projet \"([^\"]*)\"$")
+    public void controle_active(String controle, String projet) throws IOException {
+        Files.createDirectories(monde.dossierCentral());
+        // Chemins écrits avec / : dans un .properties, \ est un caractère d'échappement.
+        Files.writeString(monde.dossierCentral().resolve("config.properties"), "conformite." + controle
+                        + ".projets=" + monde.transposer(projet).toString().replace('\\', '/') + "\n",
+                StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    }
+
+    @Étantdonné("la session {string} est sur la branche {string}")
+    public void session_sur_la_branche(String nom, String branche) {
+        branches.put(nom, branche);
+    }
+
+    /** Le commit est créé dans le dépôt du scénario, daté du résultat de la commande. */
+    @Étantdonné("^dans la session \"([^\"]*)\", Claude lance la commande « (.+) », qui crée le commit « ([^»]+) »$")
+    public void commande_qui_commite(String nom, String commande, String message)
+            throws IOException, InterruptedException {
+        JsonNode appel = lancer(nom, commande);
+        ObjectNode resultat = resultatReussi(nom, appel);
+        monde.ajouter(nom, resultat);
+        recadrages.commit(message, LocalDateTime.ofInstant(Instant.parse(resultat.path("timestamp").asText()),
+                monde.zone));
+    }
+
+    /**
+     * Lance la commande par les étapes de recadrages ; l'entrée de l'appel reçoit la branche de la session, comme
+     * Claude Code l'enregistre ({@code gitBranch}). Rend l'entrée de l'appel.
+     */
+    private JsonNode lancer(String nom, String commande) throws IOException {
         recadrages.claude_lance_la_commande(nom, commande);
-        JsonNode appel = JSON.readTree(Files.readAllLines(monde.fichiersSessions.get(nom), StandardCharsets.UTF_8)
-                .getLast());
+        Path fichier = monde.fichiersSessions.get(nom);
+        List<String> lignes = new ArrayList<>(Files.readAllLines(fichier, StandardCharsets.UTF_8));
+        ObjectNode appel = (ObjectNode) JSON.readTree(lignes.getLast());
+        if (branches.containsKey(nom)) {
+            appel.put("gitBranch", branches.get(nom));
+            lignes.set(lignes.size() - 1, appel.toString());
+            Files.write(fichier, lignes, StandardCharsets.UTF_8);
+        }
+        return appel;
+    }
+
+    /** Le résultat réussi d'un appel, une seconde après lui, à compléter puis ajouter à la session. */
+    private ObjectNode resultatReussi(String nom, JsonNode appel) {
         LocalDateTime quand = LocalDateTime.ofInstant(Instant.parse(appel.path("timestamp").asText()), monde.zone)
                 .plusSeconds(1);
         ObjectNode resultat = monde.entreeUser(nom, quand);
@@ -69,10 +124,7 @@ public class EtapesConformite {
                 .put("type", "tool_result").put("tool_use_id",
                         appel.path("message").path("content").get(0).path("id").asText())
                 .put("is_error", false).put("content", "");
-        resultat.putObject("toolUseResult").put("stdout", "").put("stderr", "").put("interrupted", false)
-                .putObject("bashEditDiff").putArray("files").addObject().put("filePath",
-                        monde.transposer(monde.repertoiresLancement.get(nom)).resolve(fichier).toString());
-        monde.ajouter(nom, resultat);
+        return resultat;
     }
 
     @Étantdonné("aucun bilan de conformité n'existe dans le dossier central")
