@@ -265,6 +265,9 @@ Fichiers affichés :
 - les fichiers relevés par Claude Code passent avant les cibles lues dans la commande
 - une forme sans cible lisible (python sur l'entrée standard) n'affiche aucun fichier
 - un fichier hors du projet (`/tmp/x.md`) est affiché tel quel
+- les occasions de C6 entrent dans le bilan, l'écart situé dans sa session (`ProduireBilan`) — *ajouté en route*
+- la liste de programmes exemptés est lue dans `conformite.c6.programmes-exemptes`, la liste par défaut sans clé, et appliquée (`ConfigurationProperties`, `ProduireBilan`) — *ajouté en route*
+- un écart de C6 affiche sa forme et ses fichiers (`MarkdownBilan`) — *ajouté en route*
 
 ## conformite-RG-0009 — C4 pas de commit sur la branche principale
 

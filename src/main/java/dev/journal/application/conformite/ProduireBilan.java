@@ -10,8 +10,10 @@ import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
+import dev.journal.domaine.conformite.Action;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.C6EcritureParScript;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
@@ -30,6 +32,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Produit le bilan de conformité, tous projets, sur plusieurs semaines. */
 public final class ProduireBilan {
@@ -111,7 +114,7 @@ public final class ProduireBilan {
         Map<JournalSession, JournalConformite> conformite = new IdentityHashMap<>();
         lecture.journaux().forEach(journal -> conformite.put(journal.journal(), journal));
         List<Occasion> occasions = sessions.journaux().stream()
-                .flatMap(journal -> reglages.c5().occasions(actions.de(conformite.get(journal))).stream()
+                .flatMap(journal -> occasionsDe(actions.de(conformite.get(journal))).stream()
                         .filter(occasion -> portee.appliquee(occasion.controle(), sessions.projet(journal)))
                         .map(occasion -> situee(occasion, sessions.projet(journal), journal)))
                 .filter(occasion -> periode.contient(occasion.date()))
@@ -120,6 +123,12 @@ public final class ProduireBilan {
         return new Bilan(periode, sessions.journaux().size(), sessions.projets().size(), sessions.plusAncienPrompt(),
                 sessions.journaux().stream().mapToInt(JournalSession::lignesIgnorees).sum(),
                 lecture.fichiersIllisibles(), portee, occasions, reglages.ecartsMax());
+    }
+
+    /** Les occasions des contrôles qui portent sur les actions d'une session : C5, C6. */
+    private List<Occasion> occasionsDe(List<Action> actions) {
+        return Stream.concat(reglages.c5().occasions(actions).stream(),
+                C6EcritureParScript.PAR_DEFAUT.occasions(actions).stream()).toList();
     }
 
     /** RG-0013 : l'écart d'une session reçoit son projet, l'identifiant et le titre affiché de la session. */

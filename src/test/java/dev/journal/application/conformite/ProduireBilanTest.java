@@ -225,6 +225,23 @@ class ProduireBilanTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0011 : les occasions de C6 entrent dans le bilan, l'écart situé dans sa session (ajouté en route)")
+    void occasions_de_c6() {
+        depots.add(Path.of("D:/dev/claude/dev-journal"));
+        journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                new Echange.AppelOutil(paris(12, 10, 10, 2), Optional.empty(), new Position(Path.of("s.jsonl"), 3),
+                        "toolu_1", "Edit", "docs/a.md"),
+                bash(paris(12, 10, 10, 5), "toolu_2", "sed -i 's/a/b/' docs/b.md"));
+
+        produireBilan.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C6)).extracting(Occasion::verdict)
+                .containsExactly(Verdict.RESPECT, Verdict.ECART);
+        assertThat(miseEnForme.recu.occasions(Controle.C6).getLast().ecart().orElseThrow().session())
+                .contains(new Ecart.SessionCitee("S1", "S1"));
+    }
+
+    @Test
     @DisplayName("conformite-RG-0010 : la liste d'arguments réglée de C5 est appliquée (ajouté en route)")
     void arguments_c5_regles() {
         depots.add(Path.of("D:/dev/claude/dev-journal"));
