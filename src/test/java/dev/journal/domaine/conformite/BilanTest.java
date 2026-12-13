@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.recadrages.Periode;
+import dev.journal.domaine.recadrages.Position;
+import java.nio.file.Path;
+import java.util.Optional;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -36,5 +39,22 @@ class BilanTest {
         assertThat(bilan.taux(Controle.C2, Semaine.seTerminantLe(LocalDate.of(2026, 12, 6), ReglageReset.PAR_DEFAUT,
                 PARIS))).isEqualTo(new Taux(2, 1, 0));
         assertThat(bilan.taux(Controle.C2)).isEqualTo(new Taux(4, 1, 1));
+    }
+
+    private static Occasion ecart(int jour, String session, int ligne) {
+        Ecart ecart = Ecart.surCommande(new Position(Path.of(session + ".jsonl"), ligne), "", "git add -A")
+                .dans(Optional.empty(), new Ecart.SessionCitee(session, "titre"));
+        return Occasion.ecart(Controle.C5, decembre(jour), ecart);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0013 : les écarts d'un contrôle sont listés du plus récent au plus ancien ; à date égale, par session puis par ligne")
+    void ordre_des_ecarts() {
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(ecart(1, "S2", 5), ecart(9, "S1", 3), ecart(1, "S1", 9),
+                ecart(1, "S1", 4), new Occasion(Controle.C5, decembre(10), Verdict.RESPECT)));
+
+        assertThat(bilan.ecarts(Controle.C5)).extracting(occasion -> occasion.ecart().orElseThrow().position()
+                .orElseThrow()).extracting(position -> position.fichier().toString() + ":" + position.ligne())
+                .containsExactly("S1.jsonl:3", "S1.jsonl:4", "S1.jsonl:9", "S2.jsonl:5");
     }
 }

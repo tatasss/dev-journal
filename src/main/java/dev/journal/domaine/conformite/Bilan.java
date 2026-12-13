@@ -2,6 +2,8 @@ package dev.journal.domaine.conformite;
 
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.recadrages.Periode;
+import dev.journal.domaine.recadrages.Position;
+import java.util.Comparator;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -44,6 +46,17 @@ public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses,
     /** Les occasions d'un contrôle. */
     public List<Occasion> occasions(Controle controle) {
         return occasions.stream().filter(occasion -> occasion.controle() == controle).toList();
+    }
+
+    /** RG-0013 : les écarts d'un contrôle, du plus récent au plus ancien ; à date égale, par session puis ligne. */
+    public List<Occasion> ecarts(Controle controle) {
+        Comparator<Occasion> ordre = Comparator.comparing(Occasion::date).reversed()
+                .thenComparing(occasion -> occasion.ecart().flatMap(Ecart::session)
+                        .map(Ecart.SessionCitee::id).orElse(""))
+                .thenComparingInt(occasion -> occasion.ecart().flatMap(Ecart::position)
+                        .map(Position::ligne).orElse(0));
+        return occasions(controle).stream().filter(occasion -> occasion.verdict() == Verdict.ECART)
+                .sorted(ordre).toList();
     }
 
     /** RG-0003 : les comptes d'un contrôle sur la période. */
