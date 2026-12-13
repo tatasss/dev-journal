@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.journal.application.conformite.port.LectureConformite;
 import dev.journal.application.recadrages.port.LectureJournaux;
+import dev.journal.domaine.conformite.DetailAppel;
 import dev.journal.domaine.conformite.JournalConformite;
 import dev.journal.domaine.recadrages.Echange;
 import java.io.IOException;
@@ -93,6 +94,26 @@ class JsonlSourceConformiteTest {
 
         assertThat(journal.detail("toolu_1").finDeTache()).hasValue("failed");
         assertThat(journal.detail("toolu_2").finDeTache()).hasValue("completed");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0016 : toolUseResult en texte sans effet ; notification sans tool-use-id ou sans statut ignorée ; sans gitBranch, branche inconnue")
+    void formes_imprevues() throws IOException {
+        ObjectNode resultatTexte = (ObjectNode) JSON.readTree(resultat("2026-12-10T09:01:02Z", "toolu_1", true, "x"));
+        resultatTexte.put("toolUseResult", "Error: hiddenRunFailure backgroundTaskId");
+        ObjectNode sansBranche = (ObjectNode) JSON.readTree(appelBash("2026-12-10T09:01:00Z", "toolu_1", "mvnw test", "x"));
+        sansBranche.remove("gitBranch");
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "teste"), sansBranche.toString(),
+                resultatTexte.toString(),
+                notificationBrute("<task-notification><status>failed</status></task-notification>"),
+                notificationBrute("<task-notification><tool-use-id>toolu_1</tool-use-id></task-notification>"));
+
+        assertThat(lire().journaux().getFirst().detail("toolu_1")).isEqualTo(DetailAppel.AUCUN);
+    }
+
+    private static String notificationBrute(String contenu) {
+        return JSON.createObjectNode().put("type", "queue-operation").put("operation", "enqueue")
+                .put("timestamp", "2026-12-10T09:03:01Z").put("content", contenu).toString();
     }
 
     /** Notification de fin de tâche, forme observée (docs/session-format.md). */
