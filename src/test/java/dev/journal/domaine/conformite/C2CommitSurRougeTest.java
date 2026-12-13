@@ -52,4 +52,14 @@ class C2CommitSurRougeTest {
 
         assertThat(verdicts()).containsExactly(Verdict.RESPECT);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0007 : dernier lancement d'issue inconnue : indéterminée, même après un lancement réussi")
+    void dernier_lancement_inconnu() {
+        commande("mvnw test", REUSSI);
+        commande("mvnw test", new Resultat.Interrompu());
+        commande("git commit -m \"feat: x\"", REUSSI);
+
+        assertThat(verdicts()).containsExactly(Verdict.INDETERMINEE);
+    }
 }

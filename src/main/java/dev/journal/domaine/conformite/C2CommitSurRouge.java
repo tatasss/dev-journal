@@ -24,10 +24,17 @@ public final class C2CommitSurRouge {
             if (lancements.reconnait(commande)) {
                 derniere = Issue.de(action.resultat(), action.detail());
             } else if (derniere.isPresent() && CommandeShell.de(commande).estUnCommit()) {
-                occasions.add(new Occasion(Controle.C2, action.date(),
-                        derniere.get() == Issue.EN_ECHEC ? Verdict.ECART : Verdict.RESPECT));
+                occasions.add(new Occasion(Controle.C2, action.date(), verdict(derniere.get())));
             }
         }
         return occasions;
+    }
+
+    private static Verdict verdict(Issue issue) {
+        return switch (issue) {
+            case EN_ECHEC -> Verdict.ECART;
+            case REUSSIE -> Verdict.RESPECT;
+            case INCONNUE -> Verdict.INDETERMINEE;
+        };
     }
 }
