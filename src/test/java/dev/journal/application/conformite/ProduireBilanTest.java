@@ -28,6 +28,7 @@ import java.time.Period;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
@@ -49,7 +50,8 @@ class ProduireBilanTest {
     private final RattachementProjet rattachement =
             new RattachementProjet(() -> new LectureSessions(List.of(), 0), new DepotsEnMemoire(depots));
     private final ProduireBilan produireBilan = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
-            () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3));
+            () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+            ReglagesConformite.PAR_DEFAUT);
 
     private static Instant paris(int mois, int jour, int heure, int minute) {
         return LocalDateTime.of(2026, mois, jour, heure, minute).atZone(PARIS).toInstant();
@@ -170,6 +172,21 @@ class ProduireBilanTest {
         assertThat(bilan.plusAncienPrompt()).contains(paris(11, 2, 9, 30));
         assertThat(bilan.lignesIgnorees()).isEqualTo(2);
         assertThat(bilan.fichiersIllisibles()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0002 : un projet désigné dans les réglages par un sous-répertoire ou un worktree est ramené à sa racine")
+    void projet_regle_ramene_a_sa_racine() {
+        depots.add(Path.of("D:/dev/claude/dev-journal"));
+        journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 5), "toolu_1", "git add -A"));
+        ProduireBilan avecExclusion = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(), Map.of(Controle.C5, List.of(Path.of("D:/dev/claude/dev-journal/src")))));
+
+        avecExclusion.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C5)).isEmpty();
     }
 
     private static Semaine semaine(int jourDeDecembre) {

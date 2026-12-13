@@ -7,19 +7,26 @@ import dev.journal.application.conformite.port.SourceConformite;
 import dev.journal.application.recadrages.NombreDeSemaines;
 import dev.journal.application.recadrages.port.DepotReleves;
 import dev.journal.application.recadrages.port.ReleveExistant;
+import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
+import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.JournalConformite;
 import dev.journal.domaine.conformite.Occasion;
+import dev.journal.domaine.conformite.Portee;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Produit le bilan de conformité, tous projets, sur plusieurs semaines. */
 public final class ProduireBilan {
@@ -31,9 +38,12 @@ public final class ProduireBilan {
     private final MiseEnFormeBilan miseEnForme;
     private final DepotReleves depot;
     private final Period conservation;
+    private final ReglagesConformite reglages;
 
     public ProduireBilan(Clock horloge, ReglageReset reglage, SourceConformite source, RattachementProjet rattachement,
-                         MiseEnFormeBilan miseEnForme, DepotReleves depot, Period conservation) {
+                         MiseEnFormeBilan miseEnForme, DepotReleves depot, Period conservation,
+                         ReglagesConformite reglages) {
+        this.reglages = reglages;
         this.horloge = horloge;
         this.reglage = reglage;
         this.source = source;
@@ -75,13 +85,27 @@ public final class ProduireBilan {
         return new BilanProduit(fichier, supprimes, perimes.size() - supprimes);
     }
 
+    /** RG-0002 : la portée réglée, chaque chemin ramené au projet qu'il désigne (sous-répertoire, worktree). */
+    private Portee portee() {
+        return new Portee(projets(reglages.activations()), projets(reglages.exclusions()));
+    }
+
+    private Map<Controle, Set<Projet>> projets(Map<Controle, List<Path>> chemins) {
+        Map<Controle, Set<Projet>> projets = new EnumMap<>(Controle.class);
+        chemins.forEach((controle, liste) -> projets.put(controle,
+                liste.stream().map(rattachement::projetDesigne).collect(Collectors.toSet())));
+        return projets;
+    }
+
     /** RG-0001 : seules les occasions datées dans la période, dans les sessions analysées, comptent. */
     private Bilan bilan(Periode periode) {
         LectureConformite lecture = source.lire();
         SessionsDeLaPeriode sessions = new SessionsDeLaPeriode(
                 lecture.journaux().stream().map(JournalConformite::journal).toList(), periode, rattachement);
+        Portee portee = portee();
         List<Occasion> occasions = sessions.journaux().stream()
-                .flatMap(journal -> C5GitAddGlobal.occasions(journal).stream())
+                .flatMap(journal -> C5GitAddGlobal.occasions(journal).stream()
+                        .filter(occasion -> portee.appliquee(occasion.controle(), sessions.projet(journal))))
                 .filter(occasion -> periode.contient(occasion.date()))
                 .toList();
         // RG-0016 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.

@@ -15,6 +15,7 @@ import dev.journal.application.recadrages.ReleveProduit;
 import dev.journal.domaine.recadrages.Marqueurs;
 import dev.journal.application.conformite.BilanProduit;
 import dev.journal.application.conformite.ProduireBilan;
+import dev.journal.application.conformite.ReglagesConformite;
 import dev.journal.persistance.markdown.MarkdownBilan;
 import dev.journal.source.sessions.JsonlSourceConformite;
 import dev.journal.application.LancementProgramme;
@@ -34,6 +35,7 @@ final class Assemblage {
     private final ReglageReset reglage;
     private final Period conservation;
     private final ReglagesReleve reglagesReleve;
+    private final ReglagesConformite reglagesConformite;
     private final GitCliHistorique git = new GitCliHistorique();
     private final RattachementProjet rattachement;
     private final FichiersDepotRapports depot;
@@ -47,6 +49,8 @@ final class Assemblage {
         this.reglagesReleve = new ReglagesReleve(new Marqueurs(configuration.marqueurs()),
                 configuration.motsVides(), configuration.seuilsRepetition(),
                 configuration.limitesExtrait());
+        this.reglagesConformite =
+                new ReglagesConformite(configuration.projetsActives(), configuration.projetsExclus());
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));
@@ -70,7 +74,7 @@ final class Assemblage {
         return new ProduireBilan(environnement.horloge(), reglage,
                 new JsonlSourceConformite(environnement.dossierSessions()), rattachement, new MarkdownBilan(),
                 new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports"), "_conformite"),
-                conservation);
+                conservation, reglagesConformite);
     }
 
     /** conformite-RG-0014 : les bilans supprimés, puis le chemin du bilan, en dernière ligne. */
