@@ -43,7 +43,11 @@ public final class C1RougeAvantVert {
         if (issues.isEmpty()) {
             return ecart(commit, "aucun lancement entre test et code");
         }
-        return issues.contains(Issue.EN_ECHEC) ? new Occasion(Controle.C1, commit.dateCommit(), Verdict.RESPECT)
+        if (issues.contains(Issue.EN_ECHEC)) {
+            return new Occasion(Controle.C1, commit.dateCommit(), Verdict.RESPECT);
+        }
+        return issues.stream().allMatch(Issue.INCONNUE::equals)
+                ? new Occasion(Controle.C1, commit.dateCommit(), Verdict.INDETERMINEE)
                 : ecart(commit, "lancement sans échec entre test et code");
     }
 
