@@ -173,7 +173,7 @@ Le bilan ne juge pas : il ne qualifie aucun taux de bon ou de mauvais (Q3).
 
 ### conformite-RG-0004 — Lancement de tests
 
-**Statut :** validée
+**Statut :** implémentée
 
 Une commande shell lancée par Claude est un lancement de tests quand elle
 contient l'un des motifs d'une liste modifiable par paramètre ; par défaut :
