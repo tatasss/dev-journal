@@ -78,9 +78,11 @@ public final class C6EcritureParScript {
         if (forme.filter(Forme::exemptee).isPresent()) {
             return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.RESPECT));
         }
+        // Fichiers affichés : ceux relevés par Claude Code, sinon les cibles lues dans la commande.
         return forme.map(trouvee -> Occasion.ecart(Controle.C6, action.date(), new Ecart(Optional.empty(),
                 Optional.empty(), Optional.of(action.appel().position()), trouvee.libelle(), commande,
-                Optional.empty(), trouvee.fichiers(), List.of())));
+                Optional.empty(), releves.isEmpty() ? trouvee.fichiers()
+                        : releves.stream().map(Path::toString).toList(), List.of())));
     }
 
     /**

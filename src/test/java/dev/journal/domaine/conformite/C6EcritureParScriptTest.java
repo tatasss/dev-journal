@@ -207,6 +207,18 @@ class C6EcritureParScriptTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0011 : les fichiers relevés par Claude Code passent avant les cibles lues dans la commande")
+    void releves_avant_cibles() {
+        Action sed = shell("sed -i 's/a/b/' docs/x.md", DetailAppel.AUCUN.avecFichiersModifies(
+                List.of(Path.of("D:/dev/claude/dev-journal/docs/x.md"))));
+
+        Ecart ecart = C6EcritureParScript.PAR_DEFAUT.occasions(List.of(sed)).getFirst().ecart().orElseThrow();
+
+        assertThat(ecart.forme()).isEqualTo("sed -i");
+        assertThat(ecart.fichiers()).containsExactly(Path.of("D:/dev/claude/dev-journal/docs/x.md").toString());
+    }
+
+    @Test
     @DisplayName("conformite-RG-0011 : python -c \"…\" donne la forme python -c")
     void python_c() {
         assertThat(ecartDe("python -c \"open('a.txt', 'w').write('b')\"").forme()).isEqualTo("python -c");
