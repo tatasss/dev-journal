@@ -32,4 +32,13 @@ class LancementTestsTest {
     void autres_outils(String commande) {
         assertThat(LancementTests.PAR_DEFAUT.reconnait(commande)).isTrue();
     }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : une liste de motifs réglée remplace la liste par défaut")
+    void motifs_regles() {
+        LancementTests regles = new LancementTests(List.of("\\bmake\\s+check\\b"));
+
+        assertThat(regles.reconnait("make check")).isTrue();
+        assertThat(regles.reconnait("mvnw test")).isFalse();
+    }
 }
