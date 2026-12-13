@@ -36,4 +36,18 @@ class CommandeShellTest {
         assertThat(CommandeShell.de("Set-Content a.md @\"\ngit add -A\n\"@").texteActif())
                 .isEqualTo("Set-Content a.md ");
     }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : une chaîne entre guillemets qui contient un blanc est vidée ; sans blanc, elle garde son contenu sans guillemets")
+    void chaines_entre_guillemets() {
+        assertThat(CommandeShell.de("git commit -m \"fix: mvnw test en échec\" && \".\\mvnw.cmd\" 'test'")
+                .texteActif()).isEqualTo("git commit -m \"\" && .\\mvnw.cmd test");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : les segments sont coupés sur &&, ||, ;, | et fin de ligne, pas à l'intérieur des guillemets")
+    void segments() {
+        assertThat(CommandeShell.de("cd D:\\x && mvnw test | tail -20; git status || echo \"a; b\"\ngit log")
+                .segments()).containsExactly("cd D:\\x", "mvnw test", "tail -20", "git status", "echo \"\"", "git log");
+    }
 }

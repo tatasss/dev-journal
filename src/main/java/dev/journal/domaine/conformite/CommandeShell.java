@@ -17,18 +17,61 @@ public final class CommandeShell {
     /** Here-string PowerShell : {@code @'} en fin de ligne jusqu'à {@code '@} en début de ligne (ou {@code @"…"@}). */
     private static final Pattern HERE_STRING = Pattern.compile("@(['\"])\\n.*?\\n\\1@", Pattern.DOTALL);
 
-    private final String texteActif;
+    /**
+     * Chaîne entre guillemets simples ou doubles ; groupe 2 : son contenu. Le délimiteur d'un heredoc
+     * ({@code <<'EOF'}) n'en est pas une : la ligne d'ouverture reste telle quelle.
+     */
+    private static final Pattern CHAINE =
+            Pattern.compile("(?<!<<|<<-|<< |<<- )([\"'])(.*?)\\1", Pattern.DOTALL);
+    /** Séparateurs de segments, hors guillemets : {@code &&}, {@code ||}, {@code ;}, {@code |}, fin de ligne. */
+    private static final Pattern SEPARATEUR = Pattern.compile("&&|\\|\\||;|\\||\\n");
 
-    private CommandeShell(String texteActif) {
+    private final String texteActif;
+    private final List<String> segments;
+
+    private CommandeShell(String texteActif, List<String> segments) {
         this.texteActif = texteActif;
+        this.segments = List.copyOf(segments);
     }
 
     public static CommandeShell de(String commande) {
-        return new CommandeShell(sansHeredocs(HERE_STRING.matcher(commande).replaceAll("")));
+        String sansCorps = sansHeredocs(HERE_STRING.matcher(commande).replaceAll(""));
+        return new CommandeShell(sansChaines(sansCorps), decouper(sansCorps).stream().map(CommandeShell::sansChaines)
+                .map(String::strip).filter(segment -> !segment.isEmpty()).toList());
     }
 
     public String texteActif() {
         return texteActif;
+    }
+
+    /** Les segments du texte actif, dans l'ordre, sans blancs autour ; aucun segment vide. */
+    public List<String> segments() {
+        return segments;
+    }
+
+    /** Une chaîne qui contient un blanc devient {@code ""} ; sans blanc, elle garde son contenu, sans guillemets. */
+    private static String sansChaines(String texte) {
+        return CHAINE.matcher(texte).replaceAll(chaine -> Matcher.quoteReplacement(
+                chaine.group(2).chars().anyMatch(Character::isWhitespace) ? "\"\"" : chaine.group(2)));
+    }
+
+    /** Coupe sur les séparateurs qui ne sont pas à l'intérieur d'une chaîne entre guillemets. */
+    private static List<String> decouper(String texte) {
+        List<String> morceaux = new ArrayList<>();
+        Matcher chaine = CHAINE.matcher(texte);
+        int debutMorceau = 0;
+        int position = 0;
+        while (position < texte.length()) {
+            int finChaine = chaine.find(position) ? chaine.start() : texte.length();
+            Matcher separateur = SEPARATEUR.matcher(texte).region(position, finChaine);
+            while (separateur.find()) {
+                morceaux.add(texte.substring(debutMorceau, separateur.start()));
+                debutMorceau = separateur.end();
+            }
+            position = finChaine < texte.length() ? chaine.end() : texte.length();
+        }
+        morceaux.add(texte.substring(debutMorceau));
+        return morceaux;
     }
 
     /** Retire le corps de chaque heredoc, jusqu'à la ligne du délimiteur comprise ; la ligne d'ouverture reste. */
