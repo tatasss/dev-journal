@@ -33,4 +33,13 @@ class C3FormatDuMessageTest {
         assertThat(verdicts("docs: x", "docs: y\n\nCo-Authored-By: Alice <a@example.invalid>",
                 "docs: z\n\nco-authored-by: claude <noreply@anthropic.com>")).containsExactly(Verdict.RESPECT);
     }
+
+    @Test
+    @DisplayName("conformite-RG-0008 : un commit de merge n'est pas une occasion")
+    void merge() {
+        CommitDuDepot merge = new CommitDuDepot("abc1234def", "abc1234", AUTEUR, AUTEUR, "Merge branch 'x'\n\n"
+                + CLAUDE, true, List.of());
+
+        assertThat(C3FormatDuMessage.PAR_DEFAUT.occasions(List.of(merge))).isEmpty();
+    }
 }

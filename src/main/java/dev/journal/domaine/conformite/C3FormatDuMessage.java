@@ -14,7 +14,8 @@ public final class C3FormatDuMessage {
 
     /** Une occasion par commit co-écrit par Claude, datée de sa date d'auteur. */
     public List<Occasion> occasions(List<CommitDuDepot> commits) {
-        return commits.stream().filter(commit -> CO_ECRIT_PAR_CLAUDE.matcher(commit.message()).find())
+        return commits.stream().filter(commit -> !commit.merge())
+                .filter(commit -> CO_ECRIT_PAR_CLAUDE.matcher(commit.message()).find())
                 .map(commit -> new Occasion(Controle.C3, commit.dateAuteur(), Verdict.RESPECT)).toList();
     }
 }
