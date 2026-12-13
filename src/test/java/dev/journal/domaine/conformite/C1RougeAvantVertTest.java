@@ -136,6 +136,16 @@ class C1RougeAvantVertTest {
         assertThat(verdicts()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : commit sans type reconnu : non exempté")
+    void sans_type() {
+        edite(TEST);
+        edite(CODE);
+        commite("Ajoute la semaine", TEST, CODE);
+
+        assertThat(formes()).containsExactly("aucun lancement entre test et code");
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
