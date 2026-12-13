@@ -13,6 +13,9 @@ public record Taux(long occasions, long ecarts, long indeterminees) {
      */
     public Optional<Integer> pourcentage() {
         long determinees = occasions - indeterminees;
+        if (determinees == 0) {
+            return Optional.empty();
+        }
         return Optional.of(BigDecimal.valueOf((determinees - ecarts) * 100L)
                 .divide(BigDecimal.valueOf(determinees), 0, RoundingMode.HALF_UP).intValueExact());
     }
