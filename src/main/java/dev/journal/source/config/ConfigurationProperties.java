@@ -156,6 +156,11 @@ public final class ConfigurationProperties {
         return liste("conformite.c6.programmes-exemptes");
     }
 
+    /** conformite-RG-0009 : les branches principales de C4 ({@code conformite.c4.branches}) ; vide sans clé. */
+    public Optional<List<String>> branchesC4() {
+        return liste("conformite.c4.branches");
+    }
+
     /** conformite-RG-0011 : les formes actives de C6 ({@code conformite.c6.formes}) ; vide sans clé. */
     public Optional<List<String>> formesC6() {
         return liste("conformite.c6.formes");

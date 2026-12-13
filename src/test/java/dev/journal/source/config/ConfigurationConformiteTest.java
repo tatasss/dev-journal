@@ -74,6 +74,14 @@ class ConfigurationConformiteTest {
         assertThat(configuration("").formesC6()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0009 : les branches principales sont lues dans conformite.c4.branches ; la liste par défaut sans clé (ajouté en route)")
+    void branches_de_c4() throws IOException {
+        assertThat(configuration("conformite.c4.branches=trunk, develop").branchesC4())
+                .contains(List.of("trunk", "develop"));
+        assertThat(configuration("").branchesC4()).isEmpty();
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);
