@@ -132,6 +132,18 @@ class C6EcritureParScriptTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0011 : plusieurs formes dans une commande : une seule occasion, formes listées dans l'ordre")
+    void plusieurs_formes() {
+        List<Occasion> occasions = C6EcritureParScript.PAR_DEFAUT.occasions(List.of(
+                shell("cat > docs/a.md <<'EOF'\nx\nEOF\nrm docs/b.md", DetailAppel.AUCUN)));
+
+        assertThat(occasions).singleElement().satisfies(occasion -> {
+            assertThat(occasion.ecart().orElseThrow().forme()).isEqualTo("cat >, rm");
+            assertThat(occasion.ecart().orElseThrow().fichiers()).containsExactly("docs/a.md", "docs/b.md");
+        });
+    }
+
+    @Test
     @DisplayName("conformite-RG-0011 : python -c \"…\" donne la forme python -c")
     void python_c() {
         assertThat(ecartDe("python -c \"open('a.txt', 'w').write('b')\"").forme()).isEqualTo("python -c");

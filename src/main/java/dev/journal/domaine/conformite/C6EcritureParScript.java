@@ -63,13 +63,16 @@ public final class C6EcritureParScript {
                 Optional.empty(), trouvee.fichiers(), List.of())));
     }
 
-    /** La première forme d'écriture reconnue dans les segments du texte actif. */
+    /** Les formes d'écriture des segments du texte actif, réunies dans l'ordre : libellés et fichiers. */
     private static Optional<Forme> forme(String commande) {
         CommandeShell shell = CommandeShell.de(commande);
         List<String> segments = shell.segments();
-        return IntStream.range(0, segments.size())
+        List<Forme> formes = IntStream.range(0, segments.size())
                 .mapToObj(i -> formeDuSegment(segments.get(i), shell.segmentsSansCitations().get(i)))
-                .flatMap(Optional::stream).findFirst();
+                .flatMap(Optional::stream).toList();
+        return formes.isEmpty() ? Optional.empty() : Optional.of(new Forme(
+                String.join(", ", formes.stream().map(Forme::libelle).toList()),
+                formes.stream().flatMap(forme -> forme.fichiers().stream()).toList()));
     }
 
     /**
