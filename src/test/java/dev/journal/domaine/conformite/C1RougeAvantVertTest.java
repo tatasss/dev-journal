@@ -214,6 +214,19 @@ class C1RougeAvantVertTest {
         assertThat(formes()).containsExactly("aucun lancement entre test et code");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : seules comptent les modifications depuis la commande de commit réussie précédente")
+    void depuis_le_commit_precedent() {
+        edite(CODE);
+        commite("docs: x", "README.md");
+        edite(TEST);
+        lance(ECHEC);
+        edite(CODE);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(verdicts()).containsExactly(Verdict.RESPECT);
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();
