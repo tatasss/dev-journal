@@ -8,7 +8,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** RG-0011 : C6, un fichier se modifie avec l'outil d'édition ou d'écriture, jamais par script. */
 public final class C6EcritureParScript {
@@ -66,15 +68,7 @@ public final class C6EcritureParScript {
         }
         Optional<String> commande = action.appel().cible();
         List<Path> releves = action.detail().fichiersModifies();
-        Optional<Forme> forme = commande.flatMap(this::forme);
-        if (forme.isEmpty() && !releves.isEmpty()) {
-            String programme = Programme.de(commande.orElse(""));
-            // Q-T6 : une écriture relevée d'un programme exempté est une occasion respectée.
-            if (programmesExemptes.contains(programme)) {
-                return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.RESPECT));
-            }
-            forme = Optional.of(new Forme(programme, releves.stream().map(Path::toString).toList()));
-        }
+        Optional<Forme> forme = commande.flatMap(this::forme).or(() -> formeRelevee(commande, releves));
         if (forme.filter(Forme::exemptee).isPresent()) {
             return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.RESPECT));
         }
@@ -83,6 +77,19 @@ public final class C6EcritureParScript {
                 Optional.empty(), Optional.of(action.appel().position()), trouvee.libelle(), commande,
                 Optional.empty(), releves.isEmpty() ? trouvee.fichiers()
                         : releves.stream().map(Path::toString).toList(), List.of())));
+    }
+
+    /**
+     * Écriture relevée par Claude Code sans forme reconnue : forme = programme de la commande, fichiers relevés ;
+     * exemptée si ce programme l'est (Q-T6 : occasion respectée).
+     */
+    private Optional<Forme> formeRelevee(Optional<String> commande, List<Path> releves) {
+        if (releves.isEmpty()) {
+            return Optional.empty();
+        }
+        String programme = Programme.de(commande.orElse(""));
+        return Optional.of(new Forme(programme, releves.stream().map(Path::toString).toList(),
+                programmesExemptes.contains(programme)));
     }
 
     /**
@@ -105,29 +112,35 @@ public final class C6EcritureParScript {
                 retenues.stream().flatMap(forme -> forme.fichiers().stream()).toList(), retenues.isEmpty()));
     }
 
-    /**
-     * {@code sed -i}, {@code sed --in-place}, {@code perl -i} : le fichier est le dernier argument. Une redirection
-     * se cherche hors des chaînes citées.
-     */
+    /** La forme d'un segment : la première reconnue, dans l'ordre des détecteurs. */
     private static Optional<Forme> formeDuSegment(String segment, String sansCitations) {
         List<String> mots = Arrays.asList(segment.strip().split("\\s+"));
         String programme = Programme.de(segment);
+        return Stream.<Supplier<Optional<Forme>>>of(
+                        () -> formeEnPlace(programme, mots),
+                        () -> PYTHONS.contains(programme) ? formePython(mots) : Optional.empty(),
+                        () -> formeManipulation(programme, mots),
+                        () -> PROGRAMMES_D_ECRITURE.stream().filter(programme::equalsIgnoreCase).findFirst()
+                                .map(ecrivain -> new Forme(ecrivain, List.of())),
+                        () -> formeRedirection(programme, sansCitations))
+                .map(Supplier::get).flatMap(Optional::stream).findFirst();
+    }
+
+    /** {@code sed -i}, {@code sed --in-place}, {@code perl -i} : le fichier est le dernier argument. */
+    private static Optional<Forme> formeEnPlace(String programme, List<String> mots) {
         boolean enPlace = mots.stream().anyMatch(mot -> mot.equals("-i") || mot.equals("--in-place"));
-        if (enPlace && (programme.equals("sed") || programme.equals("perl"))) {
-            return Optional.of(new Forme(programme + " -i", List.of(mots.getLast())));
-        }
-        Optional<Forme> python = PYTHONS.contains(programme) ? formePython(mots) : Optional.empty();
-        if (python.isPresent()) {
-            return python;
-        }
-        if (MANIPULATIONS.contains(programme)) {
-            return Optional.of(new Forme(programme, mots.subList(1, mots.size()).stream()
-                    .filter(mot -> !mot.startsWith("-")).toList()));
-        }
-        Optional<String> ecrivain = PROGRAMMES_D_ECRITURE.stream().filter(programme::equalsIgnoreCase).findFirst();
-        if (ecrivain.isPresent()) {
-            return Optional.of(new Forme(ecrivain.get(), List.of()));
-        }
+        return enPlace && (programme.equals("sed") || programme.equals("perl"))
+                ? Optional.of(new Forme(programme + " -i", List.of(mots.getLast()))) : Optional.empty();
+    }
+
+    /** Q7 : {@code rm}, {@code cp}, {@code mv}, {@code mkdir} ; fichiers = arguments non-options. */
+    private static Optional<Forme> formeManipulation(String programme, List<String> mots) {
+        return MANIPULATIONS.contains(programme) ? Optional.of(new Forme(programme, mots.subList(1, mots.size())
+                .stream().filter(mot -> !mot.startsWith("-")).toList())) : Optional.empty();
+    }
+
+    /** Redirection vers un fichier, cherchée hors des chaînes citées ; pas vers un flux ni un puits. */
+    private static Optional<Forme> formeRedirection(String programme, String sansCitations) {
         Matcher redirection = REDIRECTION.matcher(sansCitations);
         while (redirection.find()) {
             if (!SANS_FICHIER.contains(redirection.group(1))) {
