@@ -13,6 +13,10 @@ import dev.journal.application.recadrages.ProduireReleve;
 import dev.journal.application.recadrages.ReglagesReleve;
 import dev.journal.application.recadrages.ReleveProduit;
 import dev.journal.domaine.recadrages.Marqueurs;
+import dev.journal.application.conformite.BilanProduit;
+import dev.journal.application.conformite.ProduireBilan;
+import dev.journal.persistance.markdown.MarkdownBilan;
+import dev.journal.source.sessions.JsonlSourceConformite;
 import dev.journal.application.LancementProgramme;
 import dev.journal.application.ProduireRapport;
 import dev.journal.application.RapportProduit;
@@ -59,6 +63,18 @@ final class Assemblage {
                 new JsonlSourceJournaux(environnement.dossierSessions()), rattachement, git, new MarkdownReleve(),
                 new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports")), conservation,
                 reglagesReleve);
+    }
+
+    /** conformite-RG-0014 : bilans dans {@code rapports/_conformite}. */
+    ProduireBilan produireBilan() {
+        return new ProduireBilan(environnement.horloge(), reglage,
+                new JsonlSourceConformite(environnement.dossierSessions()), rattachement, new MarkdownBilan(),
+                new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports"), "_conformite"));
+    }
+
+    /** conformite-RG-0014 : le chemin du bilan, en dernière ligne. */
+    void afficher(BilanProduit produit) {
+        environnement.sortie().println(produit.fichier().toAbsolutePath());
     }
 
     LancementProgramme lancementProgramme() {

@@ -22,6 +22,7 @@ public final class DevJournal {
                 .addSubcommand(new CommandeProgramme(environnement))
                 .addSubcommand(new CommandePlanification(environnement))
                 .addSubcommand(new CommandeRecadrages(environnement))
+                .addSubcommand(new CommandeConformite(environnement))
                 .setOut(ecran)
                 .setErr(ecran)
                 .execute(args);
