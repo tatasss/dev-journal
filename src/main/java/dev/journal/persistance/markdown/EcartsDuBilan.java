@@ -8,6 +8,8 @@ import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.Occasion;
+import dev.journal.domaine.recadrages.Citation;
+import dev.journal.domaine.recadrages.LimitesExtrait;
 import dev.journal.domaine.recadrages.NomsDesProjets;
 import dev.journal.domaine.recadrages.Position;
 import java.time.ZoneId;
@@ -22,17 +24,19 @@ final class EcartsDuBilan {
 
     private final ZoneId zone;
     private final Map<Projet, String> noms;
+    private final LimitesExtrait limites;
 
-    private EcartsDuBilan(ZoneId zone, Map<Projet, String> noms) {
+    private EcartsDuBilan(ZoneId zone, Map<Projet, String> noms, LimitesExtrait limites) {
         this.zone = zone;
         this.noms = noms;
+        this.limites = limites;
     }
 
     /** Les noms de projets sont ceux de tous les écarts du bilan, pour distinguer les homonymes. */
-    static EcartsDuBilan de(Bilan bilan) {
+    static EcartsDuBilan de(Bilan bilan, LimitesExtrait limites) {
         Set<Projet> projets = bilan.occasions().stream().flatMap(occasion -> occasion.ecart().stream())
                 .flatMap(ecart -> ecart.projet().stream()).collect(Collectors.toSet());
-        return new EcartsDuBilan(bilan.periode().fin().getZone(), NomsDesProjets.de(projets));
+        return new EcartsDuBilan(bilan.periode().fin().getZone(), NomsDesProjets.de(projets), limites);
     }
 
     /** « Écarts : aucun. » ou la liste des écarts du contrôle. */
@@ -61,10 +65,18 @@ final class EcartsDuBilan {
 
     private void contexte(StringBuilder texte, Ecart ecart) {
         texte.append(" · ").append(projet(ecart.projet()));
-        ecart.session().ifPresent(session -> texte.append(" · ").append(session.titre()).append(" (`")
+        ecart.session().ifPresent(session -> texte.append(" · ").append(cite(session.titre())).append(" (`")
                 .append(session.id()).append("`)"));
         ecart.position().ifPresent(position -> texte.append(" · ").append(position(position)));
-        ecart.commande().ifPresent(commande -> texte.append(" · `").append(commande).append('`'));
+        ecart.commande().ifPresent(commande -> texte.append(" · `").append(cite(commande)).append('`'));
+    }
+
+    /** Comme recadrages (RG-0010, RG-0015) : masqué, puis tronqué à la limite, la troncature signalée. */
+    private String cite(String texte) {
+        Citation citation = Citation.de(texte, limites.caracteres());
+        return citation.tronque()
+                ? citation.extrait() + " … (tronqué, sur " + compte(citation.longueurOrigine(), "caractère") + ")"
+                : citation.extrait();
     }
 
     private String projet(Optional<Projet> projet) {

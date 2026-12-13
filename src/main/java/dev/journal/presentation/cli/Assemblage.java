@@ -73,7 +73,8 @@ final class Assemblage {
     /** conformite-RG-0014 : bilans dans {@code rapports/_conformite}. */
     ProduireBilan produireBilan() {
         return new ProduireBilan(environnement.horloge(), reglage,
-                new JsonlSourceConformite(environnement.dossierSessions()), rattachement, new MarkdownBilan(),
+                new JsonlSourceConformite(environnement.dossierSessions()), rattachement,
+                new MarkdownBilan(reglagesReleve.limites()),
                 new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports"), "_conformite"),
                 conservation, reglagesConformite);
     }

@@ -6,6 +6,7 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
+import dev.journal.domaine.recadrages.LimitesExtrait;
 import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.conformite.Occasion;
 import dev.journal.domaine.conformite.Portee;
@@ -196,6 +197,22 @@ class MarkdownBilanTest {
         assertThat(sectionC5(troisPourDeux, markdown)).startsWith("## C5 ").contains("Écarts (3) :")
                 .endsWith(", ligne 2 · `git add -A`\n\n1 écart omis.\n\n");
         assertThat(sectionC5(deuxPourDeux, markdown)).doesNotContain("omis");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0013 : la commande et le titre sont masqués puis tronqués selon les réglages de recadrages ; les masquages comptent dans le mode d'emploi")
+    void masques_puis_tronques() {
+        Ecart ecart = Ecart.surCommande(new Position(Path.of("S1.jsonl"), 7), "",
+                        "git add -A && echo token=abc && git commit -m x")
+                .dans(Optional.empty(), new Ecart.SessionCitee("S1", "Bilan password=xyz"));
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(Occasion.ecart(Controle.C5,
+                LocalDateTime.of(2026, 12, 8, 10, 12).atZone(PARIS).toInstant(), ecart)));
+
+        String texte = new MarkdownBilan(new LimitesExtrait(40, 10)).mettreEnForme(bilan);
+
+        assertThat(texte).contains(" · Bilan password=[secret masqué] (`S1`) · ")
+                .contains(" · `git add -A && echo token=[secret masqué] … (tronqué, sur 47 caractères)`")
+                .contains("Masquage : 2 secrets masqués.\n");
     }
 
     private static Occasion occasion(Controle controle, int jourDeDecembre, Verdict verdict) {

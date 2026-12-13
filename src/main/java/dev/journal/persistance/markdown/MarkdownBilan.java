@@ -8,6 +8,7 @@ import dev.journal.application.conformite.port.MiseEnFormeBilan;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Taux;
+import dev.journal.domaine.recadrages.LimitesExtrait;
 import dev.journal.domaine.recadrages.Masquage;
 import dev.journal.domaine.recadrages.Periode;
 import dev.journal.domaine.Semaine;
@@ -22,6 +23,18 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
     private static final String SANS_OCCASION = "sans occasion";
     private static final String CASE_DU_TABLEAU =
             "Case du tableau : taux de respect · écarts / occasions (indéterminées).\n";
+
+    /** RG-0013 : la limite des textes cités, celle des extraits de recadrages. */
+    private final LimitesExtrait limites;
+
+    public MarkdownBilan(LimitesExtrait limites) {
+        this.limites = limites;
+    }
+
+    /** Avec les limites par défaut de recadrages. */
+    public MarkdownBilan() {
+        this(LimitesExtrait.PAR_DEFAUT);
+    }
 
     @Override
     public String mettreEnForme(Bilan bilan) {
@@ -73,14 +86,14 @@ public final class MarkdownBilan implements MiseEnFormeBilan {
     }
 
     /** RG-0014 : les chiffres d'un contrôle par semaine et sur la période, puis ses écarts. */
-    private static String section(Bilan bilan, Controle controle) {
+    private String section(Bilan bilan, Controle controle) {
         StringBuilder texte = new StringBuilder("| Semaine | Occasions | Écarts | Indéterminées | Taux |\n"
                 + "| --- | ---: | ---: | ---: | ---: |\n");
         for (Semaine semaine : bilan.semaines()) {
             texte.append(ligneDe("au " + semaine.fin().toLocalDate(), bilan.taux(controle, semaine)));
         }
         texte.append(ligneDe("Période", bilan.taux(controle))).append('\n')
-                .append(EcartsDuBilan.de(bilan).ecarts(bilan, controle));
+                .append(EcartsDuBilan.de(bilan, limites).ecarts(bilan, controle));
         return texte.toString();
     }
 
