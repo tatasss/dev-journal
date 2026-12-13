@@ -5,20 +5,30 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 /** RG-0006 : C1, rouge avant vert. */
 public final class C1RougeAvantVert {
 
+    /** Types de commit exemptés par défaut (liste modifiable). */
+    public static final List<String> TYPES_EXEMPTES = List.of("refactor", "docs", "build", "chore", "test");
+
     public static final C1RougeAvantVert PAR_DEFAUT =
-            new C1RougeAvantVert(FichiersClasses.PAR_DEFAUT, LancementTests.PAR_DEFAUT);
+            new C1RougeAvantVert(FichiersClasses.PAR_DEFAUT, LancementTests.PAR_DEFAUT, TYPES_EXEMPTES);
+
+    /** Type lu comme pour C3 : {@code <type>: <résumé>}. */
+    private static final Pattern TYPE = Pattern.compile("^([a-z]+): .*\\S.*$");
 
     private final FichiersClasses fichiers;
     private final LancementTests lancements;
+    private final List<String> typesExemptes;
 
-    public C1RougeAvantVert(FichiersClasses fichiers, LancementTests lancements) {
+    public C1RougeAvantVert(FichiersClasses fichiers, LancementTests lancements, List<String> typesExemptes) {
         this.fichiers = fichiers;
         this.lancements = lancements;
+        this.typesExemptes = List.copyOf(typesExemptes);
     }
 
     /**
@@ -27,7 +37,13 @@ public final class C1RougeAvantVert {
      */
     public List<Occasion> occasions(List<Action> actions, List<CommitsDeSession.CommitDeSession> commits,
                                     Path racine) {
-        return commits.stream().map(commit -> occasion(actions, commit.commit().orElseThrow(), racine)).toList();
+        return commits.stream().map(commit -> commit.commit().orElseThrow()).filter(commit -> !exempte(commit))
+                .map(commit -> occasion(actions, commit, racine)).toList();
+    }
+
+    private boolean exempte(CommitDuDepot commit) {
+        Matcher type = TYPE.matcher(commit.message().lines().findFirst().orElse(""));
+        return type.matches() && typesExemptes.contains(type.group(1));
     }
 
     /** T : première modification d'un test ; K : celle du premier code (docs/tech/conformite.md, « C1 »). */

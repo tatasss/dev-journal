@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class C1RougeAvantVertTest {
 
@@ -121,6 +123,17 @@ class C1RougeAvantVertTest {
         commite("feat: semaine", TEST, CODE);
 
         assertThat(verdicts()).containsExactly(Verdict.INDETERMINEE);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"refactor: x", "docs: x", "build: x", "chore: x", "test: x"})
+    @DisplayName("conformite-RG-0006 : commit de type exempté (refactor, docs, build, chore, test) : pas d'occasion")
+    void type_exempte(String message) {
+        edite(TEST);
+        edite(CODE);
+        commite(message, TEST, CODE);
+
+        assertThat(verdicts()).isEmpty();
     }
 
     private List<String> formes() {
