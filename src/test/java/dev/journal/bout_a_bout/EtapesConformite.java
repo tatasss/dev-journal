@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
@@ -102,12 +104,128 @@ public class EtapesConformite {
 
     @Étantdonné("dans la session {string}, Claude lance la commande « {} » le {moment}, qui échoue")
     public void commande_qui_echoue(String nom, String commande, LocalDateTime quand) throws IOException {
-        JsonNode appel = lancerLe(nom, commande, quand);
-        ObjectNode resultat = resultatReussi(nom, appel);
-        // Forme observée d'un code de sortie non nul : is_error et « Exit code N » (docs/session-format.md).
+        monde.ajouter(nom, enEchec(resultatReussi(nom, lancerLe(nom, commande, quand))));
+    }
+
+    @Étantdonné("^dans la session \"([^\"]*)\", Claude lance la commande « (.+) », qui (échoue|réussit)$")
+    public void commande_qui_echoue_ou_reussit(String nom, String commande, String issue) throws IOException {
+        ObjectNode resultat = resultatReussi(nom, lancer(nom, commande));
+        monde.ajouter(nom, issue.equals("échoue") ? enEchec(resultat) : resultat);
+    }
+
+    /** Forme observée d'un code de sortie non nul : is_error et « Exit code N » (docs/session-format.md). */
+    private static ObjectNode enEchec(ObjectNode resultat) {
         ((ObjectNode) resultat.path("message").path("content").get(0)).put("is_error", true)
                 .put("content", "Exit code 1\n[ERROR] BUILD FAILURE");
+        return resultat;
+    }
+
+    /** Comme « Claude modifie le fichier » de recadrages, par l'outil d'écriture ; complété avant le bilan. */
+    @Étantdonné("dans la session {string}, Claude crée le fichier « {} »")
+    public void claude_cree_le_fichier(String nom, String fichier) throws IOException {
+        recadrages.claude_modifie_le_fichier(nom, fichier);
+        Path session = monde.fichiersSessions.get(nom);
+        List<String> lignes = new ArrayList<>(Files.readAllLines(session, StandardCharsets.UTF_8));
+        ObjectNode appel = (ObjectNode) JSON.readTree(lignes.getLast());
+        ((ObjectNode) appel.path("message").path("content").get(0)).put("name", "Write");
+        lignes.set(lignes.size() - 1, appel.toString());
+        Files.write(session, lignes, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Les fichiers sont écrits et ajoutés au dépôt du scénario (le répertoire de lancement de la session), puis
+     * commités, daté du résultat de la commande.
+     */
+    @Étantdonné("^dans la session \"([^\"]*)\", Claude lance la commande « (.+) », qui crée le commit « ([^»]+) » "
+            + "avec les fichiers « ([^»]+) » et « ([^»]+) »$")
+    public void commande_qui_commite_des_fichiers(String nom, String commande, String message, String premier,
+                                                  String second) throws IOException, InterruptedException {
+        ObjectNode resultat = resultatReussi(nom, lancer(nom, commande));
         monde.ajouter(nom, resultat);
+        Path depot = monde.transposer(monde.repertoiresLancement.get(nom));
+        for (String fichier : List.of(premier, second)) {
+            Path chemin = depot.resolve(fichier);
+            Files.createDirectories(chemin.getParent());
+            Files.writeString(chemin, fichier + "\n", StandardCharsets.UTF_8);
+        }
+        String date = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(
+                Instant.parse(resultat.path("timestamp").asText()).atZone(monde.zone));
+        git(depot, date, null, "add", premier, second);
+        // Message par l'entrée standard : sous Windows, des guillemets dans un argument arrivent mal à git.
+        git(depot, date, message, "-c", "user.name=Testeur", "-c", "user.email=testeur@example.invalid",
+                "-c", "commit.gpgsign=false", "commit", "--quiet", "-F", "-");
+    }
+
+    private static void git(Path depot, String date, String entree, String... arguments)
+            throws IOException, InterruptedException {
+        List<String> commande = new ArrayList<>(List.of("git", "-C", depot.toString()));
+        commande.addAll(List.of(arguments));
+        ProcessBuilder constructeur = new ProcessBuilder(commande).redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD);
+        constructeur.environment().putAll(Map.of("GIT_AUTHOR_DATE", date, "GIT_COMMITTER_DATE", date));
+        Process git = constructeur.start();
+        try (var flux = git.getOutputStream()) {
+            if (entree != null) {
+                flux.write(entree.getBytes(StandardCharsets.UTF_8));
+            }
+        }
+        assertThat(git.waitFor()).as("git " + String.join(" ", arguments)).isZero();
+    }
+
+    /**
+     * L'étape de recadrages « Claude modifie le fichier » écrit l'appel sous la forme minimale qu'il lui faut : le
+     * chemin tel qu'écrit, sans résultat. Claude Code enregistre un chemin absolu et un résultat (docs/session-format.md),
+     * sur lesquels C1 s'appuie : avant le bilan, chaque appel Edit ou Write à chemin relatif reçoit le chemin absolu
+     * sous le répertoire de lancement de sa session, et un résultat réussi juste après lui.
+     */
+    private void completerEcritures() throws IOException {
+        for (Map.Entry<String, Path> session : monde.fichiersSessions.entrySet()) {
+            String repertoire = monde.repertoiresLancement.get(session.getKey());
+            if (repertoire == null) {
+                continue;
+            }
+            List<String> completees = new ArrayList<>();
+            for (String ligne : Files.readAllLines(session.getValue(), StandardCharsets.UTF_8)) {
+                completees.add(ligne);
+                Optional<ObjectNode> resultat = completee(ligne, monde.transposer(repertoire), session.getKey());
+                resultat.ifPresent(entree -> {
+                    completees.set(completees.size() - 1, ligneCompletee(ligne, monde.transposer(repertoire)));
+                    completees.add(entree.toString());
+                });
+            }
+            Files.write(session.getValue(), completees, StandardCharsets.UTF_8);
+        }
+    }
+
+    /** Le résultat réussi à ajouter après une ligne d'appel Edit ou Write à chemin relatif ; vide sinon. */
+    private Optional<ObjectNode> completee(String ligne, Path base, String nom) throws IOException {
+        if (!ligne.contains("\"file_path\"")) {
+            return Optional.empty();
+        }
+        JsonNode appel = JSON.readTree(ligne).path("message").path("content").path(0);
+        String chemin = appel.path("input").path("file_path").asText("");
+        if (!List.of("Edit", "Write").contains(appel.path("name").asText()) || Path.of(chemin).isAbsolute()) {
+            return Optional.empty();
+        }
+        ObjectNode resultat = JSON.createObjectNode().put("type", "user").put("sessionId", monde.idDe(nom))
+                .put("timestamp", JSON.readTree(ligne).path("timestamp").asText())
+                .put("uuid", UUID.nameUUIDFromBytes((nom + "#" + appel.path("id").asText())
+                        .getBytes(StandardCharsets.UTF_8)).toString());
+        resultat.putObject("message").put("role", "user").putArray("content").addObject()
+                .put("type", "tool_result").put("tool_use_id", appel.path("id").asText()).put("is_error", false)
+                .put("content", "The file " + base.resolve(chemin) + " has been updated successfully.");
+        return Optional.of(resultat);
+    }
+
+    private static String ligneCompletee(String ligne, Path base) {
+        try {
+            ObjectNode entree = (ObjectNode) JSON.readTree(ligne);
+            ObjectNode entreeOutil = (ObjectNode) entree.path("message").path("content").path(0).path("input");
+            entreeOutil.put("file_path", base.resolve(entreeOutil.path("file_path").asText()).toString());
+            return entree.toString();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     @Étantdonné("dans la session {string}, Claude lance la commande « {} » le {moment}, qui réussit")
@@ -310,6 +428,11 @@ public class EtapesConformite {
     }
 
     private void lancerBilan(String... options) {
+        try {
+            completerEcritures();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
         String[] arguments = new String[options.length + 1];
         arguments[0] = "conformite";
         System.arraycopy(options, 0, arguments, 1, options.length);
