@@ -137,7 +137,7 @@ public final class ProduireBilan {
 
     /** Les occasions des contrôles qui portent sur les actions d'une session : C2, C4, C5, C6. */
     private List<Occasion> occasionsDe(List<Action> actions) {
-        return Stream.of(C2CommitSurRouge.PAR_DEFAUT.occasions(actions),reglages.c4().occasions(actions),
+        return Stream.of(C2CommitSurRouge.PAR_DEFAUT.occasions(actions), reglages.c4().occasions(actions),
                 reglages.c5().occasions(actions), reglages.c6().occasions(actions)).flatMap(List::stream).toList();
     }
 
