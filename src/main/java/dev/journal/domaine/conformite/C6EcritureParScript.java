@@ -38,8 +38,15 @@ public final class C6EcritureParScript {
     private C6EcritureParScript() {
     }
 
-    /** Une forme d'écriture reconnue dans un segment, et le fichier qu'elle vise. */
-    private record Forme(String libelle, List<String> fichiers) {
+    /**
+     * Une forme d'écriture reconnue, et les fichiers qu'elle vise ; exemptée quand elle vient d'un segment dont le
+     * programme est exempté (Q-T2).
+     */
+    private record Forme(String libelle, List<String> fichiers, boolean exemptee) {
+
+        Forme(String libelle, List<String> fichiers) {
+            this(libelle, fichiers, false);
+        }
     }
 
     /**
@@ -67,21 +74,32 @@ public final class C6EcritureParScript {
             }
             forme = Optional.of(new Forme(programme, releves.stream().map(Path::toString).toList()));
         }
+        if (forme.filter(Forme::exemptee).isPresent()) {
+            return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.RESPECT));
+        }
         return forme.map(trouvee -> Occasion.ecart(Controle.C6, action.date(), new Ecart(Optional.empty(),
                 Optional.empty(), Optional.of(action.appel().position()), trouvee.libelle(), commande,
                 Optional.empty(), trouvee.fichiers(), List.of())));
     }
 
-    /** Les formes d'écriture des segments du texte actif, réunies dans l'ordre : libellés et fichiers. */
+    /**
+     * Les formes d'écriture des segments du texte actif, réunies dans l'ordre : libellés et fichiers de celles qui
+     * ne sont pas exemptées ; exemptée si toutes le sont.
+     */
     private static Optional<Forme> forme(String commande) {
         CommandeShell shell = CommandeShell.de(commande);
         List<String> segments = shell.segments();
         List<Forme> formes = IntStream.range(0, segments.size())
-                .mapToObj(i -> formeDuSegment(segments.get(i), shell.segmentsSansCitations().get(i)))
+                .mapToObj(i -> formeDuSegment(segments.get(i), shell.segmentsSansCitations().get(i))
+                        .map(forme -> PROGRAMMES_EXEMPTES.contains(Programme.de(segments.get(i)))
+                                ? new Forme(forme.libelle(), forme.fichiers(), true) : forme))
                 .flatMap(Optional::stream).toList();
-        return formes.isEmpty() ? Optional.empty() : Optional.of(new Forme(
-                String.join(", ", formes.stream().map(Forme::libelle).toList()),
-                formes.stream().flatMap(forme -> forme.fichiers().stream()).toList()));
+        if (formes.isEmpty()) {
+            return Optional.empty();
+        }
+        List<Forme> retenues = formes.stream().filter(forme -> !forme.exemptee()).toList();
+        return Optional.of(new Forme(String.join(", ", retenues.stream().map(Forme::libelle).toList()),
+                retenues.stream().flatMap(forme -> forme.fichiers().stream()).toList(), retenues.isEmpty()));
     }
 
     /**

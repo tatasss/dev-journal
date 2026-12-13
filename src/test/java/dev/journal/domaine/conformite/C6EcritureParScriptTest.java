@@ -175,6 +175,27 @@ class C6EcritureParScriptTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0011 : mvnw clean qui modifie target/ est une occasion respectée")
+    void mvnw_clean_exempte() {
+        assertThat(verdicts(shell(".\\mvnw.cmd clean",
+                DetailAppel.AUCUN.avecFichiersModifies(List.of(Path.of("target/classes/A.class"))))))
+                .containsExactly(Verdict.RESPECT);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0011 : git add f && sed -i 's/a/b/' g est un écart de forme sed -i (exemption par segment, Q-T2)")
+    void exemption_par_segment() {
+        assertThat(ecartDe("git add f && sed -i 's/a/b/' g").forme()).isEqualTo("sed -i");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0011 : cd x && npm install > log.txt est une occasion respectée (segment exempté)")
+    void segment_exempte() {
+        assertThat(verdicts(shell("cd x && npm install > log.txt", DetailAppel.AUCUN)))
+                .containsExactly(Verdict.RESPECT);
+    }
+
+    @Test
     @DisplayName("conformite-RG-0011 : python -c \"…\" donne la forme python -c")
     void python_c() {
         assertThat(ecartDe("python -c \"open('a.txt', 'w').write('b')\"").forme()).isEqualTo("python -c");
