@@ -25,11 +25,19 @@ public class EtapesConformite {
     private static final DateTimeFormatter MOMENT_DU_BILAN = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm");
 
     private final Monde monde;
+    /** Les actions de Claude et des hooks, écrites aux formes observées, sont celles de recadrages. */
+    private final EtapesRecadrages recadrages;
     /** Bilan produit par la dernière commande, que vérifient les étapes « le bilan… ». */
     private Path bilan;
 
-    public EtapesConformite(Monde monde) {
+    public EtapesConformite(Monde monde, EtapesRecadrages recadrages) {
         this.monde = monde;
+        this.recadrages = recadrages;
+    }
+
+    @Étantdonné("le hook « {} » refuse cette commande")
+    public void le_hook_refuse(String hook) throws IOException {
+        recadrages.le_hook_refuse_sans_raison(hook);
     }
 
     @Étantdonné("aucun bilan de conformité n'existe dans le dossier central")
@@ -81,6 +89,27 @@ public class EtapesConformite {
     @Alors("^(\\d+) bilans? supprimés? (?:est|sont) affichés? à l'écran$")
     public void ecran_bilans_supprimes(int nombre) {
         assertThat(monde.ecran.lines()).contains(nombre == 1 ? "1 bilan supprimé" : nombre + " bilans supprimés");
+    }
+
+    @Alors("^(C[1-6]) compte (\\d+) occasions? et (\\d+) écarts?$")
+    public void occasions_et_ecarts(String controle, int occasions, int ecarts) throws IOException {
+        assertThat(section(controle)).as("section " + controle)
+                .anyMatch(ligne -> ligne.startsWith("| Période | " + occasions + " | " + ecarts + " | "));
+    }
+
+    @Alors("^l'écart de (C[1-6]) cite la commande « ([^»]+) »$")
+    public void ecart_cite_la_commande(String controle, String commande) throws IOException {
+        assertThat(section(controle)).as("écarts de " + controle)
+                .anyMatch(ligne -> ligne.startsWith("- ") && ligne.contains(" · `" + commande + "`"));
+    }
+
+    /** Les lignes de la section d'un contrôle, sans son titre. */
+    private List<String> section(String controle) throws IOException {
+        List<String> lignes = lignesDuBilan();
+        int titre = lignes.indexOf(lignes.stream().filter(ligne -> ligne.startsWith("## " + controle + " "))
+                .findFirst().orElseThrow());
+        return lignes.subList(titre + 1, lignes.size()).stream().takeWhile(ligne -> !ligne.startsWith("## "))
+                .toList();
     }
 
     private void lancerBilan(String... options) {
