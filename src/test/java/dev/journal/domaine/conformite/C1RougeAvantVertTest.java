@@ -1,0 +1,70 @@
+package dev.journal.domaine.conformite;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.Resultat;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class C1RougeAvantVertTest {
+
+    private static final Instant DIX_HEURES = Instant.parse("2026-12-08T09:00:00Z");
+    private static final Path RACINE = Path.of("D:/dev/p");
+    private static final String TEST = "src/test/java/SemaineTest.java";
+    private static final String CODE = "src/main/java/Semaine.java";
+    private static final Resultat REUSSI = new Resultat.Reussi();
+    private static final Resultat ECHEC = new Resultat.EchecCommande(1, Optional.empty());
+
+    private final List<Action> actions = new ArrayList<>();
+    private final List<CommitsDeSession.CommitDeSession> commits = new ArrayList<>();
+
+    /** Une action de la session, une minute après la précédente, à la ligne suivante du fichier. */
+    private Action action(String outil, String cible, Resultat resultat, DetailAppel detail) {
+        int rang = actions.size() + 1;
+        Instant moment = DIX_HEURES.plusSeconds(60L * rang);
+        Action action = new Action("S1", new Echange.AppelOutil(moment, Optional.empty(),
+                new Position(Path.of("s.jsonl"), 2 * rang), "toolu_" + rang, outil, cible),
+                Optional.of(resultat), Optional.of(moment.plusSeconds(1)), detail);
+        actions.add(action);
+        return action;
+    }
+
+    private void edite(String relatif) {
+        action("Edit", RACINE.resolve(relatif).toString(), REUSSI, DetailAppel.AUCUN);
+    }
+
+    private void lance(Resultat resultat) {
+        action("Bash", "mvnw test", resultat, DetailAppel.AUCUN);
+    }
+
+    /** Une commande de commit réussie et son commit de session, qui contient ces fichiers. */
+    private void commite(String message, String... fichiers) {
+        Action commit = action("Bash", "git commit -m x", REUSSI, DetailAppel.AUCUN);
+        commits.add(new CommitsDeSession.CommitDeSession(commit.appel().id(), Optional.of(new CommitDuDepot(
+                "abc1234def", "abc1234", commit.date(), commit.date(), message, false, List.of(fichiers)))));
+    }
+
+    private List<Verdict> verdicts() {
+        return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream().map(Occasion::verdict)
+                .toList();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0006 : test modifié, lancement en échec, puis code : respect")
+    void rouge_avant_vert() {
+        edite(TEST);
+        lance(ECHEC);
+        edite(CODE);
+        lance(REUSSI);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(verdicts()).containsExactly(Verdict.RESPECT);
+    }
+}
