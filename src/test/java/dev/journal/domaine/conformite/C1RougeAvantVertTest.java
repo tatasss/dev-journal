@@ -157,6 +157,17 @@ class C1RougeAvantVertTest {
         assertThat(verdicts()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : un Edit ou Write réussi modifie son fichier ; en erreur ou refusé, non")
+    void edit_en_erreur() {
+        action("Edit", RACINE.resolve(TEST).toString(), ECHEC, DetailAppel.AUCUN);
+        edite(CODE);
+        edite(TEST);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(formes()).containsExactly("code avant test");
+    }
+
     private List<String> formes() {
         return C1RougeAvantVert.PAR_DEFAUT.occasions(actions, commits, RACINE).stream()
                 .map(occasion -> occasion.ecart().map(Ecart::forme).orElse(occasion.verdict().name())).toList();

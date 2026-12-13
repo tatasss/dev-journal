@@ -107,7 +107,8 @@ public final class C1RougeAvantVert {
     /** Le chemin, relatif à la racine, du fichier qu'une action modifie par l'outil d'édition ou d'écriture. */
     private static Optional<String> modifie(Action action, Path racine) {
         String outil = action.appel().nom();
-        if (!outil.equals("Edit") && !outil.equals("Write")) {
+        boolean reussi = action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent();
+        if (!reussi || !outil.equals("Edit") && !outil.equals("Write")) {
             return Optional.empty();
         }
         return action.appel().cible()
