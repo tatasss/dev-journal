@@ -204,6 +204,18 @@ class ProduireBilanTest {
                 .isEqualTo(Map.of(Controle.C1, Set.of(new Projet(Path.of("D:/dev/claude/dev-journal")))));
     }
 
+    @Test
+    @DisplayName("conformite-RG-0013 : la limite d'écarts réglée est transmise au bilan (ajouté en route)")
+    void limite_d_ecarts_transmise_au_bilan() {
+        ProduireBilan avecLimite = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(), Map.of(), 5));
+
+        avecLimite.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.ecartsMax()).isEqualTo(5);
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }

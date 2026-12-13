@@ -50,7 +50,8 @@ final class Assemblage {
                 configuration.motsVides(), configuration.seuilsRepetition(),
                 configuration.limitesExtrait());
         this.reglagesConformite =
-                new ReglagesConformite(configuration.projetsActives(), configuration.projetsExclus());
+                new ReglagesConformite(configuration.projetsActives(), configuration.projetsExclus(),
+                        configuration.ecartsMax());
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));
