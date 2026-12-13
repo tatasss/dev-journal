@@ -8,9 +8,13 @@ import java.util.regex.Pattern;
 /** RG-0008 : C3, format du message de commit (D-0012). */
 public final class C3FormatDuMessage {
 
-    public static final C3FormatDuMessage PAR_DEFAUT =
-            new C3FormatDuMessage(List.of("feat", "test", "refactor", "fix", "docs", "build", "chore"),
-                    List.of("feat", "test", "refactor", "fix"));
+    /** Types reconnus par défaut (liste modifiable). */
+    public static final List<String> TYPES = List.of("feat", "test", "refactor", "fix", "docs", "build", "chore");
+
+    /** Types qui demandent une ligne {@code Refs:}, par défaut (liste modifiable). */
+    public static final List<String> TYPES_REFS = List.of("feat", "test", "refactor", "fix");
+
+    public static final C3FormatDuMessage PAR_DEFAUT = new C3FormatDuMessage(TYPES, TYPES_REFS);
 
     /** Une ligne du message commence par {@code Co-Authored-By:} suivi de {@code Claude}, casse ignorée (Revert). */
     private static final Pattern CO_ECRIT_PAR_CLAUDE =

@@ -16,6 +16,7 @@ import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.C3FormatDuMessage;
 import dev.journal.domaine.conformite.C4BranchePrincipale;
 import dev.journal.domaine.conformite.CommitDuDepot;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
@@ -274,6 +275,26 @@ class ProduireBilanTest {
             assertThat(occasion.ecart().orElseThrow().projet())
                     .contains(new Projet(Path.of("D:/dev/claude/dev-journal")));
         });
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0008 : les listes de types réglées de C3 sont appliquées (ajouté en route)")
+    void types_c3_regles() {
+        depots.add(Path.of("D:/dev/a"));
+        journal("S1", "D:/dev/a", prompt(paris(12, 10, 10, 0)));
+        CommitDuDepot perf = new CommitDuDepot("a1", "a1", paris(12, 10, 10, 5), paris(12, 10, 10, 5),
+                "perf: x\n\nCo-Authored-By: Claude <noreply@anthropic.com>", false, List.of());
+        ProduireBilan avecPerf = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C3, List.of(Path.of("D:/dev/a"))), Map.of(), 20,
+                        C5GitAddGlobal.PAR_DEFAUT, C6EcritureParScript.PAR_DEFAUT, C4BranchePrincipale.PAR_DEFAUT,
+                        new C3FormatDuMessage(List.of("perf"), List.of())),
+                historique(Map.of(Path.of("D:/dev/a"), List.of(perf))));
+
+        avecPerf.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C3)).extracting(Occasion::verdict)
+                .containsExactly(Verdict.RESPECT);
     }
 
     @Test

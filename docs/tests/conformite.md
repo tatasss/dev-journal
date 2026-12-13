@@ -315,6 +315,9 @@ Fichiers affichés :
 - `docs: x` sans `Refs:` respecte la règle
 - une ligne `Refs:` n'importe où dans le message compte
 - deux listes de types réglées remplacent les listes par défaut
+- C3 porte sur les commits du dépôt des projets analysés où il est activé ; l'écart reçoit le projet (`ProduireBilan`) — *ajouté en route*
+- les listes sont lues dans `conformite.c3.types` et `conformite.c3.types-refs`, les listes par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
+- les listes réglées sont appliquées par la production du bilan (`ProduireBilan`) — *ajouté en route*
 
 ## conformite-RG-0006 — C1 rouge avant vert
 

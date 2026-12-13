@@ -15,7 +15,6 @@ import dev.journal.domaine.conformite.Action;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
 import dev.journal.domaine.conformite.C2CommitSurRouge;
-import dev.journal.domaine.conformite.C3FormatDuMessage;
 import dev.journal.domaine.conformite.CommitDuDepot;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
@@ -171,7 +170,7 @@ public final class ProduireBilan {
         Set<String> dejaLus = new HashSet<>();
         return projets.stream().filter(projet -> portee.appliquee(Controle.C3, Optional.of(projet)))
                 .sorted(Comparator.comparing(projet -> projet.chemin().toString()))
-                .flatMap(projet -> C3FormatDuMessage.PAR_DEFAUT
+                .flatMap(projet -> reglages.c3()
                         .occasions(historique.commits(projet.chemin()).orElse(List.of()).stream()
                                 .filter(commit -> dejaLus.add(commit.hash())).toList()).stream()
                         .filter(occasion -> periode.contient(occasion.date()))
