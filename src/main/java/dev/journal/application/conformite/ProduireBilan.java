@@ -111,6 +111,6 @@ public final class ProduireBilan {
         // RG-0016 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
         return new Bilan(periode, sessions.journaux().size(), sessions.projets().size(), sessions.plusAncienPrompt(),
                 sessions.journaux().stream().mapToInt(JournalSession::lignesIgnorees).sum(),
-                lecture.fichiersIllisibles(), occasions);
+                lecture.fichiersIllisibles(), portee, occasions);
     }
 }

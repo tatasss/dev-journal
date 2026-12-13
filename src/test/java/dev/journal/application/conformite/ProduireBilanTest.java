@@ -11,6 +11,7 @@ import dev.journal.application.recadrages.NombreDeSemaines;
 import dev.journal.application.recadrages.port.DepotReleves;
 import dev.journal.application.recadrages.port.ReleveExistant;
 import dev.journal.domaine.Commit;
+import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
@@ -187,6 +188,20 @@ class ProduireBilanTest {
         avecExclusion.produire(QUATRE, TREIZE_DECEMBRE);
 
         assertThat(miseEnForme.recu.occasions(Controle.C5)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : le bilan reçoit la portée réglée, pour le mode d'emploi (ajouté en route)")
+    void portee_transmise_au_bilan() {
+        depots.add(Path.of("D:/dev/claude/dev-journal"));
+        ProduireBilan avecActivation = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C1, List.of(Path.of("D:/dev/claude/dev-journal"))), Map.of()));
+
+        avecActivation.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.portee().activations())
+                .isEqualTo(Map.of(Controle.C1, Set.of(new Projet(Path.of("D:/dev/claude/dev-journal")))));
     }
 
     private static Semaine semaine(int jourDeDecembre) {
