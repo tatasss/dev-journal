@@ -20,11 +20,13 @@ import dev.journal.domaine.conformite.C6EcritureParScript;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
+import dev.journal.domaine.conformite.DetailAppel;
 import dev.journal.domaine.conformite.Occasion;
 import dev.journal.domaine.conformite.Verdict;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.Resultat;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -193,6 +195,24 @@ class ProduireBilanTest {
         avecExclusion.produire(QUATRE, TREIZE_DECEMBRE);
 
         assertThat(miseEnForme.recu.occasions(Controle.C5)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0009 : une commande de commit réussie sans commit de session (projet sans dépôt) est une occasion de C4, là où C4 est activé")
+    void occasions_de_c4_sans_depot() {
+        journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/brouillons")),
+                List.of(prompt(paris(12, 10, 10, 0)), bash(paris(12, 10, 10, 5), "toolu_1", "git commit -m x"),
+                        new Echange.ResultatOutil(paris(12, 10, 10, 6), Optional.empty(),
+                                new Position(Path.of("s.jsonl"), 3), "toolu_1", new Resultat.Reussi())),
+                Set.of(), 0), Map.of("toolu_1", DetailAppel.AUCUN.avecBranche(Optional.of("master")))));
+        ProduireBilan avecC4 = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C4, List.of(Path.of("D:/brouillons"))), Map.of()));
+
+        avecC4.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C4)).extracting(Occasion::verdict)
+                .containsExactly(Verdict.ECART);
     }
 
     @Test

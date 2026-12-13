@@ -13,6 +13,7 @@ import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Action;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.C4BranchePrincipale;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
@@ -124,10 +125,10 @@ public final class ProduireBilan {
                 lecture.fichiersIllisibles(), portee, occasions, reglages.ecartsMax());
     }
 
-    /** Les occasions des contrôles qui portent sur les actions d'une session : C5, C6. */
+    /** Les occasions des contrôles qui portent sur les actions d'une session : C4, C5, C6. */
     private List<Occasion> occasionsDe(List<Action> actions) {
-        return Stream.concat(reglages.c5().occasions(actions).stream(),
-                reglages.c6().occasions(actions).stream()).toList();
+        return Stream.of(C4BranchePrincipale.PAR_DEFAUT.occasions(actions), reglages.c5().occasions(actions),
+                reglages.c6().occasions(actions)).flatMap(List::stream).toList();
     }
 
     /** RG-0013 : l'écart d'une session reçoit son projet, l'identifiant et le titre affiché de la session. */
