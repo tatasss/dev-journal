@@ -12,7 +12,6 @@ import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
-import dev.journal.domaine.conformite.C5GitAddGlobal;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
@@ -112,7 +111,7 @@ public final class ProduireBilan {
         Map<JournalSession, JournalConformite> conformite = new IdentityHashMap<>();
         lecture.journaux().forEach(journal -> conformite.put(journal.journal(), journal));
         List<Occasion> occasions = sessions.journaux().stream()
-                .flatMap(journal -> C5GitAddGlobal.PAR_DEFAUT.occasions(actions.de(conformite.get(journal))).stream()
+                .flatMap(journal -> reglages.c5().occasions(actions.de(conformite.get(journal))).stream()
                         .filter(occasion -> portee.appliquee(occasion.controle(), sessions.projet(journal)))
                         .map(occasion -> situee(occasion, sessions.projet(journal), journal)))
                 .filter(occasion -> periode.contient(occasion.date()))

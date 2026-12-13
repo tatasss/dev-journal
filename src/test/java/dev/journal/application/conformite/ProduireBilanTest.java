@@ -15,9 +15,12 @@ import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.C5GitAddGlobal;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
+import dev.journal.domaine.conformite.Occasion;
+import dev.journal.domaine.conformite.Verdict;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Position;
@@ -219,6 +222,22 @@ class ProduireBilanTest {
             assertThat(ecart.projet()).contains(new Projet(Path.of("D:/dev/claude/dev-journal")));
             assertThat(ecart.session()).contains(new Ecart.SessionCitee("S1", "S1"));
         });
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0010 : la liste d'arguments réglée de C5 est appliquée (ajouté en route)")
+    void arguments_c5_regles() {
+        depots.add(Path.of("D:/dev/claude/dev-journal"));
+        journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 5), "toolu_1", "git add -A"));
+        ProduireBilan avecArguments = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(), Map.of(), 20, new C5GitAddGlobal(List.of("-u"))));
+
+        avecArguments.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C5)).extracting(Occasion::verdict)
+                .containsExactly(Verdict.RESPECT);
     }
 
     @Test
