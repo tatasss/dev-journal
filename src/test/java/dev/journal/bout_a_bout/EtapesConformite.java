@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -379,6 +381,56 @@ public class EtapesConformite {
     public void ecart_cite_le_lancement(String controle, String commande, String issue) throws IOException {
         assertThat(section(controle)).as("écarts de " + controle).anyMatch(ligne ->
                 ligne.contains("> **Lancements :** ") && ligne.contains("`" + commande + "` " + issue + " ("));
+    }
+
+    @Alors("^l'écart de (C[1-6]) cite la commande « (.+) » et le commit « ([^»]+) » avec son identifiant court$")
+    public void ecart_cite_commande_et_commit(String controle, String commande, String premiereLigne)
+            throws IOException {
+        assertThat(lignesDEcart(controle)).as("écarts de " + controle).anyMatch(ligne ->
+                ligne.contains(" · `" + commande + "`")
+                        && ligne.matches(".* · commit `[0-9a-f]{7,}` « " + Pattern.quote(premiereLigne) + " ».*"));
+        dernierControle = controle;
+    }
+
+    @Alors("il indique le projet « {} », le titre « {} » et l'identifiant de la session {string}, le {moment}")
+    public void il_indique_la_session(String projet, String titre, String nom, LocalDateTime quand)
+            throws IOException {
+        assertThat(lignesDEcart(dernierControle)).as("écarts de " + dernierControle).anyMatch(ligne ->
+                ligne.startsWith("- " + MOMENT_DU_BILAN.format(quand) + " · " + projet + " · " + titre + " (`"
+                        + monde.idDe(nom) + "`) · "));
+    }
+
+    /** La ligne de la commande dans le fichier de la session : celle de son appel Bash. */
+    @Alors("il indique le chemin du fichier de la session {string} et le numéro de ligne de la commande")
+    public void il_indique_fichier_et_ligne(String nom) throws IOException {
+        Path session = monde.fichiersSessions.get(nom);
+        List<String> lignes = Files.readAllLines(session, StandardCharsets.UTF_8);
+        int ligneDeLaCommande = 1 + IntStream.range(0, lignes.size())
+                .filter(i -> lignes.get(i).contains("\"name\":\"Bash\"")).findFirst().orElseThrow();
+        assertThat(lignesDEcart(dernierControle)).as("écarts de " + dernierControle).anyMatch(ligne ->
+                ligne.contains(" · `" + session + "`, ligne " + ligneDeLaCommande + " · "));
+    }
+
+    @Étantdonné("dans la session {string}, Claude lance {int} fois la commande « {} », une par minute à partir du "
+            + "{moment}")
+    public void commande_repetee(String nom, int fois, String commande, LocalDateTime debut) throws IOException {
+        for (int i = 0; i < fois; i++) {
+            monde.ajouter(nom, resultatReussi(nom, lancerLe(nom, commande, debut.plusMinutes(i))));
+        }
+    }
+
+    @Alors("^le bilan liste (\\d+) écarts de (C[1-6]), de celui de (\\d{2}:\\d{2}) à celui de (\\d{2}:\\d{2})$")
+    public void le_bilan_liste_n_ecarts(int nombre, String controle, String premier, String dernier)
+            throws IOException {
+        List<String> ecarts = lignesDEcart(controle);
+        assertThat(ecarts).hasSize(nombre);
+        assertThat(ecarts.getFirst()).contains(" " + premier + " · ");
+        assertThat(ecarts.getLast()).contains(" " + dernier + " · ");
+    }
+
+    @Alors("^le bilan indique (\\d+) écarts de (C[1-6]) omis$")
+    public void le_bilan_indique_omis(int nombre, String controle) throws IOException {
+        assertThat(section(controle)).contains(nombre + " écarts omis.");
     }
 
     /** Colonnes de la ligne « Période » : occasions, écarts, indéterminées, taux. */
