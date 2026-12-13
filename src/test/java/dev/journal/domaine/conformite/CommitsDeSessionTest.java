@@ -44,4 +44,12 @@ class CommitsDeSessionTest {
                 List.of(tropTot, avant, apres, tropTard)))
                 .extracting(apparie -> apparie.commit().orElseThrow().hash()).containsExactly("aaa1111aaa", "bbb2222bbb");
     }
+
+    @Test
+    @DisplayName("conformite-RG-0005 : une commande réussie sans commit dans sa fenêtre donne un commit de session sans identifiant")
+    void sans_commit_dans_la_fenetre() {
+        assertThat(CommitsDeSession.apparier(List.of(commande("toolu_1", DEBUT, FIN)),
+                List.of(commit("aaa1111aaa", DEBUT.minusSeconds(60)))))
+                .containsExactly(new CommitsDeSession.CommitDeSession("toolu_1", Optional.empty()));
+    }
 }

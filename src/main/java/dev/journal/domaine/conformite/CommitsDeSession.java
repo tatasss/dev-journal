@@ -30,10 +30,14 @@ public final class CommitsDeSession {
     public static List<CommitDeSession> apparier(List<CommandeDeCommit> commandes, List<CommitDuDepot> commits) {
         List<CommitDeSession> apparies = new ArrayList<>();
         for (CommandeDeCommit commande : commandes) {
-            commits.stream()
+            List<CommitDuDepot> dansLaFenetre = commits.stream()
                     .filter(commit -> !commit.dateCommit().isBefore(commande.debut().minus(TOLERANCE))
                             && !commit.dateCommit().isAfter(commande.fin().orElseThrow().plus(TOLERANCE)))
-                    .forEach(commit -> apparies.add(new CommitDeSession(commande.idAppel(), Optional.of(commit))));
+                    .toList();
+            if (dansLaFenetre.isEmpty()) {
+                apparies.add(new CommitDeSession(commande.idAppel(), Optional.empty()));
+            }
+            dansLaFenetre.forEach(commit -> apparies.add(new CommitDeSession(commande.idAppel(), Optional.of(commit))));
         }
         return apparies;
     }
