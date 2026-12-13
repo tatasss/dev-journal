@@ -420,7 +420,7 @@ occasion, en écart si l'un d'eux l'est.
 
 ### conformite-RG-0011 — C6 pas de fichier modifié par script
 
-**Statut :** validée
+**Statut :** implémentée
 
 Règle mesurée : un fichier se modifie avec l'outil d'édition ou d'écriture,
 jamais par script (CLAUDE.md global, règle ajoutée le 2026-12-13).
