@@ -14,33 +14,28 @@ import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Action;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.CalculDuBilan;
 import dev.journal.domaine.conformite.CommitDuDepot;
 import dev.journal.domaine.conformite.CommitsDeSession;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
-import dev.journal.domaine.conformite.Occasion;
 import dev.journal.domaine.conformite.Portee;
-import dev.journal.domaine.conformite.ReglagesDesControles;
+import dev.journal.domaine.conformite.SessionExaminee;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /** Produit le bilan de conformité, tous projets, sur plusieurs semaines. */
 public final class ProduireBilan {
@@ -132,99 +127,40 @@ public final class ProduireBilan {
         return projets;
     }
 
-    /** RG-0001 : seules les occasions datées dans la période, dans les sessions analysées, comptent. */
+    /**
+     * D-0029 : les sessions analysées de la période, examinées avec ce que git en dit (dépôt lu une fois par projet),
+     * puis le bilan calculé par le domaine.
+     */
     private Bilan bilan(Periode periode) {
         LectureConformite lecture = source.lire();
         SessionsDeLaPeriode sessions = new SessionsDeLaPeriode(
                 lecture.journaux().stream().map(JournalConformite::journal).toList(), periode, rattachement);
-        Portee portee = portee();
+        CalculDuBilan calcul = new CalculDuBilan(periode, portee(), reglages.controles(), reglages.ecartsMax());
         // RG-0012 : actions calculées sur toutes les sessions lues, pour écarter les appels recopiés.
         Actions actions = Actions.de(lecture.journaux());
         Map<JournalSession, JournalConformite> conformite = new IdentityHashMap<>();
         lecture.journaux().forEach(journal -> conformite.put(journal.journal(), journal));
-        List<Occasion> occasions = new ArrayList<>();
-        List<Instant> commitsSansLancement = new ArrayList<>();
-        Map<Projet, Optional<List<CommitDuDepot>>> commitsDuDepot = new HashMap<>();
-        for (JournalSession journal : sessions.journaux()) {
-            Optional<Projet> projet = sessions.projet(journal);
-            List<Action> deLaSession = actions.de(conformite.get(journal));
-            List<CommitsDeSession.CommitDeSession> commitsDeSession =
-                    commitsDeSession(projet, deLaSession, portee, commitsDuDepot);
-            Stream.concat(occasionsDe(deLaSession, commitsDeSession).stream(),
-                            occasionsDeC1(journal, projet, deLaSession, portee, commitsDeSession).stream())
-                    .filter(occasion -> portee.appliquee(occasion.controle(), projet))
-                    .filter(occasion -> periode.contient(occasion.date()))
-                    .map(occasion -> situee(occasion, projet, journal)).forEach(occasions::add);
-            if (portee.appliquee(Controle.C2, projet)) {
-                reglages.controles().c2().analyser(deLaSession).commitsSansLancement().stream()
-                        .filter(periode::contient).forEach(commitsSansLancement::add);
-            }
-        }
-        occasions.addAll(occasionsDeC3(sessions.projets(), portee, periode));
-        // RG-0016 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
-        return new Bilan(periode, sessions.journaux().size(), sessions.projets().size(), sessions.plusAncienPrompt(),
-                sessions.journaux().stream().mapToInt(JournalSession::lignesIgnorees).sum(),
-                lecture.fichiersIllisibles(), portee, occasions, reglages.ecartsMax(), commitsSansLancement,
-                reglages.controles());
-    }
-
-    /**
-     * RG-0008 : les commits du dépôt de chaque projet analysé où C3 s'applique, datés de leur date d'auteur ; l'écart
-     * reçoit le projet.
-     */
-    private List<Occasion> occasionsDeC3(Set<Projet> projets, Portee portee, Periode periode) {
-        // RG-0012 : un commit n'est lu qu'une fois quand deux projets ont le même dépôt ; ordre des projets stable.
-        Set<String> dejaLus = new HashSet<>();
-        return projets.stream().filter(projet -> portee.appliquee(Controle.C3, Optional.of(projet)))
-                .sorted(Comparator.comparing(projet -> projet.chemin().toString()))
-                .flatMap(projet -> reglages.controles().c3()
-                        .occasions(historique.commits(projet.chemin()).orElse(List.of()).stream()
-                                .filter(commit -> dejaLus.add(commit.hash())).toList()).stream()
-                        .filter(occasion -> periode.contient(occasion.date()))
-                        .map(occasion -> new Occasion(occasion.controle(), occasion.date(), occasion.verdict(),
-                                occasion.ecart().map(ecart -> ecart.duProjet(projet)))))
+        Map<Projet, Optional<List<CommitDuDepot>>> depots = new HashMap<>();
+        List<SessionExaminee> examinees = sessions.journaux().stream()
+                .map(journal -> examinee(journal, sessions.projet(journal), actions.de(conformite.get(journal)),
+                        calcul, depots))
                 .toList();
+        Map<Projet, List<CommitDuDepot>> commitsDesDepots = new HashMap<>();
+        depots.forEach((projet, commits) -> commits.ifPresent(liste -> commitsDesDepots.put(projet, liste)));
+        return calcul.bilan(examinees, commitsDesDepots, sessions.plusAncienPrompt(), lecture.fichiersIllisibles());
     }
 
-    /**
-     * RG-0005 : les commits de session d'une session dont le projet active C1 ou C4 ; les commits du dépôt du projet,
-     * lus une fois, sont appariés à ses commandes de commit.
-     */
-    private List<CommitsDeSession.CommitDeSession> commitsDeSession(Optional<Projet> projet, List<Action> actions,
-                                                                    Portee portee,
-                                                                    Map<Projet, Optional<List<CommitDuDepot>>> commitsDuDepot) {
-        if (projet.isEmpty()
-                || !portee.appliquee(Controle.C1, projet) && !portee.appliquee(Controle.C4, projet)) {
-            return List.of();
-        }
-        return CommitsDeSession.de(actions, commitsDuDepot.computeIfAbsent(projet.get(),
-                leProjet -> historique.commits(leProjet.chemin())));
-    }
-
-    /**
-     * RG-0006 : C1 porte sur les commits de session d'une session dont le projet l'active ; les chemins modifiés sont
-     * rapportés à la racine de sa copie de travail.
-     */
-    private List<Occasion> occasionsDeC1(JournalSession journal, Optional<Projet> projet, List<Action> actions,
-                                         Portee portee, List<CommitsDeSession.CommitDeSession> commitsDeSession) {
-        if (projet.isEmpty() || !portee.appliquee(Controle.C1, projet)) {
-            return List.of();
-        }
-        Path repertoire = journal.repertoireLancement().orElseThrow();
-        return reglages.controles().c1().occasions(actions, commitsDeSession,
-                historique.racineCopieDeTravail(repertoire).orElse(repertoire));
-    }
-
-    /** Les occasions des contrôles qui portent sur les actions d'une session : C2, C4, C5, C6. */
-    private List<Occasion> occasionsDe(List<Action> actions, List<CommitsDeSession.CommitDeSession> commits) {
-        ReglagesDesControles controles = reglages.controles();
-        return Stream.of(controles.c2().occasions(actions), controles.c4().occasions(actions, commits),
-                controles.c5().occasions(actions), controles.c6().occasions(actions)).flatMap(List::stream).toList();
-    }
-
-    /** RG-0013 : l'écart d'une session reçoit son projet, l'identifiant et le titre affiché de la session. */
-    private static Occasion situee(Occasion occasion, Optional<Projet> projet, JournalSession journal) {
-        return new Occasion(occasion.controle(), occasion.date(), occasion.verdict(), occasion.ecart()
-                .map(ecart -> ecart.dans(projet, new Ecart.SessionCitee(journal.id(), journal.titreAffiche()))));
+    /** Une session analysée, avec les commits du dépôt de son projet et sa racine, là où le calcul les demande. */
+    private SessionExaminee examinee(JournalSession journal, Optional<Projet> projet, List<Action> actions,
+                                     CalculDuBilan calcul, Map<Projet, Optional<List<CommitDuDepot>>> depots) {
+        List<CommitsDeSession.CommitDeSession> commitsDeSession = projet.filter(leProjet ->
+                        calcul.demandeLesCommits(Optional.of(leProjet)))
+                .map(leProjet -> CommitsDeSession.de(actions, depots.computeIfAbsent(leProjet,
+                        cle -> historique.commits(cle.chemin()))))
+                .orElse(List.of());
+        Optional<Path> racine = journal.repertoireLancement().filter(repertoire -> calcul.demandeLaRacine(projet))
+                .map(repertoire -> historique.racineCopieDeTravail(repertoire).orElse(repertoire));
+        return new SessionExaminee(projet, new Ecart.SessionCitee(journal.id(), journal.titreAffiche()), actions,
+                commitsDeSession, racine, journal.lignesIgnorees());
     }
 }

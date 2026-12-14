@@ -57,10 +57,14 @@ public final class CalculDuBilan {
             }
         }
         occasions.addAll(occasionsDeC3(sessions, depots));
-        // RG-0016 : lignes ignorées des sessions analysées seulement.
-        return new Bilan(periode, 0, 0, Optional.empty(),
-                sessions.stream().mapToInt(SessionExaminee::lignesIgnorees).sum(), 0, portee, occasions, ecartsMax,
-                commitsSansLancement, controles);
+        // RG-0001 : sessions et projets analysés ; RG-0016 : lignes ignorées des sessions analysées seulement.
+        return new Bilan(periode, sessions.size(), (int) projets(sessions).count(), plusAncienPrompt,
+                sessions.stream().mapToInt(SessionExaminee::lignesIgnorees).sum(), fichiersIllisibles, portee,
+                occasions, ecartsMax, commitsSansLancement, controles);
+    }
+
+    private static Stream<Projet> projets(List<SessionExaminee> sessions) {
+        return sessions.stream().map(SessionExaminee::projet).flatMap(Optional::stream).distinct();
     }
 
     /**
@@ -70,8 +74,7 @@ public final class CalculDuBilan {
     private List<Occasion> occasionsDeC3(List<SessionExaminee> sessions, Map<Projet, List<CommitDuDepot>> depots) {
         // RG-0012 : un commit n'est lu qu'une fois quand deux projets ont le même dépôt ; ordre des projets stable.
         Set<String> dejaLus = new HashSet<>();
-        return sessions.stream().map(SessionExaminee::projet).flatMap(Optional::stream).distinct()
-                .filter(projet -> portee.appliquee(Controle.C3, Optional.of(projet)))
+        return projets(sessions).filter(projet -> portee.appliquee(Controle.C3, Optional.of(projet)))
                 .sorted(Comparator.comparing(projet -> projet.chemin().toString()))
                 .flatMap(projet -> controles.c3().occasions(depots.getOrDefault(projet, List.of()).stream()
                                 .filter(commit -> dejaLus.add(commit.hash())).toList()).stream()
