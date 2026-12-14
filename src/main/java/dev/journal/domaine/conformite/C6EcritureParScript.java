@@ -67,6 +67,15 @@ public final class C6EcritureParScript {
         }
     }
 
+    /** RG-0014 : réglages en vigueur, pour le mode d'emploi. */
+    public List<String> programmesExemptes() {
+        return programmesExemptes;
+    }
+
+    public List<String> formesActives() {
+        return formesActives;
+    }
+
     /**
      * Un appel de l'outil d'édition ou d'écriture est une occasion respectée, quel que soit son résultat ; une
      * commande qui écrit un fichier (forme reconnue, ou fichiers modifiés relevés par Claude Code) est un écart.

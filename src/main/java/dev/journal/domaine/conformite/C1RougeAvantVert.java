@@ -33,6 +33,19 @@ public final class C1RougeAvantVert {
         this.typesExemptes = List.copyOf(typesExemptes);
     }
 
+    /** RG-0014 : réglages en vigueur, pour le mode d'emploi. */
+    public FichiersClasses fichiers() {
+        return fichiers;
+    }
+
+    public LancementTests lancements() {
+        return lancements;
+    }
+
+    public List<String> typesExemptes() {
+        return typesExemptes;
+    }
+
     /**
      * Les occasions des commits de session d'une session, d'après ses actions ; {@code racine} est la racine de sa
      * copie de travail, à laquelle les chemins modifiés sont rapportés.

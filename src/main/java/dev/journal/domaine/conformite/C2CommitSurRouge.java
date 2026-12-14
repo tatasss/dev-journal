@@ -17,6 +17,11 @@ public final class C2CommitSurRouge {
         this.lancements = lancements;
     }
 
+    /** RG-0014 : réglage en vigueur, pour le mode d'emploi. */
+    public LancementTests lancements() {
+        return lancements;
+    }
+
     /** Les occasions de C2 et les dates des commandes de commit réussies sans lancement de tests avant elles (Q6). */
     public record Analyse(List<Occasion> occasions, List<Instant> commitsSansLancement) {
     }

@@ -14,7 +14,7 @@ import java.util.Optional;
 /** Contenu calculé du bilan de conformité, indépendant de son format (RG-0014). */
 public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
                     int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions,
-                    int ecartsMax, List<Instant> datesCommitsSansLancement) {
+                    int ecartsMax, List<Instant> datesCommitsSansLancement, ReglagesDesControles reglages) {
 
     /** Sans réglage de portée : C5 et C6 partout, C1 à C4 nulle part (RG-0002). */
     private static final Portee PORTEE_PAR_DEFAUT = new Portee(Map.of(), Map.of());
@@ -25,6 +25,14 @@ public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses,
     public Bilan {
         occasions = List.copyOf(occasions);
         datesCommitsSansLancement = List.copyOf(datesCommitsSansLancement);
+    }
+
+    /** Un bilan avec les réglages par défaut des contrôles. */
+    public Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
+                 int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions,
+                 int ecartsMax, List<Instant> datesCommitsSansLancement) {
+        this(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees, fichiersIllisibles,
+                portee, occasions, ecartsMax, datesCommitsSansLancement, ReglagesDesControles.PAR_DEFAUT);
     }
 
     /** Un bilan sans commit sans lancement de tests. */

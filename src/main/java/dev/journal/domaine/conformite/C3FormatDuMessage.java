@@ -34,6 +34,15 @@ public final class C3FormatDuMessage {
         this.typesRefs = List.copyOf(typesRefs);
     }
 
+    /** RG-0014 : réglages en vigueur, pour le mode d'emploi. */
+    public List<String> types() {
+        return types;
+    }
+
+    public List<String> typesRefs() {
+        return typesRefs;
+    }
+
     /** Une occasion par commit co-écrit par Claude, hors merge, datée de sa date d'auteur. */
     public List<Occasion> occasions(List<CommitDuDepot> commits) {
         return commits.stream().filter(commit -> !commit.merge())

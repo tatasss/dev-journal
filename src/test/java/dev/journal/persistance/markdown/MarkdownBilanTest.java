@@ -4,6 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.domaine.ReglageReset;
 import dev.journal.domaine.conformite.Bilan;
+import dev.journal.domaine.conformite.C1RougeAvantVert;
+import dev.journal.domaine.conformite.C2CommitSurRouge;
+import dev.journal.domaine.conformite.C3FormatDuMessage;
+import dev.journal.domaine.conformite.C4BranchePrincipale;
+import dev.journal.domaine.conformite.C5GitAddGlobal;
+import dev.journal.domaine.conformite.C6EcritureParScript;
+import dev.journal.domaine.conformite.FichiersClasses;
+import dev.journal.domaine.conformite.LancementTests;
+import dev.journal.domaine.conformite.ReglagesDesControles;
 import dev.journal.domaine.conformite.Controle;
 import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.recadrages.LimitesExtrait;
@@ -138,6 +147,42 @@ class MarkdownBilanTest {
         String texte = markdown.mettreEnForme(new Bilan(QUATRE_SEMAINES, occasions));
 
         assertThat(texte).contains("| Période | 1 200 | 0 | 0 | 100 % |", "100 % · 0 / 1 200 |");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : le mode d'emploi définit chaque contrôle avec ses réglages en vigueur, et avertit que C2 compte un build rouge à cause des scénarios")
+    void definitions_avec_reglages() {
+        LancementTests rspec = new LancementTests(List.of("\\brspec\\b"));
+        ReglagesDesControles reglages = new ReglagesDesControles(
+                new C1RougeAvantVert(new FichiersClasses(List.of("_spec\\.rb$"), List.of(".rb")), rspec,
+                        List.of("fix", "docs")),
+                new C2CommitSurRouge(rspec), new C3FormatDuMessage(List.of("feat", "fix"), List.of("feat")),
+                new C4BranchePrincipale(List.of("trunk")), new C5GitAddGlobal(List.of("-A", "-u")),
+                new C6EcritureParScript(List.of("git", "cargo"), List.of("sed -i", "tee")));
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
+                List.of(), Bilan.ECARTS_MAX_PAR_DEFAUT, List.of(), reglages);
+
+        List<String> lignes = markdown.mettreEnForme(bilan).lines().toList();
+
+        int controles = lignes.indexOf("Contrôles :");
+        assertThat(lignes.subList(controles + 1, controles + 7)).containsExactly(
+                "- C1 rouge avant vert — commit de session (hors `fix`, `docs`) qui touche un test et du code"
+                        + " modifiés par Claude : un lancement de tests en échec doit séparer la première"
+                        + " modification du test et celle du code. Tests : `_spec\\.rb$`. Code : `.rb`."
+                        + " Lancements de tests : `\\brspec\\b`. Projets : aucun.",
+                "- C2 pas de commit sur un rouge — commande de commit réussie précédée d'un lancement de tests :"
+                        + " le dernier ne doit pas être en échec. Lancements de tests : `\\brspec\\b`. Un build"
+                        + " rouge à cause des scénarios bout à bout compte comme écart (faux positif accepté)."
+                        + " Projets : aucun.",
+                "- C3 format du message de commit — commit co-écrit par Claude, hors merge : première ligne"
+                        + " « type: résumé », type parmi `feat`, `fix` ; ligne `Refs:` exigée pour `feat`."
+                        + " Projets : aucun.",
+                "- C4 pas de commit sur la branche principale — commande de commit réussie : pas sur `trunk`."
+                        + " Projets : aucun.",
+                "- C5 pas de git add global — commande `git add`, même refusée : sans `-A`, `-u`. Projets : tous.",
+                "- C6 pas de fichier modifié par script — outil d'édition ou d'écriture, ou commande shell qui"
+                        + " écrit un fichier : pas d'écriture par script. Formes : `sed -i`, `tee`. Exemptés :"
+                        + " `git`, `cargo`. Projets : tous.");
     }
 
     @Test

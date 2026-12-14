@@ -30,6 +30,15 @@ public final class FichiersClasses {
         this.extensions = List.copyOf(extensions);
     }
 
+    /** RG-0014 : réglages en vigueur, pour le mode d'emploi. */
+    public List<String> motifsTest() {
+        return motifsTest.stream().map(Pattern::pattern).toList();
+    }
+
+    public List<String> extensions() {
+        return extensions;
+    }
+
     /** Un chemin Windows est ramené à {@code /} avant le classement. */
     public boolean estTest(String chemin) {
         String avecBarres = chemin.replace('\\', '/');

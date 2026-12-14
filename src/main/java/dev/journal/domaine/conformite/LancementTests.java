@@ -22,6 +22,11 @@ public final class LancementTests {
         this.motifs = motifs.stream().map(Pattern::compile).toList();
     }
 
+    /** RG-0014 : réglage en vigueur, pour le mode d'emploi. */
+    public List<String> motifs() {
+        return motifs.stream().map(Pattern::pattern).toList();
+    }
+
     public boolean reconnait(String commande) {
         return CommandeShell.de(commande).segments().stream()
                 .anyMatch(segment -> motifs.stream().anyMatch(motif -> motif.matcher(segment).find()));

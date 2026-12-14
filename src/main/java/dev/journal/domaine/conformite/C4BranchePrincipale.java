@@ -16,6 +16,11 @@ public final class C4BranchePrincipale {
         this.branchesPrincipales = List.copyOf(branchesPrincipales);
     }
 
+    /** RG-0014 : réglage en vigueur, pour le mode d'emploi. */
+    public List<String> branchesPrincipales() {
+        return branchesPrincipales;
+    }
+
     /** Une occasion par commande de commit réussie, sans commit cité. */
     public List<Occasion> occasions(List<Action> actions) {
         return occasions(actions, List.of());

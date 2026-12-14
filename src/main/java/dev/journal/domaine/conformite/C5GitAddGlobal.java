@@ -21,6 +21,11 @@ public final class C5GitAddGlobal {
         this.argumentsGlobaux = List.copyOf(argumentsGlobaux);
     }
 
+    /** RG-0014 : réglage en vigueur, pour le mode d'emploi. */
+    public List<String> argumentsGlobaux() {
+        return argumentsGlobaux;
+    }
+
     /** Une occasion par commande dont le texte actif contient un segment {@code git add}. */
     public List<Occasion> occasions(List<Action> actions) {
         return actions.stream()
