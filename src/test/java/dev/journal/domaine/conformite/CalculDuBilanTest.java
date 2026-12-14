@@ -1,0 +1,109 @@
+package dev.journal.domaine.conformite;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.journal.domaine.Projet;
+import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.JournalSession;
+import dev.journal.domaine.recadrages.Periode;
+import dev.journal.domaine.recadrages.Position;
+import dev.journal.domaine.recadrages.Resultat;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** D-0029 : les règles du bilan, sans port ; les sessions examinées sont construites comme le fait ProduireBilan. */
+class CalculDuBilanTest {
+
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+    private static final Periode PERIODE =
+            Periode.seTerminantLe(LocalDate.of(2026, 12, 13), 4, ReglageReset.PAR_DEFAUT, PARIS);
+
+    private final List<SessionExaminee> sessions = new ArrayList<>();
+
+    private static Instant paris(int mois, int jour, int heure, int minute) {
+        return LocalDateTime.of(2026, mois, jour, heure, minute).atZone(PARIS).toInstant();
+    }
+
+    private static Echange.Prompt prompt(Instant horodatage) {
+        return new Echange.Prompt(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 1), "texte");
+    }
+
+    private static Echange.AppelOutil appel(Instant horodatage, String id, String outil, String cible) {
+        return new Echange.AppelOutil(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 2), id, outil,
+                cible);
+    }
+
+    private static Echange.AppelOutil bash(Instant horodatage, String id, String commande) {
+        return appel(horodatage, id, "Bash", commande);
+    }
+
+    private static Echange.ResultatOutil reussi(Instant horodatage, String idAppel) {
+        return new Echange.ResultatOutil(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 3), idAppel,
+                new Resultat.Reussi());
+    }
+
+    private static Echange.ResultatOutil echec(Instant horodatage, String idAppel) {
+        return new Echange.ResultatOutil(horodatage, Optional.empty(), new Position(Path.of("s.jsonl"), 3), idAppel,
+                new Resultat.EchecCommande(1, Optional.empty()));
+    }
+
+    private static Projet projet(String chemin) {
+        return new Projet(Path.of(chemin));
+    }
+
+    /** Une session examinée de ce projet, sans dépôt lu, la racine étant le répertoire du projet. */
+    private void session(String id, String projet, Echange... echanges) {
+        session(new JournalConformite(new JournalSession(id, Optional.of(Path.of(projet)), List.of(echanges),
+                Set.of(), 0)), Optional.empty());
+    }
+
+    /** Une session examinée, ses commits de session appariés aux commits du dépôt de son projet. */
+    private void session(JournalConformite journal, Optional<List<CommitDuDepot>> depot) {
+        Path repertoire = journal.journal().repertoireLancement().orElseThrow();
+        List<Action> actions = Actions.de(List.of(journal)).de(journal);
+        sessions.add(new SessionExaminee(Optional.of(new Projet(repertoire)),
+                new Ecart.SessionCitee(journal.journal().id(), journal.journal().titreAffiche()), actions,
+                CommitsDeSession.de(actions, depot), Optional.of(repertoire), journal.journal().lignesIgnorees()));
+    }
+
+    private static CalculDuBilan calcul(Map<Controle, Set<Projet>> activations) {
+        return new CalculDuBilan(PERIODE, new Portee(activations, Map.of()), ReglagesDesControles.PAR_DEFAUT,
+                Bilan.ECARTS_MAX_PAR_DEFAUT);
+    }
+
+    private Bilan bilan(CalculDuBilan calcul) {
+        return calcul.bilan(sessions, Map.of(), Optional.empty(), 0);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0006 (D-0029) : C1 reçoit la racine de la copie de travail de la session examinée")
+    void c1_recoit_la_racine() {
+        CommitDuDepot commit = new CommitDuDepot("a1b2c3d", "a1b2c3d", paris(12, 10, 10, 3), paris(12, 10, 10, 3),
+                "feat: a", false, List.of("src/test/ATest.java", "src/main/A.java"));
+        session(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/dev/a")),
+                List.of(prompt(paris(12, 10, 10, 0)),
+                        appel(paris(12, 10, 10, 1), "toolu_1", "Write", "D:/dev/a/src/test/ATest.java"),
+                        reussi(paris(12, 10, 10, 1), "toolu_1"),
+                        appel(paris(12, 10, 10, 2), "toolu_2", "Edit", "D:/dev/a/src/main/A.java"),
+                        reussi(paris(12, 10, 10, 2), "toolu_2"),
+                        bash(paris(12, 10, 10, 3), "toolu_3", "git commit -m x"),
+                        reussi(paris(12, 10, 10, 4), "toolu_3")),
+                Set.of(), 0)), Optional.of(List.of(commit)));
+
+        Bilan bilan = bilan(calcul(Map.of(Controle.C1, Set.of(projet("D:/dev/a")))));
+
+        assertThat(bilan.occasions(Controle.C1)).extracting(occasion -> occasion.ecart().orElseThrow().forme())
+                .containsExactly("aucun lancement entre test et code");
+    }
+}
