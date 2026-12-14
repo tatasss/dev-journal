@@ -150,7 +150,7 @@ pour chaque contrôle, les projets où il s'applique.
 
 ### conformite-RG-0003 — Occasions, écarts et taux de respect
 
-**Statut :** validée
+**Statut :** implémentée
 
 Pour chaque contrôle et chaque semaine de la période, puis sur toute la
 période, le bilan donne le nombre d'occasions, d'écarts et d'occasions
