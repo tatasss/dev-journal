@@ -83,7 +83,7 @@ sessions principales et le `git log`, sans appel à un modèle.
 
 ### conformite-RG-0001 — Période et sessions analysées
 
-**Statut :** validée
+**Statut :** implémentée
 
 Le bilan porte sur une période de plusieurs semaines consécutives, au sens
 de rapportHebdo-RG-0001, comme recadrages-RG-0001 : 4 par défaut, nombre
