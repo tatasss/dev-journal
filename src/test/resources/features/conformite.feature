@@ -72,6 +72,25 @@ Fonctionnalité: Bilan de conformité
       Alors C1 compte 1 occasion sur la période
       Et cette occasion est celle du projet « dev-journal »
 
+    @conformite-RG-0002-CA-01
+    Scénario: L'occasion comptée par un contrôle activé pour un seul projet est bien celle de ce projet
+      Étant donné que C1 est activé pour le projet "D:\dev\claude\dev-journal"
+      Et que "D:\dev\claude\dev-journal" est la racine d'un dépôt git
+      Et que "D:\dev\emploie" est la racine d'un dépôt git
+      Et une session "S1" lancée depuis "D:\dev\claude\dev-journal"
+      Et la session "S1" contient le prompt humain « ajoute la semaine » le mardi 8 décembre 2026 à 10:00
+      Et dans la session "S1", Claude modifie le fichier « src/main/java/Semaine.java »
+      Et dans la session "S1", Claude crée le fichier « src/test/java/SemaineTest.java »
+      Et dans la session "S1", Claude lance la commande « git commit -m "feat: semaine du forfait" », qui crée le commit « feat: semaine du forfait » avec les fichiers « src/test/java/SemaineTest.java » et « src/main/java/Semaine.java »
+      Et une session "S2" lancée depuis "D:\dev\emploie"
+      Et la session "S2" contient le prompt humain « ajoute le formulaire » le mardi 8 décembre 2026 à 11:00
+      Et dans la session "S2", Claude modifie le fichier « src/main/java/Formulaire.java »
+      Et dans la session "S2", Claude crée le fichier « src/test/java/FormulaireTest.java »
+      Et dans la session "S2", Claude lance la commande « git commit -m "feat: formulaire" », qui crée le commit « feat: formulaire » avec les fichiers « src/test/java/FormulaireTest.java » et « src/main/java/Formulaire.java »
+      Quand je lance le bilan de conformité des 4 semaines se terminant le 13 décembre 2026
+      Alors C1 compte 1 occasion et 1 écart
+      Et le bilan liste un écart de C1 pour le projet « dev-journal »
+
     @conformite-RG-0002-CA-02
     Scénario: Sans réglage, l'écriture par script est contrôlée dans tous les projets
       Étant donné une session "S1" lancée depuis "D:\dev\emploie"
