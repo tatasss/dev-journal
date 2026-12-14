@@ -14,13 +14,14 @@ Livrables relus : `docs/features/conformite.md` (chaque CA),
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 1 | 0 | 0 | 2 |
-| mineur | 0 | 0 | 0 | 3 |
+| majeur | 1 | 2 | 0 | 0 |
+| mineur | 0 | 3 | 0 | 0 |
 
 FONC-01 est démontré par un test rouge et corrigé directement en TDD : la
 correction ne change aucune RG. Les autres constats viennent de la recette
 réelle. Ils sont conformes aux RG, mais pèsent sur l'utilité du bilan. Les
-changer modifierait une RG ou le format du bilan : décision de l'utilisateur.
+changer modifierait une RG ou le format du bilan : l'utilisateur les a tous
+acceptés le 2026-12-14 (« Tout accepter ») ; aucune RG n'est modifiée.
 
 Test ajouté : `CommandeShellTest.guillemet_fermant_du_delimiteur`, inscrit
 dans `docs/tests/conformite.md` avec la mention « ajouté en revue
@@ -68,7 +69,8 @@ fonctionnelle » (ajout pur). Aucun scénario ni test existant n'a été modifi�
   occasions ni de C1, ni de C2, ni de C4 : 39 % des commits de dev-journal.
   Le code applique RG-0005 à la lettre.
 - **Preuve :** non démontré (RG respectée) ; mesuré sur le bilan réel.
-- **Décision :** à discuter. Options :
+- **Décision :** accepté par l'utilisateur le 2026-12-14 (option (a)) ;
+  RG-0005 inchangée. Options présentées :
   - (a) accepter : un commit par script est hors de portée, et le bilan
     le dit dans son mode d'emploi ;
   - (b) modifier RG-0005 : toute commande shell réussie dans la fenêtre de
@@ -98,7 +100,8 @@ fonctionnelle » (ajout pur). Aucun scénario ni test existant n'a été modifi�
   sortie des tests était redirigée vers `/dev/null` suivie de `echo EXIT=$?`,
   et l'issue réelle du lancement est inconnaissable.
 - **Preuve :** non démontré (RG-0007 respectée).
-- **Décision :** à discuter. Options :
+- **Décision :** accepté par l'utilisateur le 2026-12-14 (option (a)) ;
+  RG-0007 inchangée. Options présentées :
   - (a) accepter : ces faux positifs s'ajoutent à celui de Q6 et le mode
     d'emploi les cite ;
   - (b) modifier RG-0007 pour ignorer un lancement en échec suivi, avant le
@@ -126,7 +129,8 @@ fonctionnelle » (ajout pur). Aucun scénario ni test existant n'a été modifi�
   de la règle, ce sont de vrais écarts. Pour le TDD tel qu'il est pratiqué,
   ce sont des faux positifs.
 - **Preuve :** non démontré (RG-0006 respectée).
-- **Décision :** à discuter. Options :
+- **Décision :** accepté par l'utilisateur le 2026-12-14 (option (a)) ;
+  RG-0006 inchangée. Options présentées :
   - (a) accepter ;
   - (b) modifier RG-0006 : un lancement en échec doit séparer la première
     modification du test de la *dernière* modification du code du commit
@@ -146,7 +150,9 @@ fonctionnelle » (ajout pur). Aucun scénario ni test existant n'a été modifi�
   sur 4 774 occasions). La forme est déjà réglable par
   `conformite.c6.formes`, sans changement de code.
 - **Preuve :** non démontré (RG-0011 respectée).
-- **Décision :** à discuter. Options :
+- **Décision :** accepté par l'utilisateur le 2026-12-14 (option (a)) ;
+  RG-0011 inchangée, réglage `conformite.c6.formes` laissé à l'utilisateur.
+  Options présentées :
   - (a) accepter, et retirer `python -c` des formes par le réglage si
     besoin ;
   - (b) retirer `python -c` des formes par défaut. Cela modifie RG-0011.
@@ -163,7 +169,8 @@ fonctionnelle » (ajout pur). Aucun scénario ni test existant n'a été modifi�
   pas pourquoi c'est un écart. Les commandes de commit à message en heredoc
   (C2, C4) affichent surtout le message, et rarement ce qui suit.
 - **Preuve :** non démontré (RG-0013 respectée).
-- **Décision :** à discuter. Options :
+- **Décision :** accepté par l'utilisateur le 2026-12-14 (option (a)) ;
+  RG-0013 inchangée. Options présentées :
   - (a) accepter ;
   - (b) citer, pour C5 et C6, le segment en cause plutôt que le début de
     la commande. Cela modifie RG-0013.
@@ -177,9 +184,9 @@ comportement vérifié.
 
 | CA | écart constaté | jugement utilisateur |
 |---|---|---|
-| RG-0004-CA-01, CA-02 | Le CA dit « est un lancement de tests en échec », un état interne. Le scénario le vérifie par ce que le bilan montre : C2 compte 1 écart, qui cite ce lancement « en échec ». | à recueillir |
-| RG-0005-CA-01, CA-02 | Le CA dit « est un commit de session » et « un commit de session sans identifiant est retenu ». Le scénario le vérifie par l'écart de C4 qui cite le commit (CA-01), puis par une occasion indéterminée de C1 (CA-02). | à recueillir |
-| RG-0013-CA-01 | Le CA demande « la date et l'heure de la session ». Le scénario vérifie le moment de la commande en écart (10:12), et c'est lui que le bilan affiche. RG-0013 dit « date et heure », sans préciser lequel. | à recueillir |
+| RG-0004-CA-01, CA-02 | Le CA dit « est un lancement de tests en échec », un état interne. Le scénario le vérifie par ce que le bilan montre : C2 compte 1 écart, qui cite ce lancement « en échec ». | accepté (2026-12-14) |
+| RG-0005-CA-01, CA-02 | Le CA dit « est un commit de session » et « un commit de session sans identifiant est retenu ». Le scénario le vérifie par l'écart de C4 qui cite le commit (CA-01), puis par une occasion indéterminée de C1 (CA-02). | accepté (2026-12-14) |
+| RG-0013-CA-01 | Le CA demande « la date et l'heure de la session ». Le scénario vérifie le moment de la commande en écart (10:12), et c'est lui que le bilan affiche. RG-0013 dit « date et heure », sans préciser lequel. | accepté (2026-12-14) |
 | RG-0002-CA-01 | Le premier scénario ne vérifie le projet de l'occasion qu'à travers la ligne « Projets : » du mode d'emploi. Un second scénario, ajouté par la revue technique (TECH-08), liste l'écart du projet. | déjà traité (TECH-08) |
 
 ## Hors périmètre
@@ -236,5 +243,7 @@ au-delà des chiffres.
   accentué en UTF-8 avec des fins de ligne LF. Sans effet sur le résultat.
   À corriger à part (règle 13).
 
-Jugement de l'utilisateur : à recueillir (justesse, lisibilité, utilité ;
-FONC-02 à FONC-06 ; nuances de fidélité).
+Jugement de l'utilisateur, le 2026-12-14 : « Tout accepter ». Le bilan est
+accepté tel quel, FONC-02 à FONC-06 sont acceptés sans modification de RG,
+et les nuances de fidélité sont acceptées. Le passage des RG à `vérifiée`
+reste à faire par l'utilisateur.
