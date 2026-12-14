@@ -14,7 +14,6 @@ import dev.journal.domaine.Semaine;
 import dev.journal.domaine.conformite.Action;
 import dev.journal.domaine.conformite.Actions;
 import dev.journal.domaine.conformite.Bilan;
-import dev.journal.domaine.conformite.CommandeShell;
 import dev.journal.domaine.conformite.CommitDuDepot;
 import dev.journal.domaine.conformite.CommitsDeSession;
 import dev.journal.domaine.conformite.Controle;
@@ -198,18 +197,8 @@ public final class ProduireBilan {
                 || !portee.appliquee(Controle.C1, projet) && !portee.appliquee(Controle.C4, projet)) {
             return List.of();
         }
-        Optional<List<CommitDuDepot>> commits = commitsDuDepot.computeIfAbsent(projet.get(),
-                leProjet -> historique.commits(leProjet.chemin()));
-        // RG-0016 : sans dépôt, les commandes de commit ne créent pas de commit de session.
-        if (commits.isEmpty()) {
-            return List.of();
-        }
-        List<CommitsDeSession.CommandeDeCommit> commandes = actions.stream()
-                .filter(action -> CommandeShell.de(action.commande().orElse("")).estUnCommit())
-                .map(action -> new CommitsDeSession.CommandeDeCommit(action.appel().id(), action.date(),
-                        action.fin(), action.resultat()))
-                .toList();
-        return CommitsDeSession.apparier(commandes, commits.get());
+        return CommitsDeSession.de(actions, commitsDuDepot.computeIfAbsent(projet.get(),
+                leProjet -> historique.commits(leProjet.chemin())));
     }
 
     /**
