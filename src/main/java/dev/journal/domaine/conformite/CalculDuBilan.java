@@ -36,6 +36,11 @@ public final class CalculDuBilan {
                 .anyMatch(controle -> portee.appliquee(controle, projet));
     }
 
+    /** RG-0006 : la racine de la copie de travail sert à C1, qui y rapporte les chemins modifiés. */
+    public boolean demandeLaRacine(Optional<Projet> projet) {
+        return portee.appliquee(Controle.C1, projet);
+    }
+
     /** Le bilan des sessions examinées ; les commits du dépôt de chaque projet qui en a un. */
     public Bilan bilan(List<SessionExaminee> sessions, Map<Projet, List<CommitDuDepot>> depots,
                        Optional<Instant> plusAncienPrompt, int fichiersIllisibles) {

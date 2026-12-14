@@ -356,6 +356,16 @@ class CalculDuBilanTest {
         assertThat(calcul.demandeLesCommits(Optional.empty())).isFalse();
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 (D-0029) : la racine de la copie de travail n'est demandée que pour un projet où C1 s'applique")
+    void racine_demandee() {
+        CalculDuBilan calcul = calcul(Map.of(Controle.C1, Set.of(projet("D:/dev/a")),
+                Controle.C4, Set.of(projet("D:/dev/b"))));
+
+        assertThat(calcul.demandeLaRacine(Optional.of(projet("D:/dev/a")))).isTrue();
+        assertThat(calcul.demandeLaRacine(Optional.of(projet("D:/dev/b")))).isFalse();
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }
