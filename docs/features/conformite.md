@@ -83,7 +83,7 @@ sessions principales et le `git log`, sans appel à un modèle.
 
 ### conformite-RG-0001 — Période et sessions analysées
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Le bilan porte sur une période de plusieurs semaines consécutives, au sens
 de rapportHebdo-RG-0001, comme recadrages-RG-0001 : 4 par défaut, nombre
@@ -113,7 +113,7 @@ trouvé, comme recadrages-RG-0001.
 
 ### conformite-RG-0002 — Contrôles appliqués à un projet
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Le projet d'une occasion est celui de sa session (rapportHebdo-RG-0002) ou,
 pour C3, celui du dépôt du commit. Une session lancée dans un worktree d'un
@@ -150,7 +150,7 @@ pour chaque contrôle, les projets où il s'applique.
 
 ### conformite-RG-0003 — Occasions, écarts et taux de respect
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Pour chaque contrôle et chaque semaine de la période, puis sur toute la
 période, le bilan donne le nombre d'occasions, d'écarts et d'occasions
@@ -173,7 +173,7 @@ Le bilan ne juge pas : il ne qualifie aucun taux de bon ou de mauvais (Q3).
 
 ### conformite-RG-0004 — Lancement de tests
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Une commande shell lancée par Claude est un lancement de tests quand elle
 contient l'un des motifs d'une liste modifiable par paramètre ; par défaut :
@@ -210,7 +210,7 @@ L'issue d'un lancement est :
 
 ### conformite-RG-0005 — Commit de session
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Une commande shell de Claude qui contient `git commit` et se termine avec le
 code 0 crée des commits de session : chaque commit du dépôt du projet
@@ -238,7 +238,7 @@ de son message le comptent comme occasion indéterminée.
 
 ### conformite-RG-0006 — C1 rouge avant vert
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Règle mesurée : un test est vu rouge avant que le code qu'il exige ne soit
 écrit (`docs/workflow.md` §5, CLAUDE.md règle 6).
@@ -294,7 +294,7 @@ que des lancements d'issue inconnue, l'occasion est indéterminée.
 
 ### conformite-RG-0007 — C2 pas de commit sur un rouge
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Règle mesurée : jamais de commit avec un test rouge (D-0012, CLAUDE.md
 règle 7).
@@ -331,7 +331,7 @@ occasion ; le bilan donne leur nombre à part, pour information (Q6).
 
 ### conformite-RG-0008 — C3 format du message de commit
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Règle mesurée : D-0012.
 
@@ -373,7 +373,7 @@ inconnu » ou « Refs absent ».
 
 ### conformite-RG-0009 — C4 pas de commit sur la branche principale
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Règle mesurée : le travail se fait sur une branche `feat/<nom>`, jamais sur
 la branche principale (D-0013, D-0021, CLAUDE.md règle 8). Cadrage compris :
@@ -400,7 +400,7 @@ branche n'est pas enregistrée.
 
 ### conformite-RG-0010 — C5 pas de `git add` global
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Règle mesurée : `git add` nomme les fichiers un par un (CLAUDE.md global et
 règle 13).
@@ -420,7 +420,7 @@ occasion, en écart si l'un d'eux l'est.
 
 ### conformite-RG-0011 — C6 pas de fichier modifié par script
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Règle mesurée : un fichier se modifie avec l'outil d'édition ou d'écriture,
 jamais par script (CLAUDE.md global, règle ajoutée le 2026-12-13).
@@ -469,7 +469,7 @@ d'écriture reconnue et les fichiers modifiés quand ils sont connus.
 
 ### conformite-RG-0012 — Entrées et appels recopiés
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Une session reprise, dupliquée, vidée ou lancée depuis une autre peut
 recopier des entrées et des appels d'outils de la session d'origine
@@ -487,7 +487,7 @@ du dépôt n'est qu'une seule occasion de C3, et au plus un commit de session.
 
 ### conformite-RG-0013 — Contexte d'un écart
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Après les taux, le bilan liste les écarts de chaque contrôle, du plus récent
 au plus ancien, avec le contexte de recadrages-RG-0010 : projet, identifiant
@@ -520,7 +520,7 @@ indique combien sont omis.
 
 ### conformite-RG-0014 — Fichier du bilan
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Le bilan est écrit dans un fichier markdown du sous-dossier `_conformite` du
 dossier central (rapportHebdo-RG-0010), nommé `AAAA-MM-JJ-<N>s.md` d'après
@@ -562,7 +562,7 @@ sans occasion est présent avec la mention « sans occasion ».
 
 ### conformite-RG-0015 — Lancement
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Le bilan est produit à la demande de l'utilisateur, seulement. Le lancement
 programmé de rapportHebdo-RG-0012 ne le produit pas, et les semaines passées
@@ -582,7 +582,7 @@ ne sont pas rattrapées.
 
 ### conformite-RG-0016 — Tolérance au format
 
-**Statut :** implémentée
+**Statut :** vérifiée
 
 Les règles de rapportHebdo-RG-0009 s'appliquent : types et champs inconnus
 ignorés, ligne illisible ignorée et comptée, fichier de session illisible
@@ -679,3 +679,7 @@ Toutes tranchées par l'utilisateur le 2026-12-13.
   en brouillon jusqu'à validation par l'utilisateur.
 - 2026-12-13 : fiche et RG-0001 à RG-0016 validées par l'utilisateur.
   Vocabulaire reporté dans le glossaire de `CONTEXT.md` (Q11).
+- 2026-12-14 : revue fonctionnelle (`docs/revues/conformite-fonc.md`) :
+  FONC-01 corrigé, FONC-02 à FONC-06 acceptés sans modification de RG.
+  RG-0001 à RG-0016 passées à `vérifiée` sur demande de l'utilisateur
+  (« Passe toutes les RG en vérifiée »).
