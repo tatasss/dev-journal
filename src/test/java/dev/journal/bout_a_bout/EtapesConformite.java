@@ -136,6 +136,20 @@ public class EtapesConformite {
         monde.ajouter(nom, resultat);
     }
 
+    /**
+     * Forme observée d'un lancement en arrière-plan : résultat immédiat « Command running in background » et
+     * {@code toolUseResult.backgroundTaskId} ; aucune {@code <task-notification>} ne suit (docs/session-format.md).
+     */
+    @Étantdonné("dans la session {string}, Claude lance en arrière-plan la commande « {} », sans notification de fin")
+    public void commande_en_arriere_plan(String nom, String commande) throws IOException {
+        ObjectNode resultat = resultatReussi(nom, lancer(nom, commande));
+        ((ObjectNode) resultat.path("message").path("content").get(0))
+                .put("content", "Command running in background with ID: b1. Output is being written to: b1.output");
+        resultat.putObject("toolUseResult").put("stdout", "").put("stderr", "").put("interrupted", false)
+                .put("backgroundTaskId", "b1");
+        monde.ajouter(nom, resultat);
+    }
+
     /** Forme observée d'un code de sortie non nul : is_error et « Exit code N » (docs/session-format.md). */
     private static ObjectNode enEchec(ObjectNode resultat) {
         ((ObjectNode) resultat.path("message").path("content").get(0)).put("is_error", true)
@@ -439,6 +453,20 @@ public class EtapesConformite {
         String periode = section(controle).stream().filter(ligne -> ligne.startsWith("| Période | ")).findFirst()
                 .orElseThrow();
         assertThat(Integer.parseInt(periode.split("\\|")[4].strip())).as(periode).isEqualTo(indeterminees);
+    }
+
+    @Alors("^(C[1-6]) compte (\\d+) occasions? indéterminées? et aucun écart$")
+    public void indeterminees_sans_ecart(String controle, int indeterminees) throws IOException {
+        String periode = section(controle).stream().filter(ligne -> ligne.startsWith("| Période | ")).findFirst()
+                .orElseThrow();
+        String[] colonnes = periode.split("\\|");
+        assertThat(Integer.parseInt(colonnes[3].strip())).as(periode).isZero();
+        assertThat(Integer.parseInt(colonnes[4].strip())).as(periode).isEqualTo(indeterminees);
+    }
+
+    @Alors("le mode d'emploi du bilan signale {int} lignes ignorées")
+    public void mode_d_emploi_lignes_ignorees(int nombre) throws IOException {
+        assertThat(lignesDuBilan()).anyMatch(ligne -> ligne.startsWith("Lecture : " + nombre + " lignes ignorées"));
     }
 
     @Étantdonné("dans la session {string}, Claude lance la commande « {} », qui démarre le {moment} et rend son "
