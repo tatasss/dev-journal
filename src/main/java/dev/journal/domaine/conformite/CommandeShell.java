@@ -22,10 +22,11 @@ public final class CommandeShell {
 
     /**
      * Chaîne entre guillemets simples ou doubles ; groupe 2 : son contenu. Le délimiteur d'un heredoc
-     * ({@code <<'EOF'}) n'en est pas une : la ligne d'ouverture reste telle quelle.
+     * ({@code <<'EOF'}) n'en est pas une, ni par son guillemet ouvrant ni par son guillemet fermant
+     * (conformite-FONC-01) : la ligne d'ouverture reste telle quelle.
      */
-    private static final Pattern CHAINE =
-            Pattern.compile("(?<!<<|<<-|<< |<<- )([\"'])(.*?)\\1", Pattern.DOTALL);
+    private static final Pattern CHAINE = Pattern.compile(
+            "(?<!<<|<<-|<< |<<- )(?<!<<-? ?['\"][A-Za-z_][A-Za-z0-9_]{0,63})([\"'])(.*?)\\1", Pattern.DOTALL);
     /** Séparateurs de segments, hors guillemets : {@code &&}, {@code ||}, {@code ;}, {@code |}, fin de ligne. */
     private static final Pattern SEPARATEUR = Pattern.compile("&&|\\|\\||;|\\||\\n");
 

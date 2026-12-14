@@ -156,6 +156,7 @@ Texte actif (`CommandeShell`) :
 - une chaîne entre guillemets qui contient un blanc est vidée ; une chaîne sans blanc garde son contenu sans guillemets
 - les segments sont coupés sur `&&`, `||`, `;`, `|` et fin de ligne, pas à l'intérieur des guillemets
 - une here-string bash `<<<` n'est pas un heredoc : rien n'est retiré après elle — *ajouté en revue technique (conformite-TECH-05)*
+- le guillemet fermant du délimiteur d'un heredoc (`<<'EOF'`, `<<"EOF"`) n'ouvre pas une chaîne : les commandes qui suivent le heredoc restent actives — *ajouté en revue fonctionnelle (conformite-FONC-01)*
 
 Reconnaissance (`LancementTests`, motifs par défaut) :
 

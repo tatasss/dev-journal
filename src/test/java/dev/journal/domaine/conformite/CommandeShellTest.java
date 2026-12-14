@@ -28,6 +28,16 @@ class CommandeShellTest {
                 .containsExactly("grep x <<< mot", "git add -A");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"<<'EOF'", "<<\"EOF\""})
+    @DisplayName("conformite-FONC-01 : le guillemet fermant du délimiteur d'un heredoc n'ouvre pas une chaîne ; les commandes qui suivent restent actives")
+    void guillemet_fermant_du_delimiteur(String ouverture) {
+        String commande = "python - " + ouverture + "\nprint(1)\nEOF\n./mvnw -q test | tr -d '\\000' | tail -5";
+
+        assertThat(CommandeShell.de(commande).segments())
+                .containsExactly("python - " + ouverture, "./mvnw -q test", "tr -d \\000", "tail -5");
+    }
+
     @Test
     @DisplayName("conformite-RG-0004 : un heredoc dont le délimiteur ne revient jamais retire tout ce qui suit")
     void heredoc_jamais_ferme() {
