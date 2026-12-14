@@ -22,6 +22,7 @@ import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
 import dev.journal.domaine.conformite.Occasion;
 import dev.journal.domaine.conformite.Portee;
+import dev.journal.domaine.conformite.ReglagesDesControles;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
 import java.nio.file.Path;
@@ -164,7 +165,9 @@ public final class ProduireBilan {
         // RG-0016 : lignes ignorées des sessions analysées seulement ; fichiers illisibles, tous confondus.
         return new Bilan(periode, sessions.journaux().size(), sessions.projets().size(), sessions.plusAncienPrompt(),
                 sessions.journaux().stream().mapToInt(JournalSession::lignesIgnorees).sum(),
-                lecture.fichiersIllisibles(), portee, occasions, reglages.ecartsMax(), commitsSansLancement);
+                lecture.fichiersIllisibles(), portee, occasions, reglages.ecartsMax(), commitsSansLancement,
+                new ReglagesDesControles(reglages.c1(), reglages.c2(), reglages.c3(), reglages.c4(), reglages.c5(),
+                        reglages.c6()));
     }
 
     /**

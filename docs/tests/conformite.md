@@ -79,6 +79,7 @@ Bilan (`Bilan`) et mise en forme (`MarkdownBilan`) :
 - le mode d'emploi donne la période, les sessions et projets analysés, le plus ancien prompt, les lignes ignorées, les fichiers illisibles et le nombre de masquages
 - le mode d'emploi définit chaque contrôle avec ses réglages en vigueur (ceux de la configuration, pas les défauts) et les projets où il s'applique, « tous » pour C5 et C6 sans exclusion, « aucun » pour un contrôle activé nulle part
 - le bilan reçoit la portée réglée, pour le mode d'emploi (`ProduireBilan`, ajouté en route)
+- le bilan reçoit les réglages des contrôles, pour le mode d'emploi (`ProduireBilan`) — *ajouté en route*
 - le mode d'emploi avertit que la détection est mécanique, et que C2 compte un build rouge à cause des scénarios
 - le mode d'emploi explique la lecture d'une case du tableau
 - le tableau a une ligne par contrôle, de C1 à C6, une colonne par semaine dans l'ordre chronologique et une colonne période

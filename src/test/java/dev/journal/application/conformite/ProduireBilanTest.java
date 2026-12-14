@@ -30,6 +30,7 @@ import dev.journal.domaine.conformite.Ecart;
 import dev.journal.domaine.conformite.JournalConformite;
 import dev.journal.domaine.conformite.DetailAppel;
 import dev.journal.domaine.conformite.Occasion;
+import dev.journal.domaine.conformite.ReglagesDesControles;
 import dev.journal.domaine.conformite.Verdict;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
@@ -497,6 +498,24 @@ class ProduireBilanTest {
 
         assertThat(miseEnForme.recu.portee().activations())
                 .isEqualTo(Map.of(Controle.C1, Set.of(new Projet(Path.of("D:/dev/claude/dev-journal")))));
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0014 : le bilan reçoit les réglages des contrôles, pour le mode d'emploi (ajouté en route)")
+    void reglages_transmis_au_bilan() {
+        C1RougeAvantVert c1 = new C1RougeAvantVert(FichiersClasses.PAR_DEFAUT, LancementTests.PAR_DEFAUT, List.of());
+        C2CommitSurRouge c2 = new C2CommitSurRouge(new LancementTests(List.of("rspec")));
+        C3FormatDuMessage c3 = new C3FormatDuMessage(List.of("feat"), List.of());
+        C4BranchePrincipale c4 = new C4BranchePrincipale(List.of("trunk"));
+        C5GitAddGlobal c5 = new C5GitAddGlobal(List.of("-u"));
+        C6EcritureParScript c6 = new C6EcritureParScript(List.of("cargo"));
+        ProduireBilan regle = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(), Map.of(), 20, c5, c6, c4, c3, c1, c2));
+
+        regle.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.reglages()).isEqualTo(new ReglagesDesControles(c1, c2, c3, c4, c5, c6));
     }
 
     @Test
