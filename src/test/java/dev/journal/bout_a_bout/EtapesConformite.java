@@ -483,6 +483,23 @@ public class EtapesConformite {
     public void occasions_de_la_periode(String controle, int occasions) throws IOException {
         assertThat(section(controle)).as("section " + controle)
                 .anyMatch(ligne -> ligne.startsWith("| Période | " + occasions + " | "));
+        dernierControle = controle;
+    }
+
+    /**
+     * Le bilan ne liste pas les occasions respectées : l'occasion comptée est celle du projet quand le mode d'emploi
+     * dit que le contrôle ne s'applique qu'à lui.
+     */
+    @Alors("cette occasion est celle du projet « {} »")
+    public void occasion_du_projet(String projet) throws IOException {
+        assertThat(lignesDuBilan()).anyMatch(ligne -> ligne.startsWith("- " + dernierControle + " ")
+                && ligne.endsWith(". Projets : " + projet + "."));
+    }
+
+    @Alors("^le bilan liste un écart de (C[1-6]) pour le projet « (.+) »$")
+    public void ecart_du_projet(String controle, String projet) throws IOException {
+        assertThat(lignesDEcart(controle)).as("écarts de " + controle)
+                .anyMatch(ligne -> ligne.matches("- [^·]+ · " + Pattern.quote(projet) + " · .*"));
     }
 
     @Alors("le mode d'emploi du bilan indique {int} session(s) et {int} projet(s) analysés")
