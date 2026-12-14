@@ -464,6 +464,12 @@ public class EtapesConformite {
         assertThat(Integer.parseInt(colonnes[4].strip())).as(periode).isEqualTo(indeterminees);
     }
 
+    @Alors("cet écart est rattaché à la session {string}")
+    public void ecart_rattache_a_la_session(String nom) throws IOException {
+        assertThat(lignesDEcart(dernierControle)).as("écarts de " + dernierControle).singleElement()
+                .satisfies(ligne -> assertThat(ligne).contains(" (`" + monde.idDe(nom) + "`) · "));
+    }
+
     @Alors("le mode d'emploi du bilan signale {int} lignes ignorées")
     public void mode_d_emploi_lignes_ignorees(int nombre) throws IOException {
         assertThat(lignesDuBilan()).anyMatch(ligne -> ligne.startsWith("Lecture : " + nombre + " lignes ignorées"));
