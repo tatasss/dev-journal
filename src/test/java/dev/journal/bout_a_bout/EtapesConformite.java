@@ -88,6 +88,15 @@ public class EtapesConformite {
                 StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
+    @Étantdonné("^(C[1-6]) est activé pour les projets \"([^\"]*)\" et \"([^\"]*)\"$")
+    public void controle_active_pour_deux(String controle, String premier, String second) throws IOException {
+        Files.createDirectories(monde.dossierCentral());
+        Files.writeString(monde.dossierCentral().resolve("config.properties"), "conformite." + controle
+                        + ".projets=" + monde.transposer(premier).toString().replace('\\', '/') + ","
+                        + monde.transposer(second).toString().replace('\\', '/') + "\n",
+                StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    }
+
     @Étantdonné("la session {string} est sur la branche {string}")
     public void session_sur_la_branche(String nom, String branche) {
         branches.put(nom, branche);
@@ -462,6 +471,25 @@ public class EtapesConformite {
         String[] colonnes = periode.split("\\|");
         assertThat(Integer.parseInt(colonnes[3].strip())).as(periode).isZero();
         assertThat(Integer.parseInt(colonnes[4].strip())).as(periode).isEqualTo(indeterminees);
+    }
+
+    @Alors("{word} compte {int} occasion(s) pour la semaine se terminant le {date}")
+    public void occasions_de_la_semaine(String controle, int occasions, LocalDate fin) throws IOException {
+        assertThat(section(controle)).as("section " + controle)
+                .anyMatch(ligne -> ligne.startsWith("| au " + fin + " | " + occasions + " | "));
+    }
+
+    @Alors("^(C[1-6]) compte (\\d+) occasions? sur la période$")
+    public void occasions_de_la_periode(String controle, int occasions) throws IOException {
+        assertThat(section(controle)).as("section " + controle)
+                .anyMatch(ligne -> ligne.startsWith("| Période | " + occasions + " | "));
+    }
+
+    @Alors("le mode d'emploi du bilan indique {int} session(s) et {int} projet(s) analysés")
+    public void sessions_et_projets_analyses(int sessions, int projets) throws IOException {
+        assertThat(lignesDuBilan()).anyMatch(ligne -> ligne.startsWith("Période : du ")
+                && ligne.endsWith(". " + sessions + " session" + (sessions > 1 ? "s" : "") + ", " + projets
+                        + " projet" + (projets > 1 ? "s" : "") + "."));
     }
 
     @Alors("cet écart est rattaché à la session {string}")
