@@ -11,8 +11,11 @@ import java.util.regex.Pattern;
  */
 public final class CommandeShell {
 
-    /** {@code <<MOT}, {@code <<'MOT'}, {@code <<"MOT"}, {@code <<-MOT} ; groupe 1 : le tiret, groupe 2 : le mot. */
-    private static final Pattern HEREDOC = Pattern.compile("<<(-?)\\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?");
+    /**
+     * {@code <<MOT}, {@code <<'MOT'}, {@code <<"MOT"}, {@code <<-MOT} ; groupe 1 : le tiret, groupe 2 : le mot. Une
+     * here-string bash ({@code <<<}) n'en est pas un (conformite-TECH-05).
+     */
+    private static final Pattern HEREDOC = Pattern.compile("(?<!<)<<(?!<)(-?)\\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?");
 
     /** Here-string PowerShell : {@code @'} en fin de ligne jusqu'à {@code '@} en début de ligne (ou {@code @"…"@}). */
     private static final Pattern HERE_STRING = Pattern.compile("@(['\"])\\n.*?\\n\\1@", Pattern.DOTALL);

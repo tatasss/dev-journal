@@ -22,6 +22,13 @@ class CommandeShellTest {
     }
 
     @Test
+    @DisplayName("conformite-TECH-05 : une here-string bash <<< n'est pas un heredoc : rien n'est retiré après elle")
+    void here_string_bash() {
+        assertThat(CommandeShell.de("grep x <<< mot\ngit add -A").segments())
+                .containsExactly("grep x <<< mot", "git add -A");
+    }
+
+    @Test
     @DisplayName("conformite-RG-0004 : un heredoc dont le délimiteur ne revient jamais retire tout ce qui suit")
     void heredoc_jamais_ferme() {
         assertThat(CommandeShell.de("cat > a.md <<'EOF'\nmvnw test\ngit add -A").texteActif())
