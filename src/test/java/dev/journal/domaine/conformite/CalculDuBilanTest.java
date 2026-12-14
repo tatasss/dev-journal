@@ -332,6 +332,17 @@ class CalculDuBilanTest {
         assertThat(bilan.occasions(Controle.C3)).extracting(Occasion::verdict).containsExactly(Verdict.RESPECT);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0016 (D-0029) : les lignes ignorées sont la somme de celles des sessions examinées")
+    void lignes_ignorees_des_sessions_examinees() {
+        session(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/dev/a")),
+                List.of(prompt(paris(12, 10, 10, 0))), Set.of(), 2)), Optional.empty());
+        session(new JournalConformite(new JournalSession("S2", Optional.of(Path.of("D:/dev/b")),
+                List.of(prompt(paris(12, 10, 11, 0))), Set.of(), 3)), Optional.empty());
+
+        assertThat(bilan(calcul(Map.of())).lignesIgnorees()).isEqualTo(5);
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }

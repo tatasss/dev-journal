@@ -45,8 +45,10 @@ public final class CalculDuBilan {
             }
         }
         occasions.addAll(occasionsDeC3(sessions, depots));
-        return new Bilan(periode, 0, 0, Optional.empty(), 0, 0, portee, occasions, ecartsMax, commitsSansLancement,
-                controles);
+        // RG-0016 : lignes ignorées des sessions analysées seulement.
+        return new Bilan(periode, 0, 0, Optional.empty(),
+                sessions.stream().mapToInt(SessionExaminee::lignesIgnorees).sum(), 0, portee, occasions, ecartsMax,
+                commitsSansLancement, controles);
     }
 
     /**
