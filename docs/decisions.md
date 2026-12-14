@@ -502,7 +502,7 @@ configuration (~150 lignes en double, deux tolérances qui divergeraient).
 
 ## D-0029 — conformite : le calcul du bilan passe dans le domaine
 
-**Statut :** proposée
+**Statut :** retenue
 
 Contexte : constat conformite-TECH-13. `ProduireBilan` (application)
 orchestre les ports, mais applique aussi des règles métier qui n'en

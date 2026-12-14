@@ -1,6 +1,6 @@
 # conformite — tests unitaires
 
-**Statut :** validée
+**Statut :** brouillon (section D-0029 à valider)
 
 Fiche : [features/conformite.md](../features/conformite.md) ·
 cadrage technique : [tech/conformite.md](../tech/conformite.md)
@@ -405,3 +405,70 @@ Occasion et verdict (`C1RougeAvantVert`) :
 - un écart de C3 n'a pas de session : projet, date d'auteur, commit
 - la commande, le message et le titre sont masqués puis tronqués selon les réglages de recadrages ; le nombre de masquages compte dans le mode d'emploi
 - une commande de plusieurs lignes reste sur une ligne, sauts remplacés par « ⏎ »
+
+## D-0029 — Calcul du bilan dans le domaine (conformite-TECH-13)
+
+Refactor sans changement de comportement : aucune RG, aucun scénario ni
+aucun test de contrôle (C1 à C6) ne change. Ce qui change, c'est la classe
+qui porte certains tests de `ProduireBilan` : ce que chacun vérifie reste
+le même, seule sa construction change (une `SessionExaminee` au lieu de
+faux ports). Les lignes des sections ci-dessus qui citent `ProduireBilan`
+prendront la classe d'arrivée quand leur test sera déplacé.
+
+### Restent dans `ProduireBilanTest` (14) : horloge, ports, transmission
+
+| Test | Pourquoi il reste |
+|---|---|
+| `derniere_semaine_complete` | horloge |
+| `date_ramenee_a_la_fin_de_sa_semaine` | date désignée, réglage de reset |
+| `fichier_rendu_sans_semaine_designee` | écriture (`DepotReleves`) |
+| `conservation` | conservation (choix commun au projet, D-0029) |
+| `bilan_produit_garde_et_non_supprimes` | conservation |
+| `supprimes_et_non_supprimes` | conservation |
+| `projet_regle_ramene_a_sa_racine` | portée résolue par `RattachementProjet` |
+| `chiffres_du_mode_d_emploi` | sessions, projets, plus ancien prompt (`SessionsDeLaPeriode`) et fichiers illisibles (`SourceConformite`) ; le calcul des lignes ignorées en sort, voir plus bas |
+| `commit_de_session_cite_par_c4` | commits lus par `HistoriqueCommits` et appariés pour la session |
+| `projet_sans_depot` | réponse « pas de dépôt » de `HistoriqueCommits` |
+| `occasions_de_c1` | racine de la copie de travail lue par `HistoriqueCommits` |
+| `portee_transmise_au_bilan` | portée résolue, transmise |
+| `reglages_transmis_au_bilan` | réglages transmis |
+| `limite_d_ecarts_transmise_au_bilan` | limite transmise |
+
+### Passent dans `CalculDuBilanTest` (15) : règles du bilan
+
+| Test (`ProduireBilanTest`) | RG |
+|---|---|
+| `occasion_hors_periode` | RG-0001 |
+| `semaine_d_une_occasion` | RG-0001 |
+| `commits_sans_lancement_hors_portee` | RG-0007 |
+| `c3_hors_portee` | RG-0008 |
+| `occasions_de_c2` | RG-0007 |
+| `occasions_de_c3` | RG-0008 |
+| `types_c3_regles` | RG-0008 |
+| `meme_depot_deux_projets` | RG-0012 |
+| `listes_c1_reglees` | RG-0006 |
+| `motifs_de_tests_regles` | RG-0004 |
+| `branches_c4_reglees` | RG-0009 |
+| `ecart_situe_dans_sa_session` | RG-0013 |
+| `occasions_de_c6` | RG-0011 |
+| `programmes_exemptes_c6_regles` | RG-0011 |
+| `arguments_c5_regles` | RG-0010 |
+
+### Passe dans `CommitsDeSessionTest` (1)
+
+| Test (`ProduireBilanTest`) | RG |
+|---|---|
+| `occasions_de_c4_sans_depot`, devenu « sans dépôt, les commandes de commit ne donnent aucun commit de session ». L'occasion de C4 sans commit de session est déjà testée dans `C4BranchePrincipaleTest`. | RG-0016, RG-0009 |
+
+### Tests nouveaux (3)
+
+- `CommitsDeSession.de` : seules les commandes de commit (`estUnCommit`)
+  sont appariées aux commits du dépôt (RG-0005).
+- `CalculDuBilan` : les lignes ignorées sont la somme de celles des sessions
+  examinées seulement (RG-0016). Cette part sort de
+  `chiffres_du_mode_d_emploi`.
+- `CalculDuBilan` : C1 reçoit la racine de la copie de travail de la session
+  examinée (RG-0006).
+
+Total : 30 tests avant, 30 après (14 + 15 + 1), plus 3 nouveaux. Aucun test
+n'est retiré.

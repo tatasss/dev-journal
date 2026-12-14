@@ -1,9 +1,8 @@
 # conformite — Cadrage technique
 
-**Statut :** validée
+**Statut :** brouillon (D-0029 à reporter, revalidation demandée)
 **Fiche fonctionnelle :** [features/conformite.md](../features/conformite.md) (validée)
-**Décisions appliquées :** D-0001 à D-0027 ([decisions.md](../decisions.md)) ;
-D-0028 proposée.
+**Décisions appliquées :** D-0001 à D-0029 ([decisions.md](../decisions.md)).
 
 Porte aussi rapportHebdo-RG-0002 complétée (session en worktree rattachée au
 dépôt principal, conformite Q4), réimplémentée sur `feat/conformite`.
@@ -37,7 +36,10 @@ domaine/conformite/     pur, aucune I/O
   Actions                              journal → actions datées et positionnées, appels dédoublonnés (RG-0012)
   LancementTests, Issue                reconnaissance et issue (RG-0004)
   CommitDuDepot                        commit git : hash, dates, message, fichiers, merge
-  CommitsDeSession                     commandes de commit ↔ commits du dépôt (RG-0005, RG-0012)
+  CommitsDeSession                     commandes de commit ↔ commits du dépôt ; sans dépôt, aucun (RG-0005, RG-0012, RG-0016)
+  SessionExaminee                      projet, session citée, actions, commits de session, racine (D-0029)
+  CalculDuBilan                        sessions examinées + commits des dépôts → Bilan : catalogue des contrôles,
+                                       portée et période, C3 dédoublonné, contexte des écarts (D-0029)
   FichiersClasses                      fichier de test, fichier de code (RG-0006)
   Controle                             code C1…C6, nom, portée par défaut
   Portee                               contrôles appliqués à un projet (RG-0002)
@@ -46,7 +48,7 @@ domaine/conformite/     pur, aucune I/O
   Taux                                 comptes et taux d'une case (RG-0003)
   Bilan                                contenu calculé, indépendant du format (RG-0013, RG-0014)
 application/conformite/
-  ProduireBilan                        période, sessions, actions, commits, contrôles, bilan, conservation
+  ProduireBilan                        lecture, ports git, sessions examinées, appel de CalculDuBilan, écriture, conservation
   SessionsDeLaPeriode                  sessions analysées et leur projet (RG-0001, RG-0002)
   ReglagesConformite                   paramètres (portées, motifs, listes, limite d'écarts)
   BilanProduit                         fichier, anciens supprimés, non supprimés
@@ -399,8 +401,9 @@ suivante) ; une barre oblique inverse d'une expression est doublée
 
 - TDD sur `domaine.conformite` (un test par forme de chaque contrôle,
   `CommandeShell` sur des commandes réelles anonymisées : heredoc, here-string,
-  guillemets, tubes, PowerShell) et sur `ProduireBilan`, ports simulés en
-  mémoire, horloge injectée (D-0009).
+  guillemets, tubes, PowerShell) ; règles du bilan sur `CalculDuBilan`,
+  sans port (D-0029) ; `ProduireBilan` pour l'horloge, les ports et la
+  conservation, ports simulés en mémoire, horloge injectée (D-0009).
 - `LectureDetails` / `JsonlSourceConformite` sur des JSONL synthétiques :
   `hiddenRunFailure`, `bashEditDiff`, `backgroundTaskId`, notifications
   `completed`/`failed`/`killed`, `gitBranch` absent, appel recopié. Jamais de
