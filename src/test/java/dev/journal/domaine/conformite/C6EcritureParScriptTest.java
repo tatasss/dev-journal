@@ -150,6 +150,20 @@ class C6EcritureParScriptTest {
                 .isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"sed -n 1,5p docs/x.md", "sed s/a/b/ docs/x.md", "perl -ne print docs/x.md"})
+    @DisplayName("conformite-RG-0011 : sed ou perl sans -i ni --in-place n'écrit pas de fichier (ajouté en revue technique, conformite-TECH-06)")
+    void sed_et_perl_sans_en_place(String commande) {
+        assertThat(C6EcritureParScript.PAR_DEFAUT.occasions(List.of(shell(commande, DetailAppel.AUCUN)))).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"python3 <<'EOF'\nopen('a').write('b')\nEOF", "cat s.py | python -u"})
+    @DisplayName("conformite-RG-0011 : python sans argument -, lisant un heredoc ou un tube, avec ou sans option : python sur l'entrée standard (ajouté en revue technique, conformite-TECH-06)")
+    void python_sans_tiret(String commande) {
+        assertThat(ecartDe(commande).forme()).isEqualTo("python sur l'entrée standard");
+    }
+
     @Test
     @DisplayName("conformite-RG-0011 : une commande refusée avec une forme d'écriture est une occasion")
     void commande_refusee() {

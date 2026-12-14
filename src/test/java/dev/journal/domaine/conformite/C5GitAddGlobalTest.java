@@ -43,6 +43,17 @@ class C5GitAddGlobalTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0010 : un appel shell sans commande lue n'est pas une occasion (ajouté en revue technique, conformite-TECH-06)")
+    void appel_shell_sans_commande() {
+        Instant moment = Instant.parse("2026-12-10T09:00:00Z");
+        Action sansCommande = new Action("S1", new Echange.AppelOutil(moment, Optional.empty(),
+                new Position(Path.of("s.jsonl"), 3), "toolu_1", "Bash", Optional.empty()),
+                Optional.of(new Resultat.Reussi()), Optional.of(moment.plusSeconds(1)), DetailAppel.AUCUN);
+
+        assertThat(C5GitAddGlobal.PAR_DEFAUT.occasions(List.of(sansCommande))).isEmpty();
+    }
+
+    @Test
     @DisplayName("conformite-RG-0010 : git add x && git add -A est une seule occasion, en écart")
     void deux_git_add() {
         assertThat(verdicts("git add x && git add -A")).containsExactly(Verdict.ECART);

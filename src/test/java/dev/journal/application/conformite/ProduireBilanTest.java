@@ -125,6 +125,47 @@ class ProduireBilanTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0014 : sans semaine désignée, le résultat rend le fichier du bilan produit (ajouté en revue technique, conformite-TECH-06)")
+    void fichier_rendu_sans_semaine_designee() {
+        assertThat(produireBilan.produire(QUATRE).fichier()).isEqualTo(Path.of("2026-12-13-4s.md"));
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0007 : une commande de commit sans lancement n'est pas comptée là où C2 ne s'applique pas (ajouté en revue technique, conformite-TECH-06)")
+    void commits_sans_lancement_hors_portee() {
+        journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 1), "toolu_1", "git commit -m x"), reussi(paris(12, 10, 10, 2), "toolu_1"));
+
+        produireBilan.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.commitsSansLancement()).isZero();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0008 : un projet analysé où C3 n'est pas activé n'a aucune occasion de C3 (ajouté en revue technique, conformite-TECH-06)")
+    void c3_hors_portee() {
+        depots.add(Path.of("D:/dev/claude/dev-journal"));
+        depots.add(Path.of("D:/dev/emploie"));
+        journal("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)));
+        journal("S2", "D:/dev/emploie", prompt(paris(12, 10, 11, 0)));
+        String claude = "\n\nCo-Authored-By: Claude <noreply@anthropic.com>";
+        Map<Path, List<CommitDuDepot>> commits = Map.of(
+                Path.of("D:/dev/claude/dev-journal"), List.of(new CommitDuDepot("a1", "a1", paris(12, 10, 10, 5),
+                        paris(12, 10, 10, 5), "docs: x" + claude, false, List.of())),
+                Path.of("D:/dev/emploie"), List.of(new CommitDuDepot("b2", "b2", paris(12, 10, 11, 5),
+                        paris(12, 10, 11, 5), "Ajoute y" + claude, false, List.of())));
+        ProduireBilan avecC3 = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C3, List.of(Path.of("D:/dev/claude/dev-journal"))), Map.of()),
+                historique(commits));
+
+        avecC3.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C3)).extracting(Occasion::verdict)
+                .containsExactly(Verdict.RESPECT);
+    }
+
+    @Test
     @DisplayName("conformite-RG-0001 : une date désignée qui n'est pas une fin de semaine est ramenée à la fin de sa semaine")
     void date_ramenee_a_la_fin_de_sa_semaine() {
         produireBilan.produire(QUATRE, LocalDate.of(2026, 12, 9));

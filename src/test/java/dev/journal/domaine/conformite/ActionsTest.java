@@ -48,6 +48,36 @@ class ActionsTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0012 : la session qui recopie, lue la première, n'emporte pas l'appel : il reste à sa session d'origine (ajouté en revue technique, conformite-TECH-06)")
+    void session_qui_recopie_lue_la_premiere() {
+        JournalConformite a = new JournalConformite(new JournalSession("A", Optional.empty(),
+                List.of(appel("a.jsonl", 3, "u-1", "toolu_1")), Set.of(), 0));
+        JournalConformite b = new JournalConformite(new JournalSession("B", Optional.empty(),
+                List.of(appel("b.jsonl", 7, "u-1", "toolu_1")), Set.of("A"), 0));
+
+        Actions actions = Actions.de(List.of(b, a));
+
+        assertThat(actions.de(b)).isEmpty();
+        assertThat(actions.de(a)).singleElement()
+                .satisfies(action -> assertThat(action.appel().position().fichier()).isEqualTo(Path.of("a.jsonl")));
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0012 : de deux résultats d'un même appel, le dernier lu l'emporte (ajouté en revue technique, conformite-TECH-06)")
+    void dernier_resultat() {
+        Echange.ResultatOutil interrompu = new Echange.ResultatOutil(DIX_HEURES.plusSeconds(5), Optional.of("u-3"),
+                new Position(Path.of("a.jsonl"), 5), "toolu_1", new Resultat.Interrompu());
+        JournalConformite a = new JournalConformite(new JournalSession("A", Optional.empty(),
+                List.of(appel("a.jsonl", 3, "u-1", "toolu_1"), resultat("a.jsonl", 4, "u-2", "toolu_1"), interrompu),
+                Set.of(), 0));
+
+        assertThat(Actions.de(List.of(a)).de(a)).singleElement().satisfies(action -> {
+            assertThat(action.resultat()).contains(new Resultat.Interrompu());
+            assertThat(action.fin()).contains(DIX_HEURES.plusSeconds(5));
+        });
+    }
+
+    @Test
     @DisplayName("conformite-RG-0012 : un même id d'appel sous deux ids d'entrée différents ne donne qu'une action, dans la session de la première entrée")
     void meme_appel_sous_deux_entrees() {
         JournalConformite a = new JournalConformite(new JournalSession("A", Optional.empty(),

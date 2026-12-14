@@ -169,6 +169,17 @@ class C1RougeAvantVertTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0006 : une même commande qui modifie le test et le code : « aucun lancement entre test et code », pas « code avant test » (ajouté en revue technique, conformite-TECH-06)")
+    void test_et_code_dans_la_meme_commande() {
+        action("Bash", "python - <<'EOF'", REUSSI,
+                DetailAppel.AUCUN.avecFichiersModifies(List.of(RACINE.resolve(TEST), RACINE.resolve(CODE))));
+        lance(ECHEC);
+        commite("feat: semaine", TEST, CODE);
+
+        assertThat(formes()).containsExactly("aucun lancement entre test et code");
+    }
+
+    @Test
     @DisplayName("conformite-RG-0006 : un fichier relevé par Claude Code pour une commande shell est modifié")
     void modifie_par_commande_shell() {
         action("Bash", "sed -i s/a/b/ x", REUSSI,

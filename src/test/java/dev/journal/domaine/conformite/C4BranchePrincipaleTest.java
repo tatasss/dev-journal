@@ -79,6 +79,22 @@ class C4BranchePrincipaleTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0013 : un écart de C4 cite le commit de sa propre commande, pas celui d'une autre (ajouté en revue technique, conformite-TECH-06)")
+    void ecart_cite_le_commit_de_sa_commande() {
+        Action commit = commit(Optional.of("master"), new Resultat.Reussi());
+        CommitDuDepot autre = new CommitDuDepot("fff0000aaa", "fff0000", commit.date(), commit.date(),
+                "feat: autre", false, List.of());
+        CommitDuDepot sien = new CommitDuDepot("abc1234def", "abc1234", commit.date(), commit.date(),
+                "feat: semaine", false, List.of());
+
+        assertThat(C4BranchePrincipale.PAR_DEFAUT.occasions(List.of(commit),
+                List.of(new CommitsDeSession.CommitDeSession("toolu_0", Optional.of(autre)),
+                        new CommitsDeSession.CommitDeSession("toolu_1", Optional.of(sien)))))
+                .extracting(occasion -> occasion.ecart().orElseThrow().commit())
+                .containsExactly(Optional.of(new Ecart.CommitCite(Optional.of("abc1234"), "feat: semaine")));
+    }
+
+    @Test
     @DisplayName("conformite-RG-0009 : une liste de branches réglée remplace la liste par défaut")
     void branches_reglees() {
         C4BranchePrincipale trunk = new C4BranchePrincipale(List.of("trunk"));
