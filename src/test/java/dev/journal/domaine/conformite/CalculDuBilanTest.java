@@ -160,6 +160,22 @@ class CalculDuBilanTest {
                 .contains(new Ecart.SessionCitee("S1", "S1"));
     }
 
+    @Test
+    @DisplayName("conformite-RG-0007 : les occasions de C2 et les commits sans lancement entrent dans le bilan, là où C2 est activé (ajouté en route)")
+    void occasions_de_c2() {
+        session("S1", "D:/brouillons", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 1), "toolu_1", "git commit -m x"), reussi(paris(12, 10, 10, 2), "toolu_1"),
+                bash(paris(12, 10, 10, 3), "toolu_2", "mvnw test"), echec(paris(12, 10, 10, 4), "toolu_2"),
+                bash(paris(12, 10, 10, 5), "toolu_3", "git commit -m y"), reussi(paris(12, 10, 10, 6), "toolu_3"));
+        session("S2", "D:/ailleurs", prompt(paris(12, 10, 11, 0)),
+                bash(paris(12, 10, 11, 1), "toolu_4", "git commit -m z"), reussi(paris(12, 10, 11, 2), "toolu_4"));
+
+        Bilan bilan = bilan(calcul(Map.of(Controle.C2, Set.of(projet("D:/brouillons")))));
+
+        assertThat(bilan.occasions(Controle.C2)).extracting(Occasion::verdict).containsExactly(Verdict.ECART);
+        assertThat(bilan.commitsSansLancement()).isEqualTo(1);
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }

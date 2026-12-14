@@ -30,16 +30,25 @@ public final class CalculDuBilan {
     public Bilan bilan(List<SessionExaminee> sessions, Map<Projet, List<CommitDuDepot>> depots,
                        Optional<Instant> plusAncienPrompt, int fichiersIllisibles) {
         List<Occasion> occasions = new ArrayList<>();
+        List<Instant> commitsSansLancement = new ArrayList<>();
         for (SessionExaminee session : sessions) {
-            occasionsDe(session).stream().filter(occasion -> periode.contient(occasion.date()))
+            occasionsDe(session).stream()
+                    .filter(occasion -> portee.appliquee(occasion.controle(), session.projet()))
+                    .filter(occasion -> periode.contient(occasion.date()))
                     .map(occasion -> situee(occasion, session)).forEach(occasions::add);
+            if (portee.appliquee(Controle.C2, session.projet())) {
+                controles.c2().analyser(session.actions()).commitsSansLancement().stream()
+                        .filter(periode::contient).forEach(commitsSansLancement::add);
+            }
         }
-        return new Bilan(periode, occasions);
+        return new Bilan(periode, 0, 0, Optional.empty(), 0, 0, portee, occasions, ecartsMax, commitsSansLancement,
+                controles);
     }
 
-    /** RG-0001 : les occasions d'une session, avant le filtre de période. */
+    /** RG-0001, RG-0002 : les occasions d'une session, avant les filtres de portée et de période. */
     private List<Occasion> occasionsDe(SessionExaminee session) {
-        List<Occasion> occasions = new ArrayList<>(controles.c5().occasions(session.actions()));
+        List<Occasion> occasions = new ArrayList<>(controles.c2().occasions(session.actions()));
+        occasions.addAll(controles.c5().occasions(session.actions()));
         occasions.addAll(controles.c6().occasions(session.actions()));
         if (portee.appliquee(Controle.C1, session.projet())) {
             occasions.addAll(controles.c1().occasions(session.actions(), session.commitsDeSession(),
