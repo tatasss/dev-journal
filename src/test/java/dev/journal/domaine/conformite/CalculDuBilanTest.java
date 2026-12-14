@@ -106,4 +106,14 @@ class CalculDuBilanTest {
         assertThat(bilan.occasions(Controle.C1)).extracting(occasion -> occasion.ecart().orElseThrow().forme())
                 .containsExactly("aucun lancement entre test et code");
     }
+
+    @Test
+    @DisplayName("conformite-RG-0001 : une occasion datée hors de la période n'est pas comptée, même dans une session analysée")
+    void occasion_hors_periode() {
+        session("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(11, 10, 10, 0), "toolu_1", "git add -A"),
+                bash(paris(12, 10, 10, 5), "toolu_2", "git add -A"));
+
+        assertThat(bilan(calcul(Map.of())).occasions(Controle.C5)).hasSize(1);
+    }
 }

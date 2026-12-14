@@ -31,11 +31,19 @@ public final class CalculDuBilan {
                        Optional<Instant> plusAncienPrompt, int fichiersIllisibles) {
         List<Occasion> occasions = new ArrayList<>();
         for (SessionExaminee session : sessions) {
-            if (portee.appliquee(Controle.C1, session.projet())) {
-                occasions.addAll(controles.c1().occasions(session.actions(), session.commitsDeSession(),
-                        session.racine().orElseThrow()));
-            }
+            occasionsDe(session).stream().filter(occasion -> periode.contient(occasion.date()))
+                    .forEach(occasions::add);
         }
         return new Bilan(periode, occasions);
+    }
+
+    /** RG-0001 : les occasions d'une session, avant le filtre de période. */
+    private List<Occasion> occasionsDe(SessionExaminee session) {
+        List<Occasion> occasions = new ArrayList<>(controles.c5().occasions(session.actions()));
+        if (portee.appliquee(Controle.C1, session.projet())) {
+            occasions.addAll(controles.c1().occasions(session.actions(), session.commitsDeSession(),
+                    session.racine().orElseThrow()));
+        }
+        return occasions;
     }
 }
