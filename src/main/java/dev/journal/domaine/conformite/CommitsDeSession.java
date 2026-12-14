@@ -31,6 +31,22 @@ public final class CommitsDeSession {
     }
 
     /**
+     * RG-0005 : les commandes de commit d'une session, appariées aux commits du dépôt de son projet ; RG-0016 : sans
+     * dépôt, aucun commit de session (D-0029).
+     */
+    public static List<CommitDeSession> de(List<Action> actions, Optional<List<CommitDuDepot>> commitsDuDepot) {
+        if (commitsDuDepot.isEmpty()) {
+            return List.of();
+        }
+        List<CommandeDeCommit> commandes = actions.stream()
+                .filter(action -> CommandeShell.de(action.commande().orElse("")).estUnCommit())
+                .map(action -> new CommandeDeCommit(action.appel().id(), action.date(), action.fin(),
+                        action.resultat()))
+                .toList();
+        return apparier(commandes, commitsDuDepot.orElseThrow());
+    }
+
+    /**
      * Q-T3 : les commandes réussies sont traitées dans l'ordre de leur résultat ; chacune prend les commits de sa
      * fenêtre qui ne sont pas déjà pris.
      */

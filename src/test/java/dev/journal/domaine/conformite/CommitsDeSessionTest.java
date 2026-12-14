@@ -2,7 +2,10 @@ package dev.journal.domaine.conformite;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.journal.domaine.recadrages.Echange;
+import dev.journal.domaine.recadrages.Position;
 import dev.journal.domaine.recadrages.Resultat;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +24,28 @@ class CommitsDeSessionTest {
     private static CommitDuDepot commit(String hash, Instant dateCommit) {
         return new CommitDuDepot(hash, hash.substring(0, 7), dateCommit.minusSeconds(3600), dateCommit, "feat: x",
                 false, List.of());
+    }
+
+    private static Action bash(String id, Instant debut, Instant fin, String commande) {
+        return new Action("S1", new Echange.AppelOutil(debut, Optional.empty(), new Position(Path.of("s.jsonl"), 2),
+                id, "Bash", commande), Optional.of(new Resultat.Reussi()), Optional.of(fin), DetailAppel.AUCUN);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0005 (D-0029) : seules les commandes de commit d'une session sont appariées aux commits du dépôt")
+    void seules_les_commandes_de_commit() {
+        CommitDuDepot commit = commit("abc1234def", DEBUT.plusSeconds(2));
+
+        assertThat(CommitsDeSession.de(List.of(bash("toolu_1", DEBUT, FIN, "mvnw test"),
+                bash("toolu_2", DEBUT, FIN, "git commit -m x")), Optional.of(List.of(commit))))
+                .containsExactly(new CommitsDeSession.CommitDeSession("toolu_2", Optional.of(commit)));
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0016 (D-0029) : sans dépôt, les commandes de commit ne donnent aucun commit de session")
+    void sans_depot_aucun_commit_de_session() {
+        assertThat(CommitsDeSession.de(List.of(bash("toolu_1", DEBUT, FIN, "git commit -m x")), Optional.empty()))
+                .isEmpty();
     }
 
     @Test
