@@ -302,6 +302,36 @@ class CalculDuBilanTest {
         assertThat(bilan.occasions(Controle.C3)).hasSize(1);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0008 : les listes de types réglées de C3 sont appliquées (ajouté en route)")
+    void types_c3_regles() {
+        session("S1", "D:/dev/a", prompt(paris(12, 10, 10, 0)));
+        CommitDuDepot perf = commitClaude("a1", paris(12, 10, 10, 5), paris(12, 10, 10, 5), "perf: x");
+
+        Bilan bilan = calcul(Map.of(Controle.C3, Set.of(projet("D:/dev/a"))),
+                ReglagesDesControles.PAR_DEFAUT.avec(new C3FormatDuMessage(List.of("perf"), List.of())))
+                .bilan(sessions, Map.of(projet("D:/dev/a"), List.of(perf)), Optional.empty(), 0);
+
+        assertThat(bilan.occasions(Controle.C3)).extracting(Occasion::verdict).containsExactly(Verdict.RESPECT);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0008 : un projet analysé où C3 n'est pas activé n'a aucune occasion de C3 (ajouté en revue technique, conformite-TECH-06)")
+    void c3_hors_portee() {
+        session("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)));
+        session("S2", "D:/dev/emploie", prompt(paris(12, 10, 11, 0)));
+        Map<Projet, List<CommitDuDepot>> depots = Map.of(
+                projet("D:/dev/claude/dev-journal"),
+                List.of(commitClaude("a1", paris(12, 10, 10, 5), paris(12, 10, 10, 5), "docs: x")),
+                projet("D:/dev/emploie"),
+                List.of(commitClaude("b2", paris(12, 10, 11, 5), paris(12, 10, 11, 5), "Ajoute y")));
+
+        Bilan bilan = calcul(Map.of(Controle.C3, Set.of(projet("D:/dev/claude/dev-journal"))))
+                .bilan(sessions, depots, Optional.empty(), 0);
+
+        assertThat(bilan.occasions(Controle.C3)).extracting(Occasion::verdict).containsExactly(Verdict.RESPECT);
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }
