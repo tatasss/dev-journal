@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * D-0029 : calcule le bilan à partir des sessions examinées et des commits des dépôts, sans port : le catalogue des
@@ -27,6 +28,12 @@ public final class CalculDuBilan {
         this.portee = portee;
         this.controles = controles;
         this.ecartsMax = ecartsMax;
+    }
+
+    /** Les commits du dépôt d'un projet servent à C1 et C4 (commits de session) et à C3. */
+    public boolean demandeLesCommits(Optional<Projet> projet) {
+        return Stream.of(Controle.C1, Controle.C3, Controle.C4)
+                .anyMatch(controle -> portee.appliquee(controle, projet));
     }
 
     /** Le bilan des sessions examinées ; les commits du dépôt de chaque projet qui en a un. */

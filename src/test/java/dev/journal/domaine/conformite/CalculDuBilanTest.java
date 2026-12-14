@@ -343,6 +343,19 @@ class CalculDuBilanTest {
         assertThat(bilan(calcul(Map.of())).lignesIgnorees()).isEqualTo(5);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0005, RG-0008 (D-0029) : les commits du dépôt ne sont demandés que pour un projet où C1, C3 ou C4 s'applique")
+    void commits_demandes() {
+        CalculDuBilan calcul = calcul(Map.of(Controle.C1, Set.of(projet("D:/dev/a")),
+                Controle.C3, Set.of(projet("D:/dev/b")), Controle.C4, Set.of(projet("D:/dev/c")),
+                Controle.C2, Set.of(projet("D:/dev/d"))));
+
+        assertThat(List.of("D:/dev/a", "D:/dev/b", "D:/dev/c", "D:/dev/d"))
+                .map(chemin -> calcul.demandeLesCommits(Optional.of(projet(chemin))))
+                .containsExactly(true, true, true, false);
+        assertThat(calcul.demandeLesCommits(Optional.empty())).isFalse();
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }
