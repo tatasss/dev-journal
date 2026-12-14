@@ -113,7 +113,7 @@ trouvé, comme recadrages-RG-0001.
 
 ### conformite-RG-0002 — Contrôles appliqués à un projet
 
-**Statut :** validée
+**Statut :** implémentée
 
 Le projet d'une occasion est celui de sa session (rapportHebdo-RG-0002) ou,
 pour C3, celui du dépôt du commit. Une session lancée dans un worktree d'un
