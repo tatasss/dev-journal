@@ -26,11 +26,15 @@ public final class GitCliCommits implements HistoriqueCommits {
                 .map(GitCliCommits::lireCommits);
     }
 
-    /** {@code git rev-parse --show-toplevel} : la copie de travail elle-même, worktree compris. */
+    /**
+     * La copie de travail elle-même, worktree compris : le répertoire remonté de {@code git rev-parse --show-cdup}.
+     * La racine garde la forme du répertoire donné, celle des chemins de la session (un nom court 8.3 n'est pas
+     * développé comme le ferait {@code --show-toplevel}).
+     */
     @Override
     public Optional<Path> racineCopieDeTravail(Path repertoire) {
-        return lancer(repertoire, "rev-parse", "--show-toplevel").map(String::strip).filter(sortie -> !sortie.isEmpty())
-                .map(Path::of);
+        return lancer(repertoire, "rev-parse", "--show-cdup").map(String::strip)
+                .map(remontee -> repertoire.resolve(remontee).normalize());
     }
 
     private static List<CommitDuDepot> lireCommits(String sortie) {

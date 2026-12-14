@@ -14,7 +14,7 @@ Livrables relus : `docs/features/conformite.md` (chaque CA),
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 1 | 2 | 0 | 0 |
+| majeur | 2 | 2 | 0 | 0 |
 | mineur | 0 | 3 | 0 | 0 |
 
 FONC-01 est démontré par un test rouge et corrigé directement en TDD : la
@@ -175,6 +175,28 @@ fonctionnelle » (ajout pur). Aucun scénario ni test existant n'a été modifi�
   - (b) citer, pour C5 et C6, le segment en cause plutôt que le début de
     la commande. Cela modifie RG-0013.
 - **Décision importante requise :** oui → RG-0013
+
+### conformite-FONC-07 — C1 ne relie aucun fichier quand le répertoire de lancement est un nom court 8.3
+
+- **Gravité :** majeur
+- **Catégorie :** exception-non-geree
+- **Localisation :** `GitCliCommits.racineCopieDeTravail` ; RG-0006
+- **Constat :** trouvé après la revue, par la CI de la pull request
+  (`windows-latest`, 5 scénarios de C1 rouges, C1 « sans occasion »). Le
+  dossier temporaire du runner est un nom court (`C:\Users\RUNNER~1\…`).
+  Les chemins de la session gardent cette forme, mais
+  `git rev-parse --show-toplevel` rend le nom long. Le filtre de C1 sur la
+  racine de la copie de travail écartait donc tous les fichiers modifiés.
+  Le même cas peut se produire en réel, avec une session lancée depuis un
+  chemin court.
+- **Preuve :** `GitCliCommitsTest.racine_dans_la_forme_du_repertoire`, rouge
+  avec `TMP`/`TEMP` en nom court ; le scénario RG-0006-CA-01 est rouge en
+  local dans les mêmes conditions.
+- **Décision :** corrigé. La racine est le répertoire de lancement remonté
+  de `git rev-parse --show-cdup` : elle garde la forme des chemins de la
+  session. Le build complet passe avec `TMP`/`TEMP` en nom court et avec le
+  dossier temporaire habituel.
+- **Décision importante requise :** non
 
 ## Fidélité des scénarios (revue fonctionnelle)
 

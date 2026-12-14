@@ -215,6 +215,7 @@ Commits du dépôt (`GitCliCommits`, dépôt temporaire réel) :
 - un répertoire qui n'est pas un dépôt donne un résultat vide, sans erreur
 - un message sur plusieurs lignes avec accents est lu entier, en UTF-8
 - la racine de la copie de travail d'un worktree est le worktree lui-même
+- la racine de la copie de travail garde la forme du répertoire donné, nom court 8.3 compris — *ajouté en route (conformite-FONC-07)*
 
 Dans le bilan :
 

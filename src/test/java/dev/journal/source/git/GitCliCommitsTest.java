@@ -102,6 +102,29 @@ class GitCliCommitsTest {
         assertThat(git.racineCopieDeTravail(depot).map(GitCliCommitsTest::reel)).contains(depot.toRealPath());
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : la racine de la copie de travail garde la forme du répertoire donné (nom court 8.3 compris), pour être comparée aux chemins de la session")
+    void racine_dans_la_forme_du_repertoire() throws Exception {
+        Path depot = creerDepot(dossier.resolve("depot-au-nom-long"));
+        commiter(depot, "init", "2026-12-08T10:00:00+01:00", "2026-12-08T10:00:00+01:00");
+        Path src = Files.createDirectories(depot.resolve("src").resolve("main"));
+        Path srcCourt = nomCourt(src);
+
+        assertThat(git.racineCopieDeTravail(srcCourt)).hasValueSatisfying(racine -> {
+            assertThat(srcCourt.startsWith(racine)).as(srcCourt + " sous " + racine).isTrue();
+            assertThat(reel(racine)).isEqualTo(reel(depot));
+        });
+    }
+
+    /** Le nom court 8.3 d'un chemin Windows ({@code %~sI}) ; le chemin lui-même si le volume n'en a pas. */
+    private static Path nomCourt(Path chemin) throws Exception {
+        Process cmd = new ProcessBuilder("cmd", "/c", "for %I in (\"" + chemin + "\") do @echo %~sI")
+                .redirectErrorStream(true).start();
+        String sortie = new String(cmd.getInputStream().readAllBytes()).strip();
+        cmd.waitFor();
+        return Path.of(sortie);
+    }
+
     private static Path reel(Path chemin) {
         try {
             return chemin.toRealPath();
