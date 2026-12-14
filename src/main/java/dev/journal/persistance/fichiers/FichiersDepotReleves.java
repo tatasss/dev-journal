@@ -27,7 +27,12 @@ public final class FichiersDepotReleves implements DepotReleves {
     private final Path dossier;
 
     public FichiersDepotReleves(Path dossierRapports) {
-        this.dossier = dossierRapports.resolve("_recadrages");
+        this(dossierRapports, "_recadrages");
+    }
+
+    /** D-0028 : le même rangement dans un autre sous-dossier réservé, {@code _conformite} pour les bilans. */
+    public FichiersDepotReleves(Path dossierRapports, String sousDossier) {
+        this.dossier = dossierRapports.resolve(sousDossier);
     }
 
     @Override

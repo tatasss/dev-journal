@@ -3,6 +3,7 @@ package dev.journal.presentation.cli;
 import dev.journal.source.config.ConfigurationProperties;
 import dev.journal.persistance.fichiers.FichierJournalEchecs;
 import dev.journal.persistance.fichiers.FichiersDepotRapports;
+import dev.journal.source.git.GitCliCommits;
 import dev.journal.source.git.GitCliHistorique;
 import dev.journal.persistance.markdown.MarkdownMiseEnForme;
 import dev.journal.source.sessions.JsonlSourceJournaux;
@@ -12,7 +13,21 @@ import dev.journal.persistance.markdown.MarkdownReleve;
 import dev.journal.application.recadrages.ProduireReleve;
 import dev.journal.application.recadrages.ReglagesReleve;
 import dev.journal.application.recadrages.ReleveProduit;
+import dev.journal.domaine.conformite.C1RougeAvantVert;
+import dev.journal.domaine.conformite.C2CommitSurRouge;
+import dev.journal.domaine.conformite.C3FormatDuMessage;
+import dev.journal.domaine.conformite.FichiersClasses;
+import dev.journal.domaine.conformite.LancementTests;
+import dev.journal.domaine.conformite.C4BranchePrincipale;
+import dev.journal.domaine.conformite.C5GitAddGlobal;
+import dev.journal.domaine.conformite.C6EcritureParScript;
+import dev.journal.domaine.conformite.ReglagesDesControles;
 import dev.journal.domaine.recadrages.Marqueurs;
+import dev.journal.application.conformite.BilanProduit;
+import dev.journal.application.conformite.ProduireBilan;
+import dev.journal.application.conformite.ReglagesConformite;
+import dev.journal.persistance.markdown.MarkdownBilan;
+import dev.journal.source.sessions.JsonlSourceConformite;
 import dev.journal.application.LancementProgramme;
 import dev.journal.application.ProduireRapport;
 import dev.journal.application.RapportProduit;
@@ -30,6 +45,7 @@ final class Assemblage {
     private final ReglageReset reglage;
     private final Period conservation;
     private final ReglagesReleve reglagesReleve;
+    private final ReglagesConformite reglagesConformite;
     private final GitCliHistorique git = new GitCliHistorique();
     private final RattachementProjet rattachement;
     private final FichiersDepotRapports depot;
@@ -43,6 +59,24 @@ final class Assemblage {
         this.reglagesReleve = new ReglagesReleve(new Marqueurs(configuration.marqueurs()),
                 configuration.motsVides(), configuration.seuilsRepetition(),
                 configuration.limitesExtrait());
+        LancementTests lancements =
+                configuration.motifsTests().map(LancementTests::new).orElse(LancementTests.PAR_DEFAUT);
+        ReglagesDesControles controles = new ReglagesDesControles(
+                new C1RougeAvantVert(new FichiersClasses(
+                        configuration.motifsTestC1().orElse(FichiersClasses.MOTIFS_TEST),
+                        configuration.extensionsC1().orElse(FichiersClasses.EXTENSIONS)),
+                        lancements,
+                        configuration.typesExemptesC1().orElse(C1RougeAvantVert.TYPES_EXEMPTES)),
+                new C2CommitSurRouge(lancements),
+                new C3FormatDuMessage(configuration.typesC3().orElse(C3FormatDuMessage.TYPES),
+                        configuration.typesRefsC3().orElse(C3FormatDuMessage.TYPES_REFS)),
+                configuration.branchesC4().map(C4BranchePrincipale::new).orElse(C4BranchePrincipale.PAR_DEFAUT),
+                configuration.argumentsC5().map(C5GitAddGlobal::new).orElse(C5GitAddGlobal.PAR_DEFAUT),
+                new C6EcritureParScript(
+                        configuration.programmesExemptesC6().orElse(C6EcritureParScript.PROGRAMMES_EXEMPTES),
+                        configuration.formesC6().orElse(C6EcritureParScript.FORMES)));
+        this.reglagesConformite = new ReglagesConformite(configuration.projetsActives(),
+                configuration.projetsExclus(), configuration.ecartsMax(), controles);
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));
@@ -59,6 +93,25 @@ final class Assemblage {
                 new JsonlSourceJournaux(environnement.dossierSessions()), rattachement, git, new MarkdownReleve(),
                 new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports")), conservation,
                 reglagesReleve);
+    }
+
+    /** conformite-RG-0014 : bilans dans {@code rapports/_conformite}. */
+    ProduireBilan produireBilan() {
+        return new ProduireBilan(environnement.horloge(), reglage,
+                new JsonlSourceConformite(environnement.dossierSessions()), rattachement,
+                new MarkdownBilan(reglagesReleve.limites()),
+                new FichiersDepotReleves(environnement.dossierCentral().resolve("rapports"), "_conformite"),
+                conservation, reglagesConformite, new GitCliCommits());
+    }
+
+    /** conformite-RG-0014 : les bilans supprimés, puis le chemin du bilan, en dernière ligne. */
+    void afficher(BilanProduit produit) {
+        if (produit.supprimes() == 1) {
+            environnement.sortie().println("1 bilan supprimé");
+        } else if (produit.supprimes() > 1) {
+            environnement.sortie().println(produit.supprimes() + " bilans supprimés");
+        }
+        environnement.sortie().println(produit.fichier().toAbsolutePath());
     }
 
     LancementProgramme lancementProgramme() {

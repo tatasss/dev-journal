@@ -25,11 +25,30 @@ public final class GitCliHistorique implements HistoriqueGit {
         this.commandeGit = commandeGit;
     }
 
+    /**
+     * rapportHebdo-RG-0002 : la racine de la copie de travail ; pour un worktree supplémentaire (son dossier git
+     * diffère du dossier git commun), celle du dépôt principal, première entrée de {@code git worktree list}.
+     */
     @Override
     public Optional<Path> racineDepot(Path repertoire) {
-        return lancer(repertoire, "rev-parse", "--show-toplevel")
-                .flatMap(sortie -> sortie.lines().findFirst())
-                .map(premiereLigne -> Path.of(premiereLigne.strip()));
+        Optional<List<String>> lignes = lancer(repertoire, "rev-parse", "--show-toplevel", "--path-format=absolute",
+                "--git-dir", "--git-common-dir").map(sortie -> sortie.lines().map(String::strip).toList());
+        if (lignes.isEmpty() || lignes.get().size() < 3) {
+            return Optional.empty();
+        }
+        List<String> rev = lignes.get();
+        Path racine = Path.of(rev.get(0));
+        if (Path.of(rev.get(1)).equals(Path.of(rev.get(2)))) {
+            return Optional.of(racine);
+        }
+        return depotPrincipal(repertoire).or(() -> Optional.of(racine));
+    }
+
+    /** La première entrée {@code worktree} de {@code git worktree list --porcelain} : le dépôt principal. */
+    private Optional<Path> depotPrincipal(Path repertoire) {
+        return lancer(repertoire, "worktree", "list", "--porcelain")
+                .flatMap(sortie -> sortie.lines().filter(ligne -> ligne.startsWith("worktree ")).findFirst())
+                .map(ligne -> Path.of(ligne.substring("worktree ".length()).strip()));
     }
 
     /**

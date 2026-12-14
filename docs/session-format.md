@@ -140,6 +140,68 @@ en mode de permission `default` :
 - Non observés : une interruption par Échap ou par le bouton Stop **pendant**
   un outil au premier plan, et un refus accompagné d'une consigne.
 
+## Appels d'outils, tests et commits (observé le 2026-12-13, 81 sessions)
+
+Relevé pour la fonctionnalité conformite, sur les sessions principales du
+2026-11-13 au 2026-12-13. Comptages seulement.
+
+- **Doublons d'appels** : un appel d'outil recopié dans une session reprise
+  garde son `id` (`toolu_…`) ; 9 872 blocs `tool_use` Bash/PowerShell, mais
+  5 289 `id` distincts. Dédoublonner par `id` d'appel (en plus de l'`uuid`
+  d'entrée), et apparier chaque `tool_result` par `tool_use_id` : 1 seul appel
+  shell sans résultat.
+- **Outils d'écriture** : `Edit` (`file_path`, `old_string`, `new_string`,
+  `replace_all`) et `Write` (`file_path`, `content`) ; `MultiEdit` et
+  `NotebookEdit` jamais observés. Shell : `Bash` et `PowerShell` (`command`,
+  `description`, `timeout`, `run_in_background`).
+- **`toolUseResult` d'une commande shell** (objet, porté par l'entrée `user`
+  du résultat) : `stdout`, `stderr`, `interrupted`, `isImage`,
+  `noOutputExpected`, et selon les cas :
+  - `bashEditDiff` (891) : fichiers modifiés par la commande, relevés par
+    Claude Code : `{changedFiles[], files[{filePath, hunks[], created?,
+    deleted?}], moreFiles, changedLines?}`. Programmes en cause : `python`
+    (434), `sed` (156), `cat` (106), `git` (74 : checkout, merge…), `mkdir`,
+    `rm`, `mvnw`, `npm`… → une écriture par script est observable sans
+    deviner la commande ; les opérations git en produisent aussi.
+  - `hiddenRunFailure` : `"tests"` (173) ou `"other"` (2). Claude Code
+    signale un échec que le code de sortie cache : toujours avec le code 0,
+    presque toujours sur une commande de tests passée dans un tube
+    (`mvnw test | tail`). 1 112 lancements de tests sur 1 144 ont un tube :
+    **le code de sortie seul ne dit pas si les tests sont rouges**. Champ
+    non documenté, sémantique déduite.
+  - `backgroundTaskId` / `backgroundOutputPath` : commande en arrière-plan ;
+    le résultat immédiat est `Command running in background…`, l'issue n'est
+    connue que par la `<task-notification>` (`queue-operation`), où seul
+    `<status>completed</status>` a été observé pour un lancement de tests.
+  - `gitOperation` (70) : `{pr: {action: created|edited, number, url}}` ou
+    `{branch: {action: merged, ref}}` ; ne couvre pas les commits.
+  - `returnCodeInterpretation` : `"No matches found"` (grep sans résultat).
+- **Sortie de Maven** : 4 lancements `mvnw` sur 5 n'ont dans leur sortie ni
+  `BUILD SUCCESS`/`BUILD FAILURE` ni `Tests run:` (sortie coupée par `tail`
+  ou `-q`) : la sortie ne suffit pas non plus à dire rouge ou vert.
+- **`git commit`** : 537 commandes, dont 528 réussies (code 0), 7 refusées,
+  2 en échec. Le message passe par heredoc (332), `-m` (188) ou `-F` (13).
+  Aucune sortie ne garde la ligne `[<branche> <sha>]` exploitable (commandes
+  enchaînées, `git log` ajouté…) : le sha ne se lit pas dans la session.
+  **Rattachement par l'heure** : sur les 306 commits réussis des sessions de
+  dev-journal, 291 ont exactement un commit du dépôt (`git log --all`,
+  date de commit) entre le début de la commande et son résultat (± 1 s),
+  12 en ont deux (commits enchaînés dans une commande), 3 aucun.
+- **Branche** : le champ `gitBranch` de l'entrée donne la branche du
+  répertoire courant au moment de l'appel : 6 commits réussis sur `master`,
+  522 ailleurs.
+- **Projet d'une session en worktree** : `cwd` vaut
+  `<dépôt>/.claude/worktrees/<nom>`, dont la racine git est le worktree
+  lui-même, pas le dépôt (21 commits de dev-journal faits ainsi).
+- **`git add` global** (`-A`, `--all`, `.`) : 230 commandes, 2 refusées par
+  un hook ; aucune après le 2026-12-09.
+- **Écriture par script** (formes reconnues dans la commande, avec ou sans
+  `bashEditDiff`) : `python` sur l'entrée standard 722, `sed -i` 442,
+  `cat >` 297, redirection d'un heredoc 258, `python -c` 51, `echo >` 21,
+  `Set-Content`/`Out-File`/`Add-Content` 7. Concentrée sur un projet ; dans
+  dev-journal, 2 commandes ont modifié des fichiers hors git contre
+  1 648 appels `Edit`/`Write`.
+
 ## Prochaine étape (v0)
 
 Lister les sessions principales de la semaine (par `timestamp`), avec : projet

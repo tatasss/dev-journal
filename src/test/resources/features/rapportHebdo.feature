@@ -65,6 +65,15 @@ Fonctionnalité: Rapport hebdomadaire
       Quand je lance le rapport du projet "D:\dev\claude\satisfactory-copilot" pour la semaine se terminant le 6 décembre 2026
       Alors le rapport liste la session "S1"
 
+    @rapportHebdo-RG-0002-CA-04
+    Scénario: Une session lancée dans un worktree appartient au dépôt principal
+      Étant donné que "D:\dev\claude\dev-journal" est la racine d'un dépôt git
+      Et que "D:\dev\claude\dev-journal\.claude\worktrees\essai" est un worktree de ce dépôt
+      Et une session "S1" lancée depuis "D:\dev\claude\dev-journal\.claude\worktrees\essai"
+      Et la session "S1" contient un prompt humain le jeudi 3 décembre 2026 à 10:00
+      Quand je lance le rapport du projet "D:\dev\claude\dev-journal" pour la semaine se terminant le 6 décembre 2026
+      Alors le rapport liste la session "S1"
+
   @rapportHebdo-RG-0003
   Règle: Une session fait partie de la semaine si elle y a au moins un prompt humain
 

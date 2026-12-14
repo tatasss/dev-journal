@@ -50,6 +50,18 @@ class RattachementProjetTest {
     }
 
     @Test
+    @DisplayName("RG-0002 : une session du dépôt et une session d'un de ses worktrees ont le même projet")
+    void session_dans_un_worktree() {
+        depots.add(DEV_JOURNAL);
+        session("A", DEV_JOURNAL, Set.of(), List.of(prompt("u-1", "2026-12-03T09:00:00Z")), List.of());
+        session("B", DEV_JOURNAL.resolve(".claude").resolve("worktrees").resolve("essai"), Set.of(),
+                List.of(prompt("u-2", "2026-12-03T14:00:00Z")), List.of());
+
+        assertThat(rattachement.sessionsDu(rattachement.projetDesigne(DEV_JOURNAL)))
+                .extracting(Session::id).containsExactly("A", "B");
+    }
+
+    @Test
     @DisplayName("RG-0013 (rapportHebdo-FONC-02) : les sessions d'un projet ne gardent pas les prompts repris d'une session d'origine")
     void prompts_repris() {
         PromptHumain repris = prompt("u-1", "2026-12-03T09:00:00Z");

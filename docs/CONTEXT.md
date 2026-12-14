@@ -25,6 +25,23 @@ Rédigé à la main. Un terme défini ici a ce sens partout.
 - **Motif** : un groupe d'occurrences jugées identiques ou proches par une
   règle déterministe (voir recadrages-RG-0009).
 - **Relevé** : le fichier produit par la fonctionnalité recadrages.
+- **Contrôle** : une règle vérifiable mécaniquement, codée dans dev-journal,
+  désignée par un code (`C1`…) et un nom court ; ses réglages sont des
+  paramètres (voir conformite).
+- **Occasion** : une situation où un contrôle s'applique (un commit, une
+  modification de fichier…), datée, rattachée à une session ou à un commit
+  et à un projet.
+- **Écart** : une occasion où la règle n'a pas été respectée.
+- **Occasion indéterminée** : une occasion dont on ne peut pas dire si la
+  règle a été respectée, faute d'information.
+- **Taux de respect** : part des occasions déterminées qui ne sont pas des
+  écarts (voir conformite-RG-0003).
+- **Lancement de tests** : une commande shell lancée par Claude et reconnue
+  comme lançant des tests (voir conformite-RG-0004).
+- **Commit de session** : un commit du dépôt créé par une commande
+  `git commit` de Claude dans une session (voir conformite-RG-0005).
+- **Bilan de conformité** : le fichier produit par la fonctionnalité
+  conformite.
 
 ## Index des règles de gestion
 

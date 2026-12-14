@@ -149,6 +149,8 @@ mergée dans `main` après la revue fonctionnelle, par un commit de merge
 (`--no-ff`) pour que la livraison reste visible dans l'historique. Écarté :
 travailler sur `main`, plus simple mais sans diff clair à relire.
 Complétée par D-0021 : ce merge passe par une pull request.
+Remplacée en partie par D-0027 : le cadrage se fait aussi sur la branche de
+la fonctionnalité, plus sur `main`.
 
 ## D-0014 — Mutation testing avec PIT
 
@@ -452,3 +454,114 @@ Choix proposé :
 Écarté : SonarQube (serveur à faire tourner, hors de portée d'un CLI
 local) ; Checkstyle (style plus que complexité) ; le jeu de règles complet
 de PMD (bruit, conventions contraires au projet).
+
+## D-0027 — Le cadrage se fait aussi sur la branche de la fonctionnalité
+
+**Statut :** retenue
+
+Contexte : D-0013 dit que le cadrage (étapes 1 à 4) reste sur `main`. Depuis
+D-0021, rien n'entre dans `master` sans pull request, et le cadrage de
+conformite se fait sur `feat/conformite`. Le 2026-12-13, en tranchant
+conformite Q5, l'utilisateur a décidé que tout commit sur `master` hors merge
+est un écart (conformite-RG-0009), cadrage compris.
+Choix proposé : toutes les étapes d'une fonctionnalité, cadrage compris, se
+font sur `feat/<nomFonctionnalite>` ; aucun commit direct sur `master`. Remplace
+la phrase de D-0013 sur le cadrage ; le reste de D-0013 est inchangé.
+Écarté : garder le cadrage sur `main`, contraire à D-0021 et à la pratique.
+
+## D-0028 — conformite : sous-packages, lecture des sessions à côté de celle de recadrages, deux nouveaux ports
+
+**Statut :** retenue
+
+Contexte : conformite (`docs/tech/conformite.md`) a besoin de presque tout ce
+que recadrages lit d'une session (appels d'outils, résultats, refus,
+positions, entrées reprises), plus quelques champs que recadrages ignore
+(`gitBranch`, `toolUseResult.hiddenRunFailure`, `bashEditDiff`,
+`backgroundTaskId`, statut des notifications de tâche) ; et des commits avec
+leur date de commit et leurs fichiers. La fiche met hors périmètre toute
+modification de rapportHebdo, de recadrages et de leurs fichiers, sauf
+rapportHebdo-RG-0002.
+Choix proposé :
+- sous-packages `conformite` dans `domaine`, `application` (et `port`),
+  comme D-0022 ;
+- la lecture de recadrages (`LectureJournal`, `JournalSession`, `Echange`,
+  `Resultat`) est réutilisée **sans modification** ; une lecture propre à
+  conformite (`LectureDetails`), dans le même passage sur chaque fichier
+  (`JsonlSourceConformite`), relève les champs manquants par id d'appel ;
+- deux nouveaux ports : `SourceConformite` (journaux + détails) et
+  `HistoriqueCommits` (commits avec date de commit, message et fichiers ;
+  racine de la copie de travail), adaptateur `GitCliCommits` ;
+- ajouts sans changement de comportement à trois fichiers d'infrastructure
+  partagés : `FichiersDepotReleves` (sous-dossier en paramètre),
+  `ConfigurationProperties` (clés `conformite.*`), `Assemblage`/`DevJournal`
+  (commande `conformite`) ; leurs tests existants restent inchangés et verts.
+Écarté : enrichir `Echange` et `Resultat` de recadrages (change ses records
+et ses tests) ; ajouter les commits détaillés à `HistoriqueGit` (port de
+rapportHebdo) ; dupliquer le dépôt des relevés et la lecture de la
+configuration (~150 lignes en double, deux tolérances qui divergeraient).
+
+## D-0029 — conformite : le calcul du bilan passe dans le domaine
+
+**Statut :** retenue
+
+Contexte : constat conformite-TECH-13. `ProduireBilan` (application)
+orchestre les ports, mais applique aussi des règles métier qui n'en
+demandent aucun :
+- le filtre de portée et de période (RG-0001, RG-0002) ;
+- la préparation des commits de session : commandes de commit, « sans dépôt,
+  aucun commit de session » (RG-0005, RG-0016) ;
+- C3 : un commit n'est lu qu'une fois quand deux projets partagent un dépôt,
+  et l'écart reçoit le projet (RG-0008, RG-0012) ;
+- le contexte d'un écart : son projet et sa session (RG-0013) ;
+- les chiffres du mode d'emploi : lignes ignorées, commits sans lancement
+  (RG-0016, RG-0007).
+
+Il connaît aussi chaque contrôle par son nom et sait ce que chacun reçoit.
+Ces règles ne sont testées qu'à travers le cas d'usage et ses faux ports.
+
+Choix proposé, sans changement de comportement (aucune RG ni aucun scénario
+modifié) :
+- **`SessionExaminee`** (domaine) : ce qu'on sait d'une session analysée,
+  déjà résolu. Son projet (éventuel), la session citée (identifiant,
+  titre), ses actions, ses commits de session, la racine de sa copie de
+  travail.
+- **`CommitsDeSession.de(actions, commitsDuDepot)`** (domaine) : choisit
+  les commandes de commit et applique « sans dépôt, aucun commit de
+  session », avant l'appariement existant.
+- **`CalculDuBilan`** (domaine, sans port) : reçoit les `SessionExaminee`,
+  les commits du dépôt par projet, la portée, la période, les réglages et
+  les chiffres de lecture, et rend le `Bilan`. Il porte le catalogue (quel
+  contrôle reçoit quoi), le filtre de portée et de période, C3 dédoublonné,
+  le contexte des écarts et les chiffres du mode d'emploi.
+- **`ProduireBilan`** (application) garde :
+  - la lecture des sessions et `SessionsDeLaPeriode` ;
+  - la résolution de la portée (rattachement) ;
+  - les appels à `HistoriqueCommits`, avec un dépôt lu une fois ;
+  - la construction des `SessionExaminee` et l'appel à `CalculDuBilan` ;
+  - la mise en forme, l'écriture et la conservation.
+
+  Il ne cite plus aucun contrôle par son nom.
+- **Tests** : les tests de `ProduireBilanTest` qui vérifient une règle
+  métier passent dans `CalculDuBilanTest` et `CommitsDeSessionTest`.
+  `ProduireBilanTest` garde le branchement des ports. La liste
+  `docs/tests/conformite.md`, avant et après, est soumise à l'utilisateur
+  avant le code (règles 5 et 6 : des tests prévus changent de classe).
+- **Commits** : refactor en commits verts successifs, dans cet ordre :
+  `CommitsDeSession.de`, `SessionExaminee`, `CalculDuBilan`, puis le
+  déplacement des tests. Les 126 scénarios restent verts à chaque étape, et
+  PIT est relancé à la fin.
+
+Écarté :
+- une interface commune aux contrôles (`occasions(SessionExaminee)`) : aucune
+  RG ne demande d'autre contrôle, et C2 (commits sans lancement) comme C3
+  (porte sur un dépôt) n'entrent pas dans ce moule. À reprendre si un
+  contrôle s'ajoute ;
+- garder l'état actuel : les règles restent testées seulement à travers les
+  faux ports, et tout nouveau contrôle modifie le cas d'usage.
+- la conservation (RG-0014) reste dans le cas d'usage, comme dans
+  `ProduireReleve` de recadrages : choix commun au projet, hors de ce
+  constat.
+
+Conséquence : `docs/tech/conformite.md` est mis à jour (paquets, ligne de
+`ProduireBilan`, couverture des RG). Le cadrage technique repasse en
+brouillon pour revalidation.
