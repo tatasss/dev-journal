@@ -82,6 +82,37 @@ class CommandeConformiteTest {
         assertThat(lignes.getLast()).endsWith("2026-12-13-4s.md");
     }
 
+    @Test
+    @DisplayName("conformite-RG-0014 : chaque réglage de la configuration atteint son contrôle : le mode d'emploi du bilan le donne (ajouté en revue technique, conformite-TECH-09)")
+    void reglages_branches() throws IOException {
+        Path central = Files.createDirectories(racine.resolve("central"));
+        Files.write(central.resolve("config.properties"), List.of(
+                "conformite.tests.motifs=\\\\bmake\\\\s+check\\\\b",
+                "conformite.c1.types-exemptes=chore",
+                "conformite.c1.extensions=.kt",
+                "conformite.c1.motifs-test=Spec\\\\.kt$",
+                "conformite.c3.types=feat, fix",
+                "conformite.c3.types-refs=fix",
+                "conformite.c4.branches=trunk",
+                "conformite.c5.arguments=-u",
+                "conformite.c6.formes=rm",
+                "conformite.c6.programmes-exemptes=make"), StandardCharsets.UTF_8);
+
+        List<String> bilan = Files.readAllLines(Path.of(lancer(central, "conformite", "--semaine", "2026-12-13")
+                .getLast()), StandardCharsets.UTF_8);
+
+        assertThat(bilan).anySatisfy(ligne -> assertThat(ligne).startsWith("- C1 ").contains("(hors `chore`)",
+                "Tests : `Spec\\.kt$`.", "Code : `.kt`.", "Lancements de tests : `\\bmake\\s+check\\b`."));
+        assertThat(bilan).anySatisfy(ligne -> assertThat(ligne).startsWith("- C2 ")
+                .contains("Lancements de tests : `\\bmake\\s+check\\b`."));
+        assertThat(bilan).anySatisfy(ligne -> assertThat(ligne).startsWith("- C3 ")
+                .contains("type parmi `feat`, `fix` ; ligne `Refs:` exigée pour `fix`."));
+        assertThat(bilan).anySatisfy(ligne -> assertThat(ligne).startsWith("- C4 ").contains("pas sur `trunk`."));
+        assertThat(bilan).anySatisfy(ligne -> assertThat(ligne).startsWith("- C5 ").contains("sans `-u`."));
+        assertThat(bilan).anySatisfy(ligne -> assertThat(ligne).startsWith("- C6 ")
+                .contains("Formes : `rm`. Exemptés : `make`."));
+    }
+
     private List<String> lancer(Path dossierCentral, String... args) {
         ByteArrayOutputStream ecran = new ByteArrayOutputStream();
         Environnement environnement = new Environnement(
