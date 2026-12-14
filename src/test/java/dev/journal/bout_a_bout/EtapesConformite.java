@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Étantdonné;
@@ -157,6 +158,38 @@ public class EtapesConformite {
         resultat.putObject("toolUseResult").put("stdout", "").put("stderr", "").put("interrupted", false)
                 .put("backgroundTaskId", "b1");
         monde.ajouter(nom, resultat);
+    }
+
+    /**
+     * Les couples (lancement de tests, commande de commit réussie) sont répartis à intervalles égaux du premier jour
+     * 10:00 au dernier jour 10:00, dans l'ordre du tableau ; le commit suit son lancement de 10 minutes. Une issue
+     * « inconnue » est un lancement sans résultat.
+     */
+    @Étantdonné("^dans la session \"([^\"]*)\", les commandes de commit suivantes, chacune précédée d'un seul "
+            + "lancement de tests, entre le lundi (\\d+) et le samedi (\\d+) décembre (\\d{4}) :$")
+    public void commits_precedes_d_un_lancement(String nom, int premier, int dernier, int annee, DataTable tableau)
+            throws IOException {
+        List<String> issues = new ArrayList<>();
+        for (Map<String, String> ligne : tableau.asMaps()) {
+            for (int i = 0; i < Integer.parseInt(ligne.get("nombre de commits")); i++) {
+                issues.add(ligne.get("issue du lancement de tests"));
+            }
+        }
+        LocalDateTime debut = LocalDateTime.of(annee, 12, premier, 10, 0);
+        long pas = java.time.Duration.between(debut, LocalDateTime.of(annee, 12, dernier, 10, 0)).toMinutes()
+                / issues.size();
+        for (int i = 0; i < issues.size(); i++) {
+            LocalDateTime quand = debut.plusMinutes(pas * i);
+            JsonNode lancement = lancerLe(nom, "mvnw test", quand);
+            switch (issues.get(i)) {
+                case "réussi" -> monde.ajouter(nom, resultatReussi(nom, lancement));
+                case "en échec" -> monde.ajouter(nom, enEchec(resultatReussi(nom, lancement)));
+                case "inconnue" -> { }
+                default -> throw new IllegalArgumentException(issues.get(i));
+            }
+            monde.ajouter(nom, resultatReussi(nom, lancerLe(nom, "git commit -m \"feat: commit " + i + "\"",
+                    quand.plusMinutes(10))));
+        }
     }
 
     /** Forme observée d'un code de sortie non nul : is_error et « Exit code N » (docs/session-format.md). */
@@ -477,6 +510,20 @@ public class EtapesConformite {
     public void occasions_de_la_semaine(String controle, int occasions, LocalDate fin) throws IOException {
         assertThat(section(controle)).as("section " + controle)
                 .anyMatch(ligne -> ligne.startsWith("| au " + fin + " | " + occasions + " | "));
+    }
+
+    @Alors("pour la semaine se terminant le {date}, {word} affiche {int} occasions, {int} écarts, {int} "
+            + "indéterminées et un taux de respect de {int} %")
+    public void chiffres_de_la_semaine(LocalDate fin, String controle, int occasions, int ecarts, int indeterminees,
+                                       int taux) throws IOException {
+        assertThat(section(controle)).as("section " + controle).contains("| au " + fin + " | " + occasions + " | "
+                + ecarts + " | " + indeterminees + " | " + taux + " % |");
+    }
+
+    @Alors("{word} affiche « sans occasion » pour la semaine se terminant le {date}")
+    public void semaine_sans_occasion(String controle, LocalDate fin) throws IOException {
+        assertThat(section(controle)).as("section " + controle)
+                .contains("| au " + fin + " | 0 | 0 | 0 | sans occasion |");
     }
 
     @Alors("^(C[1-6]) compte (\\d+) occasions? sur la période$")
