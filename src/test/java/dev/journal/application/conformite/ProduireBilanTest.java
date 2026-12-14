@@ -245,6 +245,28 @@ class ProduireBilanTest {
     }
 
     @Test
+    @DisplayName("conformite-RG-0016 : un projet sans dépôt git n'a aucune occasion de C3 et aucun commit de session")
+    void projet_sans_depot() {
+        journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/brouillons")),
+                List.of(prompt(paris(12, 10, 10, 0)), bash(paris(12, 10, 10, 5), "toolu_1", "git commit -m x"),
+                        reussi(paris(12, 10, 10, 6), "toolu_1")),
+                Set.of(), 0), Map.of("toolu_1", DetailAppel.AUCUN.avecBranche(Optional.of("master")))));
+        List<Path> brouillons = List.of(Path.of("D:/brouillons"));
+        ProduireBilan sansDepot = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C1, brouillons, Controle.C3, brouillons, Controle.C4,
+                        brouillons), Map.of()),
+                historique(Map.of()));
+
+        sansDepot.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C3)).isEmpty();
+        assertThat(miseEnForme.recu.occasions(Controle.C1)).isEmpty();
+        assertThat(miseEnForme.recu.occasions(Controle.C4)).singleElement()
+                .satisfies(occasion -> assertThat(occasion.ecart().orElseThrow().commit()).isEmpty());
+    }
+
+    @Test
     @DisplayName("conformite-RG-0007 : les occasions de C2 et les commits sans lancement entrent dans le bilan, là où C2 est activé (ajouté en route)")
     void occasions_de_c2() {
         journaux.add(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/brouillons")),

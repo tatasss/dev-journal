@@ -144,7 +144,7 @@ public final class ProduireBilan {
         lecture.journaux().forEach(journal -> conformite.put(journal.journal(), journal));
         List<Occasion> occasions = new ArrayList<>();
         List<Instant> commitsSansLancement = new ArrayList<>();
-        Map<Projet, List<CommitDuDepot>> commitsDuDepot = new HashMap<>();
+        Map<Projet, Optional<List<CommitDuDepot>>> commitsDuDepot = new HashMap<>();
         for (JournalSession journal : sessions.journaux()) {
             Optional<Projet> projet = sessions.projet(journal);
             List<Action> deLaSession = actions.de(conformite.get(journal));
@@ -191,19 +191,23 @@ public final class ProduireBilan {
      */
     private List<CommitsDeSession.CommitDeSession> commitsDeSession(Optional<Projet> projet, List<Action> actions,
                                                                     Portee portee,
-                                                                    Map<Projet, List<CommitDuDepot>> commitsDuDepot) {
+                                                                    Map<Projet, Optional<List<CommitDuDepot>>> commitsDuDepot) {
         if (projet.isEmpty()
                 || !portee.appliquee(Controle.C1, projet) && !portee.appliquee(Controle.C4, projet)) {
             return List.of();
         }
-        List<CommitDuDepot> commits = commitsDuDepot.computeIfAbsent(projet.get(),
-                leProjet -> historique.commits(leProjet.chemin()).orElse(List.of()));
+        Optional<List<CommitDuDepot>> commits = commitsDuDepot.computeIfAbsent(projet.get(),
+                leProjet -> historique.commits(leProjet.chemin()));
+        // RG-0016 : sans dépôt, les commandes de commit ne créent pas de commit de session.
+        if (commits.isEmpty()) {
+            return List.of();
+        }
         List<CommitsDeSession.CommandeDeCommit> commandes = actions.stream()
                 .filter(action -> CommandeShell.de(action.appel().cible().orElse("")).estUnCommit())
                 .map(action -> new CommitsDeSession.CommandeDeCommit(action.appel().id(), action.date(),
                         action.fin(), action.resultat()))
                 .toList();
-        return CommitsDeSession.apparier(commandes, commits);
+        return CommitsDeSession.apparier(commandes, commits.get());
     }
 
     /**
