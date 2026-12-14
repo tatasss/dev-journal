@@ -203,6 +203,68 @@ class CalculDuBilanTest {
         assertThat(bilan.occasions(Controle.C4)).extracting(Occasion::verdict).containsExactly(Verdict.RESPECT);
     }
 
+    @Test
+    @DisplayName("conformite-RG-0006 : les listes réglées de C1 sont appliquées (ajouté en route)")
+    void listes_c1_reglees() {
+        CommitDuDepot commit = new CommitDuDepot("a1b2c3d", "a1b2c3d", paris(12, 10, 10, 3), paris(12, 10, 10, 3),
+                "feat: a", false, List.of("spec/a.rb", "lib/a.rb"));
+        session(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/dev/a")),
+                List.of(prompt(paris(12, 10, 10, 0)),
+                        appel(paris(12, 10, 10, 1), "toolu_1", "Write", "D:/dev/a/spec/a.rb"),
+                        reussi(paris(12, 10, 10, 1), "toolu_1"),
+                        appel(paris(12, 10, 10, 2), "toolu_2", "Edit", "D:/dev/a/lib/a.rb"),
+                        reussi(paris(12, 10, 10, 2), "toolu_2"),
+                        bash(paris(12, 10, 10, 3), "toolu_3", "git commit -m x"),
+                        reussi(paris(12, 10, 10, 4), "toolu_3")),
+                Set.of(), 0)), Optional.of(List.of(commit)));
+
+        Bilan bilan = bilan(calcul(Map.of(Controle.C1, Set.of(projet("D:/dev/a"))),
+                ReglagesDesControles.PAR_DEFAUT.avec(new C1RougeAvantVert(
+                        new FichiersClasses(List.of("^spec/"), List.of(".rb")), LancementTests.PAR_DEFAUT,
+                        List.of()))));
+
+        assertThat(bilan.occasions(Controle.C1)).extracting(occasion -> occasion.ecart().orElseThrow().forme())
+                .containsExactly("aucun lancement entre test et code");
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0004 : les motifs réglés sont appliqués par la production du bilan, à C1 et C2 (ajouté en route)")
+    void motifs_de_tests_regles() {
+        session("S1", "D:/brouillons", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 1), "toolu_1", "make check"), echec(paris(12, 10, 10, 2), "toolu_1"),
+                bash(paris(12, 10, 10, 3), "toolu_2", "git commit -m x"), reussi(paris(12, 10, 10, 4), "toolu_2"));
+        LancementTests make = new LancementTests(List.of("\\bmake\\s+check\\b"));
+
+        Bilan bilan = bilan(calcul(Map.of(Controle.C2, Set.of(projet("D:/brouillons"))),
+                ReglagesDesControles.PAR_DEFAUT.avec(new C2CommitSurRouge(make))));
+
+        assertThat(bilan.occasions(Controle.C2)).extracting(Occasion::verdict).containsExactly(Verdict.ECART);
+        assertThat(bilan.commitsSansLancement()).isZero();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0011 : la liste de programmes exemptés réglée de C6 est appliquée (ajouté en route)")
+    void programmes_exemptes_c6_regles() {
+        session("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 5), "toolu_1", "make docs > build.log"));
+
+        Bilan bilan = bilan(calcul(Map.of(),
+                ReglagesDesControles.PAR_DEFAUT.avec(new C6EcritureParScript(List.of("make")))));
+
+        assertThat(bilan.occasions(Controle.C6)).extracting(Occasion::verdict).containsExactly(Verdict.RESPECT);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0010 : la liste d'arguments réglée de C5 est appliquée (ajouté en route)")
+    void arguments_c5_regles() {
+        session("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 5), "toolu_1", "git add -A"));
+
+        Bilan bilan = bilan(calcul(Map.of(), ReglagesDesControles.PAR_DEFAUT.avec(new C5GitAddGlobal(List.of("-u")))));
+
+        assertThat(bilan.occasions(Controle.C5)).extracting(Occasion::verdict).containsExactly(Verdict.RESPECT);
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }
