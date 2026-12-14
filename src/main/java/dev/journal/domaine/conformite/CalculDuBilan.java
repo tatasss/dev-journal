@@ -40,6 +40,7 @@ public final class CalculDuBilan {
     /** RG-0001 : les occasions d'une session, avant le filtre de période. */
     private List<Occasion> occasionsDe(SessionExaminee session) {
         List<Occasion> occasions = new ArrayList<>(controles.c5().occasions(session.actions()));
+        occasions.addAll(controles.c6().occasions(session.actions()));
         if (portee.appliquee(Controle.C1, session.projet())) {
             occasions.addAll(controles.c1().occasions(session.actions(), session.commitsDeSession(),
                     session.racine().orElseThrow()));

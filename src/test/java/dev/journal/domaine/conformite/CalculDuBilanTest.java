@@ -145,6 +145,21 @@ class CalculDuBilanTest {
         });
     }
 
+    @Test
+    @DisplayName("conformite-RG-0011 : les occasions de C6 entrent dans le bilan, l'écart situé dans sa session (ajouté en route)")
+    void occasions_de_c6() {
+        session("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                appel(paris(12, 10, 10, 2), "toolu_1", "Edit", "docs/a.md"),
+                bash(paris(12, 10, 10, 5), "toolu_2", "sed -i 's/a/b/' docs/b.md"));
+
+        Bilan bilan = bilan(calcul(Map.of()));
+
+        assertThat(bilan.occasions(Controle.C6)).extracting(Occasion::verdict)
+                .containsExactly(Verdict.RESPECT, Verdict.ECART);
+        assertThat(bilan.occasions(Controle.C6).getLast().ecart().orElseThrow().session())
+                .contains(new Ecart.SessionCitee("S1", "S1"));
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }
