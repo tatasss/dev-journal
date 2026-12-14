@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -32,6 +33,20 @@ class C2CommitSurRougeTest {
 
     private List<Verdict> verdicts() {
         return C2CommitSurRouge.PAR_DEFAUT.occasions(actions).stream().map(Occasion::verdict).toList();
+    }
+
+    @Test
+    @Disabled("conformite-TECH-03 : en attente de la décision de l'utilisateur (revue technique)")
+    @DisplayName("conformite-TECH-03 : une commande « mvnw test && git commit » réussie délimite la fenêtre du commit suivant")
+    void commit_enchaine_a_un_lancement_delimite_la_fenetre() {
+        commande("mvnw test", ECHEC);
+        commande("mvnw test && git commit -m \"feat: x\"", REUSSI);
+        commande("git commit -m \"feat: y\"", REUSSI);
+
+        C2CommitSurRouge.Analyse analyse = C2CommitSurRouge.PAR_DEFAUT.analyser(actions);
+
+        // Le dernier commit n'a aucun lancement depuis la commande de commit réussie précédente (RG-0007).
+        assertThat(analyse.commitsSansLancement()).contains(actions.getLast().date());
     }
 
     @Test
