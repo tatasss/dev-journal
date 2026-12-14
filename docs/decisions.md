@@ -499,3 +499,69 @@ Choix proposé :
 et ses tests) ; ajouter les commits détaillés à `HistoriqueGit` (port de
 rapportHebdo) ; dupliquer le dépôt des relevés et la lecture de la
 configuration (~150 lignes en double, deux tolérances qui divergeraient).
+
+## D-0029 — conformite : le calcul du bilan passe dans le domaine
+
+**Statut :** proposée
+
+Contexte : constat conformite-TECH-13. `ProduireBilan` (application)
+orchestre les ports, mais applique aussi des règles métier qui n'en
+demandent aucun :
+- le filtre de portée et de période (RG-0001, RG-0002) ;
+- la préparation des commits de session : commandes de commit, « sans dépôt,
+  aucun commit de session » (RG-0005, RG-0016) ;
+- C3 : un commit n'est lu qu'une fois quand deux projets partagent un dépôt,
+  et l'écart reçoit le projet (RG-0008, RG-0012) ;
+- le contexte d'un écart : son projet et sa session (RG-0013) ;
+- les chiffres du mode d'emploi : lignes ignorées, commits sans lancement
+  (RG-0016, RG-0007).
+
+Il connaît aussi chaque contrôle par son nom et sait ce que chacun reçoit.
+Ces règles ne sont testées qu'à travers le cas d'usage et ses faux ports.
+
+Choix proposé, sans changement de comportement (aucune RG ni aucun scénario
+modifié) :
+- **`SessionExaminee`** (domaine) : ce qu'on sait d'une session analysée,
+  déjà résolu. Son projet (éventuel), la session citée (identifiant,
+  titre), ses actions, ses commits de session, la racine de sa copie de
+  travail.
+- **`CommitsDeSession.de(actions, commitsDuDepot)`** (domaine) : choisit
+  les commandes de commit et applique « sans dépôt, aucun commit de
+  session », avant l'appariement existant.
+- **`CalculDuBilan`** (domaine, sans port) : reçoit les `SessionExaminee`,
+  les commits du dépôt par projet, la portée, la période, les réglages et
+  les chiffres de lecture, et rend le `Bilan`. Il porte le catalogue (quel
+  contrôle reçoit quoi), le filtre de portée et de période, C3 dédoublonné,
+  le contexte des écarts et les chiffres du mode d'emploi.
+- **`ProduireBilan`** (application) garde :
+  - la lecture des sessions et `SessionsDeLaPeriode` ;
+  - la résolution de la portée (rattachement) ;
+  - les appels à `HistoriqueCommits`, avec un dépôt lu une fois ;
+  - la construction des `SessionExaminee` et l'appel à `CalculDuBilan` ;
+  - la mise en forme, l'écriture et la conservation.
+
+  Il ne cite plus aucun contrôle par son nom.
+- **Tests** : les tests de `ProduireBilanTest` qui vérifient une règle
+  métier passent dans `CalculDuBilanTest` et `CommitsDeSessionTest`.
+  `ProduireBilanTest` garde le branchement des ports. La liste
+  `docs/tests/conformite.md`, avant et après, est soumise à l'utilisateur
+  avant le code (règles 5 et 6 : des tests prévus changent de classe).
+- **Commits** : refactor en commits verts successifs, dans cet ordre :
+  `CommitsDeSession.de`, `SessionExaminee`, `CalculDuBilan`, puis le
+  déplacement des tests. Les 126 scénarios restent verts à chaque étape, et
+  PIT est relancé à la fin.
+
+Écarté :
+- une interface commune aux contrôles (`occasions(SessionExaminee)`) : aucune
+  RG ne demande d'autre contrôle, et C2 (commits sans lancement) comme C3
+  (porte sur un dépôt) n'entrent pas dans ce moule. À reprendre si un
+  contrôle s'ajoute ;
+- garder l'état actuel : les règles restent testées seulement à travers les
+  faux ports, et tout nouveau contrôle modifie le cas d'usage.
+- la conservation (RG-0014) reste dans le cas d'usage, comme dans
+  `ProduireReleve` de recadrages : choix commun au projet, hors de ce
+  constat.
+
+Conséquence : `docs/tech/conformite.md` est mis à jour (paquets, ligne de
+`ProduireBilan`, couverture des RG). Le cadrage technique repasse en
+brouillon pour revalidation.

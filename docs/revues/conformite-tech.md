@@ -15,7 +15,7 @@ forme observée.
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 3 | 0 | 0 | 0 |
+| majeur | 3 | 0 | 0 | 1 |
 | mineur | 8 | 1 | 0 | 0 |
 
 Les constats bloquants et majeurs sont démontrés par un test rouge. Corrigés
@@ -25,8 +25,8 @@ existant). TECH-03 corrigé après la décision de l'utilisateur du
 2026-12-14 (option (a)) ; sa preuve, commitée désactivée en attendant, est
 réactivée. TECH-07, 10, 11 et 12 tranchés par l'utilisateur le 2026-12-14
 (propositions acceptées) et appliqués ; le cadrage technique, corrigé en
-conséquence, repasse en brouillon pour revalidation. Aucun constat en
-attente.
+conséquence, repasse en brouillon pour revalidation. TECH-13, relevé par
+l'utilisateur après la revue, est à discuter (D-0029 proposée).
 
 Tests ajoutés : listés dans `docs/tests/conformite.md` avec la mention
 « ajouté en revue technique » (ajout pur, 16 lignes). Scénario ajouté : un
@@ -279,6 +279,40 @@ Points signalés par la session d'implémentation :
   canonique dans l'ordre C1 à C6, fabriques de test) modifie la construction
   dans des tests existants sans changer ce qu'ils vérifient ; règle 5 :
   accord demandé. Proposition : le faire, commit `refactor:` séparé.
+
+### conformite-TECH-13 — `ProduireBilan` applique des règles métier dans l'application
+
+- **Gravité :** majeur
+- **Catégorie :** conception
+- **Localisation :** `application/conformite/ProduireBilan` (`bilan`,
+  `commitsDeSession`, `occasionsDeC1`, `occasionsDeC3`, `occasionsDe`,
+  `situee`) ; `ProduireBilanTest`
+- **Constat :** relevé par l'utilisateur après la revue, le 2026-12-14.
+  Le cas d'usage orchestre les ports, mais applique aussi des règles qui
+  n'en demandent aucun :
+  - le filtre de portée et de période (RG-0001, RG-0002) ;
+  - la préparation des commits de session (RG-0005, RG-0016) ;
+  - le dédoublonnage de C3 et le projet de son écart (RG-0008, RG-0012) ;
+  - le contexte d'un écart (RG-0013) ;
+  - les chiffres du mode d'emploi (RG-0016, RG-0007).
+
+  Il connaît chaque contrôle par son nom et sait ce que chacun reçoit : un
+  nouveau contrôle modifie le cas d'usage. La cause de fond est que le
+  domaine n'a pas de notion de « ce qu'on sait d'une session analysée ».
+  ArchUnit ne le voit pas : le sens des dépendances est respecté, c'est
+  l'emplacement de la logique qui pose problème.
+- **Preuve :** non démontré par un test (constat de conception, sans
+  comportement faux) : lecture du code. Une trentaine de tests de
+  `ProduireBilanTest` vérifient ces règles à travers le cas d'usage et ses
+  faux ports.
+- **Décision :** à discuter. Proposition : D-0029 (`proposée`), qui fait
+  passer le calcul dans le domaine (`SessionExaminee`,
+  `CommitsDeSession.de`, `CalculDuBilan`), sans changement de
+  comportement. L'utilisateur a choisi de le traiter sur `feat/conformite`,
+  avant le merge de la PR #7.
+- **Décision importante requise :** oui → D-0029. Elle déplace aussi des
+  tests prévus d'une classe à une autre : la liste avant et après est
+  soumise avant le code (règles 5 et 6).
 
 ## Checklist sans constat
 
