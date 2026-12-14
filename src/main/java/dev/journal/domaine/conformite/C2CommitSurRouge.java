@@ -30,7 +30,11 @@ public final class C2CommitSurRouge {
         return analyser(actions).occasions();
     }
 
-    /** Une occasion par commande de commit précédée d'un lancement de tests ; le dernier donne le verdict. */
+    /**
+     * Une occasion par commande de commit précédée d'un lancement de tests ; le dernier donne le verdict. Une
+     * commande qui lance les tests et commite ({@code mvnw test && git commit}) est un lancement puis un commit
+     * (conformite-TECH-03, option (a) choisie par l'utilisateur).
+     */
     public Analyse analyser(List<Action> actions) {
         List<Occasion> occasions = new ArrayList<>();
         List<Instant> sansLancement = new ArrayList<>();
@@ -40,7 +44,8 @@ public final class C2CommitSurRouge {
             if (lancements.reconnait(commande)) {
                 Optional<Ecart.LancementCite> lancement = lancement(action, commande);
                 dernier = lancement.isPresent() ? lancement : dernier;
-            } else if (CommandeShell.de(commande).estUnCommit()
+            }
+            if (CommandeShell.de(commande).estUnCommit()
                     && action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent()) {
                 dernier.ifPresentOrElse(lancement -> occasions.add(occasion(action, commande, lancement)),
                         () -> sansLancement.add(action.date()));
