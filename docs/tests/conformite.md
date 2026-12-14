@@ -72,6 +72,7 @@ Conservation (`ProduireBilan`) :
 - un bilan dont la fin est strictement antérieure à aujourd'hui moins la durée est supprimé ; égal à la limite, il est gardé
 - le bilan qui vient d'être produit n'est jamais supprimé
 - le résultat rend le nombre de bilans supprimés et non supprimés
+- sans semaine désignée, le résultat rend le fichier du bilan produit — *ajouté en revue technique (conformite-TECH-06)*
 
 Bilan (`Bilan`) et mise en forme (`MarkdownBilan`) :
 
@@ -93,6 +94,7 @@ Commande (`CommandeConformite`, `Assemblage`) :
 
 - l'écran affiche les avertissements, puis les bilans supprimés, puis le chemin du bilan en dernière ligne
 - sans bilan supprimé, rien n'est affiché à ce sujet
+- chaque réglage de `config.properties` atteint son contrôle : le mode d'emploi du bilan produit le donne (`CommandeConformite`, `Assemblage`) — *ajouté en revue technique (conformite-TECH-09)*
 
 ## conformite-RG-0015 — Lancement
 
@@ -110,6 +112,7 @@ Lecture (`JsonlSourceConformite`, `LectureDetails`) :
 - un champ `bashEditDiff` sans `files` lisible ne donne aucun fichier modifié
 - une notification de tâche sans `tool-use-id` ou sans statut est ignorée
 - une entrée `assistant` sans `gitBranch` donne une branche inconnue
+- un chemin relatif de `bashEditDiff` est résolu sur le `cwd` de l'entrée du résultat — *ajouté en revue technique (conformite-TECH-04)*
 
 Informations manquantes :
 
@@ -152,6 +155,7 @@ Texte actif (`CommandeShell`) :
 - une here-string PowerShell `@'…'@` ou `@"…"@` est retirée
 - une chaîne entre guillemets qui contient un blanc est vidée ; une chaîne sans blanc garde son contenu sans guillemets
 - les segments sont coupés sur `&&`, `||`, `;`, `|` et fin de ligne, pas à l'intérieur des guillemets
+- une here-string bash `<<<` n'est pas un heredoc : rien n'est retiré après elle — *ajouté en revue technique (conformite-TECH-05)*
 
 Reconnaissance (`LancementTests`, motifs par défaut) :
 
@@ -163,6 +167,8 @@ Reconnaissance (`LancementTests`, motifs par défaut) :
 - une liste de motifs réglée remplace la liste par défaut
 - les motifs sont lus dans `conformite.tests.motifs` (séparés par `\n`), la liste par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
 - les motifs réglés sont appliqués par la production du bilan, à C1 et C2 (`ProduireBilan`) — *ajouté en route*
+- un motif illisible (expression invalide) dans `conformite.tests.motifs` ou `conformite.c1.motifs-test` donne la liste par défaut et un avertissement qui cite la clé ; aucune commande n'échoue (`ConfigurationProperties`, `CommandeConformite`) — *ajouté en revue technique (conformite-TECH-02)*
+- seule la cible d'un appel `Bash` ou `PowerShell` est une commande : un `Grep` sur `git add -A`, `x -> y`, `git commit -m x` ou `mvnw test` n'est une occasion d'aucun contrôle ni un lancement (`Action`) — *ajouté en revue technique (conformite-TECH-01)*
 
 Issue (`Issue`) :
 
@@ -221,6 +227,8 @@ Actions (`Actions`) :
 - un appel dont l'entrée est recopiée d'une autre session n'est pas une action de la session qui recopie
 - l'appel reste une action de sa session d'origine, avec la position dans son fichier
 - un même id d'appel sous deux ids d'entrée différents ne donne qu'une action, dans la session d'origine de la première entrée
+- la session qui recopie, lue la première, n'emporte pas l'appel : il reste à sa session d'origine — *ajouté en revue technique (conformite-TECH-06)*
+- de deux résultats d'un même appel, le dernier lu l'emporte — *ajouté en revue technique (conformite-TECH-06)*
 - un commit du dépôt n'est lu qu'une fois quand deux projets analysés ont le même dépôt (C3)
 
 ## conformite-RG-0010 — C5 pas de `git add` global
@@ -237,6 +245,7 @@ Actions (`Actions`) :
 - une liste d'arguments réglée remplace la liste par défaut
 - la liste est lue dans `conformite.c5.arguments`, la liste par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
 - la liste réglée est appliquée par la production du bilan (`ProduireBilan`) — *ajouté en route*
+- un appel shell sans commande lue n'est pas une occasion — *ajouté en revue technique (conformite-TECH-06)*
 
 ## conformite-RG-0011 — C6 pas de fichier modifié par script
 
@@ -259,6 +268,8 @@ Formes reconnues (`CommandeShell`, `C6EcritureParScript`) :
 - `rm`, `cp`, `mv`, `mkdir` : forme du nom de la commande, fichiers = arguments non-options
 - `python script.py` qui modifie des fichiers (relevés par Claude Code) : forme `python`, fichiers relevés
 - plusieurs formes dans une commande : une seule occasion, formes listées dans l'ordre
+- `sed` ou `perl` sans `-i` ni `--in-place` (`sed -n 1,5p f`) n'écrit pas de fichier — *ajouté en revue technique (conformite-TECH-06)*
+- python sans argument `-`, lisant un heredoc ou un tube, avec ou sans option (`python3 <<'EOF'`, `cat s.py | python -u`) : forme « python sur l'entrée standard » — *ajouté en revue technique (conformite-TECH-06)*
 
 Exemptions :
 
@@ -293,6 +304,7 @@ Fichiers affichés :
 - une commande réussie qui n'est pas un commit n'est pas une occasion ; `git add f && git commit` l'est — *ajouté en route*
 - la liste est lue dans `conformite.c4.branches`, la liste par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
 - la liste réglée est appliquée par la production du bilan (`ProduireBilan`) — *ajouté en route*
+- un écart de C4 cite le commit de sa propre commande, pas celui d'une autre — *ajouté en revue technique (conformite-TECH-06)*
 
 ## conformite-RG-0007 — C2 pas de commit sur un rouge
 
@@ -309,6 +321,8 @@ Fichiers affichés :
 - un lancement refusé n'est pas un lancement, le précédent reste le dernier — *ajouté en route*
 - les occasions de C2 et les commits sans lancement entrent dans le bilan, là où C2 est activé (`ProduireBilan`) — *ajouté en route*
 - le bilan affiche le nombre de commits sans lancement sous C2, pour information (`MarkdownBilan`) — *ajouté en route*
+- une commande de commit sans lancement n'est pas comptée là où C2 ne s'applique pas (`ProduireBilan`) — *ajouté en revue technique (conformite-TECH-06)*
+- une commande `mvnw test && git commit` réussie délimite la fenêtre du commit suivant — *ajouté en revue technique (conformite-TECH-03), désactivé en attendant la décision de l'utilisateur*
 
 ## conformite-RG-0008 — C3 format du message de commit
 
@@ -326,6 +340,7 @@ Fichiers affichés :
 - C3 porte sur les commits du dépôt des projets analysés où il est activé ; l'écart reçoit le projet (`ProduireBilan`) — *ajouté en route*
 - les listes sont lues dans `conformite.c3.types` et `conformite.c3.types-refs`, les listes par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
 - les listes réglées sont appliquées par la production du bilan (`ProduireBilan`) — *ajouté en route*
+- un projet analysé où C3 n'est pas activé n'a aucune occasion de C3 (`ProduireBilan`) — *ajouté en revue technique (conformite-TECH-06)*
 
 ## conformite-RG-0006 — C1 rouge avant vert
 
@@ -363,6 +378,7 @@ Occasion et verdict (`C1RougeAvantVert`) :
 - lancements réussis et d'issue inconnue, sans échec : indéterminée (Q-T5)
 - un lancement en échec avant la première modification du test ne compte pas
 - avec plusieurs tests et codes, les premières modifications de chaque sorte décident
+- une même commande qui modifie le test et le code : « aucun lancement entre test et code », pas « code avant test » — *ajouté en revue technique (conformite-TECH-06)*
 - deux commits de session d'une même commande sont deux occasions
 - l'écart garde les fichiers en cause et les lancements entre les deux, avec leur issue et leur ligne
 
