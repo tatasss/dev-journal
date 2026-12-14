@@ -288,6 +288,20 @@ class CalculDuBilanTest {
         });
     }
 
+    @Test
+    @DisplayName("conformite-RG-0012 : un commit du dépôt n'est lu qu'une fois quand deux projets analysés ont le même dépôt (C3)")
+    void meme_depot_deux_projets() {
+        session("S1", "D:/dev/a", prompt(paris(12, 10, 10, 0)));
+        session("S2", "D:/dev/b", prompt(paris(12, 10, 11, 0)));
+        CommitDuDepot commun = commitClaude("a1", paris(12, 10, 10, 5), paris(12, 10, 10, 5), "Ajoute x");
+
+        Bilan bilan = calcul(Map.of(Controle.C3, Set.of(projet("D:/dev/a"), projet("D:/dev/b"))))
+                .bilan(sessions, Map.of(projet("D:/dev/a"), List.of(commun), projet("D:/dev/b"), List.of(commun)),
+                        Optional.empty(), 0);
+
+        assertThat(bilan.occasions(Controle.C3)).hasSize(1);
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }

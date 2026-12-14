@@ -4,9 +4,12 @@ import dev.journal.domaine.Projet;
 import dev.journal.domaine.recadrages.Periode;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * D-0029 : calcule le bilan à partir des sessions examinées et des commits des dépôts, sans port : le catalogue des
@@ -51,9 +54,13 @@ public final class CalculDuBilan {
      * reçoit le projet.
      */
     private List<Occasion> occasionsDeC3(List<SessionExaminee> sessions, Map<Projet, List<CommitDuDepot>> depots) {
+        // RG-0012 : un commit n'est lu qu'une fois quand deux projets ont le même dépôt ; ordre des projets stable.
+        Set<String> dejaLus = new HashSet<>();
         return sessions.stream().map(SessionExaminee::projet).flatMap(Optional::stream).distinct()
                 .filter(projet -> portee.appliquee(Controle.C3, Optional.of(projet)))
-                .flatMap(projet -> controles.c3().occasions(depots.getOrDefault(projet, List.of())).stream()
+                .sorted(Comparator.comparing(projet -> projet.chemin().toString()))
+                .flatMap(projet -> controles.c3().occasions(depots.getOrDefault(projet, List.of()).stream()
+                                .filter(commit -> dejaLus.add(commit.hash())).toList()).stream()
                         .filter(occasion -> periode.contient(occasion.date()))
                         .map(occasion -> new Occasion(occasion.controle(), occasion.date(), occasion.verdict(),
                                 occasion.ecart().map(ecart -> ecart.duProjet(projet)))))
