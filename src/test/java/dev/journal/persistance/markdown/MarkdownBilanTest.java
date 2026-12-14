@@ -57,8 +57,8 @@ class MarkdownBilanTest {
     @Test
     @DisplayName("conformite-RG-0014 : le mode d'emploi donne la période, sessions et projets, plus ancien prompt, lecture et masquages")
     void mode_d_emploi() {
-        Bilan bilan = new Bilan(QUATRE_SEMAINES, 12, 3,
-                Optional.of(LocalDateTime.of(2026, 11, 19, 9, 30).atZone(PARIS).toInstant()), 2, 0, List.of());
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of()).avecLecture(12, 3,
+                Optional.of(LocalDateTime.of(2026, 11, 19, 9, 30).atZone(PARIS).toInstant()), 2, 0);
 
         String texte = markdown.mettreEnForme(bilan);
 
@@ -159,8 +159,7 @@ class MarkdownBilanTest {
                 new C2CommitSurRouge(rspec), new C3FormatDuMessage(List.of("feat", "fix"), List.of("feat")),
                 new C4BranchePrincipale(List.of("trunk")), new C5GitAddGlobal(List.of("-A", "-u")),
                 new C6EcritureParScript(List.of("git", "cargo"), List.of("sed -i", "tee")));
-        Bilan bilan = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
-                List.of(), Bilan.ECARTS_MAX_PAR_DEFAUT, List.of(), reglages);
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of()).avec(reglages);
 
         List<String> lignes = markdown.mettreEnForme(bilan).lines().toList();
 
@@ -192,7 +191,7 @@ class MarkdownBilanTest {
         Projet emploie = new Projet(Path.of("D:/dev/emploie"));
         Portee portee = new Portee(Map.of(Controle.C1, Set.of(devJournal), Controle.C2, Set.of(devJournal, emploie)),
                 Map.of(Controle.C2, Set.of(emploie), Controle.C5, Set.of(emploie)));
-        Bilan bilan = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, portee, List.of());
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of()).avec(portee);
 
         List<String> lignes = markdown.mettreEnForme(bilan).lines().toList();
 
@@ -235,10 +234,10 @@ class MarkdownBilanTest {
     @Test
     @DisplayName("conformite-RG-0013 : au-delà de la limite, les écarts omis sont comptés ; aucune mention sans omission")
     void ecarts_omis() {
-        Bilan troisPourDeux = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
-                List.of(ecartC5("git add -A", 1), ecartC5("git add -A", 2), ecartC5("git add -A", 3)), 2);
-        Bilan deuxPourDeux = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
-                List.of(ecartC5("git add -A", 1), ecartC5("git add -A", 2)), 2);
+        Bilan troisPourDeux = new Bilan(QUATRE_SEMAINES,
+                List.of(ecartC5("git add -A", 1), ecartC5("git add -A", 2), ecartC5("git add -A", 3))).avecEcartsMax(2);
+        Bilan deuxPourDeux = new Bilan(QUATRE_SEMAINES,
+                List.of(ecartC5("git add -A", 1), ecartC5("git add -A", 2))).avecEcartsMax(2);
 
         assertThat(sectionC5(troisPourDeux, markdown)).startsWith("## C5 ").contains("Écarts (3) :")
                 .endsWith(", ligne 2 · `git add -A`\n\n1 écart omis.\n\n");
@@ -300,9 +299,8 @@ class MarkdownBilanTest {
     @Test
     @DisplayName("conformite-RG-0007 : le bilan affiche le nombre de commits sans lancement sous C2, pour information (ajouté en route)")
     void commits_sans_lancement() {
-        Bilan bilan = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
-                List.of(), Bilan.ECARTS_MAX_PAR_DEFAUT,
-                List.of(LocalDateTime.of(2026, 12, 8, 10, 12).atZone(PARIS).toInstant()));
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of())
+                .avecCommitsSansLancement(List.of(LocalDateTime.of(2026, 12, 8, 10, 12).atZone(PARIS).toInstant()));
 
         String texte = markdown.mettreEnForme(bilan);
 

@@ -376,8 +376,7 @@ class ProduireBilanTest {
         ProduireBilan avecPerf = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
                 () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
                 new ReglagesConformite(Map.of(Controle.C3, List.of(Path.of("D:/dev/a"))), Map.of(), 20,
-                        C5GitAddGlobal.PAR_DEFAUT, C6EcritureParScript.PAR_DEFAUT, C4BranchePrincipale.PAR_DEFAUT,
-                        new C3FormatDuMessage(List.of("perf"), List.of())),
+                        ReglagesDesControles.PAR_DEFAUT.avec(new C3FormatDuMessage(List.of("perf"), List.of()))),
                 historique(Map.of(Path.of("D:/dev/a"), List.of(perf))));
 
         avecPerf.produire(QUATRE, TREIZE_DECEMBRE);
@@ -456,10 +455,9 @@ class ProduireBilanTest {
         ProduireBilan avecC1 = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
                 () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
                 new ReglagesConformite(Map.of(Controle.C1, List.of(Path.of("D:/dev/a"))), Map.of(), 20,
-                        C5GitAddGlobal.PAR_DEFAUT, C6EcritureParScript.PAR_DEFAUT, C4BranchePrincipale.PAR_DEFAUT,
-                        C3FormatDuMessage.PAR_DEFAUT, new C1RougeAvantVert(
+                        ReglagesDesControles.PAR_DEFAUT.avec(new C1RougeAvantVert(
                                 new FichiersClasses(List.of("^spec/"), List.of(".rb")), LancementTests.PAR_DEFAUT,
-                                List.of())),
+                                List.of()))),
                 historique(Map.of(Path.of("D:/dev/a"), List.of(commit))));
 
         avecC1.produire(QUATRE, TREIZE_DECEMBRE);
@@ -483,8 +481,7 @@ class ProduireBilanTest {
         ProduireBilan avecMake = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
                 () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
                 new ReglagesConformite(Map.of(Controle.C2, List.of(Path.of("D:/brouillons"))), Map.of(), 20,
-                        C5GitAddGlobal.PAR_DEFAUT, C6EcritureParScript.PAR_DEFAUT, C4BranchePrincipale.PAR_DEFAUT,
-                        C3FormatDuMessage.PAR_DEFAUT, C1RougeAvantVert.PAR_DEFAUT, new C2CommitSurRouge(make)));
+                        ReglagesDesControles.PAR_DEFAUT.avec(new C2CommitSurRouge(make))));
 
         avecMake.produire(QUATRE, TREIZE_DECEMBRE);
 
@@ -518,8 +515,7 @@ class ProduireBilanTest {
         ProduireBilan avecTrunk = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
                 () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
                 new ReglagesConformite(Map.of(Controle.C4, List.of(Path.of("D:/brouillons"))), Map.of(), 20,
-                        C5GitAddGlobal.PAR_DEFAUT, C6EcritureParScript.PAR_DEFAUT,
-                        new C4BranchePrincipale(List.of("trunk"))));
+                        ReglagesDesControles.PAR_DEFAUT.avec(new C4BranchePrincipale(List.of("trunk")))));
 
         avecTrunk.produire(QUATRE, TREIZE_DECEMBRE);
 
@@ -552,7 +548,7 @@ class ProduireBilanTest {
         C6EcritureParScript c6 = new C6EcritureParScript(List.of("cargo"));
         ProduireBilan regle = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
                 () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
-                new ReglagesConformite(Map.of(), Map.of(), 20, c5, c6, c4, c3, c1, c2));
+                new ReglagesConformite(Map.of(), Map.of(), 20, new ReglagesDesControles(c1, c2, c3, c4, c5, c6)));
 
         regle.produire(QUATRE, TREIZE_DECEMBRE);
 
@@ -600,8 +596,8 @@ class ProduireBilanTest {
                 bash(paris(12, 10, 10, 5), "toolu_1", "make docs > build.log"));
         ProduireBilan avecExemptes = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
                 () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
-                new ReglagesConformite(Map.of(), Map.of(), 20, C5GitAddGlobal.PAR_DEFAUT,
-                        new C6EcritureParScript(List.of("make"))));
+                new ReglagesConformite(Map.of(), Map.of(), 20,
+                        ReglagesDesControles.PAR_DEFAUT.avec(new C6EcritureParScript(List.of("make")))));
 
         avecExemptes.produire(QUATRE, TREIZE_DECEMBRE);
 
@@ -617,7 +613,8 @@ class ProduireBilanTest {
                 bash(paris(12, 10, 10, 5), "toolu_1", "git add -A"));
         ProduireBilan avecArguments = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
                 () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
-                new ReglagesConformite(Map.of(), Map.of(), 20, new C5GitAddGlobal(List.of("-u"))));
+                new ReglagesConformite(Map.of(), Map.of(), 20,
+                        ReglagesDesControles.PAR_DEFAUT.avec(new C5GitAddGlobal(List.of("-u")))));
 
         avecArguments.produire(QUATRE, TREIZE_DECEMBRE);
 
@@ -630,7 +627,7 @@ class ProduireBilanTest {
     void limite_d_ecarts_transmise_au_bilan() {
         ProduireBilan avecLimite = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
                 () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
-                new ReglagesConformite(Map.of(), Map.of(), 5));
+                new ReglagesConformite(Map.of(), Map.of(), 5, ReglagesDesControles.PAR_DEFAUT));
 
         avecLimite.produire(QUATRE, TREIZE_DECEMBRE);
 

@@ -27,44 +27,49 @@ public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses,
         datesCommitsSansLancement = List.copyOf(datesCommitsSansLancement);
     }
 
-    /** Un bilan avec les réglages par défaut des contrôles. */
-    public Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
-                 int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions,
-                 int ecartsMax, List<Instant> datesCommitsSansLancement) {
-        this(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees, fichiersIllisibles,
-                portee, occasions, ecartsMax, datesCommitsSansLancement, ReglagesDesControles.PAR_DEFAUT);
+    /**
+     * Un bilan sans session analysée, avec la portée, la limite d'écarts et les réglages par défaut ; les méthodes
+     * {@code avec…} en changent une partie.
+     */
+    public Bilan(Periode periode, List<Occasion> occasions) {
+        this(periode, 0, 0, Optional.empty(), 0, 0, PORTEE_PAR_DEFAUT, occasions, ECARTS_MAX_PAR_DEFAUT, List.of(),
+                ReglagesDesControles.PAR_DEFAUT);
     }
 
-    /** Un bilan sans commit sans lancement de tests. */
-    public Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
-                 int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions,
-                 int ecartsMax) {
-        this(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees, fichiersIllisibles,
-                portee, occasions, ecartsMax, List.of());
+    /** Le même bilan, avec ces chiffres de lecture (RG-0001, RG-0016). */
+    public Bilan avecLecture(int lesSessions, int lesProjets, Optional<Instant> lePlusAncienPrompt, int lesLignes,
+                             int lesIllisibles) {
+        return new Bilan(periode, lesSessions, lesProjets, lePlusAncienPrompt, lesLignes, lesIllisibles, portee,
+                occasions, ecartsMax, datesCommitsSansLancement, reglages);
+    }
+
+    /** Le même bilan, avec cette portée (RG-0002). */
+    public Bilan avec(Portee laPortee) {
+        return new Bilan(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees,
+                fichiersIllisibles, laPortee, occasions, ecartsMax, datesCommitsSansLancement, reglages);
+    }
+
+    /** Le même bilan, avec ces réglages des contrôles (RG-0014). */
+    public Bilan avec(ReglagesDesControles lesReglages) {
+        return new Bilan(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees,
+                fichiersIllisibles, portee, occasions, ecartsMax, datesCommitsSansLancement, lesReglages);
+    }
+
+    /** Le même bilan, avec cette limite d'écarts listés (RG-0013). */
+    public Bilan avecEcartsMax(int laLimite) {
+        return new Bilan(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees,
+                fichiersIllisibles, portee, occasions, laLimite, datesCommitsSansLancement, reglages);
+    }
+
+    /** Le même bilan, avec ces commandes de commit sans lancement de tests (RG-0007). */
+    public Bilan avecCommitsSansLancement(List<Instant> lesDates) {
+        return new Bilan(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees,
+                fichiersIllisibles, portee, occasions, ecartsMax, lesDates, reglages);
     }
 
     /** RG-0007 : les commandes de commit réussies sans lancement de tests avant elles, sur la période (Q6). */
     public long commitsSansLancement() {
         return datesCommitsSansLancement.size();
-    }
-
-    /** Un bilan avec la limite d'écarts par défaut. */
-    public Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
-                 int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions) {
-        this(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees, fichiersIllisibles,
-                portee, occasions, ECARTS_MAX_PAR_DEFAUT);
-    }
-
-    /** Un bilan avec la portée par défaut. */
-    public Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
-                 int lignesIgnorees, int fichiersIllisibles, List<Occasion> occasions) {
-        this(periode, sessionsAnalysees, projetsAnalyses, plusAncienPrompt, lignesIgnorees, fichiersIllisibles,
-                PORTEE_PAR_DEFAUT, occasions);
-    }
-
-    /** Un bilan sans session analysée. */
-    public Bilan(Periode periode, List<Occasion> occasions) {
-        this(periode, 0, 0, Optional.empty(), 0, 0, occasions);
     }
 
     /** Les semaines de la période, dans l'ordre chronologique. */

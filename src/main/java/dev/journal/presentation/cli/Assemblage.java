@@ -21,6 +21,7 @@ import dev.journal.domaine.conformite.LancementTests;
 import dev.journal.domaine.conformite.C4BranchePrincipale;
 import dev.journal.domaine.conformite.C5GitAddGlobal;
 import dev.journal.domaine.conformite.C6EcritureParScript;
+import dev.journal.domaine.conformite.ReglagesDesControles;
 import dev.journal.domaine.recadrages.Marqueurs;
 import dev.journal.application.conformite.BilanProduit;
 import dev.journal.application.conformite.ProduireBilan;
@@ -60,23 +61,22 @@ final class Assemblage {
                 configuration.limitesExtrait());
         LancementTests lancements =
                 configuration.motifsTests().map(LancementTests::new).orElse(LancementTests.PAR_DEFAUT);
-        this.reglagesConformite =
-                new ReglagesConformite(configuration.projetsActives(), configuration.projetsExclus(),
-                        configuration.ecartsMax(),
-                        configuration.argumentsC5().map(C5GitAddGlobal::new).orElse(C5GitAddGlobal.PAR_DEFAUT),
-                        new C6EcritureParScript(
-                                configuration.programmesExemptesC6().orElse(C6EcritureParScript.PROGRAMMES_EXEMPTES),
-                                configuration.formesC6().orElse(C6EcritureParScript.FORMES)),
-                        configuration.branchesC4().map(C4BranchePrincipale::new)
-                                .orElse(C4BranchePrincipale.PAR_DEFAUT),
-                        new C3FormatDuMessage(configuration.typesC3().orElse(C3FormatDuMessage.TYPES),
-                                configuration.typesRefsC3().orElse(C3FormatDuMessage.TYPES_REFS)),
-                        new C1RougeAvantVert(new FichiersClasses(
-                                configuration.motifsTestC1().orElse(FichiersClasses.MOTIFS_TEST),
-                                configuration.extensionsC1().orElse(FichiersClasses.EXTENSIONS)),
-                                lancements,
-                                configuration.typesExemptesC1().orElse(C1RougeAvantVert.TYPES_EXEMPTES)),
-                        new C2CommitSurRouge(lancements));
+        ReglagesDesControles controles = new ReglagesDesControles(
+                new C1RougeAvantVert(new FichiersClasses(
+                        configuration.motifsTestC1().orElse(FichiersClasses.MOTIFS_TEST),
+                        configuration.extensionsC1().orElse(FichiersClasses.EXTENSIONS)),
+                        lancements,
+                        configuration.typesExemptesC1().orElse(C1RougeAvantVert.TYPES_EXEMPTES)),
+                new C2CommitSurRouge(lancements),
+                new C3FormatDuMessage(configuration.typesC3().orElse(C3FormatDuMessage.TYPES),
+                        configuration.typesRefsC3().orElse(C3FormatDuMessage.TYPES_REFS)),
+                configuration.branchesC4().map(C4BranchePrincipale::new).orElse(C4BranchePrincipale.PAR_DEFAUT),
+                configuration.argumentsC5().map(C5GitAddGlobal::new).orElse(C5GitAddGlobal.PAR_DEFAUT),
+                new C6EcritureParScript(
+                        configuration.programmesExemptesC6().orElse(C6EcritureParScript.PROGRAMMES_EXEMPTES),
+                        configuration.formesC6().orElse(C6EcritureParScript.FORMES)));
+        this.reglagesConformite = new ReglagesConformite(configuration.projetsActives(),
+                configuration.projetsExclus(), configuration.ecartsMax(), controles);
         configuration.avertissements().forEach(environnement.sortie()::println);
         this.rattachement = new RattachementProjet(new JsonlSourceSessions(environnement.dossierSessions()), git);
         this.depot = new FichiersDepotRapports(environnement.dossierCentral().resolve("rapports"));

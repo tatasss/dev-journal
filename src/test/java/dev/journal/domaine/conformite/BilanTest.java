@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -46,8 +45,8 @@ class BilanTest {
     @Test
     @DisplayName("conformite-RG-0007 : le nombre de commits sans lancement est donné sur la période (conformite-TECH-11)")
     void commits_sans_lancement() {
-        Bilan bilan = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
-                List.of(), Bilan.ECARTS_MAX_PAR_DEFAUT, List.of(decembre(1), decembre(2), decembre(9)));
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of())
+                .avecCommitsSansLancement(List.of(decembre(1), decembre(2), decembre(9)));
 
         assertThat(bilan.commitsSansLancement()).isEqualTo(3);
     }
@@ -86,8 +85,8 @@ class BilanTest {
     @Test
     @DisplayName("conformite-RG-0013 : une limite réglée remplace 20")
     void limite_reglee() {
-        Bilan bilan = new Bilan(QUATRE_SEMAINES, 0, 0, Optional.empty(), 0, 0, new Portee(Map.of(), Map.of()),
-                List.of(ecart(1, "S1", 1), ecart(1, "S1", 2), ecart(1, "S1", 3)), 2);
+        Bilan bilan = new Bilan(QUATRE_SEMAINES, List.of(ecart(1, "S1", 1), ecart(1, "S1", 2), ecart(1, "S1", 3)))
+                .avecEcartsMax(2);
 
         assertThat(bilan.ecartsListes(Controle.C5)).hasSize(2);
         assertThat(bilan.ecartsOmis(Controle.C5)).isEqualTo(1);

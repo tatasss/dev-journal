@@ -157,7 +157,7 @@ public final class ProduireBilan {
                     .filter(occasion -> periode.contient(occasion.date()))
                     .map(occasion -> situee(occasion, projet, journal)).forEach(occasions::add);
             if (portee.appliquee(Controle.C2, projet)) {
-                reglages.c2().analyser(deLaSession).commitsSansLancement().stream()
+                reglages.controles().c2().analyser(deLaSession).commitsSansLancement().stream()
                         .filter(periode::contient).forEach(commitsSansLancement::add);
             }
         }
@@ -166,8 +166,7 @@ public final class ProduireBilan {
         return new Bilan(periode, sessions.journaux().size(), sessions.projets().size(), sessions.plusAncienPrompt(),
                 sessions.journaux().stream().mapToInt(JournalSession::lignesIgnorees).sum(),
                 lecture.fichiersIllisibles(), portee, occasions, reglages.ecartsMax(), commitsSansLancement,
-                new ReglagesDesControles(reglages.c1(), reglages.c2(), reglages.c3(), reglages.c4(), reglages.c5(),
-                        reglages.c6()));
+                reglages.controles());
     }
 
     /**
@@ -179,7 +178,7 @@ public final class ProduireBilan {
         Set<String> dejaLus = new HashSet<>();
         return projets.stream().filter(projet -> portee.appliquee(Controle.C3, Optional.of(projet)))
                 .sorted(Comparator.comparing(projet -> projet.chemin().toString()))
-                .flatMap(projet -> reglages.c3()
+                .flatMap(projet -> reglages.controles().c3()
                         .occasions(historique.commits(projet.chemin()).orElse(List.of()).stream()
                                 .filter(commit -> dejaLus.add(commit.hash())).toList()).stream()
                         .filter(occasion -> periode.contient(occasion.date()))
@@ -223,14 +222,15 @@ public final class ProduireBilan {
             return List.of();
         }
         Path repertoire = journal.repertoireLancement().orElseThrow();
-        return reglages.c1().occasions(actions, commitsDeSession,
+        return reglages.controles().c1().occasions(actions, commitsDeSession,
                 historique.racineCopieDeTravail(repertoire).orElse(repertoire));
     }
 
     /** Les occasions des contrôles qui portent sur les actions d'une session : C2, C4, C5, C6. */
     private List<Occasion> occasionsDe(List<Action> actions, List<CommitsDeSession.CommitDeSession> commits) {
-        return Stream.of(reglages.c2().occasions(actions), reglages.c4().occasions(actions, commits),
-                reglages.c5().occasions(actions), reglages.c6().occasions(actions)).flatMap(List::stream).toList();
+        ReglagesDesControles controles = reglages.controles();
+        return Stream.of(controles.c2().occasions(actions), controles.c4().occasions(actions, commits),
+                controles.c5().occasions(actions), controles.c6().occasions(actions)).flatMap(List::stream).toList();
     }
 
     /** RG-0013 : l'écart d'une session reçoit son projet, l'identifiant et le titre affiché de la session. */
