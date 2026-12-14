@@ -15,7 +15,7 @@ forme observée.
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 3 | 0 | 0 | 1 |
+| majeur | 4 | 0 | 0 | 0 |
 | mineur | 8 | 1 | 0 | 0 |
 
 Les constats bloquants et majeurs sont démontrés par un test rouge. Corrigés
@@ -26,7 +26,8 @@ existant). TECH-03 corrigé après la décision de l'utilisateur du
 réactivée. TECH-07, 10, 11 et 12 tranchés par l'utilisateur le 2026-12-14
 (propositions acceptées) et appliqués ; le cadrage technique, corrigé en
 conséquence, repasse en brouillon pour revalidation. TECH-13, relevé par
-l'utilisateur après la revue, est à discuter (D-0029 proposée).
+l'utilisateur après la revue, est corrigé selon D-0029 (retenue). Aucun
+constat en attente.
 
 Tests ajoutés : listés dans `docs/tests/conformite.md` avec la mention
 « ajouté en revue technique » (ajout pur, 16 lignes). Scénario ajouté : un
@@ -305,14 +306,30 @@ Points signalés par la session d'implémentation :
   comportement faux) : lecture du code. Une trentaine de tests de
   `ProduireBilanTest` vérifient ces règles à travers le cas d'usage et ses
   faux ports.
-- **Décision :** à discuter. Proposition : D-0029 (`proposée`), qui fait
-  passer le calcul dans le domaine (`SessionExaminee`,
-  `CommitsDeSession.de`, `CalculDuBilan`), sans changement de
-  comportement. L'utilisateur a choisi de le traiter sur `feat/conformite`,
-  avant le merge de la PR #7.
-- **Décision importante requise :** oui → D-0029. Elle déplace aussi des
-  tests prévus d'une classe à une autre : la liste avant et après est
-  soumise avant le code (règles 5 et 6).
+- **Décision :** corrigé selon D-0029, retenue par l'utilisateur le
+  2026-12-14, sur `feat/conformite` avant le merge de la PR #7. La liste
+  des tests, avant et après, a été validée avant le code.
+  - **Domaine** : `CommitsDeSession.de` (commandes de commit, sans dépôt),
+    `SessionExaminee` et `CalculDuBilan`. `CalculDuBilan` porte le
+    catalogue, la portée, la période, C3 dédoublonné, le contexte des
+    écarts et les chiffres du mode d'emploi. Il dit aussi à l'application
+    quand demander les commits du dépôt (C1, C3, C4) et la racine (C1).
+  - **Application** : `ProduireBilan` lit, interroge git, construit les
+    sessions examinées et écrit. Il ne cite plus aucun contrôle. Un dépôt
+    est désormais lu une fois par projet, C3 compris (avant : deux fois
+    pour un projet où C3 et C1 ou C4 s'appliquent).
+  - **Tests** : 16 tests de `ProduireBilanTest` ont leur équivalent dans
+    `CalculDuBilanTest` (15) et `CommitsDeSessionTest` (1), 14 restent ; 3
+    nouveaux et 4 ajoutés en route. Deux de ces derniers, dans
+    `ProduireBilanTest`, ont été écrits après que PIT a montré 4 mutants
+    survivants dans `ProduireBilan` : la transmission des commits du dépôt
+    à C3, et les appels à git là où rien ne les demande. Les tests verts dès
+    l'écriture ont été rendus rouges en cassant le code, puis le code
+    restauré ; pour ces deux-là, PIT montre les 4 mutants tués.
+  - **Comportement** : inchangé. 126 scénarios verts à chaque étape.
+  - **PIT** : 99 % (770/773 tués). Reste dans conformite le seul mutant
+    équivalent de TECH-07, maintenant dans `CalculDuBilan`.
+- **Décision importante requise :** oui (tranchée) → D-0029.
 
 ## Checklist sans constat
 
