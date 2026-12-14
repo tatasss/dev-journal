@@ -1,6 +1,6 @@
 # conformite — tests unitaires
 
-**Statut :** brouillon (section D-0029 à valider)
+**Statut :** validée (section D-0029 à valider)
 
 Fiche : [features/conformite.md](../features/conformite.md) ·
 cadrage technique : [tech/conformite.md](../tech/conformite.md)

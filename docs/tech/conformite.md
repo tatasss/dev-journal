@@ -1,6 +1,6 @@
 # conformite — Cadrage technique
 
-**Statut :** brouillon (D-0029 à reporter, revalidation demandée)
+**Statut :** validée (D-0029 à reporter, revalidation demandée)
 **Fiche fonctionnelle :** [features/conformite.md](../features/conformite.md) (validée)
 **Décisions appliquées :** D-0001 à D-0029 ([decisions.md](../decisions.md)).
 
