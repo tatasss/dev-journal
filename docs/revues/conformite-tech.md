@@ -2,7 +2,7 @@
 
 **Date :** 2026-12-14
 **Branche / commit relu :** feat/conformite @ 93e7f90 (corrections jusqu'au commit de ce rapport, voir chaque constat)
-**Outils :** au départ : build ✓ · tests ✓ (755) · scénarios 125/125 · ArchUnit ✓ · PMD ✓ · PIT 98 % sur `domaine` et `application` (733/749 tués ; dans conformite, 14 mutants non tués : 13 survivants, 1 sans couverture). Après corrections : build ✓ · tests ✓ (779, dont 1 preuve désactivée) · scénarios 126/126 · ArchUnit ✓ · PMD ✓ · PIT 99 % (747/750 tués ; reste dans conformite le mutant équivalent de TECH-07)
+**Outils :** au départ : build ✓ · tests ✓ (755) · scénarios 125/125 · ArchUnit ✓ · PMD ✓ · PIT 98 % sur `domaine` et `application` (733/749 tués ; dans conformite, 14 mutants non tués : 13 survivants, 1 sans couverture). Après corrections : build ✓ · tests ✓ (780, aucun désactivé) · scénarios 126/126 · ArchUnit ✓ · PMD ✓ · PIT 99 % (747/750 tués ; reste dans conformite le mutant équivalent de TECH-07)
 
 Livrables relus : `git diff master...feat/conformite`, `docs/tech/conformite.md`,
 `docs/decisions.md` (D-0028), `CLAUDE.md`, `docs/workflow.md`. La fiche
@@ -15,14 +15,15 @@ forme observée.
 | gravité | corrigé | accepté | rejeté | à discuter |
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
-| majeur | 2 | 0 | 0 | 1 |
+| majeur | 3 | 0 | 0 | 0 |
 | mineur | 5 | 0 | 0 | 4 |
 
 Les constats bloquants et majeurs sont démontrés par un test rouge. Corrigés
 directement en TDD : TECH-01, 02, 04, 05 (code), TECH-06, 08, 09 (tests ou
 scénario ajoutés, verts dès l'écriture puisqu'ils fixent un comportement
-existant). En attente de la décision de l'utilisateur : TECH-03 (preuve
-rouge commitée désactivée), TECH-07, 10, 11, 12.
+existant). TECH-03 corrigé après la décision de l'utilisateur du
+2026-12-14 (option (a)) ; sa preuve, commitée désactivée en attendant, est
+réactivée. En attente de la décision de l'utilisateur : TECH-07, 10, 11, 12.
 
 Tests ajoutés : listés dans `docs/tests/conformite.md` avec la mention
 « ajouté en revue technique » (ajout pur, 16 lignes). Scénario ajouté : un
@@ -98,8 +99,13 @@ Points signalés par la session d'implémentation :
 - **Preuve :** `C2CommitSurRougeTest.commit_enchaine_a_un_lancement_delimite_la_fenetre`,
   rouge (le dernier commit n'est pas compté sans lancement), commité
   désactivé (commit a847da6).
-- **Décision :** à discuter
-- **Décision importante requise :** oui → ce que vaut, pour C2, le lancement
+- **Décision :** corrigé (commit 6feb2ae), option (a) choisie par
+  l'utilisateur le 2026-12-14 (« Option (a) proposée ») : la commande est un
+  lancement puis un commit. Preuve réactivée comme premier rouge, plus un
+  test (`commit_enchaine_juge_sur_son_lancement`, rouge : aucune occasion).
+  RG-0007 et ses CA restent inchangés ; le cadrage (« C2 ») ne le dit pas
+  encore.
+- **Décision importante requise :** oui (tranchée) → ce que vaut, pour C2, le lancement
   contenu dans la commande de commit elle-même. (a) La commande est un
   lancement **puis** un commit : son lancement précède le commit ; occasion
   jugée sur lui (avec `&&`, un commit réussi suit un lancement réussi :

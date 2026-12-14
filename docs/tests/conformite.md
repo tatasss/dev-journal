@@ -323,6 +323,7 @@ Fichiers affichés :
 - le bilan affiche le nombre de commits sans lancement sous C2, pour information (`MarkdownBilan`) — *ajouté en route*
 - une commande de commit sans lancement n'est pas comptée là où C2 ne s'applique pas (`ProduireBilan`) — *ajouté en revue technique (conformite-TECH-06)*
 - une commande `mvnw test && git commit` réussie délimite la fenêtre du commit suivant — *ajouté en revue technique (conformite-TECH-03), désactivé en attendant la décision de l'utilisateur*
+- une commande `mvnw test && git commit` réussie est un lancement puis un commit : une occasion jugée sur son propre lancement — *ajouté en revue technique (conformite-TECH-03, option (a) choisie par l'utilisateur le 2026-12-14) ; avec elle, le test précédent est réactivé*
 
 ## conformite-RG-0008 — C3 format du message de commit
 
