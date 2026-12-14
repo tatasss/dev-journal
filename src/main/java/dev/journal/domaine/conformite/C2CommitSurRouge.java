@@ -36,7 +36,7 @@ public final class C2CommitSurRouge {
         List<Instant> sansLancement = new ArrayList<>();
         Optional<Ecart.LancementCite> dernier = Optional.empty();
         for (Action action : actions) {
-            String commande = action.appel().cible().orElse("");
+            String commande = action.commande().orElse("");
             if (lancements.reconnait(commande)) {
                 Optional<Ecart.LancementCite> lancement = lancement(action, commande);
                 dernier = lancement.isPresent() ? lancement : dernier;

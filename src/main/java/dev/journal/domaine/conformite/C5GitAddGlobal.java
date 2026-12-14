@@ -29,15 +29,15 @@ public final class C5GitAddGlobal {
     /** Une occasion par commande dont le texte actif contient un segment {@code git add}. */
     public List<Occasion> occasions(List<Action> actions) {
         return actions.stream()
-                .filter(action -> action.appel().cible().isPresent())
-                .filter(action -> segmentsGitAdd(action.appel().cible().orElseThrow()).findAny().isPresent())
+                .filter(action -> action.commande().isPresent())
+                .filter(action -> segmentsGitAdd(action.commande().orElseThrow()).findAny().isPresent())
                 .map(this::occasion)
                 .toList();
     }
 
     /** RG-0013 : un écart cite la commande, à la position de l'appel. */
     private Occasion occasion(Action action) {
-        String commande = action.appel().cible().orElseThrow();
+        String commande = action.commande().orElseThrow();
         return segmentsGitAdd(commande).anyMatch(this::global)
                 ? Occasion.ecart(Controle.C5, action.date(),
                         Ecart.surCommande(action.appel().position(), "", commande))

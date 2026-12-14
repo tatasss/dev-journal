@@ -206,7 +206,7 @@ public final class ProduireBilan {
             return List.of();
         }
         List<CommitsDeSession.CommandeDeCommit> commandes = actions.stream()
-                .filter(action -> CommandeShell.de(action.appel().cible().orElse("")).estUnCommit())
+                .filter(action -> CommandeShell.de(action.commande().orElse("")).estUnCommit())
                 .map(action -> new CommitsDeSession.CommandeDeCommit(action.appel().id(), action.date(),
                         action.fin(), action.resultat()))
                 .toList();

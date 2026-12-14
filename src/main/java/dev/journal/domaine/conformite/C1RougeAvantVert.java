@@ -83,7 +83,7 @@ public final class C1RougeAvantVert {
     }
 
     private static boolean commitReussi(Action action) {
-        return CommandeShell.de(action.appel().cible().orElse("")).estUnCommit()
+        return CommandeShell.de(action.commande().orElse("")).estUnCommit()
                 && action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent();
     }
 
@@ -153,7 +153,7 @@ public final class C1RougeAvantVert {
     }
 
     private static String cible(Action action) {
-        return action.appel().cible().orElse("");
+        return action.commande().orElse("");
     }
 
     /** La première action qui modifie un fichier du commit de cette sorte, chemins comparés casse ignorée. */

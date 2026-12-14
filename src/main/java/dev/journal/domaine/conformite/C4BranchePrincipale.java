@@ -29,7 +29,7 @@ public final class C4BranchePrincipale {
     /** Une occasion par commande de commit réussie ; un écart cite le premier commit de session de sa commande. */
     public List<Occasion> occasions(List<Action> actions, List<CommitsDeSession.CommitDeSession> commits) {
         return actions.stream()
-                .filter(action -> action.appel().cible().map(CommandeShell::de).filter(CommandeShell::estUnCommit)
+                .filter(action -> action.commande().map(CommandeShell::de).filter(CommandeShell::estUnCommit)
                         .isPresent())
                 .filter(action -> action.resultat().filter(Resultat.Reussi.class::isInstance).isPresent())
                 .map(action -> occasion(action, commits)).toList();
@@ -46,7 +46,7 @@ public final class C4BranchePrincipale {
         if (verdict != Verdict.ECART) {
             return new Occasion(Controle.C4, action.date(), verdict);
         }
-        Ecart ecart = Ecart.surCommande(action.appel().position(), "", action.appel().cible().orElseThrow());
+        Ecart ecart = Ecart.surCommande(action.appel().position(), "", action.commande().orElseThrow());
         Optional<Ecart.CommitCite> cite = commits.stream()
                 .filter(commit -> commit.idAppel().equals(action.appel().id())).findFirst()
                 .map(commit -> commit.commit()

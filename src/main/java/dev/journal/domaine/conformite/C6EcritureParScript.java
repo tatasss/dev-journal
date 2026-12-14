@@ -90,7 +90,7 @@ public final class C6EcritureParScript {
         if (OUTILS_D_ECRITURE.contains(action.appel().nom())) {
             return Optional.of(new Occasion(Controle.C6, action.date(), Verdict.RESPECT));
         }
-        Optional<String> commande = action.appel().cible();
+        Optional<String> commande = action.commande();
         List<Path> releves = action.detail().fichiersModifies();
         Optional<Forme> forme = commande.flatMap(this::forme).or(() -> formeRelevee(commande, releves));
         if (forme.filter(Forme::exemptee).isPresent()) {
