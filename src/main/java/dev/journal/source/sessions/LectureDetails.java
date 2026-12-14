@@ -59,14 +59,16 @@ final class LectureDetails {
     /** Sur l'entrée du tool_result : l'arrêt avant exécution, puis le toolUseResult, s'il est un objet (RG-0016). */
     private void lireResultats(JsonNode entree) {
         JsonNode resultat = entree.path("toolUseResult");
+        Optional<Path> cwd = Optional.of(entree.path("cwd")).filter(JsonNode::isTextual).map(JsonNode::asText)
+                .map(Path::of);
         entree.path("message").path("content").forEach(bloc -> {
             if (bloc.path("type").asText().equals("tool_result")) {
-                lireResultat(bloc, resultat);
+                lireResultat(bloc, resultat, cwd);
             }
         });
     }
 
-    private void lireResultat(JsonNode bloc, JsonNode resultat) {
+    private void lireResultat(JsonNode bloc, JsonNode resultat, Optional<Path> cwd) {
         String idAppel = bloc.path("tool_use_id").asText();
         if (bloc.path("content").toString().contains(ERREUR_OUTIL)) {
             modifier(idAppel, DetailAppel::arreteAvantExecution);
@@ -75,20 +77,24 @@ final class LectureDetails {
             modifier(idAppel, detail -> {
                 DetailAppel lu = resultat.has("hiddenRunFailure") ? detail.avecEchecCache() : detail;
                 lu = resultat.has("backgroundTaskId") ? lu.enArrierePlan() : lu;
-                return lu.avecFichiersModifies(fichiersModifies(resultat.path("bashEditDiff").path("files")));
+                return lu.avecFichiersModifies(fichiersModifies(resultat.path("bashEditDiff").path("files"), cwd));
             });
         }
     }
 
-    /** RG-0011 : les chemins de bashEditDiff.files[].filePath ; sans liste lisible, aucun (RG-0016). */
-    private static List<Path> fichiersModifies(JsonNode fichiers) {
+    /**
+     * RG-0011 : les chemins de bashEditDiff.files[].filePath, un chemin relatif résolu sur le cwd de l'entrée
+     * (docs/tech/conformite.md, « Lecture ») ; sans liste lisible, aucun (RG-0016).
+     */
+    private static List<Path> fichiersModifies(JsonNode fichiers, Optional<Path> cwd) {
         List<Path> chemins = new ArrayList<>();
         if (!fichiers.isArray()) {
             return chemins;
         }
         fichiers.forEach(fichier -> {
             if (fichier.path("filePath").isTextual()) {
-                chemins.add(Path.of(fichier.path("filePath").asText()));
+                Path chemin = Path.of(fichier.path("filePath").asText());
+                chemins.add(chemin.isAbsolute() ? chemin : cwd.map(dossier -> dossier.resolve(chemin)).orElse(chemin));
             }
         });
         return chemins;

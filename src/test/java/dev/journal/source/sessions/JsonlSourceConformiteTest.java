@@ -146,6 +146,20 @@ class JsonlSourceConformiteTest {
         assertThat(journal.detail("toolu_2").fichiersModifies()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-TECH-04 : un chemin relatif de bashEditDiff est résolu sur le cwd de l'entrée du résultat")
+    void fichier_modifie_relatif() throws IOException {
+        ObjectNode resultat = (ObjectNode) JSON.readTree(resultat("2026-12-10T09:01:02Z", "toolu_1", false, "ok"));
+        resultat.putObject("toolUseResult").putObject("bashEditDiff").putArray("files").addObject()
+                .put("filePath", "src\\Semaine.java");
+        ecrireSession(entree("attachment"), promptHumain("2026-12-10T09:00:00Z", "modifie"),
+                appelBash("2026-12-10T09:01:00Z", "toolu_1", "sed -i s/a/b/ src/Semaine.java", "main"),
+                resultat.toString());
+
+        assertThat(lire().journaux().getFirst().detail("toolu_1").fichiersModifies())
+                .containsExactly(Path.of(CWD).resolve("src\\Semaine.java"));
+    }
+
     private static String notificationBrute(String contenu) {
         return JSON.createObjectNode().put("type", "queue-operation").put("operation", "enqueue")
                 .put("timestamp", "2026-12-10T09:03:01Z").put("content", contenu).toString();
