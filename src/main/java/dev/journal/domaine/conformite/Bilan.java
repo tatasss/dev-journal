@@ -48,11 +48,6 @@ public record Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses,
         return datesCommitsSansLancement.size();
     }
 
-    /** RG-0007 : les mêmes, dans une semaine. */
-    public long commitsSansLancement(Semaine semaine) {
-        return datesCommitsSansLancement.stream().filter(semaine::contient).count();
-    }
-
     /** Un bilan avec la limite d'écarts par défaut. */
     public Bilan(Periode periode, int sessionsAnalysees, int projetsAnalyses, Optional<Instant> plusAncienPrompt,
                  int lignesIgnorees, int fichiersIllisibles, Portee portee, List<Occasion> occasions) {
