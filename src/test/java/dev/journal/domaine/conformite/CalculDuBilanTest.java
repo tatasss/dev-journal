@@ -79,8 +79,11 @@ class CalculDuBilanTest {
     }
 
     private static CalculDuBilan calcul(Map<Controle, Set<Projet>> activations) {
-        return new CalculDuBilan(PERIODE, new Portee(activations, Map.of()), ReglagesDesControles.PAR_DEFAUT,
-                Bilan.ECARTS_MAX_PAR_DEFAUT);
+        return calcul(activations, ReglagesDesControles.PAR_DEFAUT);
+    }
+
+    private static CalculDuBilan calcul(Map<Controle, Set<Projet>> activations, ReglagesDesControles reglages) {
+        return new CalculDuBilan(PERIODE, new Portee(activations, Map.of()), reglages, Bilan.ECARTS_MAX_PAR_DEFAUT);
     }
 
     private Bilan bilan(CalculDuBilan calcul) {
@@ -174,6 +177,30 @@ class CalculDuBilanTest {
 
         assertThat(bilan.occasions(Controle.C2)).extracting(Occasion::verdict).containsExactly(Verdict.ECART);
         assertThat(bilan.commitsSansLancement()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0007 : une commande de commit sans lancement n'est pas comptée là où C2 ne s'applique pas (ajouté en revue technique, conformite-TECH-06)")
+    void commits_sans_lancement_hors_portee() {
+        session("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 1), "toolu_1", "git commit -m x"), reussi(paris(12, 10, 10, 2), "toolu_1"));
+
+        assertThat(bilan(calcul(Map.of())).commitsSansLancement()).isZero();
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0009 : la liste de branches réglée de C4 est appliquée (ajouté en route)")
+    void branches_c4_reglees() {
+        session(new JournalConformite(new JournalSession("S1", Optional.of(Path.of("D:/brouillons")),
+                List.of(prompt(paris(12, 10, 10, 0)), bash(paris(12, 10, 10, 5), "toolu_1", "git commit -m x"),
+                        reussi(paris(12, 10, 10, 6), "toolu_1")),
+                Set.of(), 0), Map.of("toolu_1", DetailAppel.AUCUN.avecBranche(Optional.of("master")))),
+                Optional.empty());
+
+        Bilan bilan = bilan(calcul(Map.of(Controle.C4, Set.of(projet("D:/brouillons"))),
+                ReglagesDesControles.PAR_DEFAUT.avec(new C4BranchePrincipale(List.of("trunk")))));
+
+        assertThat(bilan.occasions(Controle.C4)).extracting(Occasion::verdict).containsExactly(Verdict.RESPECT);
     }
 
     private static Semaine semaine(int jourDeDecembre) {
