@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.journal.domaine.Projet;
 import dev.journal.domaine.ReglageReset;
+import dev.journal.domaine.Semaine;
 import dev.journal.domaine.recadrages.Echange;
 import dev.journal.domaine.recadrages.JournalSession;
 import dev.journal.domaine.recadrages.Periode;
@@ -115,5 +116,36 @@ class CalculDuBilanTest {
                 bash(paris(12, 10, 10, 5), "toolu_2", "git add -A"));
 
         assertThat(bilan(calcul(Map.of())).occasions(Controle.C5)).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0001 : une occasion compte dans la semaine qui contient sa date ; à l'heure exacte de fin de semaine, dans la suivante")
+    void semaine_d_une_occasion() {
+        session("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 2, 10, 0)),
+                bash(paris(12, 2, 10, 5), "toolu_1", "git add -A"),
+                bash(paris(12, 6, 11, 0), "toolu_2", "git add -A"));
+
+        Bilan bilan = bilan(calcul(Map.of()));
+
+        assertThat(bilan.occasions(Controle.C5, semaine(6))).hasSize(1);
+        assertThat(bilan.occasions(Controle.C5, semaine(13))).hasSize(1);
+        assertThat(bilan.occasions(Controle.C5, semaine(13)).getFirst().date()).isEqualTo(paris(12, 6, 11, 0));
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0013 : un écart d'une session donne son projet, son identifiant et son titre affiché")
+    void ecart_situe_dans_sa_session() {
+        session("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 5), "toolu_1", "git add -A"));
+
+        assertThat(bilan(calcul(Map.of())).occasions(Controle.C5)).singleElement().satisfies(occasion -> {
+            Ecart ecart = occasion.ecart().orElseThrow();
+            assertThat(ecart.projet()).contains(projet("D:/dev/claude/dev-journal"));
+            assertThat(ecart.session()).contains(new Ecart.SessionCitee("S1", "S1"));
+        });
+    }
+
+    private static Semaine semaine(int jourDeDecembre) {
+        return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }
 }

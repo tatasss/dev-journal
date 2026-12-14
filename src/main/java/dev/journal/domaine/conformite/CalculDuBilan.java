@@ -32,7 +32,7 @@ public final class CalculDuBilan {
         List<Occasion> occasions = new ArrayList<>();
         for (SessionExaminee session : sessions) {
             occasionsDe(session).stream().filter(occasion -> periode.contient(occasion.date()))
-                    .forEach(occasions::add);
+                    .map(occasion -> situee(occasion, session)).forEach(occasions::add);
         }
         return new Bilan(periode, occasions);
     }
@@ -45,5 +45,11 @@ public final class CalculDuBilan {
                     session.racine().orElseThrow()));
         }
         return occasions;
+    }
+
+    /** RG-0013 : l'écart d'une session reçoit son projet et la session citée. */
+    private static Occasion situee(Occasion occasion, SessionExaminee session) {
+        return new Occasion(occasion.controle(), occasion.date(), occasion.verdict(),
+                occasion.ecart().map(ecart -> ecart.dans(session.projet(), session.session())));
     }
 }
