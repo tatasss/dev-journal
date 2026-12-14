@@ -520,7 +520,7 @@ indique combien sont omis.
 
 ### conformite-RG-0014 — Fichier du bilan
 
-**Statut :** validée
+**Statut :** implémentée
 
 Le bilan est écrit dans un fichier markdown du sous-dossier `_conformite` du
 dossier central (rapportHebdo-RG-0010), nommé `AAAA-MM-JJ-<N>s.md` d'après
