@@ -1,6 +1,6 @@
 # conformite — tests unitaires
 
-**Statut :** validée (section D-0029 à valider)
+**Statut :** validée
 
 Fiche : [features/conformite.md](../features/conformite.md) ·
 cadrage technique : [tech/conformite.md](../tech/conformite.md)
@@ -47,13 +47,17 @@ Sessions de la période (`SessionsDeLaPeriode`) :
 - le plus ancien prompt humain est le plus ancien des sessions analysées, même s'il précède la période ; absent sans session analysée
 - le nombre de projets compte les projets distincts des sessions analysées
 
-Occasions et semaines (`ProduireBilan`) :
+Occasions et semaines (`CalculDuBilan`, D-0029) :
 
 - une occasion datée hors de la période n'est pas comptée, même dans une session analysée
 - une occasion est comptée dans la semaine qui contient sa date ; une occasion à l'heure exacte de fin de semaine est dans la semaine suivante
+- les lignes ignorées sont la somme de celles des sessions examinées — *D-0029*
+
+Période désignée et chiffres de lecture (`ProduireBilan`) :
+
 - sans semaine désignée, la période se termine par la dernière semaine complète (horloge injectée)
 - une date désignée qui n'est pas une fin de semaine est ramenée à la fin de sa semaine
-- le bilan reçoit sessions et projets analysés, plus ancien prompt, lignes ignorées des sessions analysées et fichiers illisibles (ajouté en route)
+- le bilan reçoit sessions et projets analysés, plus ancien prompt et fichiers illisibles (ajouté en route ; lignes ignorées passées dans `CalculDuBilan`, D-0029)
 
 Commande (`CommandeConformite`) :
 
@@ -119,6 +123,7 @@ Informations manquantes :
 - une commande de commit sans branche connue est une occasion indéterminée de C4
 - un appel de lancement sans résultat a une issue inconnue
 - un projet sans dépôt git n'a aucune occasion de C3 et aucun commit de session
+- sans dépôt, les commandes de commit ne donnent aucun commit de session (`CommitsDeSession`) — *D-0029*
 
 ## conformite-RG-0002 — Contrôles appliqués à un projet
 
@@ -167,7 +172,7 @@ Reconnaissance (`LancementTests`, motifs par défaut) :
 - `cd D:\x && mvnw test | tail -20` en est un
 - une liste de motifs réglée remplace la liste par défaut
 - les motifs sont lus dans `conformite.tests.motifs` (séparés par `\n`), la liste par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
-- les motifs réglés sont appliqués par la production du bilan, à C1 et C2 (`ProduireBilan`) — *ajouté en route*
+- les motifs réglés sont appliqués par la production du bilan, à C1 et C2 (`CalculDuBilan`, D-0029) — *ajouté en route*
 - un motif illisible (expression invalide) dans `conformite.tests.motifs` ou `conformite.c1.motifs-test` donne la liste par défaut et un avertissement qui cite la clé ; aucune commande n'échoue (`ConfigurationProperties`, `CommandeConformite`) — *ajouté en revue technique (conformite-TECH-02)*
 - seule la cible d'un appel `Bash` ou `PowerShell` est une commande : un `Grep` sur `git add -A`, `x -> y`, `git commit -m x` ou `mvnw test` n'est une occasion d'aucun contrôle ni un lancement (`Action`) — *ajouté en revue technique (conformite-TECH-01)*
 
@@ -231,7 +236,7 @@ Actions (`Actions`) :
 - un même id d'appel sous deux ids d'entrée différents ne donne qu'une action, dans la session d'origine de la première entrée
 - la session qui recopie, lue la première, n'emporte pas l'appel : il reste à sa session d'origine — *ajouté en revue technique (conformite-TECH-06)*
 - de deux résultats d'un même appel, le dernier lu l'emporte — *ajouté en revue technique (conformite-TECH-06)*
-- un commit du dépôt n'est lu qu'une fois quand deux projets analysés ont le même dépôt (C3)
+- un commit du dépôt n'est lu qu'une fois quand deux projets analysés ont le même dépôt (C3) (`CalculDuBilan`, D-0029)
 
 ## conformite-RG-0010 — C5 pas de `git add` global
 
@@ -246,7 +251,7 @@ Actions (`Actions`) :
 - un `git add .` dans le corps d'un heredoc n'est pas une occasion
 - une liste d'arguments réglée remplace la liste par défaut
 - la liste est lue dans `conformite.c5.arguments`, la liste par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
-- la liste réglée est appliquée par la production du bilan (`ProduireBilan`) — *ajouté en route*
+- la liste réglée est appliquée par la production du bilan (`CalculDuBilan`, D-0029) — *ajouté en route*
 - un appel shell sans commande lue n'est pas une occasion — *ajouté en revue technique (conformite-TECH-06)*
 
 ## conformite-RG-0011 — C6 pas de fichier modifié par script
@@ -288,8 +293,8 @@ Fichiers affichés :
 - les fichiers relevés par Claude Code passent avant les cibles lues dans la commande
 - une forme sans cible lisible (python sur l'entrée standard) n'affiche aucun fichier
 - un fichier hors du projet (`/tmp/x.md`) est affiché tel quel
-- les occasions de C6 entrent dans le bilan, l'écart situé dans sa session (`ProduireBilan`) — *ajouté en route*
-- la liste de programmes exemptés est lue dans `conformite.c6.programmes-exemptes`, la liste par défaut sans clé, et appliquée (`ConfigurationProperties`, `ProduireBilan`) — *ajouté en route*
+- les occasions de C6 entrent dans le bilan, l'écart situé dans sa session (`CalculDuBilan`, D-0029) — *ajouté en route*
+- la liste de programmes exemptés est lue dans `conformite.c6.programmes-exemptes`, la liste par défaut sans clé, et appliquée (`ConfigurationProperties`, `CalculDuBilan`) — *ajouté en route*
 - un écart de C6 affiche sa forme et ses fichiers (`MarkdownBilan`) — *ajouté en route*
 
 ## conformite-RG-0009 — C4 pas de commit sur la branche principale
@@ -305,7 +310,7 @@ Fichiers affichés :
 - une liste de branches réglée remplace la liste par défaut
 - une commande réussie qui n'est pas un commit n'est pas une occasion ; `git add f && git commit` l'est — *ajouté en route*
 - la liste est lue dans `conformite.c4.branches`, la liste par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
-- la liste réglée est appliquée par la production du bilan (`ProduireBilan`) — *ajouté en route*
+- la liste réglée est appliquée par la production du bilan (`CalculDuBilan`, D-0029) — *ajouté en route*
 - un écart de C4 cite le commit de sa propre commande, pas celui d'une autre — *ajouté en revue technique (conformite-TECH-06)*
 
 ## conformite-RG-0007 — C2 pas de commit sur un rouge
@@ -322,9 +327,9 @@ Fichiers affichés :
 - le nombre de commits sans lancement est donné sur la période seulement — *ajouté en revue technique (conformite-TECH-11, choix de l'utilisateur du 2026-12-14) ; remplace la ligne précédente, dont la partie « par semaine » est retirée du test*
 - l'écart garde le dernier lancement, sa commande et son issue
 - un lancement refusé n'est pas un lancement, le précédent reste le dernier — *ajouté en route*
-- les occasions de C2 et les commits sans lancement entrent dans le bilan, là où C2 est activé (`ProduireBilan`) — *ajouté en route*
+- les occasions de C2 et les commits sans lancement entrent dans le bilan, là où C2 est activé (`CalculDuBilan`, D-0029) — *ajouté en route*
 - le bilan affiche le nombre de commits sans lancement sous C2, pour information (`MarkdownBilan`) — *ajouté en route*
-- une commande de commit sans lancement n'est pas comptée là où C2 ne s'applique pas (`ProduireBilan`) — *ajouté en revue technique (conformite-TECH-06)*
+- une commande de commit sans lancement n'est pas comptée là où C2 ne s'applique pas (`CalculDuBilan`, D-0029) — *ajouté en revue technique (conformite-TECH-06)*
 - une commande `mvnw test && git commit` réussie délimite la fenêtre du commit suivant — *ajouté en revue technique (conformite-TECH-03), désactivé en attendant la décision de l'utilisateur*
 - une commande `mvnw test && git commit` réussie est un lancement puis un commit : une occasion jugée sur son propre lancement — *ajouté en revue technique (conformite-TECH-03, option (a) choisie par l'utilisateur le 2026-12-14) ; avec elle, le test précédent est réactivé*
 
@@ -341,10 +346,10 @@ Fichiers affichés :
 - `docs: x` sans `Refs:` respecte la règle
 - une ligne `Refs:` n'importe où dans le message compte
 - deux listes de types réglées remplacent les listes par défaut
-- C3 porte sur les commits du dépôt des projets analysés où il est activé ; l'écart reçoit le projet (`ProduireBilan`) — *ajouté en route*
+- C3 porte sur les commits du dépôt des projets analysés où il est activé ; l'écart reçoit le projet (`CalculDuBilan`, D-0029) — *ajouté en route*
 - les listes sont lues dans `conformite.c3.types` et `conformite.c3.types-refs`, les listes par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
-- les listes réglées sont appliquées par la production du bilan (`ProduireBilan`) — *ajouté en route*
-- un projet analysé où C3 n'est pas activé n'a aucune occasion de C3 (`ProduireBilan`) — *ajouté en revue technique (conformite-TECH-06)*
+- les listes réglées sont appliquées par la production du bilan (`CalculDuBilan`, D-0029) — *ajouté en route*
+- un projet analysé où C3 n'est pas activé n'a aucune occasion de C3 (`CalculDuBilan`, D-0029) — *ajouté en revue technique (conformite-TECH-06)*
 
 ## conformite-RG-0006 — C1 rouge avant vert
 
@@ -365,7 +370,7 @@ Fichiers modifiés par Claude (`C1RougeAvantVert`) :
 - un fichier hors de la copie de travail ne compte pas — *ajouté en route*
 - C1 porte sur les commits de session des sessions où il est activé, avec la racine de leur copie de travail ; l'écart est situé dans sa session (`ProduireBilan`) — *ajouté en route*
 - types exemptés, extensions et motifs de test sont lus dans `conformite.c1.types-exemptes`, `conformite.c1.extensions` et `conformite.c1.motifs-test` (motifs séparés par `\n`), les listes par défaut sans clé (`ConfigurationProperties`) — *ajouté en route*
-- les listes réglées sont appliquées par la production du bilan (`ProduireBilan`) — *ajouté en route*
+- les listes réglées sont appliquées par la production du bilan (`CalculDuBilan`, D-0029) — *ajouté en route*
 - seules comptent les modifications depuis la commande de commit réussie précédente
 
 Occasion et verdict (`C1RougeAvantVert`) :
@@ -459,6 +464,16 @@ prendront la classe d'arrivée quand leur test sera déplacé.
 | Test (`ProduireBilanTest`) | RG |
 |---|---|
 | `occasions_de_c4_sans_depot`, devenu « sans dépôt, les commandes de commit ne donnent aucun commit de session ». L'occasion de C4 sans commit de session est déjà testée dans `C4BranchePrincipaleTest`. | RG-0016, RG-0009 |
+
+### Tests ajoutés en route (2)
+
+Pour que l'application ne garde pas la connaissance du catalogue,
+`CalculDuBilan` lui dit ce qu'il faut demander à git :
+
+- les commits du dépôt ne sont demandés que pour un projet où C1, C3 ou C4
+  s'applique (`CalculDuBilan.demandeLesCommits`) — *ajouté en route*
+- la racine de la copie de travail n'est demandée que pour un projet où C1
+  s'applique (`CalculDuBilan.demandeLaRacine`) — *ajouté en route*
 
 ### Tests nouveaux (3)
 
