@@ -118,6 +118,19 @@ class ConfigurationConformiteTest {
         assertThat(configuration("").motifsTests()).isEmpty();
     }
 
+    @Test
+    @DisplayName("conformite-TECH-02 : un motif de lancement ou de test illisible (expression invalide) donne la liste par défaut et un avertissement qui cite la clé")
+    void motif_illisible() throws IOException {
+        ConfigurationProperties configuration =
+                configuration("conformite.tests.motifs=mvnw(", "conformite.c1.motifs-test=[Test");
+
+        assertThat(configuration.motifsTests()).isEmpty();
+        assertThat(configuration.motifsTestC1()).isEmpty();
+        assertThat(configuration.avertissements()).hasSize(2)
+                .anySatisfy(avertissement -> assertThat(avertissement).contains("conformite.tests.motifs"))
+                .anySatisfy(avertissement -> assertThat(avertissement).contains("conformite.c1.motifs-test"));
+    }
+
     private ConfigurationProperties configuration(String... lignes) throws IOException {
         Path fichier = dossierCentral.resolve("config.properties");
         Files.write(fichier, List.of(lignes), StandardCharsets.UTF_8);

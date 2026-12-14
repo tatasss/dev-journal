@@ -70,6 +70,18 @@ class CommandeConformiteTest {
         assertThat(central.resolve("rapports").resolve("_conformite")).doesNotExist();
     }
 
+    @Test
+    @DisplayName("conformite-TECH-02 : un motif illisible en configuration ne fait échouer aucune commande : avertissement, bilan produit")
+    void motif_illisible() throws IOException {
+        Path central = Files.createDirectories(racine.resolve("central"));
+        Files.writeString(central.resolve("config.properties"), "conformite.tests.motifs=mvnw(\n");
+
+        List<String> lignes = lancer(central, "conformite", "--semaine", "2026-12-13");
+
+        assertThat(lignes.getFirst()).contains("conformite.tests.motifs");
+        assertThat(lignes.getLast()).endsWith("2026-12-13-4s.md");
+    }
+
     private List<String> lancer(Path dossierCentral, String... args) {
         ByteArrayOutputStream ecran = new ByteArrayOutputStream();
         Environnement environnement = new Environnement(

@@ -33,6 +33,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
 /** Paramètres lus dans {@code config.properties} du dossier central (D-0005). */
@@ -199,10 +201,22 @@ public final class ConfigurationProperties {
         return motifs("conformite.tests.motifs");
     }
 
-    /** Des expressions séparées par des retours à la ligne, lignes vides ignorées ; vide sans clé. */
+    /**
+     * Des expressions séparées par des retours à la ligne, lignes vides ignorées ; vide sans clé. Une expression
+     * invalide rend la clé illisible : vide (liste par défaut) et avertissement (Q8, conformite-TECH-02).
+     */
     private Optional<List<String>> motifs(String cle) {
-        return Optional.ofNullable(proprietes().getProperty(cle))
+        Optional<List<String>> motifs = Optional.ofNullable(proprietes().getProperty(cle))
                 .map(valeur -> valeur.lines().map(String::strip).filter(motif -> !motif.isEmpty()).toList());
+        for (String motif : motifs.orElse(List.of())) {
+            try {
+                Pattern.compile(motif);
+            } catch (PatternSyntaxException e) {
+                avertissements.add(avertissement(cle, motif, "(liste par défaut)"));
+                return Optional.empty();
+            }
+        }
+        return motifs;
     }
 
     /** Une liste séparée par des virgules, éléments vides ignorés ; vide sans clé. */
