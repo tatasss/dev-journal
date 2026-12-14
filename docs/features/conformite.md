@@ -469,7 +469,7 @@ d'écriture reconnue et les fichiers modifiés quand ils sont connus.
 
 ### conformite-RG-0012 — Entrées et appels recopiés
 
-**Statut :** validée
+**Statut :** implémentée
 
 Une session reprise, dupliquée, vidée ou lancée depuis une autre peut
 recopier des entrées et des appels d'outils de la session d'origine
