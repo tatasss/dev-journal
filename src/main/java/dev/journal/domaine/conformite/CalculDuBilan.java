@@ -41,8 +41,23 @@ public final class CalculDuBilan {
                         .filter(periode::contient).forEach(commitsSansLancement::add);
             }
         }
+        occasions.addAll(occasionsDeC3(sessions, depots));
         return new Bilan(periode, 0, 0, Optional.empty(), 0, 0, portee, occasions, ecartsMax, commitsSansLancement,
                 controles);
+    }
+
+    /**
+     * RG-0008 : les commits du dépôt de chaque projet analysé où C3 s'applique, datés de leur date d'auteur ; l'écart
+     * reçoit le projet.
+     */
+    private List<Occasion> occasionsDeC3(List<SessionExaminee> sessions, Map<Projet, List<CommitDuDepot>> depots) {
+        return sessions.stream().map(SessionExaminee::projet).flatMap(Optional::stream).distinct()
+                .filter(projet -> portee.appliquee(Controle.C3, Optional.of(projet)))
+                .flatMap(projet -> controles.c3().occasions(depots.getOrDefault(projet, List.of())).stream()
+                        .filter(occasion -> periode.contient(occasion.date()))
+                        .map(occasion -> new Occasion(occasion.controle(), occasion.date(), occasion.verdict(),
+                                occasion.ecart().map(ecart -> ecart.duProjet(projet)))))
+                .toList();
     }
 
     /** RG-0001, RG-0002 : les occasions d'une session, avant les filtres de portée et de période. */

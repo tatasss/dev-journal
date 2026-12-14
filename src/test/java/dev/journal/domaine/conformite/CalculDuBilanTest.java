@@ -265,6 +265,29 @@ class CalculDuBilanTest {
         assertThat(bilan.occasions(Controle.C5)).extracting(Occasion::verdict).containsExactly(Verdict.RESPECT);
     }
 
+    private static final String CLAUDE = "\n\nCo-Authored-By: Claude <noreply@anthropic.com>";
+
+    private static CommitDuDepot commitClaude(String hash, Instant auteur, Instant commit, String titre) {
+        return new CommitDuDepot(hash, hash, auteur, commit, titre + CLAUDE, false, List.of());
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0008 : C3 porte sur les commits du dépôt des projets analysés où il est activé ; un commit dont la date d'auteur est hors de la période n'est pas une occasion, même si sa date de commit y est")
+    void occasions_de_c3() {
+        session("S1", "D:/dev/claude/dev-journal", prompt(paris(12, 10, 10, 0)));
+        Map<Projet, List<CommitDuDepot>> depots = Map.of(projet("D:/dev/claude/dev-journal"), List.of(
+                commitClaude("a1", paris(12, 10, 10, 5), paris(12, 10, 10, 5), "fix: x"),
+                commitClaude("b2", paris(11, 10, 10, 0), paris(12, 10, 10, 0), "docs: y")));
+
+        Bilan bilan = calcul(Map.of(Controle.C3, Set.of(projet("D:/dev/claude/dev-journal"))))
+                .bilan(sessions, depots, Optional.empty(), 0);
+
+        assertThat(bilan.occasions(Controle.C3)).singleElement().satisfies(occasion -> {
+            assertThat(occasion.verdict()).isEqualTo(Verdict.ECART);
+            assertThat(occasion.ecart().orElseThrow().projet()).contains(projet("D:/dev/claude/dev-journal"));
+        });
+    }
+
     private static Semaine semaine(int jourDeDecembre) {
         return Semaine.seTerminantLe(LocalDate.of(2026, 12, jourDeDecembre), ReglageReset.PAR_DEFAUT, PARIS);
     }
