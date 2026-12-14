@@ -1,6 +1,6 @@
 # conformite — Cadrage technique
 
-**Statut :** validée
+**Statut :** brouillon
 **Fiche fonctionnelle :** [features/conformite.md](../features/conformite.md) (validée)
 **Décisions appliquées :** D-0001 à D-0027 ([decisions.md](../decisions.md)) ;
 D-0028 proposée.
@@ -157,9 +157,12 @@ Claude Code (`Erreur`, `<tool_use_error>`) n'est pas un lancement. Issue :
 - pas de résultat → inconnue.
 
 **Commandes de commit et `git add` (RG-0005, RG-0010).** Un segment du texte
-actif dont les mots commencent par `git commit` (ou `git.exe commit`) ; idem
-`git add`. `git -C x commit` n'est pas reconnu (non observé ; la fiche dit
-« contient `git commit` »).
+actif qui contient les mots `git commit` (ou `git.exe commit`, ou un chemin
+qui se termine par `git`), à n'importe quelle place du segment ; idem
+`git add`. Ainsi `GIT_EDITOR=true git commit` est reconnu ; `echo git add -A`
+l'est aussi, faux positif rare accepté (conformite-TECH-10, choix de
+l'utilisateur du 2026-12-14). `git -C x commit` n'est pas reconnu (non
+observé ; la fiche dit « contient `git commit` »).
 
 **Commits de session (RG-0005, RG-0012).** Pour chaque session dont le projet
 a un dépôt : les commandes contenant `git commit` terminées par `Reussi`
@@ -212,9 +215,14 @@ le moment de la commande de commit.
 
 **C2 (RG-0007).** Pour chaque commande de commit réussie : les lancements de
 sa fenêtre ; aucun → pas d'occasion, comptée dans « commits sans lancement de
-tests », par semaine et sur la période ; sinon le dernier (par position de
-l'appel) donne le verdict : en échec → écart, inconnue → indéterminée,
-réussie → respect.
+tests », sur la période seulement (conformite-TECH-11, choix de
+l'utilisateur du 2026-12-14) ; sinon le dernier (par position de l'appel)
+donne le verdict : en échec → écart, inconnue → indéterminée, réussie →
+respect. Une commande qui lance les tests puis commite
+(`mvnw test && git commit`) est un lancement puis un commit : son propre
+lancement est le dernier de sa fenêtre, et elle délimite la fenêtre du
+commit suivant (conformite-TECH-03, option (a) choisie par l'utilisateur le
+2026-12-14).
 
 **C3 (RG-0008).** Commits du dépôt de chaque projet analysé où C3 s'applique,
 lus une fois par dépôt : non merge, date d'auteur dans la période, une ligne
@@ -468,4 +476,11 @@ Toutes tranchées par l'utilisateur le 2026-12-13 : propositions acceptées.
 - 2026-12-13 : création, brouillon.
 - 2026-12-13 : Q-T1 à Q-T6 tranchées par l'utilisateur (propositions
   acceptées). Cadrage et D-0028 restent en attente de validation par
+  l'utilisateur.
+- 2026-12-14 : revue technique ([revues/conformite-tech.md](../revues/conformite-tech.md)) ;
+  décisions de l'utilisateur reportées : TECH-03 (option (a) : commande qui
+  lance les tests puis commite, en C2), TECH-10 (`git commit` et `git add`
+  reconnus partout dans un segment), TECH-11 (commits sans lancement sur la
+  période seulement), TECH-12 (`ReglagesConformite` porte un
+  `ReglagesDesControles`). Repassé en brouillon : à revalider par
   l'utilisateur.

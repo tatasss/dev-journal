@@ -317,6 +317,7 @@ Fichiers affichés :
 - un lancement avant le commit précédent ne compte pas pour le commit suivant
 - un commit refusé ou en échec ne délimite pas la fenêtre du suivant
 - le nombre de commits sans lancement est donné par semaine et sur la période
+- le nombre de commits sans lancement est donné sur la période seulement — *ajouté en revue technique (conformite-TECH-11, choix de l'utilisateur du 2026-12-14) ; remplace la ligne précédente, dont la partie « par semaine » est retirée du test*
 - l'écart garde le dernier lancement, sa commande et son issue
 - un lancement refusé n'est pas un lancement, le précédent reste le dernier — *ajouté en route*
 - les occasions de C2 et les commits sans lancement entrent dans le bilan, là où C2 est activé (`ProduireBilan`) — *ajouté en route*

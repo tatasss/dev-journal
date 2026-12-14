@@ -16,14 +16,17 @@ forme observée.
 |---|---|---|---|---|
 | bloquant | 0 | 0 | 0 | 0 |
 | majeur | 3 | 0 | 0 | 0 |
-| mineur | 5 | 0 | 0 | 4 |
+| mineur | 8 | 1 | 0 | 0 |
 
 Les constats bloquants et majeurs sont démontrés par un test rouge. Corrigés
 directement en TDD : TECH-01, 02, 04, 05 (code), TECH-06, 08, 09 (tests ou
 scénario ajoutés, verts dès l'écriture puisqu'ils fixent un comportement
 existant). TECH-03 corrigé après la décision de l'utilisateur du
 2026-12-14 (option (a)) ; sa preuve, commitée désactivée en attendant, est
-réactivée. En attente de la décision de l'utilisateur : TECH-07, 10, 11, 12.
+réactivée. TECH-07, 10, 11 et 12 tranchés par l'utilisateur le 2026-12-14
+(propositions acceptées) et appliqués ; le cadrage technique, corrigé en
+conséquence, repasse en brouillon pour revalidation. Aucun constat en
+attente.
 
 Tests ajoutés : listés dans `docs/tests/conformite.md` avec la mention
 « ajouté en revue technique » (ajout pur, 16 lignes). Scénario ajouté : un
@@ -179,7 +182,8 @@ Points signalés par la session d'implémentation :
   (`Texte.limite`, `Resultat.Origine.libelle`, `Programme.segments`) sont
   ceux déjà acceptés en recadrages-TECH-09.
 - **Preuve :** rapport PIT ; mutant équivalent par lecture.
-- **Décision :** à discuter (proposition : accepter).
+- **Décision :** accepté par l'utilisateur le 2026-12-14 (« on prend les
+  proposés ») : mutant équivalent, pas de test.
 - **Décision importante requise :** non
 
 ### conformite-TECH-08 — L'étape « cette occasion est celle du projet » ne lit pas le projet de l'occasion
@@ -225,8 +229,9 @@ Points signalés par la session d'implémentation :
   `GIT_EDITOR=true git commit` et `& git commit` (PowerShell), que la lecture
   stricte du cadrage écarterait.
 - **Preuve :** non démontré (mineur).
-- **Décision :** à discuter
-- **Décision importante requise :** oui → (a) garder la reconnaissance
+- **Décision :** option (a) choisie par l'utilisateur le 2026-12-14 : code
+  inchangé, cadrage corrigé (« Commandes de commit et `git add` »).
+- **Décision importante requise :** oui (tranchée) → (a) garder la reconnaissance
   actuelle et corriger le cadrage — proposé : les faux positifs demandent
   `git commit` en clair hors chaîne, rare ; (b) ancrer au début du segment,
   chemin du programme permis, comme le cadrage le dit ; (c) passer par le
@@ -243,8 +248,11 @@ Points signalés par la session d'implémentation :
   n'affiche que celui de la période. RG-0007 dit seulement « le bilan donne
   leur nombre à part ».
 - **Preuve :** lecture du code.
-- **Décision :** à discuter
-- **Décision importante requise :** oui → (a) afficher le nombre par semaine
+- **Décision :** option (b) choisie par l'utilisateur le 2026-12-14 : calcul
+  par semaine retiré (commit af31290, `refactor:`), l'assertion par semaine
+  de `BilanTest.commits_sans_lancement` retirée avec lui, cadrage et liste
+  des tests corrigés (ajout d'une ligne).
+- **Décision importante requise :** oui (tranchée) → (a) afficher le nombre par semaine
   dans la section de C2 (une colonne de plus dans son tableau) ; (b) retirer
   le calcul par semaine et corriger le cadrage — proposé si le chiffre de la
   période suffit.
@@ -261,8 +269,13 @@ Points signalés par la session d'implémentation :
   pour que le mode d'emploi cite leurs réglages : acceptable, ce sont des
   valeurs immuables, sans I/O. Sans effet sur le comportement.
 - **Preuve :** lecture du code.
-- **Décision :** à discuter
-- **Décision importante requise :** oui → un refactor (un constructeur
+- **Décision :** fait avec l'accord de l'utilisateur du 2026-12-14 (commit
+  23aa7b4, `refactor:`) : `ReglagesConformite` porte un
+  `ReglagesDesControles` (constructeur dans l'ordre C1 à C6, méthodes
+  `avec(Cn)`) ; `Bilan` garde un constructeur court et des méthodes `avec…`.
+  Les tests existants construisent ces objets autrement ; ce qu'ils
+  vérifient ne change pas.
+- **Décision importante requise :** oui (tranchée) → un refactor (un constructeur
   canonique dans l'ordre C1 à C6, fabriques de test) modifie la construction
   dans des tests existants sans changer ce qu'ils vérifient ; règle 5 :
   accord demandé. Proposition : le faire, commit `refactor:` séparé.
