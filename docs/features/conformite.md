@@ -582,7 +582,7 @@ ne sont pas rattrapées.
 
 ### conformite-RG-0016 — Tolérance au format
 
-**Statut :** validée
+**Statut :** implémentée
 
 Les règles de rapportHebdo-RG-0009 s'appliquent : types et champs inconnus
 ignorés, ligne illisible ignorée et comptée, fichier de session illisible
