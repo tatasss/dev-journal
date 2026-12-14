@@ -475,6 +475,16 @@ Pour que l'application ne garde pas la connaissance du catalogue,
 - la racine de la copie de travail n'est demandée que pour un projet où C1
   s'applique (`CalculDuBilan.demandeLaRacine`) — *ajouté en route*
 
+Deux autres tests, ajoutés en route dans `ProduireBilanTest` : PIT a montré
+que les tests de C3, partis dans le domaine, laissaient sans test la
+transmission des commits du dépôt au calcul, et que rien ne vérifiait que
+git n'est interrogé que là où le calcul le demande.
+
+- les commits lus dans le dépôt d'un projet où C3 s'applique sont transmis
+  au calcul (`ProduireBilan`) — *ajouté en route*
+- git n'est interrogé, dépôt ou racine, que là où le calcul le demande
+  (`ProduireBilan`) — *ajouté en route*
+
 ### Tests nouveaux (3)
 
 - `CommitsDeSession.de` : seules les commandes de commit (`estUnCommit`)

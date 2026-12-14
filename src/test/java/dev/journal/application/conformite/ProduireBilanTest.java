@@ -259,6 +259,53 @@ class ProduireBilanTest {
         });
     }
 
+    @Test
+    @DisplayName("conformite-RG-0008 (D-0029) : les commits lus dans le dépôt d'un projet où C3 s'applique sont transmis au calcul — ajouté en route")
+    void commits_du_depot_transmis_a_c3() {
+        depots.add(Path.of("D:/dev/a"));
+        journal("S1", "D:/dev/a", prompt(paris(12, 10, 10, 0)));
+        CommitDuDepot commit = new CommitDuDepot("a1", "a1", paris(12, 10, 10, 5), paris(12, 10, 10, 5),
+                "Ajoute x\n\nCo-Authored-By: Claude <noreply@anthropic.com>", false, List.of());
+        ProduireBilan avecC3 = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                new ReglagesConformite(Map.of(Controle.C3, List.of(Path.of("D:/dev/a"))), Map.of()),
+                historique(Map.of(Path.of("D:/dev/a"), List.of(commit))));
+
+        avecC3.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(miseEnForme.recu.occasions(Controle.C3)).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("conformite-RG-0005, RG-0006 (D-0029) : git n'est interrogé, dépôt ou racine, que là où le calcul le demande — ajouté en route")
+    void git_interroge_seulement_si_demande() {
+        depots.add(Path.of("D:/dev/a"));
+        journal("S1", "D:/dev/a", prompt(paris(12, 10, 10, 0)),
+                bash(paris(12, 10, 10, 5), "toolu_1", "git add -A"));
+        List<Path> interroges = new ArrayList<>();
+        HistoriqueCommits espion = new HistoriqueCommits() {
+            @Override
+            public Optional<List<CommitDuDepot>> commits(Path depot) {
+                interroges.add(depot);
+                return Optional.of(List.of());
+            }
+
+            @Override
+            public Optional<Path> racineCopieDeTravail(Path repertoire) {
+                interroges.add(repertoire);
+                return Optional.of(repertoire);
+            }
+        };
+        ProduireBilan avecC5 = new ProduireBilan(mercrediSeizeDecembre, ReglageReset.PAR_DEFAUT,
+                () -> new LectureConformite(journaux, illisibles), rattachement, miseEnForme, depot, Period.ofMonths(3),
+                ReglagesConformite.PAR_DEFAUT, espion);
+
+        avecC5.produire(QUATRE, TREIZE_DECEMBRE);
+
+        assertThat(interroges).isEmpty();
+        assertThat(miseEnForme.recu.occasions(Controle.C5)).hasSize(1);
+    }
+
     private static HistoriqueCommits historique(Map<Path, List<CommitDuDepot>> commits) {
         return new HistoriqueCommits() {
             @Override
